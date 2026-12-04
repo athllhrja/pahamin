@@ -1,0 +1,278 @@
+/* =========================
+   MATRIX — Full Size Eisenhower Grid
+========================= */
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  height: calc(100vh - 180px);
+  padding: 24px 24px 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================
+   QUADRANT CARD
+========================= */
+
+.matrix-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 0.5px solid #E5E7EB;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.matrix-card::-webkit-scrollbar {
+  width: 4px;
+}
+
+.matrix-card::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+}
+
+/* Border-top per quadrant */
+.matrix-card.do     { border-top: 3px solid #EF4444; }
+.matrix-card.decide { border-top: 3px solid #3B82F6; }
+.matrix-card.delegate { border-top: 3px solid #F59E0B; }
+.matrix-card.delete { border-top: 3px solid #6B7280; }
+
+/* =========================
+   CARD HEADER
+========================= */
+
+.matrix-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.matrix-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.matrix-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.do-icon       { background: #FEE2E2; color: #EF4444; }
+.decide-icon   { background: #EFF6FF; color: #3B82F6; }
+.delegate-icon { background: #FFFBEB; color: #F59E0B; }
+.delete-icon   { background: #F3F4F6; color: #6B7280; }
+
+.matrix-card-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.matrix-card-header p {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  margin: 2px 0 0 0;
+}
+
+/* Badge */
+.task-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.do-badge       { background: #FEE2E2; color: #EF4444; }
+.decide-badge   { background: #EFF6FF; color: #3B82F6; }
+.delegate-badge { background: #FFFBEB; color: #F59E0B; }
+.delete-badge   { background: #F3F4F6; color: #6B7280; }
+
+/* =========================
+   TASK ITEMS
+========================= */
+
+.matrix-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F9FAFB;
+  border: 0.5px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 10px 14px;
+  transition: background-color 0.15s ease;
+}
+
+.task-item:hover {
+  background: #F3F4F6;
+}
+
+/* Custom checkbox */
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 4px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.task-checkbox.checked {
+  background: #3B82F6;
+  border-color: #3B82F6;
+}
+
+.task-checkbox svg {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.task-checkbox.checked svg {
+  opacity: 1;
+}
+
+.task-item span {
+  font-size: 14px;
+  font-weight: 400;
+  color: #111827;
+}
+
+/* Delete quadrant strikethrough */
+.task-item.delete-task span {
+  text-decoration: line-through;
+  color: #9CA3AF;
+}
+
+/* Empty state */
+.matrix-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #D1D5DB;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* =========================
+   INPUT BAR — Fixed Bottom Center
+========================= */
+
+.matrix-input-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480px;
+  max-width: calc(100vw - 48px);
+  background: #FFFFFF;
+  border: 0.5px solid #E5E7EB;
+  border-radius: 999px;
+  padding: 8px 8px 8px 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 50;
+}
+
+.matrix-input-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #111827;
+  background: transparent;
+}
+
+.matrix-input-bar input::placeholder {
+  color: #9CA3AF;
+}
+
+.matrix-add-btn {
+  background: #2563EB;
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.matrix-add-btn:hover {
+  background: #1D4ED8;
+}
+
+.matrix-mic-btn {
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.matrix-mic-btn:hover {
+  color: #6B7280;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .matrix-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+    padding: 16px;
+    padding-bottom: 80px;
+  }
+
+  .matrix-input-bar {
+    width: calc(100vw - 32px);
+    bottom: 16px;
+  }
+}
