@@ -4,9 +4,13 @@ Backend ini dijalankan melalui Next.js di folder `web`. FastAPI dan Ollama tidak
 
 ## Setup database
 
-Pada project Supabase untuk tes, buka SQL Editor, buat query baru, lalu jalankan isi `supabase/migrations/202611180001_forms.sql` satu kali. Migrasi ini membuat tabel tugas, profil, fungsi pemeriksaan sesi, dan RLS. Migrasi dasar juga membuat tabel dan bucket dokumen; tidak mengaktifkan AI maupun endpoint unggah di web.
+Pada project Supabase tes yang mengikuti setup manual, buka SQL Editor dan jalankan isi migration berikut satu per satu sesuai urutannya. Jika project sudah memakai Supabase CLI untuk mencatat riwayat migration, terapkan file melalui alur CLI yang sama.
 
-Jangan jalankan ulang migrasi ini jika tabel sudah tersedia. Periksa riwayat setup project terlebih dahulu. Migrasi `202611180002_upload_receipts.sql` hanya diperlukan saat fitur dokumen diaktifkan.
+1. `supabase/migrations/202611180001_forms.sql` membuat profil, tugas, dokumen, dan bucket privat `dokumen-pdf`.
+2. `supabase/migrations/202611180002_upload_receipts.sql` menambahkan pencatatan upload PDF.
+3. `supabase/migrations/202612040001_ruang_paham.sql` menambahkan status pemrosesan, cache ringkasan, embedding pgvector 768 dimensi, pencarian cosine, dan riwayat chat.
+
+Pada project yang sudah menjalankan dua migration pertama, jalankan migration Ruang Paham saja. FastAPI menggunakan `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `api/.env` serta token akses pengguna agar kebijakan RLS tetap berlaku.
 
 Buat dua akun tes di Supabase Authentication dengan email terkonfirmasi dan password minimal 8 karakter. Gunakan akun berbeda untuk menguji pembatasan data antar-pengguna.
 

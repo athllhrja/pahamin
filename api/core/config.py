@@ -21,7 +21,7 @@ GENERATE_TIMEOUT_SECONDS: float = 60.0
 SUPABASE_TIMEOUT_SECONDS: float = 10.0
 
 INSUFFICIENT_CONTEXT_MESSAGE: str = "Informasi tersebut tidak ditemukan dalam materi."
-STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET", "dokumen")
+STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET", "dokumen-pdf")
 
 SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")

@@ -1,12 +1,15 @@
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
 const USER_B = "22222222-2222-4222-8222-222222222222";
 const DOCUMENT_ID = "33333333-3333-4333-8333-333333333333";
+const QUERY_VECTOR = JSON.stringify([1, ...Array<number>(767).fill(0)]);
+const OTHER_VECTOR = JSON.stringify([0, 1, ...Array<number>(766).fill(0)]);
 let database: PGlite;
 
 async function asUser(userId = USER_A) {
@@ -18,7 +21,7 @@ async function createDocument(id = DOCUMENT_ID) {
 }
 
 before(async () => {
-  database = new PGlite();
+  database = new PGlite({ extensions: { vector } });
   await database.exec(`
     create role anon nologin;
     create role authenticated nologin;
@@ -45,11 +48,12 @@ after(async () => { await database?.close(); });
 beforeEach(async () => { await database.exec("begin"); await asUser(); });
 afterEach(async () => { await database.exec("rollback; reset role"); });
 
-test("minimal schema has three protected tables and no vector extension", async () => {
-  const tables = await database.query<{ relrowsecurity: boolean }>("select relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind='r'");
-  assert.equal(tables.rows.length, 3);
+test("application tables have RLS and the cosine vector index exists", async () => {
+  const tables = await database.query<{ relname: string; relrowsecurity: boolean }>("select relname, relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind='r' order by relname");
+  assert.deepEqual(tables.rows.map((row) => row.relname), ["dokumen", "pesan_chat", "potongan_dokumen", "profil_pengguna", "tugas"]);
   assert.ok(tables.rows.every((row) => row.relrowsecurity));
-  assert.equal((await database.query("select * from pg_extension where extname='vector'")).rows.length, 0);
+  const index = await database.query<{ indexdef: string }>("select indexdef from pg_indexes where schemaname='public' and indexname='potongan_embedding_cosine'");
+  assert.match(index.rows[0].indexdef, /USING hnsw .*vector_cosine_ops/);
 });
 test("new account receives a profile for the quota lock", async () => {
   assert.equal((await database.query("select * from public.profil_pengguna")).rows.length, 1);
@@ -110,4 +114,46 @@ test("revoked session no longer reads stored tasks", async () => {
 test("anonymous access is denied", async () => {
   await database.exec("reset role; set role anon");
   await assert.rejects(database.query("select * from public.tugas"), /permission denied/);
+});
+
+test("document processing can persist status, pages and a cached summary", async () => {
+  await createDocument();
+  await database.query("update public.dokumen set status_proses='PROCESSING', jumlah_halaman=20, diproses_pada=now()");
+  await database.query("update public.dokumen set status_proses='READY', ringkasan=$1, ringkasan_dibuat_pada=now()", ['{"summary":"Materi belajar","key_points":["Bab 1"]}']);
+  const result = await database.query<{ status_proses: string; jumlah_halaman: number }>("select status_proses, jumlah_halaman from public.dokumen");
+  assert.deepEqual(result.rows, [{ status_proses: "READY", jumlah_halaman: 20 }]);
+  await assert.rejects(database.query("update public.dokumen set status_proses='FAILED'"), /dokumen_kode_error_check/);
+});
+
+test("retrieval ranks chunks within the selected document and caps results at five", async () => {
+  await createDocument();
+  const otherDocument = crypto.randomUUID();
+  await createDocument(otherDocument);
+  await database.query(
+    "insert into public.potongan_dokumen(dokumen_id, urutan, halaman, isi, embedding) select $1::uuid, urutan, urutan, 'Potongan ' || urutan, case when urutan=6 then $2::extensions.vector else $3::extensions.vector end from generate_series(1, 6) as urutan",
+    [DOCUMENT_ID, QUERY_VECTOR, OTHER_VECTOR],
+  );
+  await database.query(
+    "insert into public.potongan_dokumen(dokumen_id, urutan, halaman, isi, embedding) values ($1,1,1,'Dokumen lain',$2)",
+    [otherDocument, QUERY_VECTOR],
+  );
+  const result = await database.query<{ halaman: number; isi: string; similarity: number }>(
+    "select halaman, isi, similarity from public.cari_potongan($1,$2,100)",
+    [DOCUMENT_ID, QUERY_VECTOR],
+  );
+  assert.equal(result.rows.length, 5);
+  assert.deepEqual(result.rows[0], { halaman: 6, isi: "Potongan 6", similarity: 1 });
+  assert.ok(result.rows.every((row) => row.isi.startsWith("Potongan ")));
+});
+
+test("account B cannot read account A chunks, search results or chat history", async () => {
+  await createDocument();
+  await database.query("insert into public.potongan_dokumen(dokumen_id, urutan, halaman, isi, embedding) values ($1,1,1,'Materi pribadi',$2)", [DOCUMENT_ID, QUERY_VECTOR]);
+  await database.query("insert into public.pesan_chat(dokumen_id, peran, isi, urutan) values ($1,'user','Pertanyaan',1), ($1,'assistant','Jawaban',2)", [DOCUMENT_ID]);
+  assert.equal((await database.query("select * from public.pesan_chat")).rows.length, 2);
+  await asUser(USER_B);
+  assert.equal((await database.query("select * from public.potongan_dokumen")).rows.length, 0);
+  assert.equal((await database.query("select * from public.cari_potongan($1,$2)", [DOCUMENT_ID, QUERY_VECTOR])).rows.length, 0);
+  assert.equal((await database.query("select * from public.pesan_chat")).rows.length, 0);
+  await assert.rejects(database.query("insert into public.pesan_chat(dokumen_id, peran, isi, urutan) values ($1,'user','Ilegal',3)", [DOCUMENT_ID]), /row-level security/);
 });
