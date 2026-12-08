@@ -116,6 +116,8 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 
 Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`. Endpoint pemrosesan PDF dan RAG belum tersedia.
 
+> **Catatan CORS:** FastAPI perlu mengizinkan CORS untuk `http://localhost:3000` agar permintaan dari frontend Next.js lokal tidak diblokir browser.
+
 ## Panduan Proyek
 
 - `docs/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.

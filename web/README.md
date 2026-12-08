@@ -25,6 +25,8 @@ npm run dev
 
 Buka `http://localhost:3000`. Untuk perintah build dan pemeriksaan lint, jalankan `npm run build` atau `npm run lint` dari folder `web`.
 
+> **Catatan CORS:** Backend FastAPI perlu mengizinkan CORS untuk `http://localhost:3000` agar komunikasi dengan frontend lokal berjalan lancar.
+
 ## Acuan UI/UX
 
 Sebelum membuat atau mengubah halaman, baca [`../docs/panduan/UI_DESIGN_REFERENCE.md`](../docs/panduan/UI_DESIGN_REFERENCE.md) dan lihat ekspor layar di [`../docs/design-reference/figma-exports/`](../docs/design-reference/figma-exports/). Pertahankan desain Figma sebagai acuan visual; implementasikan layar dengan komponen web, bukan screenshot.
