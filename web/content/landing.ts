@@ -57,8 +57,32 @@ export interface ShowcaseTabItem {
   id: string;
   label: string;
   icon: ShowcaseTabIconKey;
-  imageSrc: string;
-  imageAlt: string;
+}
+
+export type TabletSidebarIconKey =
+  | "squarePlus"
+  | "layoutGrid"
+  | "listChecks"
+  | "messageSquare";
+
+export interface TabletSidebarItem {
+  id: string;
+  label: string;
+  icon: TabletSidebarIconKey;
+  isActive?: boolean;
+}
+
+export interface TabletScreenContent {
+  brand: string;
+  navItems: TabletSidebarItem[];
+  configLabel: string;
+  configItem: TabletSidebarItem;
+  conversationsLabel: string;
+  conversations: string[];
+  heroTitle: string;
+  heroSubtitle: string;
+  inputPlaceholder: string;
+  addButtonLabel: string;
 }
 
 export interface LandingShowcaseContent {
@@ -66,6 +90,7 @@ export interface LandingShowcaseContent {
   description: string;
   defaultTabId: string;
   tabs: ShowcaseTabItem[];
+  tabletScreen: TabletScreenContent;
 }
 
 export interface LandingCtaContent {
@@ -93,7 +118,7 @@ export interface LandingContent {
 export const LANDING_CONTENT: LandingContent = {
   nav: {
     brand: "PahamIn",
-    logoSrc: "/images/logo.svg",
+    logoSrc: "/images/pahamin_header.svg",
     logoAlt: "Logo PahamIn",
     links: [
       { label: "Halaman", href: "#halaman" },
@@ -163,31 +188,49 @@ export const LANDING_CONTENT: LandingContent = {
         id: "tutor-virtual",
         label: "Tutor Virtual Adaptif",
         icon: "graduationCap",
-        imageSrc: "/images/showcase-tablet.png",
-        imageAlt: "Pratinjau Tutor Virtual Adaptif di tablet",
       },
       {
         id: "manajemen-tugas",
         label: "Manajemen Tugas Otomatis",
         icon: "clipboardList",
-        imageSrc: "/images/showcase-tablet.png",
-        imageAlt: "Pratinjau Manajemen Tugas Otomatis di tablet",
       },
       {
         id: "statistik-akademik",
         label: "Statistik Akademik Personal",
         icon: "barChart3",
-        imageSrc: "/images/showcase-tablet.png",
-        imageAlt: "Pratinjau Statistik Akademik Personal di tablet",
       },
       {
         id: "input-dokumen",
         label: "Kemudahan Input Dokumen",
         icon: "folderInput",
-        imageSrc: "/images/showcase-tablet.png",
-        imageAlt: "Pratinjau Kemudahan Input Dokumen di tablet",
       },
     ],
+    tabletScreen: {
+      brand: "PahamIn",
+      navItems: [
+        { id: "notebook-baru", label: "Notebook baru", icon: "squarePlus" },
+        {
+          id: "ruang-paham",
+          label: "Ruang Paham",
+          icon: "layoutGrid",
+          isActive: true,
+        },
+        { id: "matriks-tugas", label: "Matriks Tugas", icon: "listChecks" },
+      ],
+      configLabel: "Konfigurasi",
+      configItem: { id: "chat", label: "Chat", icon: "messageSquare" },
+      conversationsLabel: "Percakapan",
+      conversations: [
+        "Asisten Data Science Subm...",
+        "Merapikan Teks dengan Au...",
+        "Penjelasan Kode Python de...",
+        "Saran Desain UI/UX Kampu...",
+      ],
+      heroTitle: "Sederhanakan Materimu",
+      heroSubtitle: "Semua materi jadi lebih mudah dipahami di sini",
+      inputPlaceholder: "Materi apa hari ini...",
+      addButtonLabel: "Add +",
+    },
   },
   cta: {
     headingPrefix: "Kendalikan ",

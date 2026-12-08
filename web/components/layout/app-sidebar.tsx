@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -59,9 +60,11 @@ export function AppSidebar({
           title={isCollapsed ? "Buka Sidebar" : "PahaMIn"}
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
-            <img
+            <Image
               src="/logo_pahamin.png"
               alt="PahaMIn Logo"
+              width={36}
+              height={36}
               className="h-full w-full object-contain"
             />
           </div>

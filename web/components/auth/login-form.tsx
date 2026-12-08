@@ -9,6 +9,8 @@ import { Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
+import { GoogleIcon } from "@/components/ui/icons/GoogleIcon";
+import { GitHubIcon } from "@/components/ui/icons/GitHubIcon";
 
 export function LoginForm() {
   const router = useRouter();
@@ -154,10 +156,10 @@ export function LoginForm() {
 
       <div className="flex justify-center gap-3.5">
         <button type="button" onClick={() => void handleOAuth("google")} aria-label="Login dengan Google" className={socialBtnClass}>
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" alt="Google" className="h-6 w-6" />
+          <GoogleIcon className="h-6 w-6" />
         </button>
         <button type="button" onClick={() => void handleOAuth("github")} aria-label="Login dengan GitHub" className={socialBtnClass}>
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" className="h-6 w-6" />
+          <GitHubIcon className="h-6 w-6" />
         </button>
         <button type="button" onClick={() => void handleOAuth("apple")} aria-label="Login dengan Apple" className={`${socialBtnClass} text-2xl font-medium text-[#111827]`}>
           

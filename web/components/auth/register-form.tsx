@@ -6,9 +6,32 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail, User } from "lucide-react";
+import type { AuthError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { registerSchema, type RegisterInput } from "@/lib/schemas/auth";
+
+const DEFAULT_REGISTER_ERROR_MESSAGE =
+  "Pendaftaran gagal diproses. Pastikan email belum terdaftar dan kata sandi memenuhi syarat.";
+
+function resolveRegisterErrorMessage(error: AuthError | null): string {
+  if (!error) {
+    return DEFAULT_REGISTER_ERROR_MESSAGE;
+  }
+  if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+    return "Terlalu banyak percobaan atau batas pengiriman email Supabase tercapai. Tunggu beberapa saat lalu coba lagi.";
+  }
+  if (error.code === "user_already_exists") {
+    return "Email ini sudah terdaftar. Silakan masuk.";
+  }
+  if (error.code === "weak_password") {
+    return "Kata sandi terlalu lemah. Gunakan kombinasi yang lebih kuat.";
+  }
+  if (error.code === "signup_disabled") {
+    return "Pendaftaran dinonaktifkan pada proyek Supabase ini.";
+  }
+  return `${DEFAULT_REGISTER_ERROR_MESSAGE} (${error.message})`;
+}
 
 export function RegisterForm() {
   const router = useRouter();
@@ -44,9 +67,8 @@ export function RegisterForm() {
       });
 
       if (error || !data.user) {
-        setAuthError(
-          "Pendaftaran gagal diproses. Pastikan email belum terdaftar dan kata sandi memenuhi syarat."
-        );
+        console.error("Pendaftaran Supabase gagal:", error);
+        setAuthError(resolveRegisterErrorMessage(error));
         return;
       }
 

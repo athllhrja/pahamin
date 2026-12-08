@@ -1,5 +1,3 @@
-"use client";
-
 import { FileText, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ChatMessageItem } from "@/components/ruang-paham/chat-workspace";

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import {
   Bell,
   CircleUserRound,
@@ -21,9 +22,11 @@ export function AuthShellBackdrop({ children }: AuthShellBackdropProps) {
       <aside className="flex w-[72px] shrink-0 flex-col items-center justify-between border-r border-[#e5e7eb] bg-white py-5">
         <div className="flex flex-col items-center gap-6">
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
-            <img
+            <Image
               src="/logo_pahamin.png"
               alt="PahaMIn"
+              width={40}
+              height={40}
               className="h-full w-full object-contain"
             />
           </div>

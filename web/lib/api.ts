@@ -76,8 +76,6 @@ const landingContentSchema = z.object({
             "barChart3",
             "folderInput",
           ]),
-          imageSrc: z.string().min(1),
-          imageAlt: z.string().min(1),
         })
       )
       .min(1),
@@ -119,7 +117,13 @@ export async function fetchLandingContent(): Promise<LandingContent> {
       return LANDING_CONTENT;
     }
 
-    return parsed.data;
+    return {
+      ...parsed.data,
+      showcase: {
+        ...parsed.data.showcase,
+        tabletScreen: LANDING_CONTENT.showcase.tabletScreen,
+      },
+    };
   } catch (error: unknown) {
     console.error("Gagal memuat /api/landing, menggunakan konten lokal:", error);
     return LANDING_CONTENT;
