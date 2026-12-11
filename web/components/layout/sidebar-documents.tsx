@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Loader2, MessageSquare, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import type { DocumentItem } from "@/lib/stores/ruang-paham-store";
+import { cn } from "@/lib/utils";
+
+const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
+  READY: { label: "Siap", className: "bg-emerald-50 text-emerald-700" },
+  COMPLETED: { label: "Siap", className: "bg-emerald-50 text-emerald-700" },
+  PROCESSING: { label: "Proses", className: "bg-amber-50 text-amber-700" },
+  PENDING: { label: "Antre", className: "bg-slate-100 text-slate-600" },
+  FAILED: { label: "Gagal", className: "bg-red-50 text-red-600" },
+};
+
+interface SidebarDocumentsProps {
+  documents: DocumentItem[];
+  activeDocId: string | null;
+  onSelectDoc: (docId: string) => void;
+  onDeleteDoc?: (doc: DocumentItem) => Promise<void> | void;
+  hasMoreDocuments?: boolean;
+  loadingMoreDocs?: boolean;
+  onLoadMoreDocuments?: () => void;
+}
+
+export function SidebarDocuments({
+  documents,
+  activeDocId,
+  onSelectDoc,
+  onDeleteDoc,
+  hasMoreDocuments = false,
+  loadingMoreDocs = false,
+  onLoadMoreDocuments,
+}: SidebarDocumentsProps) {
+  const [pendingDelete, setPendingDelete] = useState<DocumentItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMoreDocuments || !onLoadMoreDocuments) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingMoreDocs) {
+          onLoadMoreDocuments();
+        }
+      },
+      { rootMargin: "80px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreDocuments, loadingMoreDocs, onLoadMoreDocuments]);
+
+  if (documents.length === 0) {
+    return null;
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete || !onDeleteDoc) {
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await onDeleteDoc(pendingDelete);
+      setPendingDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <span className="px-3 pb-1 text-xs font-semibold text-[#374151]">
+          Percakapan
+        </span>
+        {documents.map((doc) => {
+          const statusInfo =
+            STATUS_BADGE_MAP[doc.status.toUpperCase()] ?? STATUS_BADGE_MAP.PENDING;
+          const isActive = doc.id === activeDocId;
+
+          return (
+            <div
+              key={doc.id}
+              className={cn(
+                "group flex items-center justify-between gap-1.5 rounded-lg px-3 py-2 text-xs transition",
+                isActive
+                  ? "bg-[#eff6ff] font-semibold text-[#2563eb]"
+                  : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => onSelectDoc(doc.id)}
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+              >
+                <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{doc.title}</span>
+              </button>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium",
+                  statusInfo.className
+                )}
+              >
+                {statusInfo.label}
+              </span>
+              {onDeleteDoc && (
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(doc)}
+                  aria-label={`Hapus ${doc.title}`}
+                  className="inline-flex shrink-0 cursor-pointer rounded p-1 text-[#9ca3af] opacity-100 transition hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        {hasMoreDocuments && (
+          <div
+            ref={sentinelRef}
+            className="flex items-center justify-center py-2 text-[#6b7280]"
+          >
+            {loadingMoreDocs && (
+              <Loader2 className="h-4 w-4 animate-spin text-[#2563eb]" />
+            )}
+          </div>
+        )}
+      </div>
+
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setPendingDelete(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus dokumen ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Dokumen{" "}
+              <span className="font-semibold text-[#111827]">
+                {pendingDelete?.title}
+              </span>{" "}
+              beserta berkas PDF dan riwayat percakapannya akan dihapus permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {isDeleting ? "Menghapus..." : "Hapus"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

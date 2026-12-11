@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
+import {
+  MatrixView,
+  type MatrixTaskItem,
+} from "@/components/matrix/matrix-view";
+import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
 import { createClient } from "@/lib/supabase/server";
-import { MatrixView, type MatrixTaskItem } from "@/components/matrix/matrix-view";
 
 export const metadata: Metadata = {
   title: "Matriks Tugas",
@@ -18,6 +23,7 @@ export default async function MatrixPage() {
         userEmail="mahasiswa@pahamin.id"
         displayName="Mahasiswa PahaMIn"
         initialTasks={[]}
+        initialDocuments={[]}
       />
     );
   }
@@ -38,22 +44,46 @@ export default async function MatrixPage() {
         ? user.user_metadata.username
         : (user.email?.split("@")[0] ?? "Mahasiswa");
 
-  let initialTasks: MatrixTaskItem[] = [];
-  const { data: rows } = await supabase
-    .from("tugas")
-    .select("tugas_id, judul, mendesak, penting, selesai")
-    .eq("user_id", user.id)
-    .order("posisi", { ascending: true });
+  const [tasksResult, docsResult] = await Promise.all([
+    supabase
+      .from("tugas")
+      .select("tugas_id, judul, mendesak, penting, selesai, posisi")
+      .eq("user_id", user.id)
+      .order("posisi", { ascending: true }),
+    supabase
+      .from("dokumen")
+      .select("dokumen_id, nama_file, status_proses, lokasi_file")
+      .eq("user_id", user.id)
+      .order("dibuat_pada", { ascending: false })
+      .range(0, DOCS_PAGE_SIZE - 1),
+  ]);
 
-  if (rows) {
-    initialTasks = rows.map((row) => ({
+  if (tasksResult.error) {
+    console.error("Gagal memuat daftar tugas:", tasksResult.error);
+  }
+  if (docsResult.error) {
+    console.error("Gagal memuat daftar dokumen di Matrix:", docsResult.error);
+  }
+
+  const initialTasks: MatrixTaskItem[] = (tasksResult.data ?? []).map(
+    (row, idx) => ({
       id: String(row.tugas_id),
       judul: String(row.judul),
       mendesak: Boolean(row.mendesak),
       penting: Boolean(row.penting),
       selesai: Boolean(row.selesai),
-    }));
-  }
+      posisi: typeof row.posisi === "number" ? row.posisi : idx,
+    })
+  );
+
+  const initialDocuments: SidebarDocumentItem[] = (docsResult.data ?? []).map(
+    (row) => ({
+      id: String(row.dokumen_id),
+      title: String(row.nama_file),
+      status: String(row.status_proses),
+      storagePath: row.lokasi_file ? String(row.lokasi_file) : undefined,
+    })
+  );
 
   return (
     <MatrixView
@@ -61,6 +91,7 @@ export default async function MatrixPage() {
       userEmail={user.email ?? ""}
       displayName={metadataName}
       initialTasks={initialTasks}
+      initialDocuments={initialDocuments}
     />
   );
 }

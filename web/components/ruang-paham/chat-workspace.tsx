@@ -1,107 +1,102 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Coffee, FileText, Lightbulb, ListOrdered } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FileText } from "lucide-react";
+import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { ChatComposer } from "@/components/ruang-paham/chat-composer";
-import { ChatMessageList } from "@/components/ruang-paham/chat-message-list";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 
-export type ExplanationMode = "santai" | "analogi" | "step-by-step";
-
-export interface ChatMessageItem {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  sources?: Array<{ potongan_id: string; halaman: number }>;
-  fileName?: string;
-}
+const ChatMessageList = dynamic(
+  () =>
+    import("@/components/ruang-paham/chat-message-list").then(
+      (mod) => mod.ChatMessageList
+    ),
+  {
+    loading: () => (
+      <div className="z-10 mb-4 flex w-full max-w-3xl flex-1 flex-col gap-4 px-2 py-4">
+        <Skeleton className="ml-auto h-12 w-2/3 rounded-2xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+      </div>
+    ),
+  }
+);
 
 interface ChatWorkspaceProps {
-  messages: ChatMessageItem[];
-  loading: boolean;
-  activeStyle: ExplanationMode;
-  onChangeStyle: (mode: ExplanationMode) => void;
-  onSend: (question: string, file: File | null) => Promise<void>;
+  userId: string;
 }
 
-const STYLE_MODES: Array<{
-  key: ExplanationMode;
-  label: string;
-  icon: typeof Coffee;
-}> = [
-  { key: "santai", label: "Santai", icon: Coffee },
-  { key: "analogi", label: "Analogi", icon: Lightbulb },
-  { key: "step-by-step", label: "Step-by-step", icon: ListOrdered },
-];
-
-export function ChatWorkspace({
-  messages,
-  loading,
-  activeStyle,
-  onChangeStyle,
-  onSend,
-}: ChatWorkspaceProps) {
-  const [inputText, setInputText] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
   const [dragActive, setDragActive] = useState(false);
-  const isChatMode = messages.length > 0;
 
-  const handleSubmit = async () => {
-    if (!inputText.trim() && !selectedFile) return;
-    const textToSend = inputText.trim();
-    const fileToSend = selectedFile;
-    setInputText("");
-    setSelectedFile(null);
-    await onSend(textToSend, fileToSend);
-  };
+  const documents = useRuangPahamStore((state) => state.documents);
+  const activeDocId = useRuangPahamStore((state) => state.activeDocId);
+  const messages = useRuangPahamStore((state) => state.messages);
+  const inputText = useRuangPahamStore((state) => state.inputText);
+  const selectedFile = useRuangPahamStore((state) => state.selectedFile);
+  const loading = useRuangPahamStore((state) => state.loading);
+  const uploadingFile = useRuangPahamStore((state) => state.uploadingFile);
+  const loadingMessages = useRuangPahamStore((state) => state.loadingMessages);
+  const hasOlderMessages = useRuangPahamStore((state) => state.hasOlderMessages);
+  const loadingOlderMessages = useRuangPahamStore(
+    (state) => state.loadingOlderMessages
+  );
+  const isRecording = useRuangPahamStore((state) => state.isRecording);
+  const setInputText = useRuangPahamStore((state) => state.setInputText);
+  const selectFile = useRuangPahamStore((state) => state.selectFile);
+  const setIsRecording = useRuangPahamStore((state) => state.setIsRecording);
+  const sendMessage = useRuangPahamStore((state) => state.sendMessage);
+  const loadOlderMessages = useRuangPahamStore(
+    (state) => state.loadOlderMessages
+  );
+  const regenerateLastResponse = useRuangPahamStore(
+    (state) => state.regenerateLastResponse
+  );
+  const cancelRequest = useRuangPahamStore((state) => state.cancelRequest);
 
-  const renderModeSwitcher = () => (
-    <div className="z-10 inline-flex items-center gap-1 rounded-full border border-[#e5e7eb] bg-white/90 p-1 shadow-xs">
-      {STYLE_MODES.map((mode) => {
-        const IconComponent = mode.icon;
-        const isActive = activeStyle === mode.key;
-        return (
-          <button
-            key={mode.key}
-            type="button"
-            onClick={() => onChangeStyle(mode.key)}
-            className={cn(
-              "flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition",
-              isActive
-                ? "bg-[#eff6ff] font-semibold text-[#2563eb]"
-                : "text-[#6b7280] hover:text-[#111827]"
-            )}
-          >
-            <IconComponent className="h-3.5 w-3.5" />
-            <span>{mode.label}</span>
-          </button>
-        );
-      })}
-    </div>
+  const activeDoc = documents.find((doc) => doc.id === activeDocId) ?? null;
+  const isChatMode = messages.length > 0 || loadingMessages;
+
+  const composer = (
+    <ChatComposer
+      inputText={inputText}
+      selectedFile={selectedFile}
+      loading={loading}
+      uploadingFile={uploadingFile}
+      isRecording={isRecording}
+      onChangeText={setInputText}
+      onSelectFile={selectFile}
+      onSetRecording={setIsRecording}
+      onSubmit={() => void sendMessage(userId)}
+      onCancel={cancelRequest}
+    />
   );
 
   return (
     <div
-      onDragOver={(e) => {
-        e.preventDefault();
+      onDragOver={(event) => {
+        event.preventDefault();
         setDragActive(true);
       }}
-      onDragLeave={(e) => {
-        e.preventDefault();
+      onDragLeave={(event) => {
+        event.preventDefault();
         setDragActive(false);
       }}
-      onDrop={(e) => {
-        e.preventDefault();
+      onDrop={(event) => {
+        event.preventDefault();
         setDragActive(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) setSelectedFile(file);
+        const file = event.dataTransfer.files?.[0];
+        if (file) {
+          selectFile(file);
+        }
       }}
-      className="relative flex flex-1 flex-col items-center overflow-hidden px-6 py-6"
+      className="relative flex flex-1 flex-col items-center overflow-hidden px-4 py-6 sm:px-6"
     >
       {dragActive && (
         <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs">
           <FileText className="h-12 w-12 text-[#2563eb]" />
-          <p className="mt-3 text-base font-semibold text-[#1e40af]">
+          <p className="mt-3 text-center text-base font-semibold text-[#1e40af]">
             Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)
           </p>
         </div>
@@ -111,43 +106,42 @@ export function ChatWorkspace({
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl" />
 
       {!isChatMode ? (
-        <div className="z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 text-center">
-          <div className="space-y-3">
-            <h1 className="text-4xl font-extrabold tracking-tight text-[#111827] sm:text-5xl">
+        <div className="z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-6 text-center">
+          <div className="space-y-2.5">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl">
               Sederhanakan <span className="text-[#2563eb]">Materimu</span>
             </h1>
             <p className="text-sm text-[#6b7280] sm:text-base">
               Semua materi jadi lebih mudah dipahami di sini
             </p>
           </div>
-
-          <ChatComposer
-            inputText={inputText}
-            selectedFile={selectedFile}
-            loading={loading}
-            onChangeText={setInputText}
-            onSelectFile={setSelectedFile}
-            onSubmit={() => void handleSubmit()}
+          {composer}
+          <ActiveDocumentBar
+            document={activeDoc}
+            showQuickPrompts
+            disabled={loading}
+            onSelectPrompt={(prompt) => void sendMessage(userId, prompt)}
           />
-
-          {renderModeSwitcher()}
         </div>
       ) : (
         <>
-          <div className="z-10 mb-3 flex w-full max-w-3xl justify-center">
-            {renderModeSwitcher()}
+          <div className="mb-2 flex w-full justify-center">
+            <ActiveDocumentBar
+              document={activeDoc}
+              showQuickPrompts={false}
+              disabled={loading}
+              onSelectPrompt={(prompt) => void sendMessage(userId, prompt)}
+            />
           </div>
-
-          <ChatMessageList messages={messages} loading={loading} />
-
-          <ChatComposer
-            inputText={inputText}
-            selectedFile={selectedFile}
-            loading={loading}
-            onChangeText={setInputText}
-            onSelectFile={setSelectedFile}
-            onSubmit={() => void handleSubmit()}
+          <ChatMessageList
+            messages={messages}
+            loading={loading || loadingMessages}
+            hasOlderMessages={hasOlderMessages}
+            loadingOlderMessages={loadingOlderMessages}
+            onLoadOlder={() => void loadOlderMessages()}
+            onRegenerate={() => void regenerateLastResponse(userId)}
           />
+          {composer}
         </>
       )}
     </div>

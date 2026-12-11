@@ -1,68 +1,187 @@
-import { FileText, Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { ChatMessageItem } from "@/components/ruang-paham/chat-workspace";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  Copy,
+  FileText,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+import { MarkdownContent } from "@/components/ruang-paham/markdown-content";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { ChatMessageItem } from "@/lib/stores/ruang-paham-store";
 
 interface ChatMessageListProps {
   messages: ChatMessageItem[];
   loading: boolean;
+  hasOlderMessages: boolean;
+  loadingOlderMessages: boolean;
+  onLoadOlder: () => void;
+  onRegenerate: () => void;
 }
 
-export function ChatMessageList({ messages, loading }: ChatMessageListProps) {
+export function ChatMessageList({
+  messages,
+  loading,
+  hasOlderMessages,
+  loadingOlderMessages,
+  onLoadOlder,
+  onRegenerate,
+}: ChatMessageListProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const topSentinelRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const lastMessageIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const sentinel = topSentinelRef.current;
+    if (!sentinel || !hasOlderMessages) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingOlderMessages) {
+          onLoadOlder();
+        }
+      },
+      { rootMargin: "60px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasOlderMessages, loadingOlderMessages, onLoadOlder]);
+
+  useEffect(() => {
+    const latestId = messages[messages.length - 1]?.id ?? null;
+    if (latestId !== lastMessageIdRef.current || loading) {
+      lastMessageIdRef.current = latestId;
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, loading]);
+
+  const handleCopy = async (message: ChatMessageItem) => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopiedId(message.id);
+      toast.success("Jawaban disalin.");
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === message.id ? null : prev));
+      }, 1500);
+    } catch (error: unknown) {
+      console.error("Gagal menyalin teks jawaban:", error);
+      toast.error("Gagal menyalin jawaban.");
+    }
+  };
+
   return (
-    <div className="z-10 mb-4 flex w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
-      {messages.map((msg) => (
-        <div
-          key={msg.id}
-          className={cn(
-            "flex gap-3.5",
-            msg.role === "user" ? "justify-end" : "justify-start"
-          )}
-        >
-          {msg.role === "assistant" && (
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eff6ff] text-[#2563eb]">
-              <Sparkles className="h-4 w-4" />
-            </div>
-          )}
+    <TooltipProvider>
+      <div className="z-10 mb-4 flex w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
+        {hasOlderMessages && (
           <div
-            className={cn(
-              "max-w-[82%] text-sm leading-relaxed sm:text-[15px]",
-              msg.role === "user"
-                ? "rounded-2xl border border-[#dbeafe] bg-white px-5 py-3.5 text-[#111827] shadow-[0_6px_22px_rgba(37,99,235,0.08)]"
-                : "rounded-2xl bg-white/80 px-5 py-4 text-[#374151] shadow-xs"
-            )}
+            ref={topSentinelRef}
+            className="flex items-center justify-center py-2"
           >
-            {msg.fileName && (
-              <div className="mb-2 inline-flex items-center gap-1.5 rounded-lg bg-[#eff6ff] px-2.5 py-1 text-xs font-medium text-[#2563eb]">
-                <FileText className="h-3.5 w-3.5" />
-                <span>{msg.fileName}</span>
-              </div>
-            )}
-            <p className="whitespace-pre-wrap">{msg.content}</p>
-            {msg.sources && msg.sources.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#e5e7eb] pt-2.5">
-                {msg.sources.map((src) => (
-                  <span
-                    key={src.potongan_id}
-                    className="rounded-md bg-[#eff6ff] px-2 py-0.5 text-[11px] font-medium text-[#2563eb]"
-                  >
-                    Halaman {src.halaman}
-                  </span>
-                ))}
-              </div>
+            {loadingOlderMessages && (
+              <Loader2 className="h-4 w-4 animate-spin text-[#2563eb]" />
             )}
           </div>
-        </div>
-      ))}
-      {loading && (
-        <div
-          aria-live="polite"
-          aria-busy="true"
-          className="flex items-center gap-2 pl-11 text-xs font-medium text-[#6b7280]"
-        >
-          <Sparkles className="h-4 w-4 animate-spin text-[#2563eb]" />
-          <span>PahaMIn sedang memproses materi...</span>
-        </div>
-      )}
-    </div>
+        )}
+
+        {messages.map((msg, index) => {
+          const isLastAssistant =
+            msg.role === "assistant" && index === messages.length - 1;
+
+          return msg.role === "user" ? (
+            <div key={msg.id} className="flex flex-col items-end gap-2">
+              {msg.fileName && (
+                <div className="inline-flex w-fit max-w-[210px] flex-col gap-1.5 rounded-xl bg-[#e5e7eb]/85 px-3.5 py-2.5 text-left">
+                  <span className="truncate text-xs font-medium text-[#374151]">
+                    {msg.fileName}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6b7280]">
+                    <FileText className="h-3.5 w-3.5 shrink-0" />
+                    <span>PDF</span>
+                  </span>
+                </div>
+              )}
+              <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] sm:text-[15px]">
+                <p className="whitespace-pre-wrap">{msg.content}</p>
+              </div>
+            </div>
+          ) : (
+            <div key={msg.id} className="flex w-full flex-col items-start">
+              <div className="w-full max-w-3xl px-1">
+                <MarkdownContent content={msg.content} />
+
+                {msg.sources && msg.sources.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#e5e7eb]/80 pt-2.5">
+                    {msg.sources.map((src) => (
+                      <Tooltip key={src.potongan_id}>
+                        <TooltipTrigger className="cursor-pointer rounded-md bg-[#eff6ff] px-2 py-0.5 text-[11px] font-medium text-[#2563eb] transition hover:bg-[#dbeafe]">
+                          Halaman {src.halaman}
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {src.cuplikan
+                            ? src.cuplikan
+                            : `Referensi dari halaman ${src.halaman} pada dokumen aktif`}
+                        </TooltipContent>
+                      </Tooltip>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-2.5 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy(msg)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827]"
+                  >
+                    {copiedId === msg.id ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    <span>{copiedId === msg.id ? "Disalin" : "Salin"}</span>
+                  </button>
+
+                  {isLastAssistant && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={onRegenerate}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Coba lagi</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {loading && (
+          <div
+            aria-live="polite"
+            aria-busy="true"
+            className="flex items-center gap-2 px-1 text-xs font-medium text-[#6b7280]"
+          >
+            <Sparkles className="h-4 w-4 animate-spin text-[#2563eb]" />
+            <span>PahaMIn sedang memproses materi...</span>
+          </div>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
+    </TooltipProvider>
   );
 }

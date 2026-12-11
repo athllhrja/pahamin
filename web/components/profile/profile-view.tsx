@@ -32,6 +32,7 @@ interface ProfileViewProps {
 export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ProfileData>(initialProfile);
 
@@ -79,9 +80,9 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#f8fafc]">
-      <AppSidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed((prev) => !prev)} documents={[]} activeDocId={null} onSelectDoc={() => {}} onNewSession={() => {}} />
+      <AppSidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed((prev) => !prev)} documents={[]} activeDocId={null} onSelectDoc={() => {}} onNewSession={() => {}} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <AppHeader userEmail={form.email} displayName={form.fullName || form.username || "Mahasiswa"} />
+        <AppHeader userEmail={form.email} displayName={form.fullName || form.username || "Mahasiswa"} showBrand={isCollapsed} onOpenMobileMenu={() => setMobileOpen(true)} />
         <div className="flex-1 overflow-y-auto px-8 py-6">
           <div className="mb-6 flex items-center justify-between">
             <div>
