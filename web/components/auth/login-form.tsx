@@ -1,48 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Mail } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
-import { GoogleIcon } from "@/components/ui/icons/GoogleIcon";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { GitHubIcon } from "@/components/ui/icons/GitHubIcon";
+import { GoogleIcon } from "@/components/ui/icons/GoogleIcon";
+import { loginWithEmail } from "@/lib/authApi";
+import { validateEmail, validateRequiredPassword } from "@/lib/validators";
+import { cn } from "@/lib/utils";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", rememberMe: false },
-  });
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
 
-  const onSubmit = async (values: LoginInput) => {
+    const nextEmailError = validateEmail(email);
+    const nextPasswordError = validateRequiredPassword(password);
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
     setAuthError(null);
+
+    if (nextEmailError || nextPasswordError) {
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
+      const result = await loginWithEmail({
+        email: email.trim(),
+        password,
       });
 
-      if (error || !data.user) {
-        setAuthError("Email atau kata sandi salah.");
+      if (!result.ok) {
+        if (result.status === 401) {
+          setAuthError("Email atau password salah");
+        } else if (result.status === 429) {
+          setAuthError("Terlalu banyak percobaan, coba lagi nanti");
+        } else if (result.isNetworkError) {
+          setAuthError("Tidak dapat terhubung ke server");
+        } else {
+          setAuthError(result.message);
+        }
         return;
       }
-
-      await supabase
-        .from("profil_pengguna")
-        .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
 
       toast.success("Berhasil masuk ke PahaMIn!");
       const nextPath = searchParams.get("next");
@@ -50,28 +66,13 @@ export function LoginForm() {
         nextPath && nextPath.startsWith("/") ? nextPath : "/ruang-paham";
       router.push(destination);
       router.refresh();
-    } catch {
-      setAuthError("Gagal menghubungi layanan autentikasi. Coba lagi.");
-    }
-  };
-
-  const handleOAuth = async (provider: "google" | "github" | "apple") => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${window.location.origin}/ruang-paham` },
-      });
-      if (error) {
-        toast.error("Metode masuk sosial belum diaktifkan pada proyek ini.");
-      }
-    } catch {
-      toast.error("Gagal memulai autentikasi sosial.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const socialBtnClass =
-    "flex h-12 w-12 cursor-pointer items-center justify-center rounded-[6px] border-[1.5px] border-[#7da2ff] bg-white transition hover:bg-[#f5f8ff]";
+    "flex h-12 w-12 cursor-not-allowed items-center justify-center rounded-[6px] border-[1.5px] border-[#7da2ff] bg-white opacity-60";
 
   return (
     <div className="flex flex-col">
@@ -92,47 +93,81 @@ export function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col">
         <div className="mb-3">
-          <label htmlFor="login-email" className="sr-only">Email</label>
-          <div className="flex h-[58px] items-center rounded-[8px] border border-[#cfd5df] bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:border-[#2563eb] focus-within:bg-white">
+          <label htmlFor="login-email" className="sr-only">
+            Email
+          </label>
+          <div
+            className={cn(
+              "flex h-[58px] items-center rounded-xl border bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:bg-white",
+              emailError
+                ? "border-red-500 focus-within:border-red-500"
+                : "border-[#cfd5df] focus-within:border-[#2563eb]"
+            )}
+          >
             <Mail className="mr-3 h-[18px] w-[18px] shrink-0 text-[#6b7280]" />
             <input
               id="login-email"
+              name="email"
               type="email"
               autoComplete="email"
               placeholder="Email"
-              aria-invalid={Boolean(errors.email)}
-              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none"
-              {...register("email")}
+              value={email}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "login-email-error" : undefined}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                setEmail(nextValue);
+                if (emailError) {
+                  setEmailError(validateEmail(nextValue));
+                }
+              }}
+              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
-          {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+          {emailError && (
+            <p id="login-email-error" className="mt-1 text-sm text-red-600">
+              {emailError}
+            </p>
+          )}
         </div>
 
         <div className="mb-3">
-          <label htmlFor="login-password" className="sr-only">Password</label>
-          <div className="flex h-[58px] items-center rounded-[8px] border border-[#cfd5df] bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:border-[#2563eb] focus-within:bg-white">
-            <Lock className="mr-3 h-[18px] w-[18px] shrink-0 text-[#6b7280]" />
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Password"
-              aria-invalid={Boolean(errors.password)}
-              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none"
-              {...register("password")}
-            />
-          </div>
-          {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+          <PasswordInput
+            id="login-password"
+            name="password"
+            label="Password"
+            placeholder="Password"
+            autoComplete="current-password"
+            value={password}
+            disabled={isSubmitting}
+            error={passwordError}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setPassword(nextValue);
+              if (passwordError) {
+                setPasswordError(validateRequiredPassword(nextValue));
+              }
+            }}
+          />
         </div>
 
         <div className="mt-1 mb-4 flex items-center justify-between">
           <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#374151]">
-            <input type="checkbox" className="h-[15px] w-[15px] rounded border-[#cfd5df] accent-[#2563eb]" {...register("rememberMe")} />
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(event) => setRememberMe(event.target.checked)}
+              className="h-[15px] w-[15px] rounded border-[#cfd5df] accent-[#2563eb]"
+            />
             <span>Remember me</span>
           </label>
-          <Link href="/register" className="text-[13px] font-medium text-[#2563eb] hover:underline">
+          <Link
+            href="/forgot-password"
+            className="text-[13px] font-medium text-[#2563eb] hover:underline"
+          >
             Forgot Password?
           </Link>
         </div>
@@ -141,27 +176,59 @@ export function LoginForm() {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="h-[52px] w-full cursor-pointer rounded-[8px] bg-[#2962ff] text-[18px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#2962ff] text-[18px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Loading..." : "Login"}
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span>Memproses...</span>
+            </>
+          ) : (
+            "Login"
+          )}
         </button>
       </form>
 
       <p className="mt-4 text-center text-xs text-[#4b5563]">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-semibold text-[#2563eb] hover:underline">Sign In</Link>
+        <Link
+          href="/register"
+          className="font-semibold text-[#2563eb] hover:underline"
+        >
+          Sign Up
+        </Link>
       </p>
 
-      <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">or continue With</div>
+      <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">
+        or continue With
+      </div>
 
       <div className="flex justify-center gap-3.5">
-        <button type="button" onClick={() => void handleOAuth("google")} aria-label="Login dengan Google" className={socialBtnClass}>
+        <button
+          type="button"
+          disabled
+          title="Segera hadir"
+          aria-label="Login dengan Google (Segera hadir)"
+          className={socialBtnClass}
+        >
           <GoogleIcon className="h-6 w-6" />
         </button>
-        <button type="button" onClick={() => void handleOAuth("github")} aria-label="Login dengan GitHub" className={socialBtnClass}>
+        <button
+          type="button"
+          disabled
+          title="Segera hadir"
+          aria-label="Login dengan GitHub (Segera hadir)"
+          className={socialBtnClass}
+        >
           <GitHubIcon className="h-6 w-6" />
         </button>
-        <button type="button" onClick={() => void handleOAuth("apple")} aria-label="Login dengan Apple" className={`${socialBtnClass} text-2xl font-medium text-[#111827]`}>
+        <button
+          type="button"
+          disabled
+          title="Segera hadir"
+          aria-label="Login dengan Apple (Segera hadir)"
+          className={`${socialBtnClass} text-2xl font-medium text-[#111827]`}
+        >
           
         </button>
       </div>

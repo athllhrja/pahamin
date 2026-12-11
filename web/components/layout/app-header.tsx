@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut, UserRound } from "lucide-react";
+import { Bell, Loader2, LogOut, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
+import { logoutUser } from "@/lib/authApi";
 
 interface NotificationItem {
   id: string;
@@ -44,6 +44,7 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
   const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -67,19 +68,18 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
   }, []);
 
   const handleLogout = async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      toast.success("Anda telah keluar dari akun.");
-      router.push("/login");
-      router.refresh();
-    } catch {
-      toast.error("Gagal keluar dari sesi. Silakan coba lagi.");
+    if (isLoggingOut) {
+      return;
     }
+    setIsLoggingOut(true);
+    setShowDropdown(false);
+    await logoutUser();
+    toast.success("Anda telah keluar dari akun.");
+    router.replace("/login");
   };
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#e5e7eb]/70 bg-white/85 px-6 backdrop-blur-xs">
+    <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#e5e7eb]/70 bg-white/85 px-6 backdrop-blur-xs">
       <div className="text-xl font-bold tracking-tight text-[#2563eb]">{title}</div>
 
       <div className="flex items-center gap-4">
@@ -150,11 +150,16 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
               </button>
               <button
                 type="button"
+                disabled={isLoggingOut}
                 onClick={() => void handleLogout()}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <LogOut className="h-4 w-4" />
-                <span>Keluar</span>
+                {isLoggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
               </button>
             </div>
           )}

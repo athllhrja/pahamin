@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Flame, GraduationCap, LogOut, Save, TrendingUp, UserRound } from "lucide-react";
 import { toast } from "sonner";
+import { logoutUser } from "@/lib/authApi";
 import { createClient } from "@/lib/supabase/client";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -69,11 +70,9 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
   };
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await logoutUser();
     toast.success("Anda telah keluar dari akun.");
-    router.push("/login");
-    router.refresh();
+    router.replace("/login");
   };
 
   const inputClass = "w-full rounded-xl border border-[#d1d5db] bg-[#f8fafc] px-3.5 py-2 text-sm text-[#111827] outline-none focus:border-[#2563eb] focus:bg-white";

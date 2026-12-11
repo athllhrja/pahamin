@@ -11,7 +11,7 @@ const PROTECTED_PREFIXES = [
   "/pengaturan",
 ];
 
-const AUTH_PATHS = ["/login", "/register", "/masuk", "/daftar"];
+const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/masuk", "/daftar"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
