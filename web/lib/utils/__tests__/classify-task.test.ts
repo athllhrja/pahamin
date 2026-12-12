@@ -65,4 +65,19 @@ describe("classifyTaskText & deadline helpers", () => {
     expect(upcoming?.tone).toBe("upcoming");
     expect(upcoming?.label).toContain("20");
   });
+
+  it("regresi: tidak membaca angka berdiri sendiri sebagai tanggal dan membaca 12 Des dengan benar", () => {
+    expect(detectDeadlineFromText("Revisi bab 2 skripsi", FIXED_DATE)).toBeNull();
+    expect(
+      classifyTaskText("Revisi bab 2 skripsi", FIXED_DATE)?.suggestedDeadline
+    ).toBeNull();
+    expect(detectDeadlineFromText("Baca pasal 3", FIXED_DATE)).toBeNull();
+    expect(detectDeadlineFromText("Kuliah jam 8", FIXED_DATE)).toBeNull();
+    expect(detectDeadlineFromText("Besok kuliah jam 8", FIXED_DATE)).toBe(
+      "2026-12-12"
+    );
+    expect(detectDeadlineFromText("Kumpul 12 Des", FIXED_DATE)).toBe(
+      "2026-12-12"
+    );
+  });
 });

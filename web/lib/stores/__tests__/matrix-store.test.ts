@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MatrixTaskItem } from "@/lib/schemas/matrix";
-import { useMatrixStore } from "@/lib/stores/matrix-store";
+import { selectPriorityTasks, useMatrixStore } from "@/lib/stores/matrix-store";
 
 const mockToastSuccess = vi.fn();
 const mockToastError = vi.fn();
@@ -196,5 +196,79 @@ describe("useMatrixStore", () => {
 
     useMatrixStore.getState().applyRealtimeDelete("t-rt");
     expect(useMatrixStore.getState().tasks.some((t) => t.id === "t-rt")).toBe(false);
+  });
+
+  it("selectPriorityTasks mengurutkan DO dulu, lalu tenggat terdekat, lalu posisi, mengabaikan selesai, dan membatasi limit", () => {
+    const items: MatrixTaskItem[] = [
+      { id: "done-do", judul: "Selesai DO", mendesak: true, penting: true, selesai: true, posisi: 0, tenggat: "2026-12-01" },
+      { id: "decide-soon", judul: "Decide Besok", mendesak: false, penting: true, selesai: false, posisi: 0, tenggat: "2026-12-12" },
+      { id: "do-no-date-1", judul: "DO Tanpa Tenggat B", mendesak: true, penting: true, selesai: false, posisi: 2, tenggat: null },
+      { id: "do-late", judul: "DO Tenggat Nanti", mendesak: true, penting: true, selesai: false, posisi: 0, tenggat: "2026-12-20" },
+      { id: "do-soon", judul: "DO Tenggat Dekat", mendesak: true, penting: true, selesai: false, posisi: 5, tenggat: "2026-12-12" },
+      { id: "do-no-date-0", judul: "DO Tanpa Tenggat A", mendesak: true, penting: true, selesai: false, posisi: 1, tenggat: null },
+      { id: "decide-no-date", judul: "Decide Tanpa Tenggat", mendesak: false, penting: true, selesai: false, posisi: 0, tenggat: null },
+    ];
+
+    const topAll = selectPriorityTasks(items, 10);
+    expect(topAll.map((t) => t.id)).toEqual([
+      "do-soon",
+      "do-late",
+      "do-no-date-0",
+      "do-no-date-1",
+      "decide-soon",
+      "decide-no-date",
+    ]);
+
+    expect(selectPriorityTasks(items, 3).map((t) => t.id)).toEqual([
+      "do-soon",
+      "do-late",
+      "do-no-date-0",
+    ]);
+    expect(selectPriorityTasks(items, 0)).toEqual([]);
+  });
+
+  it("hydrate dua kali menggantikan data tanpa menggandakan tugas", () => {
+    useMatrixStore.getState().hydrate(SAMPLE_TASKS);
+    useMatrixStore.getState().hydrate(SAMPLE_TASKS);
+
+    expect(useMatrixStore.getState().tasks).toHaveLength(SAMPLE_TASKS.length);
+
+    const updatedServerTasks: MatrixTaskItem[] = [SAMPLE_TASKS[0]];
+    useMatrixStore.getState().hydrate(updatedServerTasks);
+    expect(useMatrixStore.getState().tasks.map((t) => t.id)).toEqual(["t-1"]);
+  });
+
+  it("updateTaskDetails memindahkan kuadran, mengubah judul & tenggat, dan revert saat gagal", async () => {
+    mockUpdateEq.mockResolvedValue({ error: null });
+
+    const ok = await useMatrixStore.getState().updateTaskDetails("t-1", {
+      judul: "Laporan Kimia Final",
+      quadrant: "DECIDE",
+      tenggat: "2026-12-18",
+    });
+
+    expect(ok).toBe(true);
+    const updated = useMatrixStore.getState().tasks.find((t) => t.id === "t-1");
+    expect(updated?.judul).toBe("Laporan Kimia Final");
+    expect(updated?.mendesak).toBe(false);
+    expect(updated?.penting).toBe(true);
+    expect(updated?.tenggat).toBe("2026-12-18");
+    expect(updated?.posisi).toBe(1);
+
+    mockUpdateEq.mockResolvedValue({ error: { message: "Update failed" } });
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const failed = await useMatrixStore.getState().updateTaskDetails("t-1", {
+      judul: "Gagal Pindah",
+      quadrant: "DELETE",
+      tenggat: null,
+    });
+
+    expect(failed).toBe(false);
+    const reverted = useMatrixStore.getState().tasks.find((t) => t.id === "t-1");
+    expect(reverted?.judul).toBe("Laporan Kimia Final");
+    expect(reverted?.penting).toBe(true);
+    expect(mockToastError).toHaveBeenCalled();
+    consoleSpy.mockRestore();
   });
 });

@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { Mic, Plus, Send } from "lucide-react";
+import { Plus } from "lucide-react";
+import { ComposerActions } from "@/components/ruang-paham/composer-actions";
 import { PdfAttachmentCard } from "@/components/ruang-paham/pdf-attachment-card";
 import { useVoiceInput } from "@/lib/hooks/use-voice-input";
+import type { ComposerMode } from "@/lib/stores/ruang-paham-store";
 import { cn } from "@/lib/utils";
 
 interface ChatComposerProps {
+  composerMode: ComposerMode;
   inputText: string;
   selectedFile: File | null;
   loading: boolean;
@@ -20,6 +23,7 @@ interface ChatComposerProps {
 }
 
 export function ChatComposer({
+  composerMode,
   inputText,
   selectedFile,
   loading,
@@ -32,10 +36,13 @@ export function ChatComposer({
   onCancel,
 }: ChatComposerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const hasContent = Boolean(inputText.trim() || selectedFile);
-  const isMultilineLayout = Boolean(
-    selectedFile || inputText.includes("\n") || inputText.length > 48
-  );
+  const isTaskMode = composerMode === "task";
+  const hasContent = isTaskMode
+    ? Boolean(inputText.trim())
+    : Boolean(inputText.trim() || selectedFile);
+  const isMultilineLayout =
+    isTaskMode ||
+    Boolean(selectedFile || inputText.includes("\n") || inputText.length > 48);
 
   const { toggleVoice } = useVoiceInput(
     isRecording,
@@ -45,74 +52,9 @@ export function ChatComposer({
     }
   );
 
-  const renderActionButtons = () => {
-    if (loading) {
-      return (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-        >
-          <span className="flex items-center gap-1" aria-hidden="true">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white/80" />
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white/60" />
-          </span>
-          <span>Cancel</span>
-        </button>
-      );
-    }
-
-    if (isRecording) {
-      return (
-        <button
-          type="button"
-          onClick={toggleVoice}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-        >
-          <span className="flex items-center gap-0.5" aria-hidden="true">
-            <span className="h-2.5 w-1 animate-pulse rounded-full bg-white" />
-            <span className="h-4 w-1 animate-pulse rounded-full bg-white" />
-            <span className="h-2.5 w-1 animate-pulse rounded-full bg-white" />
-          </span>
-          <span>Stop</span>
-        </button>
-      );
-    }
-
-    return (
-      <div className="flex items-center gap-2">
-        {!isMultilineLayout && (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-          >
-            <span>Add</span>
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={toggleVoice}
-          aria-label="Dikte suara"
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#2563eb]"
-        >
-          <Mic className="h-4 w-4" />
-        </button>
-        {hasContent && (
-          <button
-            type="button"
-            onClick={onSubmit}
-            aria-label="Kirim pesan"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-white transition hover:bg-[#1d4ed8]"
-          >
-            <Send className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-    );
-  };
+  const placeholder = isTaskMode
+    ? "Ceritakan kegiatan dan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan frontend dan debugging"
+    : "Materi apa hari ini...";
 
   return (
     <div className="z-10 w-full max-w-2xl">
@@ -122,18 +64,20 @@ export function ChatComposer({
           isMultilineLayout ? "gap-3 py-4" : "gap-2"
         )}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/pdf"
-          onChange={(event) => {
-            onSelectFile(event.target.files?.[0] ?? null);
-            event.target.value = "";
-          }}
-          className="hidden"
-        />
+        {!isTaskMode && (
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/pdf"
+            onChange={(event) => {
+              onSelectFile(event.target.files?.[0] ?? null);
+              event.target.value = "";
+            }}
+            className="hidden"
+          />
+        )}
 
-        {selectedFile && (
+        {!isTaskMode && selectedFile && (
           <PdfAttachmentCard
             fileName={selectedFile.name}
             uploading={uploadingFile}
@@ -160,7 +104,7 @@ export function ChatComposer({
                 }
               }
             }}
-            placeholder="Materi apa hari ini..."
+            placeholder={placeholder}
             className="max-h-36 w-full resize-none bg-transparent text-sm leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none disabled:opacity-60 sm:text-[15px]"
           />
 
@@ -170,7 +114,7 @@ export function ChatComposer({
               isMultilineLayout ? "justify-between" : "shrink-0 justify-end"
             )}
           >
-            {isMultilineLayout && (
+            {isMultilineLayout && !isTaskMode ? (
               <button
                 type="button"
                 disabled={loading}
@@ -180,8 +124,20 @@ export function ChatComposer({
               >
                 <Plus className="h-5 w-5" />
               </button>
+            ) : (
+              <span />
             )}
-            {renderActionButtons()}
+            <ComposerActions
+              composerMode={composerMode}
+              loading={loading}
+              isRecording={isRecording}
+              hasContent={hasContent}
+              isMultilineLayout={isMultilineLayout}
+              onAttachFile={() => fileInputRef.current?.click()}
+              onToggleVoice={toggleVoice}
+              onSubmit={onSubmit}
+              onCancel={onCancel}
+            />
           </div>
         </div>
       </div>

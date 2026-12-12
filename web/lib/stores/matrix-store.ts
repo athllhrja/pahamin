@@ -11,6 +11,18 @@ import {
 
 export type MatrixStatusFilter = "all" | "active" | "completed";
 
+export interface AddTaskOverride {
+  judul?: string;
+  quadrant?: QuadrantKey;
+  deadline?: string;
+}
+
+export interface UpdateTaskDetailsPayload {
+  judul: string;
+  quadrant: QuadrantKey;
+  tenggat: string | null;
+}
+
 interface MatrixState {
   tasks: MatrixTaskItem[];
   inputText: string;
@@ -19,7 +31,10 @@ interface MatrixState {
   searchQuery: string;
   statusFilter: MatrixStatusFilter;
   isRecording: boolean;
+  recentTaskIds: string[];
   hydrate: (initialTasks: MatrixTaskItem[]) => void;
+  mergeConfirmedTasks: (confirmed: MatrixTaskItem[]) => void;
+  clearRecentTaskIds: () => void;
   applyRealtimeUpsert: (task: MatrixTaskItem) => void;
   applyRealtimeDelete: (taskId: string) => void;
   setInputText: (value: string) => void;
@@ -28,9 +43,13 @@ interface MatrixState {
   setSearchQuery: (query: string) => void;
   setStatusFilter: (filter: MatrixStatusFilter) => void;
   setIsRecording: (recording: boolean) => void;
-  addTask: (userId: string) => Promise<void>;
+  addTask: (userId: string, override?: AddTaskOverride) => Promise<boolean>;
   toggleTaskDone: (taskId: string) => Promise<void>;
   editTaskTitle: (taskId: string, nextTitle: string) => Promise<boolean>;
+  updateTaskDetails: (
+    taskId: string,
+    payload: UpdateTaskDetailsPayload
+  ) => Promise<boolean>;
   deleteTask: (taskId: string) => Promise<void>;
   reorderTasks: (
     taskId: string,
@@ -63,6 +82,37 @@ function getOrderedQuadrantTasks(
     .sort((a, b) => a.posisi - b.posisi);
 }
 
+export function selectPriorityTasks(
+  tasks: MatrixTaskItem[],
+  limit: number
+): MatrixTaskItem[] {
+  if (limit <= 0) {
+    return [];
+  }
+
+  return tasks
+    .filter((task) => !task.selesai)
+    .sort((a, b) => {
+      const aIsDo = getTaskQuadrant(a) === "DO" ? 0 : 1;
+      const bIsDo = getTaskQuadrant(b) === "DO" ? 0 : 1;
+      if (aIsDo !== bIsDo) {
+        return aIsDo - bIsDo;
+      }
+
+      const aHasDeadline = Boolean(a.tenggat);
+      const bHasDeadline = Boolean(b.tenggat);
+      if (aHasDeadline && bHasDeadline && a.tenggat !== b.tenggat) {
+        return (a.tenggat ?? "").localeCompare(b.tenggat ?? "");
+      }
+      if (aHasDeadline !== bHasDeadline) {
+        return aHasDeadline ? -1 : 1;
+      }
+
+      return a.posisi - b.posisi;
+    })
+    .slice(0, limit);
+}
+
 export const useMatrixStore = create<MatrixState>((set, get) => ({
   tasks: [],
   inputText: "",
@@ -71,8 +121,26 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
   searchQuery: "",
   statusFilter: "all",
   isRecording: false,
+  recentTaskIds: [],
 
   hydrate: (initialTasks) => set({ tasks: initialTasks }),
+
+  mergeConfirmedTasks: (confirmed) =>
+    set((state) => {
+      const byId = new Map<string, MatrixTaskItem>();
+      for (const task of state.tasks) {
+        byId.set(task.id, task);
+      }
+      for (const incoming of confirmed) {
+        byId.set(incoming.id, incoming);
+      }
+      return {
+        tasks: Array.from(byId.values()),
+        recentTaskIds: confirmed.map((task) => task.id),
+      };
+    }),
+
+  clearRecentTaskIds: () => set({ recentTaskIds: [] }),
 
   applyRealtimeUpsert: (incoming) =>
     set((state) => {
@@ -104,21 +172,26 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
   setIsRecording: (recording) => set({ isRecording: recording }),
 
-  addTask: async (userId) => {
+  addTask: async (userId, override) => {
     const { inputText, selectedQuadrant, selectedDeadline, tasks } = get();
-    const validated = validateTaskTitle(inputText);
+    const rawTitle = override?.judul ?? inputText;
+    const targetQuadrant = override?.quadrant ?? selectedQuadrant;
+    const rawDeadline = override?.deadline ?? selectedDeadline;
+    const isExternalInput = override !== undefined;
+
+    const validated = validateTaskTitle(rawTitle);
     if (!validated.ok) {
       toast.error(validated.message);
-      return;
+      return false;
     }
 
-    const flags = getQuadrantFlags(selectedQuadrant);
-    const quadrantTasks = getOrderedQuadrantTasks(tasks, selectedQuadrant);
+    const flags = getQuadrantFlags(targetQuadrant);
+    const quadrantTasks = getOrderedQuadrantTasks(tasks, targetQuadrant);
     const nextPos =
       quadrantTasks.length > 0
         ? Math.max(...quadrantTasks.map((t) => t.posisi)) + 1
         : 0;
-    const deadlineValue = selectedDeadline.trim() || null;
+    const deadlineValue = rawDeadline.trim() || null;
 
     const newTask: MatrixTaskItem = {
       id: crypto.randomUUID(),
@@ -133,10 +206,14 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
     const previousTasks = tasks;
     const previousInput = inputText;
     const previousDeadline = selectedDeadline;
-    set({ tasks: [...tasks, newTask], inputText: "", selectedDeadline: "" });
+    set(
+      isExternalInput
+        ? { tasks: [...tasks, newTask] }
+        : { tasks: [...tasks, newTask], inputText: "", selectedDeadline: "" }
+    );
 
     if (!hasSupabaseConfig()) {
-      return;
+      return true;
     }
 
     try {
@@ -163,21 +240,32 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
       if (error) {
         console.error("Gagal menambahkan tugas ke Supabase:", error);
-        set({
-          tasks: previousTasks,
-          inputText: previousInput,
-          selectedDeadline: previousDeadline,
-        });
+        set(
+          isExternalInput
+            ? { tasks: previousTasks }
+            : {
+                tasks: previousTasks,
+                inputText: previousInput,
+                selectedDeadline: previousDeadline,
+              }
+        );
         toast.error("Gagal menambahkan tugas. Silakan coba lagi.");
+        return false;
       }
+      return true;
     } catch (error: unknown) {
       console.error("Error saat menambahkan tugas:", error);
-      set({
-        tasks: previousTasks,
-        inputText: previousInput,
-        selectedDeadline: previousDeadline,
-      });
+      set(
+        isExternalInput
+          ? { tasks: previousTasks }
+          : {
+              tasks: previousTasks,
+              inputText: previousInput,
+              selectedDeadline: previousDeadline,
+            }
+      );
       toast.error("Gagal menambahkan tugas. Silakan coba lagi.");
+      return false;
     }
   },
 
@@ -219,7 +307,19 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
   },
 
   editTaskTitle: async (taskId, nextTitle) => {
-    const validated = validateTaskTitle(nextTitle);
+    const target = get().tasks.find((task) => task.id === taskId);
+    if (!target) {
+      return false;
+    }
+    return get().updateTaskDetails(taskId, {
+      judul: nextTitle,
+      quadrant: getTaskQuadrant(target),
+      tenggat: target.tenggat ?? null,
+    });
+  },
+
+  updateTaskDetails: async (taskId, payload) => {
+    const validated = validateTaskTitle(payload.judul);
     if (!validated.ok) {
       toast.error(validated.message);
       return false;
@@ -227,15 +327,50 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
     const previousTasks = get().tasks;
     const target = previousTasks.find((task) => task.id === taskId);
-    if (!target || target.judul === validated.judul) {
-      return true;
+    if (!target) {
+      return false;
     }
 
-    set({
-      tasks: previousTasks.map((task) =>
-        task.id === taskId ? { ...task, judul: validated.judul } : task
-      ),
-    });
+    const sourceQuadrant = getTaskQuadrant(target);
+    const destQuadrant = payload.quadrant;
+    const destFlags = getQuadrantFlags(destQuadrant);
+    const deadlineValue = payload.tenggat?.trim() || null;
+
+    const changedMap = new Map<string, MatrixTaskItem>();
+
+    if (sourceQuadrant !== destQuadrant) {
+      const remainingSource = getOrderedQuadrantTasks(
+        previousTasks,
+        sourceQuadrant
+      )
+        .filter((task) => task.id !== taskId)
+        .map((task, idx) => ({ ...task, posisi: idx }));
+
+      const destExisting = getOrderedQuadrantTasks(previousTasks, destQuadrant);
+      const movedTask: MatrixTaskItem = {
+        ...target,
+        judul: validated.judul,
+        mendesak: destFlags.mendesak,
+        penting: destFlags.penting,
+        tenggat: deadlineValue,
+        posisi: destExisting.length,
+      };
+
+      for (const item of [...remainingSource, movedTask]) {
+        changedMap.set(item.id, item);
+      }
+    } else {
+      changedMap.set(taskId, {
+        ...target,
+        judul: validated.judul,
+        tenggat: deadlineValue,
+      });
+    }
+
+    const nextTasks = previousTasks.map(
+      (task) => changedMap.get(task.id) ?? task
+    );
+    set({ tasks: nextTasks });
 
     if (!hasSupabaseConfig()) {
       return true;
@@ -243,22 +378,67 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
     try {
       const supabase = createClient();
-      const { error } = await supabase
-        .from("tugas")
-        .update({ judul: validated.judul })
-        .eq("tugas_id", taskId);
+      const targetUpdated = changedMap.get(taskId);
+      const otherUpdates = Array.from(changedMap.values()).filter(
+        (task) => task.id !== taskId
+      );
 
-      if (error) {
-        console.error("Gagal mengubah judul tugas:", error);
-        set({ tasks: previousTasks });
-        toast.error("Gagal mengubah judul tugas.");
-        return false;
+      if (targetUpdated) {
+        const baseFields = {
+          judul: targetUpdated.judul,
+          mendesak: targetUpdated.mendesak,
+          penting: targetUpdated.penting,
+          posisi: targetUpdated.posisi,
+        };
+        const fieldsWithDeadline = {
+          ...baseFields,
+          tenggat: targetUpdated.tenggat ?? null,
+        };
+
+        let { error } = await supabase
+          .from("tugas")
+          .update(fieldsWithDeadline)
+          .eq("tugas_id", taskId);
+
+        if (error && isMissingColumnError(error)) {
+          const retry = await supabase
+            .from("tugas")
+            .update(baseFields)
+            .eq("tugas_id", taskId);
+          error = retry.error;
+        }
+
+        if (error) {
+          console.error("Gagal memperbarui detail tugas:", error);
+          set({ tasks: previousTasks });
+          toast.error("Gagal memperbarui tugas.");
+          return false;
+        }
       }
+
+      if (otherUpdates.length > 0) {
+        const results = await Promise.all(
+          otherUpdates.map((task) =>
+            supabase
+              .from("tugas")
+              .update({ posisi: task.posisi })
+              .eq("tugas_id", task.id)
+          )
+        );
+        const failed = results.find((res) => res.error);
+        if (failed?.error) {
+          console.error("Gagal memperbarui posisi tugas:", failed.error);
+          set({ tasks: previousTasks });
+          toast.error("Gagal memindahkan tugas. Perubahan dikembalikan.");
+          return false;
+        }
+      }
+
       return true;
     } catch (error: unknown) {
-      console.error("Error saat mengubah judul tugas:", error);
+      console.error("Error saat memperbarui detail tugas:", error);
       set({ tasks: previousTasks });
-      toast.error("Gagal mengubah judul tugas.");
+      toast.error("Gagal memperbarui tugas.");
       return false;
     }
   },

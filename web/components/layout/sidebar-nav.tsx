@@ -24,6 +24,7 @@ export function SidebarNav({
   const pathname = usePathname();
   const isRuangPaham = pathname.startsWith("/ruang-paham");
   const isMatrix = pathname.startsWith("/matrix");
+  const isChatSettings = pathname.startsWith("/pengaturan/chat");
 
   return (
     <>
@@ -87,12 +88,15 @@ export function SidebarNav({
           </span>
         )}
         <Link
-          href="/ruang-paham"
+          href="/pengaturan/chat"
           onClick={onNavigate}
           title={collapsed ? "Chat" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827]",
-            collapsed && "justify-center px-0"
+            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+            collapsed && "justify-center px-0",
+            isChatSettings
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
           )}
         >
           <MessageSquareText className="h-4 w-4 shrink-0" />

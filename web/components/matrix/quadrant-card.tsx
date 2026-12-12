@@ -9,63 +9,65 @@ import { cn } from "@/lib/utils";
 interface QuadrantCardProps {
   meta: QuadrantMeta;
   tasks: MatrixTaskItem[];
+  highlightedIds?: string[];
   onToggleDone: (taskId: string) => void;
-  onEditTitle: (taskId: string, nextTitle: string) => Promise<boolean>;
+  onRequestEdit: (task: MatrixTaskItem) => void;
   onRequestDelete: (task: MatrixTaskItem) => void;
 }
 
 export function QuadrantCard({
   meta,
   tasks,
+  highlightedIds = [],
   onToggleDone,
-  onEditTitle,
+  onRequestEdit,
   onRequestDelete,
 }: QuadrantCardProps) {
   const IconComponent = meta.icon;
 
   return (
-    <Droppable droppableId={meta.key}>
-      {(provided, snapshot) => (
-        <div
-          ref={provided.innerRef}
-          {...provided.droppableProps}
+    <div className="relative flex h-full min-h-0 max-h-[360px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] md:max-h-none">
+      <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
+        <div className="flex items-start gap-3">
+          <div
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+              meta.iconClass
+            )}
+          >
+            <IconComponent className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+              {meta.label}
+            </h2>
+            <p className="text-[11px] font-semibold tracking-wider text-[#9ca3af] uppercase">
+              {meta.desc}
+            </p>
+          </div>
+        </div>
+        <span
           className={cn(
-            "flex min-h-[240px] flex-col rounded-[24px] bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition sm:p-6",
-            snapshot.isDraggingOver && meta.dropActiveClass
+            "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold",
+            meta.badgeClass
           )}
         >
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                  meta.iconClass
-                )}
-              >
-                <IconComponent className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-[#111827]">
-                  {meta.label}
-                </h2>
-                <p className="text-[11px] font-semibold tracking-wider text-[#9ca3af] uppercase">
-                  {meta.desc}
-                </p>
-              </div>
-            </div>
-            <span
-              className={cn(
-                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold",
-                meta.badgeClass
-              )}
-            >
-              {tasks.length} Tasks
-            </span>
-          </div>
+          {tasks.length} Tasks
+        </span>
+      </div>
 
-          <div className="flex flex-1 flex-col gap-2.5">
+      <Droppable droppableId={meta.key}>
+        {(provided, snapshot) => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={cn(
+              "matrix-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 transition sm:px-6",
+              snapshot.isDraggingOver && meta.dropActiveClass
+            )}
+          >
             {tasks.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#e5e7eb] py-6 text-xs text-[#9ca3af]">
+              <div className="flex min-h-[120px] flex-1 items-center justify-center rounded-xl border border-dashed border-[#e5e7eb] py-6 text-xs text-[#9ca3af]">
                 Seret tugas ke sini atau tambahkan di bawah
               </div>
             ) : (
@@ -75,16 +77,22 @@ export function QuadrantCard({
                   task={task}
                   index={index}
                   quadrantKey={meta.key}
+                  isHighlighted={highlightedIds.includes(task.id)}
                   onToggleDone={onToggleDone}
-                  onEditTitle={onEditTitle}
+                  onRequestEdit={onRequestEdit}
                   onRequestDelete={onRequestDelete}
                 />
               ))
             )}
             {provided.placeholder}
           </div>
-        </div>
-      )}
-    </Droppable>
+        )}
+      </Droppable>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white to-transparent"
+      />
+    </div>
   );
 }

@@ -1,4 +1,9 @@
 import { create } from "zustand";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -8,6 +13,9 @@ import {
 
 export const DOCS_PAGE_SIZE = 15;
 export const MESSAGES_PAGE_SIZE = 20;
+
+export type ComposerMode = "chat" | "task";
+export type ExplanationMode = "santai" | "analogi" | "step-by-step";
 
 export interface DocumentItem {
   id: string;
@@ -28,6 +36,7 @@ export interface ChatMessageItem {
   content: string;
   sources?: ChatSourceItem[];
   fileName?: string;
+  style?: ExplanationMode;
 }
 
 interface RuangPahamState {
@@ -36,6 +45,8 @@ interface RuangPahamState {
   messages: ChatMessageItem[];
   inputText: string;
   selectedFile: File | null;
+  composerMode: ComposerMode;
+  activeStyle: ExplanationMode;
   loading: boolean;
   uploadingFile: boolean;
   loadingMessages: boolean;
@@ -52,12 +63,31 @@ interface RuangPahamState {
   startNewSession: () => void;
   setInputText: (value: string) => void;
   selectFile: (file: File | null) => void;
+  setComposerMode: (mode: ComposerMode) => void;
+  setActiveStyle: (style: ExplanationMode) => void;
   setIsRecording: (recording: boolean) => void;
   cancelRequest: () => void;
   sendMessage: (userId: string, overrideText?: string) => Promise<void>;
   regenerateLastResponse: (userId: string) => Promise<void>;
   deleteDocument: (userId: string, doc: DocumentItem) => Promise<void>;
 }
+
+const safeLocalStorage: StateStorage = {
+  getItem: (name) =>
+    typeof globalThis.localStorage === "undefined"
+      ? null
+      : globalThis.localStorage.getItem(name),
+  setItem: (name, value) => {
+    if (typeof globalThis.localStorage !== "undefined") {
+      globalThis.localStorage.setItem(name, value);
+    }
+  },
+  removeItem: (name) => {
+    if (typeof globalThis.localStorage !== "undefined") {
+      globalThis.localStorage.removeItem(name);
+    }
+  },
+};
 
 function hasSupabaseConfig(): boolean {
   return Boolean(
@@ -96,12 +126,14 @@ function parseSources(raw: unknown): ChatSourceItem[] | undefined {
 
 function buildPlaceholderReply(
   targetDocId: string | null,
-  targetDocTitle: string
+  targetDocTitle: string,
+  activeStyle: ExplanationMode
 ): ChatMessageItem {
   if (!targetDocId) {
     return {
       id: crypto.randomUUID(),
       role: "assistant",
+      style: activeStyle,
       content:
         "Silakan unggah berkas **PDF** materi kuliah terlebih dahulu menggunakan tombol **Add +** atau seret langsung ke layar agar PahaMIn dapat menjawab berdasarkan isi dokumen Anda.",
     };
@@ -109,16 +141,21 @@ function buildPlaceholderReply(
   return {
     id: crypto.randomUUID(),
     role: "assistant",
+    style: activeStyle,
     content: `### Ringkasan Materi\n\nMateri **${targetDocTitle}** siap dianalisis di Ruang Paham.\n\n- Ajukan pertanyaan spesifik mengenai konsep, definisi, atau contoh soal dari dokumen ini.`,
   };
 }
 
-export const useRuangPahamStore = create<RuangPahamState>((set, get) => ({
+export const useRuangPahamStore = create<RuangPahamState>()(
+  persist(
+    (set, get) => ({
   documents: [],
   activeDocId: null,
   messages: [],
   inputText: "",
   selectedFile: null,
+  composerMode: "chat",
+  activeStyle: "santai",
   loading: false,
   uploadingFile: false,
   loadingMessages: false,
@@ -323,6 +360,10 @@ export const useRuangPahamStore = create<RuangPahamState>((set, get) => ({
     set({ selectedFile: file });
   },
 
+  setComposerMode: (mode) => set({ composerMode: mode }),
+
+  setActiveStyle: (style) => set({ activeStyle: style }),
+
   setIsRecording: (recording) => set({ isRecording: recording }),
 
   cancelRequest: () => {
@@ -433,7 +474,11 @@ export const useRuangPahamStore = create<RuangPahamState>((set, get) => ({
         fileName: validated.file?.name,
       };
 
-      const assistantBubble = buildPlaceholderReply(targetDocId, targetDocTitle);
+      const assistantBubble = buildPlaceholderReply(
+        targetDocId,
+        targetDocTitle,
+        get().activeStyle
+      );
 
       set((state) => ({
         messages: [...state.messages, userBubble, assistantBubble],
@@ -462,7 +507,11 @@ export const useRuangPahamStore = create<RuangPahamState>((set, get) => ({
 
     const targetDocTitle =
       documents.find((doc) => doc.id === activeDocId)?.title ?? "Dokumen";
-    const refreshed = buildPlaceholderReply(activeDocId, targetDocTitle);
+    const refreshed = buildPlaceholderReply(
+      activeDocId,
+      targetDocTitle,
+      get().activeStyle
+    );
 
     set({
       messages: [...messages.slice(0, -1), refreshed],
@@ -511,4 +560,11 @@ export const useRuangPahamStore = create<RuangPahamState>((set, get) => ({
       toast.error("Gagal menghapus dokumen. Silakan coba lagi.");
     }
   },
-}));
+    }),
+    {
+      name: "pahamin-chat-style",
+      storage: createJSONStorage(() => safeLocalStorage),
+      partialize: (state) => ({ activeStyle: state.activeStyle }),
+    }
+  )
+);

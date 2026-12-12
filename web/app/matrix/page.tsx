@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
-import {
-  MatrixView,
-  type MatrixTaskItem,
-} from "@/components/matrix/matrix-view";
+import { MatrixView } from "@/components/matrix/matrix-view";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
+import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -44,12 +42,8 @@ export default async function MatrixPage() {
         ? user.user_metadata.username
         : (user.email?.split("@")[0] ?? "Mahasiswa");
 
-  const [tasksResult, docsResult] = await Promise.all([
-    supabase
-      .from("tugas")
-      .select("tugas_id, judul, mendesak, penting, selesai, posisi")
-      .eq("user_id", user.id)
-      .order("posisi", { ascending: true }),
+  const [initialTasks, docsResult] = await Promise.all([
+    fetchUserTasks(supabase, user.id),
     supabase
       .from("dokumen")
       .select("dokumen_id, nama_file, status_proses, lokasi_file")
@@ -58,23 +52,9 @@ export default async function MatrixPage() {
       .range(0, DOCS_PAGE_SIZE - 1),
   ]);
 
-  if (tasksResult.error) {
-    console.error("Gagal memuat daftar tugas:", tasksResult.error);
-  }
   if (docsResult.error) {
     console.error("Gagal memuat daftar dokumen di Matrix:", docsResult.error);
   }
-
-  const initialTasks: MatrixTaskItem[] = (tasksResult.data ?? []).map(
-    (row, idx) => ({
-      id: String(row.tugas_id),
-      judul: String(row.judul),
-      mendesak: Boolean(row.mendesak),
-      penting: Boolean(row.penting),
-      selesai: Boolean(row.selesai),
-      posisi: typeof row.posisi === "number" ? row.posisi : idx,
-    })
-  );
 
   const initialDocuments: SidebarDocumentItem[] = (docsResult.data ?? []).map(
     (row) => ({

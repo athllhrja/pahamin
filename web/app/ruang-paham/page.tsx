@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { RuangPahamView } from "@/components/ruang-paham/ruang-paham-view";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
@@ -20,6 +21,7 @@ export default async function RuangPahamPage() {
         userEmail="mahasiswa@pahamin.id"
         displayName="Mahasiswa PahaMIn"
         initialDocuments={[]}
+        initialTasks={[]}
       />
     );
   }
@@ -40,26 +42,28 @@ export default async function RuangPahamPage() {
         ? user.user_metadata.username
         : (user.email?.split("@")[0] ?? "Mahasiswa");
 
-  let initialDocuments: SidebarDocumentItem[] = [];
-  const { data: docs, error: docsError } = await supabase
-    .from("dokumen")
-    .select("dokumen_id, nama_file, status_proses, lokasi_file")
-    .eq("user_id", user.id)
-    .order("dibuat_pada", { ascending: false })
-    .range(0, DOCS_PAGE_SIZE - 1);
+  const [docsResult, initialTasks] = await Promise.all([
+    supabase
+      .from("dokumen")
+      .select("dokumen_id, nama_file, status_proses, lokasi_file")
+      .eq("user_id", user.id)
+      .order("dibuat_pada", { ascending: false })
+      .range(0, DOCS_PAGE_SIZE - 1),
+    fetchUserTasks(supabase, user.id),
+  ]);
 
-  if (docsError) {
-    console.error("Gagal memuat daftar dokumen:", docsError);
+  if (docsResult.error) {
+    console.error("Gagal memuat daftar dokumen:", docsResult.error);
   }
 
-  if (docs) {
-    initialDocuments = docs.map((row) => ({
+  const initialDocuments: SidebarDocumentItem[] = (docsResult.data ?? []).map(
+    (row) => ({
       id: String(row.dokumen_id),
       title: String(row.nama_file),
       status: String(row.status_proses),
       storagePath: row.lokasi_file ? String(row.lokasi_file) : undefined,
-    }));
-  }
+    })
+  );
 
   return (
     <RuangPahamView
@@ -67,6 +71,7 @@ export default async function RuangPahamPage() {
       userEmail={user.email ?? ""}
       displayName={metadataName}
       initialDocuments={initialDocuments}
+      initialTasks={initialTasks}
       hasMoreDocuments={initialDocuments.length === DOCS_PAGE_SIZE}
     />
   );
