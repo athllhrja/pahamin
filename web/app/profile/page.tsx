@@ -46,7 +46,8 @@ export default async function ProfilePage() {
   const { count: filesCount } = await supabase
     .from("dokumen")
     .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("status_proses", "READY");
 
   const { count: tasksCount } = await supabase
     .from("tugas")

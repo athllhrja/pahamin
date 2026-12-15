@@ -11,11 +11,15 @@ import {
   SquarePlus,
   Trash2,
 } from "lucide-react";
+import type { DocumentStatus, SummaryData } from "@/lib/ai/client";
 
 export interface SidebarDocumentItem {
   id: string;
   title: string;
-  status?: string;
+  status: DocumentStatus;
+  pageCount?: number | null;
+  errorCode?: string | null;
+  summary?: SummaryData | null;
 }
 
 interface AppSidebarProps {
@@ -151,6 +155,12 @@ export function AppSidebar({
                 >
                   <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{doc.title}</span>
+                  {doc.status === "PROCESSING" && (
+                    <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#2563eb]" />
+                  )}
+                  {doc.status === "FAILED" && (
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
+                  )}
                 </button>
                 {onDeleteDoc && (
                   <button

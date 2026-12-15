@@ -1,41 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Calendar, Check, Mic, Trash2, Users } from "lucide-react";
+import { Check, Mic } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import {
+  getTaskQuadrant,
+  QUADRANT_CONFIG,
+  type MatrixTaskItem,
+  type QuadrantKey,
+} from "@/lib/matrix/quadrants";
 
-export type QuadrantKey = "DO" | "DECIDE" | "DELEGATE" | "DELETE";
-
-export interface MatrixTaskItem {
-  id: string;
-  judul: string;
-  mendesak: boolean;
-  penting: boolean;
-  selesai: boolean;
-}
+export type { MatrixTaskItem, QuadrantKey };
 
 interface MatrixViewProps {
   userId: string;
   userEmail: string;
   displayName: string;
   initialTasks: MatrixTaskItem[];
-}
-
-const QUADRANT_CONFIG = [
-  { key: "DO" as const, label: "Do", desc: "URGENT & IMPORTANT", mendesak: true, penting: true, borderClass: "border-t-[3px] border-t-red-500", badgeClass: "bg-red-100 text-red-600", iconClass: "bg-red-100 text-red-500", icon: AlertCircle },
-  { key: "DECIDE" as const, label: "Decide", desc: "IMPORTANT, NOT URGENT", mendesak: false, penting: true, borderClass: "border-t-[3px] border-t-blue-500", badgeClass: "bg-blue-100 text-blue-600", iconClass: "bg-blue-100 text-blue-500", icon: Calendar },
-  { key: "DELEGATE" as const, label: "Delegate", desc: "URGENT, NOT IMPORTANT", mendesak: true, penting: false, borderClass: "border-t-[3px] border-t-amber-500", badgeClass: "bg-amber-100 text-amber-600", iconClass: "bg-amber-100 text-amber-500", icon: Users },
-  { key: "DELETE" as const, label: "Delete", desc: "NEITHER", mendesak: false, penting: false, borderClass: "border-t-[3px] border-t-gray-500", badgeClass: "bg-gray-100 text-gray-600", iconClass: "bg-gray-100 text-gray-500", icon: Trash2 },
-];
-
-function getTaskQuadrant(task: MatrixTaskItem): QuadrantKey {
-  if (task.mendesak && task.penting) return "DO";
-  if (!task.mendesak && task.penting) return "DECIDE";
-  if (task.mendesak && !task.penting) return "DELEGATE";
-  return "DELETE";
 }
 
 export function MatrixView({ userId, userEmail, displayName, initialTasks }: MatrixViewProps) {
@@ -58,7 +42,7 @@ export function MatrixView({ userId, userEmail, displayName, initialTasks }: Mat
     setInputText("");
     try {
       const supabase = createClient();
-      await supabase.from("tugas").insert({
+      const { error } = await supabase.from("tugas").insert({
         tugas_id: newTask.id,
         user_id: userId,
         judul: newTask.judul,
@@ -66,7 +50,11 @@ export function MatrixView({ userId, userEmail, displayName, initialTasks }: Mat
         penting: true,
         selesai: false,
       });
-    } catch {
+      if (error) {
+        throw error;
+      }
+    } catch (error) {
+      console.error("gagal menambahkan tugas", error);
       setTasks(previous);
       toast.error("Gagal menambahkan tugas.");
     }
@@ -77,8 +65,15 @@ export function MatrixView({ userId, userEmail, displayName, initialTasks }: Mat
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, selesai: !currentDone } : t)));
     try {
       const supabase = createClient();
-      await supabase.from("tugas").update({ selesai: !currentDone }).eq("tugas_id", taskId);
-    } catch {
+      const { error } = await supabase
+        .from("tugas")
+        .update({ selesai: !currentDone })
+        .eq("tugas_id", taskId);
+      if (error) {
+        throw error;
+      }
+    } catch (error) {
+      console.error("gagal memperbarui status tugas", error);
       setTasks(previous);
       toast.error("Gagal memperbarui status tugas.");
     }
@@ -93,8 +88,15 @@ export function MatrixView({ userId, userEmail, displayName, initialTasks }: Mat
     );
     try {
       const supabase = createClient();
-      await supabase.from("tugas").update({ mendesak: target.mendesak, penting: target.penting }).eq("tugas_id", taskId);
-    } catch {
+      const { error } = await supabase
+        .from("tugas")
+        .update({ mendesak: target.mendesak, penting: target.penting })
+        .eq("tugas_id", taskId);
+      if (error) {
+        throw error;
+      }
+    } catch (error) {
+      console.error("gagal memindahkan kuadran tugas", error);
       setTasks(previous);
       toast.error("Gagal memindahkan kuadran tugas.");
     }

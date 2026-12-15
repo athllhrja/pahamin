@@ -118,7 +118,7 @@ class DocumentProcessingService:
             pages, processed_page_count = validate_and_extract_pages(pdf_bytes)
         except AppError as exc:
             self.supabase.delete_storage_file(storage_path)
-            error_code: str = exc.code if exc.code != "INVALID_PDF" else "CORRUPT"
+            error_code: str = exc.code
             self.supabase.update_document(
                 document_id,
                 {"status_proses": "FAILED", "kode_error": error_code},

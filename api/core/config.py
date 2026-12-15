@@ -1,7 +1,8 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 MAX_UPLOAD_BYTES: int = 5 * 1024 * 1024
 MAX_PAGES: int = 20
@@ -21,14 +22,14 @@ GENERATE_TIMEOUT_SECONDS: float = 60.0
 SUPABASE_TIMEOUT_SECONDS: float = 10.0
 
 INSUFFICIENT_CONTEXT_MESSAGE: str = "Informasi tersebut tidak ditemukan dalam materi."
-STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET", "dokumen")
+STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET") or "dokumen-pdf"
 
 SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")
-OLLAMA_URL: str = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
-OLLAMA_CHAT_MODEL: str = os.getenv("OLLAMA_CHAT_MODEL", "qwen2.5:3b")
-OLLAMA_KEEP_ALIVE: str = os.getenv("OLLAMA_KEEP_ALIVE", "30m")
+OLLAMA_URL: str = (os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL") or "nomic-embed-text"
+OLLAMA_CHAT_MODEL: str = os.getenv("OLLAMA_CHAT_MODEL") or "qwen2.5:3b"
+OLLAMA_KEEP_ALIVE: str = os.getenv("OLLAMA_KEEP_ALIVE") or "30m"
 ENABLE_DOCS: bool = os.getenv("ENABLE_DOCS", "false").lower() == "true"
 
 

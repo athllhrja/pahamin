@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { RuangPahamView } from "@/components/ruang-paham/ruang-paham-view";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
+import type { ChatMessageItem } from "@/components/ruang-paham/chat-workspace";
+import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
+import { mapChatRows } from "@/lib/ai/ruang-paham-actions";
 
 export const metadata: Metadata = {
   title: "Ruang Paham",
@@ -19,6 +22,7 @@ export default async function RuangPahamPage() {
         userEmail="mahasiswa@pahamin.id"
         displayName="Mahasiswa PahaMIn"
         initialDocuments={[]}
+        initialMessages={[]}
       />
     );
   }
@@ -40,18 +44,43 @@ export default async function RuangPahamPage() {
         : (user.email?.split("@")[0] ?? "Mahasiswa");
 
   let initialDocuments: SidebarDocumentItem[] = [];
-  const { data: docs } = await supabase
+  const { data: docs, error: docsError } = await supabase
     .from("dokumen")
-    .select("dokumen_id, nama_file, status_proses")
+    .select(
+      "dokumen_id, nama_file, status_proses, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+    )
     .eq("user_id", user.id)
     .order("dibuat_pada", { ascending: false });
+
+  if (docsError) {
+    console.error("gagal memuat daftar dokumen", docsError);
+  }
 
   if (docs) {
     initialDocuments = docs.map((row) => ({
       id: String(row.dokumen_id),
       title: String(row.nama_file),
-      status: String(row.status_proses),
+      status: normalizeDocumentStatus(row.status_proses),
+      pageCount:
+        typeof row.jumlah_halaman === "number" ? row.jumlah_halaman : null,
+      errorCode: typeof row.kode_error === "string" ? row.kode_error : null,
+      summary: parseSavedSummary(row.ringkasan, row.ringkasan_dibuat_pada),
     }));
+  }
+
+  let initialMessages: ChatMessageItem[] = [];
+  if (initialDocuments.length > 0) {
+    const { data: rows, error: chatError } = await supabase
+      .from("pesan_chat")
+      .select("pesan_id, peran, isi, sumber")
+      .eq("dokumen_id", initialDocuments[0].id)
+      .order("urutan", { ascending: true });
+
+    if (chatError) {
+      console.error("gagal memuat riwayat chat awal", chatError);
+    } else if (rows) {
+      initialMessages = mapChatRows(rows);
+    }
   }
 
   return (
@@ -60,6 +89,7 @@ export default async function RuangPahamPage() {
       userEmail={user.email ?? ""}
       displayName={metadataName}
       initialDocuments={initialDocuments}
+      initialMessages={initialMessages}
     />
   );
 }
