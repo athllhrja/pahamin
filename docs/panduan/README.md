@@ -14,7 +14,9 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 
 - [SKPL / SRS v1.3](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md): spesifikasi kebutuhan perangkat lunak, aturan bisnis, use case, dan log keputusan.
 - [DPPL / SDD v1.3](../perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md): perancangan arsitektur, deployment lokal, skema 6 tabel & RLS, API, sequence, keamanan, dan jaringan.
-- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login & RAG.
+- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login, RAG, Matriks DnD, dan Pengaturan.
+- [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan peta navigasi rute aktual.
+- [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk seluruh 6 tabel.
 - [Dokumentasi QA & DUPL](../qa/README.md): laporan pengujian per sprint dan Dokumen Uji Perangkat Lunak (`DUPL`).
 - [Manajemen Proyek (PC & PMP)](../manajemen-proyek/): dokumen dan aset Project Charter serta Project Management Plan.
 - [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.

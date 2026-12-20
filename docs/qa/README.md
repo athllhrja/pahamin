@@ -10,7 +10,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 | [sprint-0-spesifikasi-dan-audit.md](sprint-0-spesifikasi-dan-audit.md) | `v0.1.0` (Sprint 0) | Audit keamanan awal (`3abcee7`), audit cleanup, dan keselarasan SKPL–DPPL–Figma | Selesai diaudit; sebagian temuan sudah ditutup di Sprint 1–2 |
 | [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
-| [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Sisa fitur SKPL (`/matrix` DnD, `/settings`, `/bantuan`), hardening kode (`DEF-09`–`DEF-11`), RLS 2 akun, 5 PDF prompt injection, benchmark `NFR-PERF-01`, `next build`, & artefak kuliah (`DEF-12`) | **BELUM DIUJI** (Rencana Sprint 3) |
+| [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Laporan eksekusi UAT Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`: RLS 2 akun, 5 PDF injection, kalibrasi `0.65`, benchmark `NFR-PERF-01`, negative upload/kuota, keyboard/`360px`, workflow CI, & coverage) | **PASS (`QA-S3-01` s.d. `QA-S3-07` termasuk Chrome/Edge/Firefox)**; eksekusi manual SQL Editor menunggu pemilik proyek |
 
 ## 2. Bukti Screenshot Live (`docs/qa/assets/`)
 
@@ -18,6 +18,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 - [screenshot_2_insufficient_context.png](assets/screenshot_2_insufficient_context.png): Penolakan aman `insufficient_context` (`Di luar cakupan materi` / `"Informasi tersebut tidak ditemukan dalam materi."`).
 - [screenshot_3_pesan_chat_reloaded.png](assets/screenshot_3_pesan_chat_reloaded.png): Persistensi 4 baris `pesan_chat` dan status `READY` setelah hard reload `/ruang-paham`.
 - [screenshot_4_profil_streak.png](assets/screenshot_4_profil_streak.png): Halaman `/profile` menampilkan `File diunggah: 1` dan `1 streak belajar!` dari trigger `pesan_chat`.
+- [screenshot_5_sprint3_360px_dark_ui.png](assets/screenshot_5_sprint3_360px_dark_ui.png): Verifikasi UI responsif `360x780` & mode gelap penuh (`0` overflow) di Sprint 3 (`QA-S3-06`).
 
 ## 3. Cara Menjalankan Pengujian Otomatis Lokal
 

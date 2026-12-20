@@ -796,9 +796,23 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 | **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ollama_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `nomic-embed-text`, pencarian top-5 `cari_potongan` (`threshold 0.5`), generasi `qwen2.5:3b`, `insufficient_context`, dan isolasi `404` (`DD-04`) |
 | **Database (`pgvector` + RLS)** | `backend/supabase/migrations/202611180001` s.d. `202612040003` | `dokumen`, `potongan_dokumen`, `pesan_chat`, `cari_potongan()`, `periksa_kuota_dokumen()`, `perbarui_streak_belajar()` | Menegakkan kuota 10 dokumen, RLS via JWT pengguna (`DD-02`), indeks HNSW cosine, persistensi riwayat `pesan_chat`, dan update `streak_belajar` otomatis |
 
+## 8.4 Pemetaan modul tambahan Sprint 3 (`v1.0.0`)
+
+Pada Sprint 3, kesenjangan antara diagram layanan dengan implementasi frontend/backend ditutup melalui penambahan store, skema Zod terpusat, tipe domain bersama, serta halaman pengaturan dan bantuan:
+
+| Lapisan / Area | Berkas Implementasi Aktual | Kelas / Simbol Utama | Kesesuaian dengan Diagram |
+|---|---|---|---|
+| **Tipe Domain Bersama** | `web/types/domain.ts` | `MatrixTaskItem`, `QuadrantKey`, `ProfileData`, `UserPreferences`, `FeedbackEntry` | Menjadi kontrak bersama antar komponen dan store |
+| **Matriks Tugas (`TaskService`)** | `web/stores/use-matrix-store.ts`, `web/lib/matrix/task-mutations.ts`, `web/lib/schemas/matrix.ts`, `web/components/matrix/*` | `useMatrixStore`, `moveTaskInList()`, `taskFormSchema`, `QuadrantCard`, `EditTaskDialog`, `DeleteTaskDialog` | Merealisasikan state global Zustand, `@hello-pangea/dnd`, kontrol non-drag (`FR-TASK-08`), edit, hapus berkonfirmasi, serta rollback optimistik |
+| **Profil (`ProfileService`)** | `web/lib/schemas/profile.ts`, `web/lib/profile/profile-actions.ts`, `web/components/profile/profile-view.tsx`, `profile-stats-card.tsx` | `profileSchema`, `persistProfileChanges()`, `signOutAccount()` | Memisahkan validasi Zod (`react-hook-form`) dan mutasi Supabase dari tampilan |
+| **Pengaturan & Bantuan (`FeedbackService`)** | `web/lib/schemas/settings.ts`, `web/components/providers/app-preferences-provider.tsx`, `web/app/settings/page.tsx`, `web/app/bantuan/page.tsx`, `web/components/settings/*` | `preferencesSchema`, `parseUserPreferences()`, `feedbackSchema`, `SettingsView`, `HelpView` | Mengelola `profil_pengguna.preferensi` (tema `next-themes`, ukuran teks, bahasa, notifikasi), FAQ statis, dan `umpan_balik` (`bug`/`feedback`) |
+| **Keamanan & Pemodelan** | `web/next.config.ts`, `web/lib/schemas/auth.ts`, `api/core/security.py`, `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`, `backend/supabase/queries/verifikasi_crud_dan_rls.sql` | `resolveSafeRedirectPath()`, `_prune_empty_buckets()` | Menutup celah `nextPath` & security headers, membersihkan bucket rate limit, serta melengkapi DFD/PSPEC/Navigation Map & query uji 6 tabel |
+
 # 9. Sumber acuan
 
 - `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
+- `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan Webpage Navigation Map aktual.
 - `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
-- `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram versi `v0.3.0`.
+- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS seluruh 6 tabel.
+- `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram.
 - `docs/panduan/.cursorrules`: standar arsitektur PahaMIn yang menjadi batas implementasi.

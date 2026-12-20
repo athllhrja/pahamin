@@ -127,4 +127,13 @@
   html {
     @apply font-sans;
   }
+  html[data-text-size="small"] {
+    font-size: 14px;
+  }
+  html[data-text-size="normal"] {
+    font-size: 16px;
+  }
+  html[data-text-size="large"] {
+    font-size: 18px;
+  }
 }

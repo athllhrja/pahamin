@@ -2,18 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — Target Sprint 3 (`v1.0.0`)
+## [Unreleased] — Cabang Sprint 3 (Menuju `v1.0.0`)
 
-### Rencana & Sisa Lingkup SKPL v1.3
-- Menambahkan drag-and-drop (`@hello-pangea/dnd`), state global Zustand, pilihan urgensi/kepentingan saat tambah tugas, serta ubah/hapus tugas pada `/matrix` (`FR-TASK-01`, `FR-TASK-10`, `FR-TASK-11`).
-- Mengimplementasikan halaman `/settings` (`/pengaturan`) dan `/bantuan` untuk preferensi (`profil_pengguna.preferensi`), FAQ statis, serta form `umpan_balik` (`FR-SET-01` s.d. `FR-SET-07`).
-- Menambahkan security headers di `web/next.config.ts` (`NFR-SEC-16`), memperbarui `next` dari `16.3.5` (`GHSA-vcvr-r3jv-pc5j`), dan menyelaraskan `min(8)` pada `loginSchema` (`web/lib/schemas/auth.ts`).
-- Menutup celah open redirect `nextPath` (`!nextPath.startsWith("//")`), memperbaiki label `"Sign In"` / tautan `"Forgot Password?"` ke `/register`, serta menambahkan pemeriksaan `{ error }` pada `upsert` `profil_pengguna` dan `console.error` pada blok `catch` (`web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx`, `web/components/profile/profile-view.tsx`).
-- Menambahkan validasi Zod untuk form `MatrixView` & `ProfileView` serta mengaktifkan atau merapikan tombol placeholder `Mic` (`web/components/matrix/matrix-view.tsx`, `web/components/ruang-paham/chat-composer.tsx`).
-- Melakukan pinning versi eksak pada `api/requirements.txt` dan membersihkan key bucket kosong di `_rate_buckets` (`api/core/security.py`).
-- Menjalankan verifikasi penuh Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`: isolasi RLS 2 akun langsung, 5 PDF prompt injection, kalibrasi threshold + 10 pertanyaan luar materi, benchmark `NFR-PERF-01`, uji negatif/kuota upload, keyboard/`360px`, dan `npm run build` produksi pada jaringan aktif + CI).
-- Melengkapi artefak materi kuliah: DFD Level 0/1 + PSPEC/Decision Table `BR-01`, Webpage Navigation Map aktual, skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel, serta penyelarasan akhir `docs/perancangan/Class_Diagram_PahaMIn.md`.
-- Merapikan kategori direktori dokumentasi pada `docs/` (`spesifikasi/`, `perancangan/`, `design-reference/`, `arsip/`).
+### Added & Changed (Implementasi Cabang Sprint 3)
+- **Matriks Tugas Penuh (`FR-TASK-01`, `08`, `09`, `10`, `11`):** menambahkan drag-and-drop `@hello-pangea/dnd`, store Zustand (`web/stores/use-matrix-store.ts`), tipe domain bersama (`web/types/domain.ts`), skema Zod & helper perpindahan (`web/lib/schemas/matrix.ts`), mutasi Supabase + rollback (`web/lib/matrix/task-mutations.ts`), pilihan urgensi/kepentingan saat tambah tugas (`BR-01`), serta dialog ubah & hapus tugas (`web/components/matrix/`).
+- **Setelan & Bantuan (`FR-SET-01` s.d. `07`):** menambahkan rute `/settings`, `/pengaturan`, `/bantuan`, `AppPreferencesProvider` untuk sinkronisasi tema/ukuran teks (`html[data-text-size]`), panel preferensi `profil_pengguna.preferensi`, FAQ interaktif, riwayat & form Zod `umpan_balik`, serta pembaruan `AppSidebar`, `AppHeader`, dan `web/proxy.ts`.
+- **Hardening Keamanan, Responsif `360px` & Kalibrasi RAG (`DEF-06`, `DEF-07`, `DEF-08`, `DEF-09`, `DEF-10`, `DEF-11`):** menyelaraskan `loginSchema` `min(8)`, menambahkan `resolveSafeRedirectPath`, mengubah sinkronisasi `profil_pengguna` menjadi `UPDATE (diperbarui_pada)`, menutup celah z-index header dropdown, memperbaiki mobile drawer `< md` agar bebas overflow pada `360x780`, menyinkronkan tema gelap pada sidebar & header, memasang security headers (`web/next.config.ts`), memperbarui `next` & `eslint-config-next` ke `16.5.3` serta `npm --prefix web run build` (`exit 0`), mengkalibrasi `SIMILARITY_THRESHOLD = 0.65` (`api/core/config.py`), pinning eksak `api/requirements.txt`, serta `_prune_empty_buckets` di `api/core/security.py`.
+- **CI Workflow, Pengujian Live & Artefak (`QA-S3-01` s.d. `QA-S3-07`, `DEF-12`):** memasang GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), menyelesaikan uji live RLS 2 akun, 5 PDF prompt injection, kalibrasi + 10 pertanyaan luar materi, benchmark `NFR-PERF-01` (`median 3.519s`), negative upload/kuota ke-11, UAT browser `360px`/keyboard (Chrome/Chromium, Edge, Firefox), serta melengkapi [Pemodelan Prosedural & Navigasi Web](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md), [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql), dan [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md).
+
+### Pending sebelum Tag Rilis `v1.0.0`
+- Eksekusi manual [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard oleh pemilik proyek sebelum commit/merge ke `main`.
 
 ---
 

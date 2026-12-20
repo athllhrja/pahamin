@@ -2,21 +2,23 @@
 
 PahaMIn adalah web app untuk membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi akademik melalui Ruang Paham berbasis dokumen PDF.
 
-## Status Proyek (`v0.3.0`)
+## Status Proyek (`v0.3.0` → Cabang Sprint 3 Menuju `v1.0.0`)
 
-- Frontend Next.js (`web/`) mencakup landing page, autentikasi Supabase (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix`), Ruang Paham (`/ruang-paham`), Profil (`/profile`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
-- Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, serta generasi jawaban RAG.
-- Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/`.
+- Frontend Next.js (`web/`) mencakup landing page, autentikasi Supabase (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix` dengan drag-and-drop `@hello-pangea/dnd`, store Zustand, serta dialog ubah/hapus tugas), Ruang Paham (`/ruang-paham`), Profil (`/profile`), Setelan & Bantuan (`/settings`, `/pengaturan`, `/bantuan` untuk preferensi & `umpan_balik`), security headers (`web/next.config.ts`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
+- Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, pembersihan bucket rate limit, serta generasi jawaban RAG.
+- Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/`, sedangkan skrip uji SQL `INSERT`/`SELECT`/isolasi RLS 6 tabel berada di `backend/supabase/queries/`.
 - Desain UI/UX di `docs/design-reference/figma-exports/` menjadi acuan visual utama. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
-- Sisa pekerjaan menuju `v1.0.0` (Sprint 3): drag-and-drop & edit/hapus tugas di `/matrix`, halaman `/settings` & `/bantuan`, security headers di `next.config.ts`, upgrade `next`, dan pengujian keamanan/performa penuh (`docs/qa/sprint-3-rencana-uat-keamanan.md`).
+- Gate rilis `v1.0.0` yang tersisa (manual pemilik proyek): menjalankan [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard sebelum merge & tag `v1.0.0`; pembaruan `next@16.5.3`, `npm --prefix web run build`, workflow CI (`.github/workflows/ci.yml`), dan uji live `QA-S3-01` s.d. `QA-S3-06` (Chrome/Chromium, Edge, Firefox) sudah lulus ([laporan QA Sprint 3](docs/qa/sprint-3-rencana-uat-keamanan.md)).
 
 ## Struktur Repository
 
 ```text
 pahamin/
 ├── api/                         # Backend AI FastAPI (ekstraksi PDF, RAG, Ollama)
-├── backend/                     # Skema dan migrasi database Supabase (SQL + RLS + pgvector)
-│   └── supabase/migrations/
+├── backend/                     # Skema, migrasi, dan kueri verifikasi database Supabase
+│   └── supabase/
+│       ├── migrations/          # 5 berkas SQL DDL, RLS, pgvector, dan pg_cron
+│       └── queries/             # Skrip SQL verifikasi INSERT, SELECT, RPC, dan isolasi RLS
 ├── docs/                        # Dokumentasi rekayasa, manajemen proyek, QA, dan acuan desain
 │   ├── arsip/                   # Arsip laporan responsi dan ringkasan produk awal
 │   ├── design-reference/        # Design brief dan ekspor layar Figma (31 PNG)
@@ -128,7 +130,9 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/spesifikasi/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
 - `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
 - `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
-- `docs/perancangan/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta alur login.
+- `docs/perancangan/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta pemetaan implementasi login, RAG, Matriks, dan Setelan.
+- `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, Decision Table `BR-01`, PSPEC proses inti, dan peta navigasi situs aktual.
+- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip transaksi SQL untuk uji `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS seluruh 6 tabel.
 - `docs/manajemen-proyek/PC/` dan `docs/manajemen-proyek/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
 - `docs/design-reference/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
 - `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.

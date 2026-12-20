@@ -382,6 +382,21 @@ class TestRagChatAndRouters(unittest.TestCase):
         self.assertEqual(err.exception.status_code, 429)
         self.assertEqual(err.exception.code, "RATE_LIMITED")
 
+    def test_rate_limit_prunes_expired_empty_buckets(self) -> None:
+        from core.security import _rate_buckets
+
+        _rate_buckets.clear()
+        stale_uid = uuid4()
+        active_uid = uuid4()
+        with patch("core.security.time.monotonic", return_value=100.0):
+            enforce_rate_limit("prune_scope", stale_uid, 2)
+        self.assertIn(f"prune_scope:{stale_uid}", _rate_buckets)
+
+        with patch("core.security.time.monotonic", return_value=165.0):
+            enforce_rate_limit("prune_scope", active_uid, 2)
+        self.assertNotIn(f"prune_scope:{stale_uid}", _rate_buckets)
+        self.assertIn(f"prune_scope:{active_uid}", _rate_buckets)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

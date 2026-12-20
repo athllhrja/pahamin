@@ -1,0 +1,166 @@
+# Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Peta Navigasi Web — PahaMIn
+
+Dokumen ini melengkapi [DPPL PahaMIn v1.3](DPPL_PahaMIn_INTERCORP_v1.3.md) dan [SKPL PahaMIn v1.3](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md) untuk memenuhi pemodelan desain prosedural (**#3 Implementation of Procedural Design**) serta peta navigasi situs (**#4 User Interface Implementation**).
+
+---
+
+## 1. Data Flow Diagram (DFD)
+
+### 1.1 DFD Level 0 (Diagram Konteks)
+
+```mermaid
+flowchart LR
+    M["Mahasiswa (Pengguna)"]
+    AUTH["Supabase Auth (Sesi & JWT)"]
+    DB["PostgreSQL + pgvector + Storage"]
+    AI["Ollama Lokal (nomic-embed-text & qwen2.5:3b)"]
+
+    S(("0.0 Sistem PahaMIn (Next.js + FastAPI)"))
+
+    M -->|"Kredensial, Tugas, PDF, Pertanyaan, Preferensi, Feedback"| S
+    S -->|"Matriks Tugas, Ringkasan, Jawaban RAG + Sitasi, Profil & Status"| M
+    S <-->|"SignUp / SignIn / Verifikasi JWT"| AUTH
+    S <-->|"Query CRUD 6 Tabel (RLS) + Vektor + Objek PDF"| DB
+    S <-->|"Permintaan Embedding 768d & Generasi JSON/Teks"| AI
+```
+
+### 1.2 DFD Level 1 (Dekomposisi Proses Utama)
+
+```mermaid
+flowchart TD
+    M["Mahasiswa"]
+    AUTH["Supabase Auth"]
+    OLLAMA["Ollama Lokal"]
+
+    P1(("1.0 Autentikasi & Proteksi Sesi"))
+    P2(("2.0 Kelola Matriks Tugas"))
+    P3(("3.0 Proses PDF & Ringkasan"))
+    P4(("4.0 Tanya Jawab RAG"))
+    P5(("5.0 Profil, Setelan & Bantuan"))
+
+    D1[("D1: profil_pengguna")]
+    D2[("D2: tugas")]
+    D3[("D3: dokumen")]
+    D4[("D4: potongan_dokumen")]
+    D5[("D5: pesan_chat")]
+    D6[("D6: umpan_balik")]
+    ST[("Storage: dokumen-pdf")]
+
+    M -->|"Email, password"| P1
+    P1 <-->|"JWT & sesi"| AUTH
+    P1 -->|"Upsert profil awal"| D1
+
+    M -->|"Judul, urgensi, kepentingan, aksi drag/edit/hapus"| P2
+    P2 <-->|"CRUD terfilter RLS"| D2
+    P2 -->|"Tampilan 4 kuadran"| M
+
+    M -->|"Unggah PDF & klik ringkas"| P3
+    P3 -->|"Simpan biner PDF"| ST
+    P3 -->|"Ekstraksi & chunk"| OLLAMA
+    P3 <-->|"Status PENDING/PROCESSING/READY/FAILED & ringkasan"| D3
+    P3 -->|"Simpan chunk & vector(768)"| D4
+
+    M -->|"Pertanyaan materi"| P4
+    P4 <-->|"Embed query & generasi jawaban"| OLLAMA
+    P4 -->|"cari_potongan top-5"| D4
+    P4 <-->|"Simpan user/assistant & sitasi"| D5
+    D5 -->|"Trigger streak_setelah_chat"| D1
+    P4 -->|"Jawaban bersitasi / insufficient_context"| M
+
+    M -->|"Biodata, tema/teks, bug/feedback"| P5
+    P5 <-->|"Update preferensi & baca statistik"| D1
+    P5 <-->|"Insert/Select laporan"| D6
+```
+
+---
+
+## 2. Process Specification (PSPEC) & Decision Table
+
+### 2.1 Decision Table `BR-01` — Penentuan Kuadran Eisenhower
+
+Diimplementasikan di [`resolveQuadrantFromFlags`](../../web/lib/schemas/matrix.ts) dan [`getTaskQuadrant`](../../web/lib/matrix/quadrants.ts).
+
+| Kondisi / Aksi | R1 | R2 | R3 | R4 |
+|---|---|---|---|---|
+| **Kondisi 1:** `mendesak == true` | Ya | Tidak | Ya | Tidak |
+| **Kondisi 2:** `penting == true` | Ya | Ya | Tidak | Tidak |
+| **Aksi:** Kuadran `DO` (*Urgent & Important*) | **X** | — | — | — |
+| **Aksi:** Kuadran `DECIDE` (*Important, Not Urgent*) | — | **X** | — | — |
+| **Aksi:** Kuadran `DELEGATE` (*Urgent, Not Important*) | — | — | **X** | — |
+| **Aksi:** Kuadran `DELETE` (*Neither*) | — | — | — | **X** |
+
+### 2.2 PSPEC 3.0 — `validate_and_extract_pages(pdf_bytes)` ([pdf_service.py](../../api/services/pdf_service.py))
+
+- **Pre-condition:** `pdf_bytes` bertipe `bytes` yang diunduh dari bucket privat `dokumen-pdf`.
+- **Post-condition:** Mengembalikan `(extracted_pages, processed_page_count)` dengan `1 <= processed_page_count <= 20` dan total karakter terekstrak `>= 100`, atau membangkitkan `AppError` terstruktur.
+- **Structured English:**
+  1. `IF` panjang `pdf_bytes > 5.242.880` byte `THEN RAISE AppError(413, "FILE_TOO_LARGE")`.
+  2. `IF NOT` `pdf_bytes` diawali magic header `%PDF-` `THEN RAISE AppError(400, "INVALID_PDF")`.
+  3. Buka stream PDF dengan PyMuPDF (`fitz`); `IF` gagal buka `THEN RAISE AppError(400, "INVALID_PDF")`.
+  4. `IF` dokumen terenkripsi (`is_encrypted`) `THEN RAISE AppError(400, "ENCRYPTED")`.
+  5. `IF` `page_count == 0` `THEN RAISE AppError(400, "EMPTY")`.
+  6. Tetapkan `limit_pages = min(page_count, 20)`.
+  7. `FOR` tiap halaman `0 .. limit_pages - 1`: ekstrak teks; bila non-kosong simpan ke `extracted` dan akumulasi `total_chars`.
+  8. `IF` `total_chars < 100` `THEN RAISE AppError(400, "NO_TEXT")`.
+  9. `RETURN (extracted, limit_pages)`.
+
+### 2.3 PSPEC 4.0 — `RagChatService.answer_question(document_id, question)` ([rag_service.py](../../api/services/rag_service.py))
+
+- **Pre-condition:** Pengguna terautentikasi (JWT valid), `question` berpanjang `1..1000` karakter non-spasi, dan `document_id` valid.
+- **Post-condition:** Mengembalikan `ChatResponse` (`status="success"` bersitasi `Sumber` atau `status="insufficient_context"` dengan pesan baku) dan menyimpan 2 baris (`user`, `assistant`) ke `pesan_chat`.
+- **Structured English:**
+  1. Ambil dokumen via `get_owned_document(document_id)`; `IF` tidak ada / bukan milik user `THEN RAISE AppError(404, "NOT_FOUND")`.
+  2. `IF` `status_proses != "READY"` `THEN RAISE AppError(409, "DOCUMENT_NOT_READY")`.
+  3. Hitung vektor query `768d` lewat `OllamaClient.embed([question], is_query=True)`.
+  4. Panggil RPC `cari_potongan` (`limit = 5`); saring potongan dengan `similarity >= 0.5`.
+  5. `IF` hasil relevan kosong `THEN` simpan pesan + jawaban baku `"Informasi tersebut tidak ditemukan dalam materi."` ke `pesan_chat` dan `RETURN status="insufficient_context"`.
+  6. Bungkus potongan relevan dalam delimiter `<konteks>...</konteks>` (pertahanan *prompt injection*), lalu panggil `OllamaClient.generate(...)`.
+  7. `IF` keluaran model mengandung kalimat penolakan baku `THEN` simpan sebagai `insufficient_context` tanpa sitasi; `ELSE` simpan jawaban bersama daftar `SourceItem(potongan_id, halaman)` dan `RETURN status="success"`.
+
+### 2.4 PSPEC 2.0 — `moveTaskInList(tasks, taskId, targetQuadrant, targetIndex)` ([matrix.ts](../../web/lib/schemas/matrix.ts))
+
+- **Pre-condition:** `tasks` array `MatrixTaskItem`, `targetQuadrant` anggota `{"DO", "DECIDE", "DELEGATE", "DELETE"}`.
+- **Post-condition:** Mengembalikan tugas yang dipindah dengan atribut `(mendesak, penting)` selaras `BR-01` dan indeks `posisi >= 0` terurut ulang pada kuadran tujuan, atau `null` bila `taskId` tidak ditemukan.
+
+---
+
+## 3. Webpage Navigation Map Aktual (`web/app/`)
+
+```mermaid
+flowchart TD
+    ROOT["/ (Entry Server Route)"]
+    LOGIN["/login (Masuk)"]
+    REG["/register (Daftar Akun)"]
+    RP["/ruang-paham (Ruang Paham AI)"]
+    MTX["/matrix (Matriks Eisenhower)"]
+    PROF["/profile (Profil Pengguna)"]
+    SET["/settings (Setelan Tema, Teks, Bahasa, Notif)"]
+    BANT["/bantuan (FAQ, Laporkan Bug, Feedback)"]
+    PRX{{"web/proxy.ts (Cek Sesi SSR)"}}
+
+    ROOT -->|"Belum Login"| LOGIN
+    ROOT -->|"Sudah Login"| RP
+    LOGIN <-->|"Daftar / Login"| REG
+    LOGIN -->|"Sukses + nextPath aman"| RP
+
+    PRX -.->|"Tanpa Sesi -> Redirect 307 + ?next="| LOGIN
+    RP <-->|"Sidebar Navigasi"| MTX
+    RP <-->|"Header Dropdown / Sidebar"| PROF
+    RP <-->|"Sidebar Setelan & bantuan"| SET
+    MTX <-->|"Sidebar"| PROF
+    MTX <-->|"Sidebar"| SET
+    PROF <-->|"Header Dropdown"| SET
+    SET <-->|"Tab / Tautan Pusat Bantuan"| BANT
+```
+
+| Rute Aktual | Jenis & Proteksi (`web/proxy.ts`) | Alias Redirect | Komponen Utama |
+|---|---|---|---|
+| `/` | Server entry redirect (`/` → `/ruang-paham` / `/login` atau demo) | — | [page.tsx](../../web/app/page.tsx) |
+| `/login` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/masuk` → `/login` | [login-form.tsx](../../web/components/auth/login-form.tsx) |
+| `/register` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/daftar` → `/register` | [register-form.tsx](../../web/components/auth/register-form.tsx) |
+| `/ruang-paham` | Dilindungi JWT SSR | — | [ruang-paham-view.tsx](../../web/components/ruang-paham/ruang-paham-view.tsx) |
+| `/matrix` | Dilindungi JWT SSR | `/tugas` | [matrix-view.tsx](../../web/components/matrix/matrix-view.tsx) |
+| `/profile` | Dilindungi JWT SSR | `/profil` | [profile-view.tsx](../../web/components/profile/profile-view.tsx) |
+| `/settings` | Dilindungi JWT SSR | `/pengaturan` → `/settings` | [settings-view.tsx](../../web/components/settings/settings-view.tsx) |
+| `/bantuan` | Dilindungi JWT SSR | — | [help-view.tsx](../../web/components/settings/help-view.tsx) |
+| `/api/ai/*` | Server Route Handlers (CSRF + JWT Bearer) | — | `process`, `summary/[document_id]`, `chat` |

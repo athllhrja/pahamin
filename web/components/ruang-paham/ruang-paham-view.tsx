@@ -45,7 +45,7 @@ export function RuangPahamView({
   } = useRuangPaham({ userId, initialDocuments, initialMessages });
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#f8fafc]">
+    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed((prev) => !prev)}
@@ -55,7 +55,7 @@ export function RuangPahamView({
         onNewSession={resetSession}
         onDeleteDoc={(docId) => void handleDeleteDoc(docId)}
       />
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader userEmail={userEmail} displayName={displayName} />
         <ChatWorkspace
           messages={messages}

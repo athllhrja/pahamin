@@ -51,9 +51,13 @@ export function RegisterForm() {
       }
 
       if (data.session) {
-        await supabase
+        const { error: profileError } = await supabase
           .from("profil_pengguna")
-          .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+          .update({ diperbarui_pada: new Date().toISOString() })
+          .eq("user_id", data.user.id);
+        if (profileError) {
+          console.error("gagal menyinkronkan profil pengguna baru", profileError);
+        }
 
         toast.success("Akun berhasil dibuat! Selamat datang di PahaMIn.");
         router.push("/ruang-paham");
@@ -65,7 +69,8 @@ export function RegisterForm() {
         "Pendaftaran berhasil! Silakan periksa email Anda atau masuk ke akun Anda."
       );
       router.push("/login");
-    } catch {
+    } catch (err) {
+      console.error("gagal menghubungi layanan pendaftaran", err);
       setAuthError("Gagal menghubungi layanan autentikasi. Coba lagi.");
     }
   };
@@ -73,10 +78,10 @@ export function RegisterForm() {
   return (
     <div className="flex flex-col">
       <h1 className="text-center text-[38px] leading-tight font-bold text-[#111827]">
-        Sign In
+        Daftar
       </h1>
       <p className="mt-1 mb-5 text-center text-[15px] text-[#94a3b8]">
-        Enter your credential here
+        Buat akun PahaMIn baru
       </p>
 
       {authError && (
@@ -166,12 +171,6 @@ export function RegisterForm() {
             />
             <span>Remember me</span>
           </label>
-          <Link
-            href="/login"
-            className="text-[13px] font-medium text-[#2563eb] hover:underline"
-          >
-            Forgot Password?
-          </Link>
         </div>
 
         <button
@@ -180,12 +179,12 @@ export function RegisterForm() {
           aria-busy={isSubmitting}
           className="h-[52px] w-full cursor-pointer rounded-[8px] bg-[#2962ff] text-[18px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Loading..." : "Sign In"}
+          {isSubmitting ? "Loading..." : "Daftar"}
         </button>
       </form>
 
       <p className="mt-5 text-center text-xs font-medium text-[#111827]">
-        Already have an account?{" "}
+        Sudah punya akun?{" "}
         <Link href="/login" className="font-semibold text-[#2563eb] hover:underline">
           Login
         </Link>

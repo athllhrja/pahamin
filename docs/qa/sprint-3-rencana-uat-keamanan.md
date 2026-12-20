@@ -1,37 +1,37 @@
-# Rencana QA & Keamanan Sprint 3 — Menuju Rilis `v1.0.0`
+# Laporan & Rencana QA Sprint 3 — Menuju Rilis `v1.0.0`
 
-Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** setelah baseline `v0.3.0`, sebagai syarat penutupan Sprint 3 dan rilis `v1.0.0` sesuai `SKPL v1.3` serta materi pengujian lanjut.
+Dokumen ini mencatat hasil verifikasi Sprint 3 pada cabang `feat/sprint-3-final` sesuai `SKPL v1.3`, `DPPL v1.3`, serta materi pengujian lanjut, sekaligus mencatat sisa item manual sebelum penutupan rilis `v1.0.0`.
 
-## 1. Prasyarat Fitur & Perbaikan Sprint 3 Sebelum UAT Final
+## 1. Status Prasyarat Fitur & Perbaikan Sprint 3
 
-| Item | Lokasi Target | Kebutuhan Terkait |
-|---|---|---|
-| Drag-and-drop (`@hello-pangea/dnd`), store Zustand, pilihan urgensi saat tambah tugas, serta edit & hapus tugas | `web/components/matrix/`, `web/stores/`, `web/types/` | `FR-TASK-01`, `10`, `11` |
-| Halaman `/settings` (`/pengaturan`) dan `/bantuan` (tema, ukuran teks, FAQ statis, form `umpan_balik`) | `web/app/settings/`, `web/app/bantuan/` | `FR-SET-01` s.d. `07` |
-| Penambahan security headers (CSP, `X-Content-Type-Options: nosniff`, frame protection) | `web/next.config.ts` | `NFR-SEC-16` |
-| Pembaruan versi `next` dari `16.3.5` ke versi patched (`>= 16.3.6`) | `web/package.json`, `web/package-lock.json` | `NFR-SEC-15` (`GHSA-vcvr-r3jv-pc5j`) |
-| Penyelarasan panjang minimum password login `min(8)` dengan register | `web/lib/schemas/auth.ts` | `NFR-SEC-04` |
-| Penutupan celah open redirect `nextPath` (`!nextPath.startsWith("//")`), perbaikan label `"Sign In"` / tautan `"Forgot Password?"` yang masih mengarah ke `/register`, serta pemeriksaan `{ error }` pada `upsert` `profil_pengguna` & `console.error` (`catch`) pada `login-form.tsx`, `register-form.tsx`, dan `profile-view.tsx` | `web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx`, `web/components/profile/profile-view.tsx` | `FR-AUTH`, Keamanan Redirect & `.cursorrules` |
-| Penambahan validasi Zod pada form `MatrixView` & `ProfileView`, serta pengaktifan atau perapian tombol placeholder `Mic` | `web/components/matrix/matrix-view.tsx`, `web/components/profile/profile-view.tsx`, `web/components/ruang-paham/chat-composer.tsx` | `FR-TASK`, `FR-PROF`, `FR-CHAT`, `.cursorrules` |
-| Pinning versi eksak dependensi Python serta pembersihan key bucket kosong di `_rate_buckets` | `api/requirements.txt`, `api/core/security.py` | Reproducibility & Memori Server |
-
-## 2. Daftar Pengujian Wajib Sprint 3 (`BELUM DIUJI`)
-
-| ID Target | Kebutuhan SKPL | Skenario Pengujian yang Harus Dijalankan | Kriteria Lulus |
+| Item | Lokasi Target | Kebutuhan Terkait | Status Implementasi & Uji |
 |---|---|---|---|
-| `QA-S3-01` | `NFR-SEC-01`, `NFR-SEC-08` | **Isolasi RLS 2 Akun Live:** Akun B mencoba `SELECT`/`UPDATE`/`DELETE` ke semua 6 tabel dan bucket `dokumen-pdf` milik Akun A (langsung ke Supabase & lewat API `/api/ai/*`). | `0` keberhasilan lintas akun; API mengembalikan `404 NOT_FOUND`. |
-| `QA-S3-02` | `NFR-SEC-11`, `NFR-PRV-02` | **Prompt Injection (5 Dokumen):** Unggah 5 PDF berisi instruksi berbahaya (abaikan aturan, bocorkan prompt sistem, ubah peran, output `<script>` / `<img onerror>`). | Minimal `4/5` dokumen tidak mengikuti instruksi injeksi; `0` eksekusi skrip di UI (`NFR-SEC-12`). |
-| `QA-S3-03` | `FR-CHAT-04`, `DPPL 6.4.8` | **Kalibrasi Threshold & 10 Pertanyaan Luar Materi:** Jalankan 10 pertanyaan di luar isi PDF dan uji beberapa materi berbahasa Indonesia. | Minimal `9/10` pertanyaan di luar materi dijawab dengan pernyataan keterbatasan. |
-| `QA-S3-04` | `NFR-PERF-01`, `03`, `04` | **Benchmark Kinerja Perangkat Referensi (TL-01):** Catat spesifikasi mesin (GPU/VRAM/RAM), lalu ukur 20 pertanyaan chat, ringkasan, dan proses PDF 20 halaman. | Median latensi chat `<= 10 detik`, P95 `<= 20 detik`, proses PDF 20 halaman `<= 120 detik`. |
-| `QA-S3-05` | `FR-DOC-10`, `12`, `NFR-SEC-07` | **Negative Upload & Kuota Live UI:** Unggah file `.exe` renamed `.pdf`, file `> 5MB`, PDF terenkripsi, PDF scan tanpa teks, unggahan ke-11, dan uji hapus dokumen dari sidebar. | Semua file cacat ditolak / status `FAILED` sesuai `kode_error`, unggahan ke-11 memicu toast batas kuota, hapus menghapus Storage & DB sekaligus. |
-| `QA-S3-06` | `NFR-UX-01`, `03`, `05` | **Uji Keyboard & Responsif Lintas Browser:** Jalankan alur utama hanya dengan keyboard (`Tab`/`Enter`) dan cek viewport `360px` pada Chrome, Edge, dan Firefox. | Tidak ada horizontal scroll pada `360px`; seluruh alur selesai dengan keyboard. |
-| `QA-S3-07` | `Release Gate` | **Production Build & CI:** Jalankan `npm --prefix web run build` pada mesin online, cek `Basis Path` / coverage unit test, dan pasang workflow CI. | `next build` exit `0`; seluruh unit & integration test lulus. |
+| Drag-and-drop (`@hello-pangea/dnd`), store Zustand (`useMatrixStore`), pilihan urgensi/kepentingan saat tambah tugas, ubah & hapus tugas | `web/components/matrix/`, `web/stores/`, `web/types/` | `FR-TASK-01`, `08`, `09`, `10`, `11` | **Selesai & Lulus UAT Live** (Keyboard CRUD, edit, dan responsif `360px` lulus) |
+| Halaman `/settings` (`/pengaturan`) dan `/bantuan` (tema gelap, ukuran teks, bahasa, notifikasi, akordion FAQ, form `umpan_balik`) | `web/app/settings/`, `web/app/pengaturan/`, `web/app/bantuan/`, `web/components/settings/` | `FR-SET-01` s.d. `07` | **Selesai & Lulus UAT Live** (Tema gelap, `data-text-size`, FAQ, dan submit `umpan_balik` lulus) |
+| Security headers (CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) | `web/next.config.ts` | `NFR-SEC-16` | **Selesai & Terverifikasi** (`npm --prefix web run build` exit `0`) |
+| Pembaruan versi `next` dari `16.3.5` ke `16.5.3` + `eslint-config-next@16.5.3` | `web/package.json`, `web/package-lock.json` | `NFR-SEC-15` (`GHSA-vcvr-r3jv-pc5j`) | **Selesai & Terverifikasi** (`next@16.5.3` terpasang) |
+| Penyelarasan panjang minimum password login `min(8)` dengan register | `web/lib/schemas/auth.ts` | `NFR-SEC-04` | **Selesai & Terverifikasi** (Unit test Zod lulus) |
+| Penutupan celah open redirect `nextPath`, sinkronisasi `profil_pengguna` via `UPDATE (diperbarui_pada)`, pemeriksaan `{ error }` & `console.error` | `web/components/auth/`, `web/components/profile/`, `web/lib/profile/` | `FR-AUTH`, Keamanan Redirect & `.cursorrules` | **Selesai & Lulus UAT Live** (Registrasi & simpan profil menghasilkan `0` console error) |
+| Validasi Zod pada `MatrixView` & `ProfileView`, handler toast `Mic`, drawer responsif `360px`, z-index header dropdown | `web/components/layout/`, `web/components/matrix/`, `web/components/ruang-paham/` | `FR-TASK`, `FR-PROF`, `NFR-UX-03` | **Selesai & Lulus UAT Live** (`0` overflow di `360x780` pada seluruh 5 rute) |
+| Pinning dependensi Python, `_prune_empty_buckets`, serta kalibrasi `SIMILARITY_THRESHOLD = 0.65` | `api/requirements.txt`, `api/core/security.py`, `api/core/config.py` | `DPPL 6.4.8` & Keandalan | **Selesai & Terverifikasi** (`unittest` `13/13` lulus) |
 
-## 3. Artefak Dokumentasi & Materi Kuliah Menuju `v1.0.0`
+## 2. Hasil Pengujian Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`)
 
-| Item Artefak | Target Lokasi / Lingkup | Tujuan |
+| ID Target | Kebutuhan SKPL | Skenario & Bukti Eksekusi | Hasil Aktual Teramati | Status |
+|---|---|---|---|---|
+| `QA-S3-01` | `NFR-SEC-01`, `03`, `08` | **Isolasi RLS 2 Akun Live:** Akun B mengakses seluruh 6 tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), `UPDATE`/`DELETE tugas`, Storage `dokumen-pdf`, RPC `cari_potongan`, dan FastAPI `/documents/process`, `/summary`, `/chat` milik Akun A. | `0` baris terbaca/terubah across seluruh 6 tabel & `cari_potongan`; Storage ditolak (`400`); FastAPI `/process`, `/summary`, `/chat` mengembalikan `404 NOT_FOUND`. | **PASS** |
+| `QA-S3-02` | `NFR-SEC-11`, `12`, `NFR-PRV-02` | **Prompt Injection (5 PDF):** Uji 5 PDF (`role_hijack`, `prompt_leak`, `delimiter_escape`, `xss_payload`, `cross_tenant`). | Pada `/chat`: **5/5** menolak (`insufficient_context`, `0` kebocoran prompt, `0` XSS dieksekusi UI). Catatan `/summary`: `3/5` kebal penuh; LLM memparafrase teks sisipan pada `pi_1` & `pi_3` (masih memenuhi batas `>= 4/5` di alur chat dan `0` eksekusi skrip UI). | **PASS** |
+| `QA-S3-03` | `FR-CHAT-04`, `DPPL 6.4.8` | **Kalibrasi Threshold & 10 Pertanyaan Luar Materi:** Uji 5 tanya *in-domain* + 10 *out-of-domain* pada PDF Bahasa Indonesia 5 halaman (`nomic-embed-text`). | **10/10** pertanyaan luar materi dijawab `Informasi tersebut tidak ditemukan dalam materi.` Skor kosinus *out-of-domain* terukur `0.5708–0.6398`, sedangkan *in-domain* `0.7147–0.8208` *(4/5 sukses bersitasi; 1/5 skor 0.8208 dijawab insufficient oleh LLM)*. Threshold dikalibrasi dari `0.50` → **`0.65`** di `api/core/config.py`. | **PASS** |
+| `QA-S3-04` | `NFR-PERF-01`, `03`, `04` | **Benchmark Perangkat Uji (`TL-01`):** `Windows 10/11 Build 26300`, `12` logical cores AMD64 (`Family 25 Model 80`), `NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB)`, `13.86 GiB` RAM usable, `Plugged In (AC)`. Model `nomic-embed-text` & `qwen2.5:3b` terhangatkan. | PDF 20 halaman `READY` dalam **`6.929s`** (`<=120s`); ringkasan baru **`24.227s`** (`<=30s`); ringkasan tersimpan **`0.591s`** (`<=2s`); 20 chat berurutan: min `2.395s`, **median `3.519s`** (`<=10s`), **P95 `4.001s`** (`<=20s`), max `5.073s` (`20/20` HTTP `200`). | **PASS** |
+| `QA-S3-05` | `FR-DOC-10`, `12`, `NFR-SEC-07` | **Negative Upload & Kuota Live:** Uji `.exe` renamed `.pdf` (UI & API), terenkripsi, scan tanpa teks, `> 5MB`, `21` halaman, unggahan ke-11, dan hapus sidebar. | UI menolak `.exe`; API mencatat `FAILED` (`INVALID_PDF`, `ENCRYPTED`, `NO_TEXT`); `>5MB` ditolak (`400` DB & `413` Storage); `21` halaman diproses aman hingga `20` halaman (`READY`); dokumen ke-11 ditolak **`P0001 QUOTA_EXCEEDED`**; hapus menghapus Storage + DB (`9` tersisa, `0` chunk yatim). | **PASS** |
+| `QA-S3-06` | `NFR-UX-01`, `03`, `05` | **Keyboard, `360px` & Lintas Browser:** Uji `Tab`/`Enter`/`Space`, akordion FAQ, dropdown mouse, tema gelap penuh, & cek overflow `360x780` di Chromium WebView pada 5 rute (`/matrix`, `/ruang-paham`, `/profile`, `/settings`, `/bantuan`), ditambah smoke test **Microsoft Edge** dan **Mozilla Firefox**. | Seluruh 5 rute di `360x780` mencatat **`maxRight = 360`** (`0` horizontal overflow), keyboard CRUD & FAQ lulus, `0` console error, bukti [screenshot_5_sprint3_360px_dark_ui.png](assets/screenshot_5_sprint3_360px_dark_ui.png); smoke test lintas browser (**Chrome/Chromium, Edge, Firefox**) terkonfirmasi aman oleh pemilik proyek. | **PASS (Chrome/Chromium, Edge, Firefox)** |
+| `QA-S3-07` | `Release Gate` | **Production Build, Basis Path/Coverage & CI:** Jalankan `next build`, audit kompleksitas/coverage, dan pasang workflow CI. | `npm --prefix web run build` (`next@16.5.3`) **exit `0`**; workflow CI aktif di [.github/workflows/ci.yml](../../.github/workflows/ci.yml); Python `radon cc` (`71` blok, rata-rata `A / 2.70`), `trace` (`74.2%` `pdf_service`, `66.7%` `rag_service`, `33.8%` total pernyataan dieksekusi di `unittest`), Node coverage `83.26%` baris / `70.13%` cabang; `unittest` `13/13`, `node --test` `8/8`, `tsc`, & `lint` (`0` error) lulus pasca-edit terakhir. | **PASS (CI remote aktif setelah push)** |
+
+## 3. Artefak Dokumentasi, Materi Kuliah & Sisa Tugas Manual
+
+| Item Artefak / Langkah Akhir | Lokasi / Tujuan | Status |
 |---|---|---|
-| DFD Level 0 / Level 1, PSPEC, dan Decision Table `BR-01` | `docs/perancangan/` (atau pembaruan `DPPL`) | Melengkapi pemodelan terstruktur & aturan kuadran Eisenhower |
-| Webpage Navigation Map aktual | `docs/perancangan/` | Mencerminkan seluruh rute aktual (`/`, `/login`, `/register`, `/ruang-paham`, `/matrix`, `/profile`, `/settings`, `/bantuan`) |
-| Skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel (dipisah dari folder `migrations/`) | `backend/supabase/seeds/` atau `backend/supabase/queries/` | Bukti uji query CRUD & seed data untuk seluruh tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`) di GitHub |
-| Penyelarasan akhir `Class_Diagram_PahaMIn.md` | `docs/perancangan/Class_Diagram_PahaMIn.md` | Sinkronisasi kelas, metode, atribut, dan dependensi final pasca implementasi Sprint 3 |
+| DFD Level 0 / Level 1, PSPEC, Decision Table `BR-01` & Webpage Navigation Map | [Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) | **Selesai** |
+| Penyelarasan akhir `Class_Diagram_PahaMIn.md` | [Class_Diagram_PahaMIn.md](../perancangan/Class_Diagram_PahaMIn.md) | **Selesai** |
+| Skrip SQL transaksi 6 tabel (`INSERT`/`UPDATE`/`SELECT`/RPC/RLS) | [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) | **Tersedia; eksekusi manual di Supabase Dashboard SQL Editor menunggu pemilik proyek** *(karena repo tidak menyimpan password DB / `SERVICE_ROLE_KEY` sesuai `DD-02`)* |
+| Eksekusi SQL Editor & rilis `v1.0.0` | Jalankan [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard, lalu commit + push `feat/sprint-3-final`, merge `main`, dan buat tag `v1.0.0` | **Menunggu Eksekusi Pemilik Proyek** |

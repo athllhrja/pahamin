@@ -8,7 +8,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
+import {
+  loginSchema,
+  resolveSafeRedirectPath,
+  type LoginInput,
+} from "@/lib/schemas/auth";
 
 export function LoginForm() {
   const router = useRouter();
@@ -38,17 +42,20 @@ export function LoginForm() {
         return;
       }
 
-      await supabase
+      const { error: profileError } = await supabase
         .from("profil_pengguna")
-        .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+        .update({ diperbarui_pada: new Date().toISOString() })
+        .eq("user_id", data.user.id);
+      if (profileError) {
+        console.error("gagal menyinkronkan profil pengguna", profileError);
+      }
 
       toast.success("Berhasil masuk ke PahaMIn!");
-      const nextPath = searchParams.get("next");
-      const destination =
-        nextPath && nextPath.startsWith("/") ? nextPath : "/ruang-paham";
+      const destination = resolveSafeRedirectPath(searchParams.get("next"));
       router.push(destination);
       router.refresh();
-    } catch {
+    } catch (err) {
+      console.error("gagal menghubungi layanan autentikasi", err);
       setAuthError("Gagal menghubungi layanan autentikasi. Coba lagi.");
     }
   };
@@ -61,9 +68,11 @@ export function LoginForm() {
         options: { redirectTo: `${window.location.origin}/ruang-paham` },
       });
       if (error) {
+        console.error("gagal memulai login sosial", error);
         toast.error("Metode masuk sosial belum diaktifkan pada proyek ini.");
       }
-    } catch {
+    } catch (err) {
+      console.error("gagal memulai autentikasi sosial", err);
       toast.error("Gagal memulai autentikasi sosial.");
     }
   };
@@ -130,9 +139,17 @@ export function LoginForm() {
             <input type="checkbox" className="h-[15px] w-[15px] rounded border-[#cfd5df] accent-[#2563eb]" {...register("rememberMe")} />
             <span>Remember me</span>
           </label>
-          <Link href="/register" className="text-[13px] font-medium text-[#2563eb] hover:underline">
+          <button
+            type="button"
+            onClick={() =>
+              toast.info(
+                "Fitur reset kata sandi belum diaktifkan. Hubungi admin proyek untuk pemulihan akun."
+              )
+            }
+            className="cursor-pointer text-[13px] font-medium text-[#2563eb] hover:underline"
+          >
             Forgot Password?
-          </Link>
+          </button>
         </div>
 
         <button
@@ -146,8 +163,10 @@ export function LoginForm() {
       </form>
 
       <p className="mt-4 text-center text-xs text-[#4b5563]">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-semibold text-[#2563eb] hover:underline">Sign In</Link>
+        Belum punya akun?{" "}
+        <Link href="/register" className="font-semibold text-[#2563eb] hover:underline">
+          Daftar
+        </Link>
       </p>
 
       <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">or continue With</div>
