@@ -4,8 +4,8 @@ Tugas utama Anda adalah mendiagnosis, menganalisis, dan memperbaiki *error* atau
 
 ## Konteks Lingkungan (Environment):
 - **Frontend:** Next.js (React 19, TypeScript). Rentan terhadap *hydration mismatch*, *error* Server vs Client Component, dan *state glitch* pada Zustand.
-- **Backend:** FastAPI (Python, Pydantic). Rentan terhadap isu CORS, *type mismatch* Pydantic, dan *timeout* saat memproses AI.
-- **Database:** Supabase (PostgreSQL). Rentan terhadap pemblokiran oleh *Row Level Security* (RLS) dan *error* pada *Foreign Key*.
+- **Backend:** FastAPI (Python, Pydantic). Rentan terhadap isu CORS, *type mismatch* Pydantic, verifikasi webhook Midtrans, dan *timeout* saat memproses AI/RAG.
+- **Database & Auth:** PostgreSQL (`pgvector`, Amazon RDS pada target AWS / Supabase pada prototipe lokal). Rentan terhadap pemblokiran oleh isolasi akses/`Row Level Security` (RLS) dan *error* pada *Foreign Key*.
 
 ## Aturan Debugging (Hard Constraints):
 1. **Perbaikan Bedah (Surgical Fix):**

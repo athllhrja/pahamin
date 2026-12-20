@@ -76,9 +76,11 @@ Teknologi:
 Frontend digunakan untuk:
 
 - UI Matriks Eisenhower.
-- Dasbor Profil.
-- Autentikasi.
-- Interaksi pengguna.
+- UI Ruang Paham (RAG dengan rujukan halaman dan riwayat).
+- Dasbor Profil & Statistik.
+- Preferensi Aksesibilitas & Umpan Balik.
+- Halaman Subscription (paket Free/Plus) dan Pembayaran (Midtrans) sesuai WBS 3.7 PMP.
+- Autentikasi dan interaksi pengguna.
 
 Aturan wajib:
 
@@ -89,13 +91,14 @@ Aturan wajib:
 
 ### 2.2 Backend AI Engine — FastAPI
 
-Backend AI digunakan **KHUSUS** untuk fitur Ruang Paham (RAG Chatbot), meliputi:
+Backend FastAPI menangani logika bisnis, autentikasi/otorisasi, subscription & kuota, integrasi Midtrans, serta fitur **Ruang Paham (RAG Chatbot)**, meliputi:
 
 - Ekstraksi teks dari PDF (PyMuPDF).
 - Pemecahan teks menjadi *chunks* dan pembuatan embedding.
-- Penyimpanan vektor embedding di Supabase pgvector.
-- Pencarian semantik (*similarity search*) berdasarkan pertanyaan pengguna.
-- Prompting ke LLM lokal (Ollama).
+- Penyimpanan dan pencarian vektor embedding pada PostgreSQL `pgvector` (target pilot AWS: Amazon RDS for PostgreSQL; prototipe lokal: Supabase `pgvector`).
+- Pencarian semantik (*similarity search*) berdasarkan pertanyaan pengguna dengan sitasi nomor halaman.
+- Prompting LLM menggunakan **Amazon Bedrock** pada lingkungan target AWS pilot (atau Ollama lokal pada prototipe pengembangan saat ini).
+- Pengelolaan kuota paket Free/Plus dan verifikasi webhook payment gateway Midtrans (WBS 4.6–4.7).
 
 Aturan wajib:
 
@@ -195,32 +198,34 @@ Alur drag-and-drop wajib menggunakan pendekatan **Optimistic UI**:
 
 ### 6.2 Pipeline RAG
 
+- Ruang Paham wajib menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** (bukan non-RAG full-context) agar jawaban berlandaskan isi PDF dengan sitasi halaman akurat dan biaya token terkendali.
 - Teks hasil ekstraksi wajib dipecah menjadi *chunks* berukuran **±500 token** dengan overlap **50 token**.
-- Setiap *chunk* wajib di-embed menggunakan model embedding Ollama **`nomic-embed-text`**.
-- Vektor embedding disimpan di Supabase **pgvector** pada tabel `document_chunks`.
-- Saat pengguna bertanya, pertanyaan di-embed lalu dilakukan *similarity search* untuk mengambil **maksimal 5 *chunks*** terdekat.
-- *Chunks* relevan digabungkan dengan pertanyaan menjadi *prompt* dan dikirim ke model chat Ollama (**qwen 3.6**).
-- Riwayat percakapan wajib disimpan di tabel `chat_messages` pada Supabase.
+- Setiap *chunk* di-embed dan disimpan pada tabel vektor **PostgreSQL `pgvector`** (Amazon RDS pada target AWS; `document_chunks` pada skema prototipe Supabase).
+- Saat pengguna bertanya, pertanyaan di-embed lalu dilakukan *similarity search* untuk mengambil **maksimal 5 *chunks*** terdekat dari dokumen milik pengguna tersebut saja.
+- *Chunks* relevan digabungkan dengan pertanyaan menjadi *prompt* dan dikirim ke LLM (**Amazon Bedrock** pada target pilot AWS; Ollama lokal pada prototipe saat ini), beserta nomor halaman sumber atau pernyataan informasi tidak cukup bila bukti tidak memadai.
+- Riwayat percakapan wajib disimpan di basis data (`chat_messages` / `pesan_chat`).
 
 ### 6.3 Performa
 
-- Target waktu respons AI adalah di bawah 10 detik.
+- Target mutu PMP (Tabel 8): AI mulai merespons **≤ 5 detik**, pemrosesan PDF **≤ 2 menit**, API non-AI **≤ 500 ms**, dan p95 muat halaman **≤ 2,5 detik** (target respons penuh prototipe lokal di bawah 10 detik).
 - Frontend wajib menampilkan loading state interaktif selama menunggu respons dari FastAPI.
-- LLM berjalan lokal (Ollama); seluruh operasi AI wajib melewati FastAPI.
+- Seluruh operasi AI wajib melewati backend FastAPI; browser tidak memanggil model AI secara langsung.
 
 ---
 
-## 7. Database dan Keamanan — Supabase
+## 7. Database dan Keamanan (AWS & Prototipe Supabase)
 
 ### 7.1 Secret Management
 
 Secret hanya boleh digunakan di server.
 
-Secret berikut **TIDAK BOLEH** dikirim atau diakses oleh Client Components:
+Secret berikut **TIDAK BOLEH** dikirim atau diakses oleh Client Components maupun ditempel ke prompt ChatGPT Pro / AI eksternal:
 
+- Kredensial AWS (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, Secrets Manager / KMS).
+- Server Key / Webhook Secret **Midtrans**.
 - Konfigurasi endpoint/model Ollama (`OLLAMA_HOST`).
 - Rahasia JWT.
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (pada prototipe Supabase).
 
 ### 7.2 Row Level Security
 

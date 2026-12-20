@@ -1,26 +1,39 @@
 # PahaMIn
 
-PahaMIn adalah web app untuk membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi akademik melalui Ruang Paham berbasis dokumen PDF.
+PahaMIn adalah aplikasi web Software as a Service (SaaS) yang dikembangkan oleh tim INTERCORP untuk membantu pelajar dan mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower serta memahami materi akademik melalui Ruang Paham berbasis dokumen PDF dengan pendekatan Retrieval-Augmented Generation (RAG).
 
-## Status Proyek
+## Baseline Manajemen Proyek (PMP 40 Minggu)
 
-- Frontend Next.js (`web/`) mencakup landing page, autentikasi Supabase (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix`), Ruang Paham (`/ruang-paham`), Profil (`/profile`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
-- Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, serta generasi jawaban RAG.
-- Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/`.
-- Desain UI/UX di `docs/design-reference/figma-exports/` menjadi acuan visual utama. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
+Pada branch `manajemen-proyek-TIK`, seluruh dokumen manajemen proyek dan spesifikasi diselaraskan dengan **Project Charter** serta **Project Management Plan (PMP) 40 Minggu** INTERCORP pasca-revisi:
+
+- **Tim Proyek (6 Peran):** Calvin Immanuel Lado (Project Manager), Nadia Putri Maheswari (System Analyst), Andi Athallah Radja (Backend & AI/API Engineer), Krisna Putra Wicaksana (Frontend Engineer / UI Designer), Bagas Pratama (QA Engineer), dan Dimas Arya Prakoso (DevOps Engineer).
+- **Model Layanan & Monetisasi:** Freemium — paket **Free** (2 unggahan PDF & 15 pertanyaan AI per bulan) dan paket **Plus** (Rp39.000/bulan; 20 unggahan PDF & 200 pertanyaan AI per bulan) dengan integrasi payment gateway **Midtrans**.
+- **Keputusan Konsep AI:** Ruang Paham memakai arsitektur **Retrieval-Augmented Generation (RAG)** berbasis **Amazon Bedrock** dan **PostgreSQL `pgvector`** (bukan non-RAG full-context) untuk menjamin akurasi sitasi halaman ≥90%, mencegah halusinasi, mengendalikan biaya token cloud, dan menjaga isolasi data per pengguna.
+- **Pelatihan & Dukungan AI Tim:** Hanya satu pelatihan wajib yaitu **Pelatihan Penggunaan AI secara Efektif dan Aman (W03, 10 jam)** yang diadakan karena **INTERCORP menyediakan langganan ChatGPT Pro gratis (Rp0 beban anggaran proyek)** bagi seluruh enam anggota tim, disertai dana pengembangan kompetensi individu.
+- **Target Arsitektur Pilot (AWS Jakarta):** Next.js frontend, FastAPI backend, Amazon EC2, Amazon RDS for PostgreSQL (`pgvector`), Amazon S3, Amazon Bedrock, AWS Security Services (WAF, KMS, Secrets Manager, Cognito), Amazon CloudWatch, AWS Backup, GitHub Actions CI/CD, dan Midtrans.
+- **Pelaksanaan Pilot & Serah Terima:** 40 minggu kerja (W01–W40) termasuk 6 sprint konstruksi (W13–W24), pengujian/UAT (W25–W29), pilot komersial 8 minggu (W30–W37; target 500 akun terdaftar, 250 MAU [225 Free & 25 Plus], 25 pengguna bersamaan), evaluasi (W38), serah terima operasional (W39), dan penutupan proyek (W40).
+
+## Status Implementasi Prototipe Lokal Saat Ini
+
+Dokumentasi pada branch ini menyelaraskan spesifikasi dan artefak manajemen proyek dengan baseline PMP 40 minggu, sedangkan **kode aplikasi prototipe lokal** di `web/`, `api/`, dan `backend/` dipertahankan tanpa modifikasi sebagai prototipe validasi awal:
+
+- **Frontend Next.js (`web/`):** Mencakup landing page, autentikasi (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix`), Ruang Paham (`/ruang-paham`), Profil (`/profile`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
+- **Backend FastAPI (`api/`):** Menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (`PyMuPDF`), chunking, embedding lokal (`Ollama`), pencarian vektor `pgvector`, dan pipeline RAG.
+- **Database Lokal (`backend/supabase/migrations/`):** Skema SQL dan kebijakan RLS prototipe untuk Supabase PostgreSQL (`pgvector`), sedangkan target deployment pilot pada PMP direncanakan pada **AWS RDS PostgreSQL (`pgvector`)**, **Amazon S3**, **Cognito**, **Amazon Bedrock**, dan **Midtrans**.
+- **Acuan UI/UX:** Desain Figma di `docs/design-reference/figma-exports/` (31 layar PNG) menjadi acuan visual utama.
 
 ## Struktur Repository
 
 ```text
 pahamin/
-├── api/                         # Backend AI FastAPI (ekstraksi PDF, RAG, Ollama)
-├── backend/                     # Skema dan migrasi database Supabase (SQL + RLS + pgvector)
+├── api/                         # Prototipe Backend AI FastAPI (ekstraksi PDF, pipeline RAG)
+├── backend/                     # Skema dan migrasi database prototipe (SQL + RLS + pgvector)
 │   └── supabase/migrations/
 ├── docs/                        # Dokumentasi rekayasa, manajemen proyek, dan acuan desain
 │   ├── design-reference/        # Ekspor layar Figma (31 PNG)
-│   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
-│   │   ├── PC/                  # Dokumen dan aset Project Charter
-│   │   └── PMP/                 # Dokumen dan aset Project Management Plan
+│   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP 40 Minggu)
+│   │   ├── PC/                  # Project_Charter_PahaMIn_Baru.docx
+│   │   └── PMP/                 # PMP, HR Plan, PPT, Diagram WBS/Gantt 40M/OBS/Histogram
 │   ├── panduan/                 # Panduan tim, prompt, desain, dan aturan coding
 │   └── prompts/                 # Template prompt peran AI
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
@@ -30,40 +43,44 @@ pahamin/
 └── README.md                    # Panduan awal proyek
 ```
 
-## Teknologi
+## Teknologi (Baseline PMP vs Prototipe Lokal)
 
-- Frontend: Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, dan Supabase SSR.
-- Backend AI: FastAPI, Python, PyMuPDF, Supabase pgvector, dan Ollama.
-- Database dan autentikasi: Supabase.
+| Lapisan | Baseline Target PMP (AWS Pilot) | Prototipe Lokal Saat Ini (`web/` & `api/`) |
+|---|---|---|
+| Frontend | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Supabase SSR |
+| Backend & AI | FastAPI (Python), PyMuPDF, Amazon Bedrock (RAG) | FastAPI (Python), PyMuPDF, Ollama lokal (`nomic-embed-text`) |
+| Database & Vector | Amazon RDS for PostgreSQL + `pgvector` | Supabase PostgreSQL + `pgvector` + RLS |
+| Auth & Storage | AWS Cognito & Amazon S3 | Supabase Auth & Supabase Storage |
+| Pembayaran | Midtrans (paket Free & Plus) | Belum diimplementasikan pada prototipe lokal |
+| Infra & CI/CD | AWS EC2, VPC/ALB/WAF, CloudWatch, AWS Backup, GitHub Actions | Loopback lokal (`127.0.0.1`) |
 
-Gunakan berkas manifest masing-masing aplikasi sebagai sumber versi dependency: `web/package.json` dan `api/requirements.txt`.
+Gunakan berkas manifest masing-masing aplikasi sebagai sumber versi dependency prototipe lokal: [`web/package.json`](web/package.json) dan [`api/requirements.txt`](api/requirements.txt).
 
 ## Persiapan UI/UX
 
 Desain Figma yang sudah dibuat adalah sumber visual utama. Sebelum membangun atau mengubah halaman, baca:
 
-- `docs/panduan/UI_DESIGN_REFERENCE.md`
-- `docs/design-reference/figma-exports/`
-- Bagian UI pada `docs/project-requirements.md`
+- [`docs/panduan/UI_DESIGN_REFERENCE.md`](docs/panduan/UI_DESIGN_REFERENCE.md)
+- [`docs/design-reference/figma-exports/`](docs/design-reference/figma-exports/README.md)
+- [`docs/project-requirements.md`](docs/project-requirements.md)
 
-Bangun tampilan dengan komponen web yang berfungsi. PNG hanya menjadi referensi, bukan gambar screenshot untuk menggantikan halaman. Jika suatu keadaan atau interaksi tidak dijelaskan oleh desain dan dokumen, klarifikasi sebelum membuat perubahan visual yang substantif.
+Bangun tampilan dengan komponen web yang berfungsi. PNG hanya menjadi referensi, bukan gambar screenshot untuk menggantikan halaman.
 
-## Prasyarat
+## Menjalankan Prototipe Lokal (`web/` & `api/`)
 
-- Node.js dan npm untuk frontend.
-- Python dan pip untuk backend.
-- Project Supabase untuk database dan autentikasi saat integrasi tersebut dikerjakan.
-- Ollama dan model yang disepakati tim untuk fitur AI saat pipeline RAG dikerjakan.
+### Prasyarat
 
-## Menjalankan Frontend
+- Node.js dan npm untuk frontend (`web/`).
+- Python dan pip untuk backend (`api/`).
+- Layanan Supabase dan Ollama lokal apabila menjalankan kode prototipe apa adanya di mesin pengembang.
 
-Buka terminal di folder `web`, lalu jalankan:
+### Menjalankan Frontend
+
+Buka terminal di folder `web`, pasang dependency, dan buat `web/.env.local` berdasarkan `web/.env.example`:
 
 ```bash
 npm ci
 ```
-
-Buat `web/.env.local` berdasarkan `web/.env.example`:
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL=
@@ -71,9 +88,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 FASTAPI_URL=http://127.0.0.1:8000
 ```
 
-Nilai Supabase berasal dari pengaturan project Supabase. `NEXT_PUBLIC_SUPABASE_ANON_KEY` adalah kunci publik untuk client; `FASTAPI_URL` dipakai oleh route handler sisi server (DD-01) dan tidak boleh diberi awalan `NEXT_PUBLIC_`. Jangan masukkan service role key atau secret server ke berkas frontend.
-
-Kemudian, dari folder `web`, jalankan (terikat ke loopback `127.0.0.1`):
+Jalankan server pengembangan (terikat ke loopback `127.0.0.1`):
 
 ```bash
 npm run dev -- -H 127.0.0.1 -p 3000
@@ -81,56 +96,36 @@ npm run dev -- -H 127.0.0.1 -p 3000
 
 Buka `http://127.0.0.1:3000` di browser.
 
-## Menjalankan Backend AI
+### Menjalankan Backend AI
 
-Buat dan aktifkan virtual environment Python di folder `api`, lalu pasang dependency:
+Dari folder `api`, siapkan virtual environment dan pasang dependency:
 
 ```bash
 python -m venv .venv
-```
-
-Di Windows PowerShell:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
-
-Di macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Lanjutkan dari folder `api`:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-Salin `api/.env.example` menjadi `api/.env` dan isi nilai yang diperlukan ketika integrasi Ollama atau Supabase backend dikerjakan. Sesuai keputusan desain `DD-02`, FastAPI mengakses Supabase menggunakan `SUPABASE_ANON_KEY` dan meneruskan JWT pengguna agar Row Level Security (RLS) selalu berlaku; `SUPABASE_SERVICE_ROLE_KEY` tidak dipakai oleh aplikasi dan tidak boleh disimpan di `.env` aplikasi maupun repository.
-
-Jalankan server lokal dari folder `api` (terikat ke loopback `127.0.0.1`):
+Salin `api/.env.example` menjadi `api/.env` dan isi nilainya. Jalankan FastAPI pada loopback `127.0.0.1`:
 
 ```bash
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta endpoint fitur AI pada `/documents/process`, `/documents/{document_id}/summary`, dan `/chat`.
+Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta endpoint AI pada `/documents/process`, `/documents/{document_id}/summary`, dan `/chat`.
 
-## Panduan Proyek
+## Indeks Dokumentasi Proyek
 
-- `docs/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
-- `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
-- `docs/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta alur login.
-- `docs/manajemen-proyek/PC/` dan `docs/manajemen-proyek/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
-- `docs/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
-- `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.
-- `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.
-- `docs/panduan/README.md`: indeks isi folder panduan.
-- `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.
-- `docs/panduan/.cursorrules`: satu-satunya sumber lengkap aturan coding dan arsitektur.
-- `AGENTS.md` dan `.cursorrules` di root: penunjuk agar coding agent/tool membaca aturan lengkap tersebut.
-- `docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.docx`: panduan persiapan anggota tim.
+- [`docs/manajemen-proyek/PC/Project_Charter_PahaMIn_Baru.docx`](docs/manajemen-proyek/PC/Project_Charter_PahaMIn_Baru.docx): Project Charter INTERCORP (40 minggu, selaras PMP).
+- [`docs/manajemen-proyek/PMP/PMP_PahaMIn_INTERCORP_v2.docx`](docs/manajemen-proyek/PMP/PMP_PahaMIn_INTERCORP_v2.docx): Project Management Plan 40 Minggu (revisi konsep RAG, pelatihan AI tunggal + ChatGPT Pro gratis, dan strategi team bonding).
+- [`docs/manajemen-proyek/PMP/Project_Human_Resource_Management_PahaMIn.docx`](docs/manajemen-proyek/PMP/Project_Human_Resource_Management_PahaMIn.docx): Rencana SDM 6 peran, alokasi 6.455 jam, dan program team bonding.
+- [`docs/manajemen-proyek/PMP/PPT_PahaMIn_Final_Selaras_PMP.pptx`](docs/manajemen-proyek/PMP/PPT_PahaMIn_Final_Selaras_PMP.pptx): Slide presentasi PMP yang telah diselaraskan.
+- [`docs/project-requirements.md`](docs/project-requirements.md): Product Requirements Document (PRD) selaras PMP.
+- [`docs/SKPL_PahaMIn_INTERCORP_v1.3.md`](docs/SKPL_PahaMIn_INTERCORP_v1.3.md): Spesifikasi Kebutuhan Perangkat Lunak (SRS).
+- [`docs/DPPL_PahaMIn_INTERCORP_v1.3.md`](docs/DPPL_PahaMIn_INTERCORP_v1.3.md): Deskripsi Perancangan Perangkat Lunak (SDD).
+- [`docs/Class_Diagram_PahaMIn.md`](docs/Class_Diagram_PahaMIn.md): Model kelas domain dan layanan beserta evaluasi normalisasi.
+- [`docs/design-brief.md`](docs/design-brief.md): Prinsip, token visual, layar, dan aksesibilitas UI/UX.
+- [`docs/panduan/README.md`](docs/panduan/README.md): Indeks panduan tim, prompt AI (termasuk tata kelola ChatGPT Pro gratis), dan aturan coding.
+- [`docs/panduan/.cursorrules`](docs/panduan/.cursorrules): Satu-satunya sumber lengkap aturan coding dan arsitektur.
 
-Sebelum mengerjakan tugas, periksa status Git agar perubahan lokal anggota tim tetap aman. Jangan mengirim kredensial, password, API key, atau isi berkas `.env` ke Git atau prompt AI.
+Jangan pernah mengirim kredensial, password, API key, isi berkas `.env`, atau data pribadi pengguna pilot ke Git maupun ke layanan AI seperti ChatGPT Pro.

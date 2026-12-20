@@ -2,109 +2,92 @@
 
 ## 1. Deskripsi Produk
 
-PahaMIn adalah aplikasi web asisten produktivitas dan belajar yang dikembangkan oleh tim INTERCORP (Telkom University Surabaya) khusus untuk mahasiswa. Aplikasi ini menyatukan dua pilar utama:
+PahaMIn adalah aplikasi web Software as a Service (SaaS) yang dikembangkan oleh **INTERCORP** untuk membantu pelajar dan mahasiswa mengelola prioritas tugas dan memahami materi perkuliahan. Aplikasi ini menyatukan dua pilar utama:
 
 - **Manajemen prioritas tugas** dengan konsep Matriks Eisenhower (Matriks Tugas).
-- **Asisten pemahaman materi perkuliahan** lewat pemrosesan dokumen PDF berbasis kecerdasan buatan, yaitu Retrieval-Augmented Generation atau RAG (Ruang Paham).
+- **Asisten pemahaman materi perkuliahan** lewat pemrosesan dokumen PDF berbasis kecerdasan buatan menggunakan arsitektur **Retrieval-Augmented Generation (RAG)** dengan rujukan halaman (Ruang Paham).
 
-Sistem dirancang berjalan secara lokal (localhost) untuk keperluan tugas akademik dan demonstrasi pada perangkat laptop referensi, bukan deployment production. Pemrosesan AI berjalan lewat Ollama di laptop, sehingga isi dokumen tidak dikirim ke layanan AI pihak ketiga.
+Sistem dikembangkan melalui proyek berdurasi **40 minggu kerja** (W01–W40) untuk dijalankan pada lingkungan pilot **AWS wilayah Jakarta** (EC2, RDS for PostgreSQL dengan `pgvector`, S3, dan Amazon Bedrock) serta terintegrasi dengan model bisnis freemium (**Free** dan **Plus**) melalui payment gateway **Midtrans**.
 
-## 2. Latar Belakang dan Masalah yang Ingin Diselesaikan
+## 2. Latar Belakang, Keputusan RAG, dan Masalah yang Ditangani
 
-Mahasiswa mengelola dua hal sekaligus: banyak tugas dengan urgensi berbeda, dan banyak materi berformat PDF (slide, modul, jurnal). Keduanya sering ditangani dengan alat terpisah dan tanpa struktur. Berdasarkan fungsi sistem, PahaMIn ditujukan untuk memecahkan dua masalah utama.
+Mahasiswa mengelola dua hal sekaligus: banyak tugas dengan urgensi berbeda, dan banyak materi berformat PDF (slide, modul, jurnal). Berdasarkan kebutuhan produk dalam Project Management Plan (PMP), PahaMIn memecahkan dua masalah utama berikut:
 
-### a. Kesulitan prioritas tugas
+### a. Kesulitan Prioritas Tugas
 
-Mahasiswa sering kewalahan membedakan tugas yang harus segera dikerjakan dan yang bisa ditunda. PahaMIn mengklasifikasikan tugas secara otomatis ke empat kuadran berdasarkan kombinasi status "mendesak" dan "penting":
+PahaMIn mengklasifikasikan tugas ke empat kuadran Matriks Eisenhower berdasarkan kombinasi atribut "mendesak" dan "penting":
 
 | Mendesak | Penting | Kuadran |
 |---|---|---|
-| Ya | Ya | Lakukan |
-| Tidak | Ya | Jadwalkan |
-| Ya | Tidak | Delegasikan |
-| Tidak | Tidak | Abaikan |
+| Ya | Ya | Do (Lakukan) |
+| Tidak | Ya | Decide (Jadwalkan) |
+| Ya | Tidak | Delegate (Delegasikan) |
+| Tidak | Tidak | Delete (Abaikan) |
 
-### b. Inefisiensi memahami materi teks panjang
+### b. Inefisiensi Memahami Materi Panjang & Justifikasi Penggunaan RAG
 
-Mencari informasi spesifik dalam dokumen akademik memakan banyak waktu. Melalui Ruang Paham, sistem memproses teks maksimal 20 halaman pertama per dokumen untuk menyajikan ringkasan dan jawaban atas pertanyaan pengguna tentang isi materi. Model dirancang agar tidak mengarang jawaban (halusinasi) dan harus menyatakan keterbatasan bila jawabannya tidak ada di dalam dokumen.
+Mencari informasi spesifik dalam dokumen akademik panjang memakan waktu, sedangkan AI generatif umum rentan berhalusinasi di luar materi. PahaMIn menetapkan pendekatan **Retrieval-Augmented Generation (RAG)** (bukan non-RAG *full-context prompting*) berdasarkan empat pertimbangan:
 
-### Masalah turunan yang juga ditangani
+1. **Grounding dan Akurasi Sitasi Halaman:** Jawaban Ruang Paham wajib merujuk potongan dokumen PDF yang relevan disertai nomor halaman tepat (target kualitas AI ≥90%) dan menyatakan informasi tidak cukup bila bukti tidak ditemukan (≥90% kasus tanpa bukti).
+2. **Efisiensi Biaya Token Cloud:** Mengirim seluruh teks PDF berulang kali setiap pertanyaan akan melampaui pagu biaya inference Amazon Bedrock pada tahap pilot (Rp25.000.000/bulan); RAG hanya mengirim potongan relevan.
+3. **Latensi Respons Cepat:** Target waktu mulai respons AI ≤5 detik terjaga karena konteks yang diproses ringkas dan terindeks melalui `pgvector`.
+4. **Isolasi Data Pengguna:** Retrieval dibatasi per ID pengguna dan per ID dokumen sehingga tidak ada akses silang antar-akun.
 
-| Masalah | Penanganan |
+| Masalah | Penanganan di PahaMIn |
 |---|---|
-| Asisten AI umum dapat menjawab di luar materi | Jawaban dibatasi pada maksimal lima potongan paling relevan dari dokumen yang dipilih |
-| Kekhawatiran privasi materi dan data | Pemrosesan AI lokal; setiap data hanya dapat diakses pemiliknya (RLS) |
-| Sulit melacak kebiasaan belajar | Profil dengan statistik dan streak belajar |
+| AI umum menjawab di luar materi kuliah | Retrieval RAG dibatasi pada potongan paling relevan dari dokumen terpilih milik pengguna |
+| Privasi dokumen dan isolasi akun | Kontrol akses per akun, enkripsi AWS (KMS/Secrets Manager/SSL), dan isolasi data |
+| Sulit memantau kebiasaan belajar | Profil pengguna dengan statistik aktivitas dan streak belajar |
+| Monetisasi & keberlanjutan layanan | Paket Free dan Plus (Rp39.000/bulan) dengan pembatasan kuota dan pembayaran Midtrans |
 
-## 3. Fitur Utama
+## 3. Fitur Utama dan Model Freemium
 
-### Akun dan sesi
+### Akun dan Sesi
+Registrasi, login, manajemen akun, dan pembatasan akses per pengguna.
 
-Daftar dan masuk dengan email dan kata sandi, keluar, serta proteksi halaman.
+### Matriks Tugas (Eisenhower)
+- Membuat tugas (judul, mendesak, penting), menandai selesai, mengubah, dan menghapus tugas.
+- Memindahkan tugas antar-kuadran dengan drag-and-drop maupun kontrol alternatif yang aksesibel di keyboard dan layar sentuh, disertai *Optimistic UI* dan pemulihan saat gagal simpan.
 
-### Matriks Tugas
+### Ruang Paham (PDF & RAG)
+- Unggah PDF, validasi, ekstraksi teks, chunking, indexing vektor di PostgreSQL `pgvector`, ringkasan otomatis, tanya jawab AI dengan sitasi nomor halaman, dan riwayat percakapan per dokumen.
+- Status proses terlihat jelas (`PENDING`, `PROCESSING`, `READY`, `FAILED`).
 
-- Buat tugas (judul, mendesak, penting), tandai selesai, ubah, dan hapus.
-- Pindahkan tugas antar kuadran dengan drag-and-drop atau menu "Pindahkan ke…" yang juga bekerja di layar sentuh dan keyboard.
-- Perubahan tampil langsung dan dipulihkan bila penyimpanan gagal.
+### Profil, Statistik, Aksesibilitas, dan Umpan Balik
+- Halaman profil beserta visualisasi statistik aktivitas pembelajaran.
+- Pengaturan preferensi aksesibilitas (tema, ukuran teks, dan preferensi tampilan).
+- Formulir umpan balik dan pelaporan kendala pengguna.
 
-### Ruang Paham
+### Subscription & Pembayaran (Midtrans)
+- **Paket Free (Gratis):** kuota **2 unggahan PDF** dan **15 pertanyaan AI per bulan**.
+- **Paket Plus (Rp39.000/bulan):** kuota **20 unggahan PDF** dan **200 pertanyaan AI per bulan**.
+- Upgrade langganan, perpanjangan, verifikasi webhook transaksi, dan riwayat pembayaran melalui **Midtrans** (tanpa pembelian token AI secara terpisah).
 
-- Unggah PDF (maksimal 5 MB, 20 halaman pertama diproses, 10 dokumen per akun).
-- Status pemrosesan terlihat (diproses, siap, gagal dengan penyebab yang jelas), plus daftar dokumen, hapus dokumen, dan proses ulang dokumen yang gagal.
-- Ringkasan berupa paragraf dan poin kunci, tersimpan dan dapat dibuat ulang.
-- Tanya jawab dengan nomor halaman sumber, dengan riwayat chat yang melekat pada setiap dokumen.
+### Di Luar Lingkup Proyek
+- AI Quiz Generator.
+- Peluncuran komersial berskala besar.
+- Pemeliharaan dan operasional rutin pascapenutupan proyek (diserahkan kepada Divisi Produk dan Operasional pada W39).
 
-### Profil dan statistik
+## 4. Target Mutu & Pilot Komersial (ISO/IEC 25010:2023)
 
-Jumlah dokumen siap, jumlah pertanyaan, dan streak (hari berurutan dengan minimal satu pertanyaan).
-
-### Pengaturan dan bantuan
-
-Tema dan ukuran teks (bahasa dan notifikasi bila waktu cukup), FAQ, serta pengiriman feedback atau laporan bug.
-
-### Di luar lingkup
-
-Generator kuis, login Google, dashboard admin, mode offline, dan deployment production. Tenggat tugas ditunda ke versi berikutnya.
-
-## 4. Fitur Implementasi AI
-
-1. **Ekstraksi teks.** PyMuPDF membaca hingga 20 halaman pertama. PDF rusak, terenkripsi, kosong, atau tanpa teks ditandai gagal secara terkontrol.
-2. **Chunking.** Teks dipotong sekitar 500 token dengan overlap sekitar 50 token, di dalam batas halaman agar nomor halaman sumber akurat.
-3. **Embedding.** Model `nomic-embed-text` (768 dimensi) lewat Ollama, disimpan di pgvector.
-4. **Retrieval.** Pencarian kemiripan cosine pada satu dokumen, maksimal lima potongan, dengan ambang kemiripan (nilai awal 0,5, dikalibrasi lewat pengujian). Jika tidak ada potongan yang lolos, sistem menjawab "tidak ditemukan" tanpa memanggil model.
-5. **Generasi jawaban.** Prompt membatasi model pada isi konteks dan mewajibkan kalimat baku bila jawaban tidak ada. Isi dokumen ditempatkan dalam delimiter sebagai data, bukan instruksi.
-6. **Ringkasan.** Dokumen pendek diringkas sekali jalan, dokumen panjang memakai map-reduce. Keluaran berformat JSON (paragraf dan poin kunci) lalu divalidasi.
-
-### Pengamanan AI
-
-Pertahanan terhadap prompt injection (diuji dengan lima dokumen uji), sanitasi keluaran model, batas panjang pertanyaan 1000 karakter, dan pembatasan laju per pengguna.
-
-### Catatan jujur
-
-Model generasi belum ditetapkan. `qwen3.6` di Ollama berukuran 27B dan 35B sehingga tidak layak di laptop referensi (kemungkinan VRAM 4 GB), jadi perlu model yang jauh lebih kecil. Target respons median ≤ 10 detik baru bisa dipastikan setelah diukur di mesin demo.
-
-## 5. Platform: Web, Desktop, dan Mobile
-
-| Platform | Dukungan |
+| Area | Target Baseline PMP |
 |---|---|
-| **Web** | Platform utama: aplikasi Next.js di browser (target dua versi stabil terakhir Chrome, Edge, Firefox). |
-| **Desktop** | Tidak ada aplikasi native. Pengguna desktop memakai aplikasi web di browser; backend AI dan Ollama berjalan di laptop pengembang. |
-| **Mobile** | Tidak ada aplikasi native. Tampilan web responsif: di bawah 768 px matriks tersusun vertikal dan pemindahan tugas memakai kontrol sentuh. |
+| Fitur fungsional | 100% kebutuhan prioritas *Must* pada SKPL lulus pengujian |
+| Performa | p95 muat halaman ≤2,5 detik; API non-AI ≤500 ms; pemrosesan PDF ≤2 menit; AI mulai merespons ≤5 detik |
+| Kualitas AI (RAG) | ≥90% jawaban akurat dengan sitasi halaman tepat; ≥90% kasus tanpa bukti menyatakan informasi tidak cukup |
+| Keamanan & Ketersediaan | 0 akses silang akun/PDF; 0 kerentanan kritis/tinggi; ketersediaan ≥99,9% selama pilot W30–W37; uji backup & restore lulus |
+| Subscription & Pembayaran | Seluruh skenario kuota Free/Plus, pembayaran sukses/gagal, dan webhook Midtrans lulus tanpa transaksi ganda |
+| Skala Pilot (W30–W37) | 500 akun terdaftar; 250 pengguna aktif bulanan (225 Free & 25 Plus); hingga 25 pengguna bersamaan |
 
-Karena demo hanya melalui **localhost**, tampilan mobile dapat diuji lewat mode responsif browser, tetapi ponsel tidak dapat mengakses aplikasi dari jaringan. Aplikasi juga tidak mendukung mode offline karena bergantung pada Supabase.
+## 5. Arsitektur & Tools Target vs Prototipe Lokal
 
-## 6. Tools dan Teknologi
-
-| Kategori | Tools |
-|---|---|
-| Frontend | Next.js, React, TypeScript, Tailwind CSS v4, shadcn/ui, Zod, react-hook-form |
-| Autentikasi dan sesi | Supabase Auth, Supabase SSR |
-| Database dan penyimpanan | Supabase PostgreSQL, pgvector, Supabase Storage, `pg_cron` |
-| Keamanan data | Row Level Security dan kebijakan bucket |
-| Backend AI | FastAPI (Python), Uvicorn, Pydantic |
-| Pemrosesan PDF | PyMuPDF, `tiktoken` (pendekatan penghitung token) |
-| AI lokal | Ollama; embedding `nomic-embed-text`; model generasi menunggu uji kelayakan |
-| Desain dan dokumentasi | Figma (UI/UX), Mermaid (diagram), Markdown |
-| Pengujian dan keamanan | `npm audit`, `pip-audit`, `nmap`, `curl`, pemindaian rahasia pada repositori |
-| Perangkat demo | Lenovo IdeaPad Gaming 3 15ACH6 (Ryzen 5 5600H) |
+| Kategori | Target Baseline PMP (AWS Pilot) | Prototipe Lokal Saat Ini (`web/` & `api/`) |
+|---|---|---|
+| Frontend | Next.js, React, TypeScript, Tailwind CSS v4, shadcn/ui, Zod, react-hook-form, Zustand | Sama (termasuk komponen auth, matrix, ruang-paham, profile) |
+| Backend & PDF/RAG | FastAPI (Python), PyMuPDF, Pydantic | Sama (endpoint `/health`, `/documents/process`, `/summary`, `/chat`) |
+| Database & Vector | Amazon RDS for PostgreSQL + `pgvector` (Multi-AZ saat pilot) | Supabase PostgreSQL + `pgvector` + RLS |
+| Storage & Auth | Amazon S3 + AWS Cognito / IAM | Supabase Storage + Supabase Auth |
+| Layanan AI (RAG) | Amazon Bedrock (inference & embedding) | Ollama lokal (`nomic-embed-text` & model chat lokal) |
+| Pembayaran | Midtrans Payment Gateway (Free & Plus) | Belum diimplementasikan pada prototipe lokal |
+| Infra & DevOps | AWS EC2, VPC/ALB/NAT/Route 53, WAF/KMS/Secrets Manager, CloudWatch, AWS Backup, GitHub Actions | Loopback lokal (`127.0.0.1`) |
+| Kolaborasi & AI Tim | Teams, Jira, Confluence, Outlook, GitHub, Figma, dan ChatGPT Pro (gratis INTERCORP) | GitHub & Figma |

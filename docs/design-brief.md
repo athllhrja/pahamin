@@ -3,12 +3,13 @@
 | Informasi | Nilai |
 |---|---|
 | Produk | PahaMIn |
-| Status | Brief desain sebelum implementasi UI |
-| Sumber produk | `docs/project-requirements.md` |
+| Organisasi | INTERCORP |
+| Status | Brief desain UI/UX selaras PMP 40 Minggu & PRD v2.1 |
+| Sumber produk | `docs/project-requirements.md` dan `docs/manajemen-proyek/PMP/PMP_PahaMIn_INTERCORP_v2.docx` |
 | Sumber visual | `docs/panduan/UI_DESIGN_REFERENCE.md` dan `docs/design-reference/figma-exports/` |
 | Prinsip implementasi | Menjaga desain Figma sebagai acuan visual; bukan memulai ulang desain |
 
-Dokumen ini menetapkan arah implementasi antarmuka PahaMIn berdasarkan PRD dan ekspor layar Figma yang tersedia. Keputusan yang ditandai **Rekomendasi untuk persetujuan tim** belum menjadi kebutuhan produk final. Tidak ada kode atau desain baru yang dibuat sebagai bagian dari brief ini.
+Dokumen ini menetapkan arah implementasi antarmuka PahaMIn berdasarkan PRD, PMP 40 minggu, dan ekspor layar Figma yang tersedia. Antarmuka subscription paket **Free** (2 PDF & 15 AI/bulan) dan **Plus** (Rp39.000/bulan; 20 PDF & 200 AI/bulan) serta checkout **Midtrans** (WBS 3.7) mengikuti token warna, tipografi, dan hierarki komponen yang sama dengan layar Figma yang sudah ada.
 
 ## Ringkasan Keputusan Desain
 
@@ -131,6 +132,7 @@ Bayangan harus tetap halus seperti ekspor. Matriks Eisenhower dan panel Ruang Pa
 | Pengaturan tampilan | Memilih tema, ukuran teks, dan bahasa. | `Settings and help - Tema.png`, `Settings and help - Ukuran Teks.png`, dan `Settings and help - Bahasa.png`. |
 | Pengaturan notifikasi | Mengatur pengingat tugas dan streak belajar. | `Settings and help - Notifikasi Pengingat Tugas.png` dan `Settings and help - Notifikasi Streak Belajar.png`. |
 | Bantuan | Membuka FAQ, melaporkan bug, atau mengirim feedback. | Empat ekspor Settings and help terkait. Beberapa area konten berupa placeholder kosong; konten aktual belum didefinisikan. |
+| Subscription & Pembayaran | Menampilkan status paket aktif (`Free`: 2 PDF & 15 AI/bln; `Plus` Rp39.000/bln: 20 PDF & 200 AI/bln), upgrade paket via checkout Midtrans, dan riwayat transaksi. | WBS 3.7 PMP; mengikuti kartu putih, tombol aksi `#2563EB`, dan tipografi Geist dari shell Figma yang sama. |
 
 ### Keputusan konflik/acuan
 

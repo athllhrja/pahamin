@@ -1,23 +1,17 @@
-# LAPORAN TUGAS KELOMPOK
-
-# ANALISIS DAN PERANCANGAN PERANGKAT LUNAK
-
-# CLASS DIAGRAM APLIKASI PAHAMIN
+# PERANCANGAN MODEL OBJEK & CLASS DIAGRAM PAHAMIN
 
 Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode
 
-## Disusun oleh Kelompok INTERCORP
+## Disusun oleh Tim Proyek INTERCORP (Baseline PMP 40 Minggu)
 
-1. Andi Athallah Radja Maliq Muhammad — 103072400034
-2. Krisna Putra Wicaksana — 103072400079
-3. Calvin Immanuel Lado — 103072400158
-4. Hierelda Talahatu — 103072400028
+1. Calvin Immanuel Lado — Project Manager
+2. Nadia Putri Maheswari — System Analyst
+3. Andi Athallah Radja — Backend & AI/API Engineer
+4. Krisna Putra Wicaksana — Frontend Engineer / UI Designer
+5. Bagas Pratama — QA Engineer
+6. Dimas Arya Prakoso — DevOps Engineer
 
-# PROGRAM STUDI S1 INFORMATIKA
-
-# DIREKTORAT KAMPUS SURABAYA
-
-# UNIVERSITAS TELKOM
+# INTERCORP — INDONESIA
 
 **2026**
 
@@ -73,6 +67,8 @@ Enam kelas aplikasi bersesuaian dengan enam tabel pada ERD DPPL. Operasi kelas m
 | `DocumentChunk` | Potongan teks, halaman sumber, dan embedding. | `potongan_dokumen` |
 | `ChatMessage` | Pertanyaan/jawaban per dokumen, urutan, dan rujukan sumber. | `pesan_chat` |
 | `Feedback` | Laporan bug atau masukan pengguna. | `umpan_balik` |
+| `Subscription` | Status paket layanan (`FREE`/`PLUS`), kuota PDF & AI bulanan, dan masa berlaku (PMP WBS 4.6). | `langganan` |
+| `PaymentTransaction` | Catatan checkout & verifikasi webhook Midtrans idempoten (PMP WBS 4.7). | `transaksi_pembayaran` |
 
 # 3. Class diagram domain
 
@@ -228,7 +224,7 @@ classDiagram
 
 # 4. Class diagram layanan
 
-Diagram ini memperluas diagram layanan backend yang telah ada di DPPL dengan layanan web untuk alur tugas, profil, feedback, dan login. Ini adalah pembagian tanggung jawab logis, bukan klaim bahwa semua kelas layanan sudah tersedia dalam kode.
+Diagram ini memperluas diagram layanan backend pada DPPL dengan layanan web untuk tugas, profil, feedback, login, serta cakupan baseline PMP (`SubscriptionService`, `PaymentService`, dan abstraksi `AiClient` yang diimplementasikan oleh `BedrockClient` pada target AWS atau `OllamaClient` pada prototipe lokal). Pembagian ini menggambarkan rancangan logis; kode prototipe saat ini di `web/` dan `api/` berfokus pada alur inti auth, tugas, dan RAG lokal.
 
 ```mermaid
 classDiagram
@@ -709,7 +705,7 @@ Kelas domain dan signature di atas belum mengimplementasikan validasi, persisten
 
 # 8. Implementasi dan integrasi alur login (IMK – kode – database)
 
-Alur autentikasi PahaMIn telah diimplementasikan secara menyeluruh menghubungkan lapisan antarmuka pengguna (IMK), kode aplikasi Next.js App Router, dan database Supabase (`auth.users` serta 6 tabel domain `public`):
+Alur autentikasi pada **prototipe lokal saat ini** (`web/` dan `backend/supabase/`) telah diimplementasikan menghubungkan lapisan antarmuka pengguna (IMK), kode aplikasi Next.js App Router, dan database Supabase (`auth.users` serta tabel domain `public`), sebagai fondasi sebelum integrasi ke target AWS Cognito/RDS pada fase Construction PMP:
 
 1. **Lapisan IMK / Antarmuka (`web/app/login/page.tsx`, `web/app/register/page.tsx`, `web/components/auth/`):**
    - Mengikuti acuan visual ekspor Figma (`LOGIN.png`, `SIGN IN.png`) dan komponen dari prototipe `PahamIn_Developers` berupa kartu modal autentikasi di atas latar belakang *shell* Ruang Paham yang diburamkan (`AuthShellBackdrop`).

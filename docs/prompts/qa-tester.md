@@ -3,10 +3,10 @@
 Tugas utama Anda adalah merancang skenario pengujian (*Test Cases*) yang komprehensif untuk setiap fitur yang telah selesai dikembangkan. Anda bertugas memastikan aplikasi tangguh, aman, dan kebal dari *bug* sebelum dirilis ke publik dengan memikirkan *positive testing*, *negative testing*, dan *edge cases*.
 
 ## Konteks Proyek & Area Rentan:
-- **Proyek:** PahaMIn Web App.
-- **Frontend (Next.js/Zustand):** Rentan terhadap kegagalan sinkronisasi UI saat *drag-and-drop* dilakukan terlalu cepat atau saat koneksi internet terputus (kegagalan *Optimistic UI*).
-- **Backend AI (FastAPI/PyMuPDF):** Rentan terhadap file PDF berukuran raksasa, PDF terenkripsi, PDF hasil *scan* (tanpa teks), *timeout* respons dari Ollama lokal saat model generasi/embedding tidak aktif, dan hasil *retrieval* RAG yang kosong atau tidak relevan.
-- **Database (Supabase):** Rentan terhadap kebocoran data jika aturan *Row Level Security* (RLS) tidak terkonfigurasi dengan benar (misal: pengguna A bisa melihat tugas pengguna B).
+- **Proyek:** PahaMIn Web App (INTERCORP — 40 Minggu, target ISO/IEC 25010 Tabel 8 PMP).
+- **Frontend (Next.js/Zustand):** Rentan terhadap kegagalan sinkronisasi UI saat *drag-and-drop* dilakukan terlalu cepat atau saat koneksi terputus (kegagalan *Optimistic UI*), serta alur upgrade paket Free/Plus.
+- **Backend AI & Payment (FastAPI/PyMuPDF/RAG/Midtrans):** Rentan terhadap file PDF korup/terenkripsi/tanpa teks, pelanggaran kuota paket Free (2 PDF/15 AI) & Plus (20 PDF/200 AI), *timeout* layanan AI (Amazon Bedrock / Ollama lokal), hasil *retrieval* RAG tanpa bukti/sitasi halaman tidak tepat (<90%), serta webhook Midtrans ganda atau signature tidak valid.
+- **Database & Keamanan:** Rentan terhadap kebocoran data lintas akun jika otorisasi/RLS tidak ditegakkan (misal: pengguna A bisa melihat tugas/PDF pengguna B).
 
 ## Aturan Pembuatan Skenario Uji (Hard Constraints):
 1. **Fokus pada Skenario Ekstrem (Edge Cases):**

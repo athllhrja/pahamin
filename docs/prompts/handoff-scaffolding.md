@@ -20,11 +20,11 @@ Gunakan path relatif di atas agar handoff tetap berlaku di komputer anggota tim 
 
 ## Konteks Produk
 
-- Produk menyediakan Matriks Tugas berbasis Eisenhower dan Ruang Paham untuk bertanya berdasarkan dokumen PDF pengguna.
+- Produk menyediakan Matriks Tugas berbasis Eisenhower, Ruang Paham (RAG dengan sitasi halaman), profil & statistik, preferensi aksesibilitas, umpan balik, serta subscription paket **Free** & **Plus** (Rp39.000/bulan) terintegrasi **Midtrans**.
 - Desain UI/UX sudah dibuat di Figma. Terapkan desain yang tersedia; jangan membuat ulang UI dari nol atau mengganti arah visual.
-- Fitur kuis AI tidak termasuk scope produk.
-- Alur RAG direncanakan memakai ekstraksi PDF di FastAPI, embedding dan pencarian semantik, Supabase pgvector, serta Ollama lokal. Periksa PRD dan implementasi terkini sebelum menganggap detail atau fitur tersebut sudah aktif.
-- Scope, batasan, kriteria produk, dan hal yang belum diputuskan ada di `docs/project-requirements.md`.
+- Fitur AI Quiz Generator, peluncuran komersial besar, dan pemeliharaan rutin pascaproyek (setelah W39) tidak termasuk scope proyek.
+- Alur RAG diputuskan tetap digunakan (Amazon Bedrock + RDS `pgvector` pada target pilot AWS Jakarta; Ollama lokal + Supabase pada prototipe lokal `web/` & `api/` saat ini). Periksa PRD, PMP, dan implementasi terkini sebelum menganggap modul target sudah aktif.
+- Scope, anggaran, jadwal 40 minggu, RACI 6 peran INTERCORP, dan standar mutu ISO/IEC 25010 ada di `docs/manajemen-proyek/PMP/PMP_PahaMIn_INTERCORP_v2.docx` serta `docs/project-requirements.md`.
 
 ## Batasan Kerja
 

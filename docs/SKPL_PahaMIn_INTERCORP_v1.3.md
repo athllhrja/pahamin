@@ -5,9 +5,9 @@
 | Nama sistem | PahaMIn |
 | Tim | INTERCORP |
 | Jenis dokumen | SKPL / Software Requirements Specification |
-| Versi | 1.3 |
-| Status | Rancangan untuk review tim |
-| Tanggal | 7 Oktober 2026 |
+| Versi | 1.4 (Baseline PMP 40 Minggu) |
+| Status | Baseline selaras Project Charter & PMP INTERCORP |
+| Tanggal | 20 Desember 2026 |
 | Acuan kebutuhan utama | [`project-requirements.md`](project-requirements.md) (PRD) |
 
 ### Riwayat Revisi
@@ -18,6 +18,7 @@
 | 1.1 | 7 Oktober 2026 | Kebutuhan dipecah menjadi atomik dengan ID baru dan metode verifikasi; NFR keamanan dan jaringan dibuat terukur; aktor dirapikan; use case dilengkapi; detail desain (library, class layanan) dikeluarkan ke DPPL; keputusan terbuka dikumpulkan dalam satu daftar dengan rekomendasi bawaan |
 | 1.2 | 7 Oktober 2026 | Seluruh keputusan KD diputuskan memakai rekomendasi bawaan; perangkat referensi (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H) dan lingkungan demo (hanya localhost) ditetapkan; status kebutuhan terkait berubah dari Draf menjadi Final; tenggat tugas dikeluarkan dari lingkup demo; ditambahkan temuan kelayakan model AI pada perangkat referensi |
 | 1.3 | 7 Oktober 2026 | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
+| 1.4 | 20 Desember 2026 | Penyelarasan penuh dengan PMP 40 Minggu INTERCORP (revisi konsep RAG, paket Free & Plus, Midtrans, target AWS Jakarta, dan standar mutu ISO/IEC 25010 Tabel 8 PMP) |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -43,7 +44,7 @@ SKPL ini menjadi acuan bagi pengembang, QA, dan reviewer tentang **apa** yang ha
 
 ### 1.2 Lingkup
 
-PahaMIn adalah aplikasi web untuk membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi melalui Ruang Paham. Ruang Paham memproses PDF dan menyediakan ringkasan serta tanya jawab berbasis Retrieval-Augmented Generation (RAG). Aplikasi ditujukan untuk tugas akademik dan demonstrasi lokal.
+PahaMIn adalah aplikasi web Software as a Service (SaaS) yang dikembangkan INTERCORP selama proyek 40 minggu untuk membantu pelajar dan mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi melalui Ruang Paham. Ruang Paham memproses PDF dan menyediakan ringkasan serta tanya jawab berbasis **Retrieval-Augmented Generation (RAG)** dengan rujukan halaman. Aplikasi menyediakan model freemium (paket **Free** dan **Plus**) terintegrasi **Midtrans** serta ditargetkan untuk pilot komersial terbatas 8 minggu (W30–W37) pada infrastruktur **AWS wilayah Jakarta**.
 
 UI/UX sudah tersedia di Figma. Implementasi mengikuti desain tersebut; dokumen ini tidak meminta pembuatan ulang UI.
 
@@ -76,8 +77,8 @@ UI/UX sudah tersedia di Figma. Implementasi mengikuti desain tersebut; dokumen i
 
 | Pihak | Peran |
 |---|---|
-| **Mahasiswa** | Satu-satunya aktor pengguna sistem: mengelola tugas, PDF, percakapan, dan profil miliknya. |
-| Administrator teknis (anggota tim) | Pemangku kepentingan di luar produk: mengelola infrastruktur lewat dashboard layanan dan lingkungan pengembangan. Tidak ada antarmuka administrator di dalam produk. |
+| **Pengguna (Pelajar/Mahasiswa — Free & Plus)** | Aktor utama pengguna aplikasi: mengelola tugas, PDF, percakapan RAG, profil/statistik, aksesibilitas, umpan balik, dan langganan paket. |
+| Tim Teknis & Operasional INTERCORP | Pemangku kepentingan di luar antarmuka pengguna: mengelola infrastruktur AWS, monitoring CloudWatch, keamanan, dan rekonsiliasi Midtrans. |
 
 ### 2.2 Sistem Eksternal
 
@@ -85,10 +86,12 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 
 | Layanan | Kebutuhan terhadap layanan |
 |---|---|
-| Supabase Auth | Identitas, sesi, dan token pengguna |
-| Supabase PostgreSQL + pgvector | Penyimpanan data aplikasi dan pencarian kemiripan vektor, dengan RLS |
-| Supabase Storage | Penyimpanan file PDF milik pengguna |
-| Ollama (lokal) | Pembuatan representasi vektor, ringkasan, dan jawaban |
+| AWS Cognito / Layanan Autentikasi | Identitas, sesi, dan token pengguna (prototipe lokal memakai Supabase Auth) |
+| Amazon RDS for PostgreSQL + `pgvector` | Penyimpanan data aplikasi, kuota subscription, dan pencarian vektor RAG (prototipe lokal memakai Supabase PostgreSQL + RLS) |
+| Amazon S3 | Penyimpanan privat file PDF milik pengguna (prototipe lokal memakai Supabase Storage) |
+| Amazon Bedrock | Layanan AI terkelola untuk inferensi ringkasan, embedding, dan tanya jawab RAG (prototipe lokal memakai Ollama) |
+| Midtrans Payment Gateway | Pembuatan transaksi pembayaran, perpanjangan paket Plus, verifikasi webhook, dan riwayat transaksi |
+| Amazon CloudWatch & AWS Backup | Pemantauan performa, log, alert ketersediaan ≥99,9%, serta backup dan pemulihan data |
 
 ### 2.3 Batasan
 
@@ -96,25 +99,26 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 |---|---|
 | BAT-01 | Berkas yang diterima hanya PDF, maksimal 5 MB per berkas. |
 | BAT-02 | Sistem memproses maksimal 20 halaman pertama setiap PDF. |
-| BAT-03 | Pemotongan teks menargetkan Â±500 token per potongan dengan overlap Â±50 token. |
-| BAT-04 | Pencarian konteks mengambil maksimal lima potongan dari dokumen yang dipilih. |
-| BAT-05 | Pemrosesan AI (vektor, ringkasan, jawaban) berjalan pada Ollama lokal, bukan layanan AI pihak ketiga. |
-| BAT-06 | Data aplikasi, autentikasi, dan file berada pada Supabase; pembatasan akses data memakai RLS. |
+| BAT-03 | Pemotongan teks menargetkan ±500 token per potongan dengan overlap ±50 token. |
+| BAT-04 | Pencarian konteks RAG mengambil maksimal lima potongan dari dokumen yang dipilih. |
+| BAT-05 | Ruang Paham menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** (Amazon Bedrock + `pgvector` pada target AWS; Ollama lokal pada prototipe pengembangan) untuk menjamin akurasi sitasi halaman ≥90% dan efisiensi biaya token. |
+| BAT-06 | Data aplikasi, dokumen, dan riwayat transaksi terisolasi per akun pemilik (`user_id`); tidak ada akses silang antar-pengguna. |
 | BAT-07 | Sistem tidak mendukung mode offline. |
+| BAT-08 | Kuota penggunaan bulanan dibatasi berdasarkan paket aktif: **Free** (2 unggahan PDF & 15 pertanyaan AI/bulan) dan **Plus** Rp39.000/bulan (20 unggahan PDF & 200 pertanyaan AI/bulan). |
 
 ### 2.4 Asumsi dan Ketergantungan
 
 | ID | Asumsi |
 |---|---|
-| ASM-01 | Pada perangkat demo, Ollama berjalan dan model yang dibutuhkan sudah terpasang. |
-| ASM-02 | Perangkat demo memiliki koneksi internet ke Supabase. |
+| ASM-01 | Layanan AWS wilayah Jakarta (EC2, RDS `pgvector`, S3, Bedrock, CloudWatch, Security Services) tersedia sesuai konfigurasi proyek. |
+| ASM-02 | Payment gateway Midtrans (sandbox dan produksi) tersedia untuk pemrosesan dan verifikasi webhook subscription. |
 | ASM-03 | Desain Figma tersedia dan menjadi acuan tampilan. |
-| ASM-04 | **Perangkat referensi** untuk pengukuran kinerja dan demo: Lenovo IdeaPad Gaming 3 15ACH6 dengan CPU AMD Ryzen 5 5600H (6 core/12 thread). Seri ini umumnya memakai GPU NVIDIA GeForce RTX 3050 (4 GB VRAM) dan RAM 8 atau 16 GB; **GPU, RAM, dan versi OS pada mesin sebenarnya harus dikonfirmasi dan dicatat** sebelum pengukuran (lihat 8.3). |
-| ASM-05 | Demo dijalankan hanya pada mesin pengembang melalui localhost (KD-13). |
+| ASM-04 | **Lingkungan ukur kinerja dan pilot:** staging & pilot AWS (target 500 akun terdaftar, 250 MAU [225 Free & 25 Plus], dan beban puncak 25 pengguna bersamaan; estimasi 950 PDF & 8.375 pertanyaan AI/bulan). |
+| ASM-05 | Prototipe lokal saat ini (`web/` & `api/`) tetap berjalan pada loopback `127.0.0.1` untuk validasi pengembangan awal. |
 
 ### 2.5 Di Luar Lingkup
 
-Deployment production dan multi-server; load balancing, Redis, dan message queue; login pihak ketiga (Google/Gmail OAuth); dashboard administrator di dalam produk; generator kuis; Google Gemini; mode offline; monitoring production tingkat lanjut.
+AI Quiz Generator; peluncuran komersial berskala besar; pemeliharaan dan operasional rutin setelah penutupan proyek (diserahkan ke Divisi Produk dan Operasional pada W39); mode offline; aplikasi mobile native; dashboard administrator produk.
 
 ---
 
@@ -122,7 +126,7 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 
 | ID | Aturan |
 |---|---|
-| BR-01 | **Kuadran Eisenhower** ditentukan dari dua atribut tugas: Mendesak=Ya & Penting=Ya â†’ *Lakukan*; Mendesak=Tidak & Penting=Ya â†’ *Jadwalkan*; Mendesak=Ya & Penting=Tidak â†’ *Delegasikan*; Mendesak=Tidak & Penting=Tidak â†’ *Abaikan*. |
+| BR-01 | **Kuadran Eisenhower** ditentukan dari dua atribut tugas: Mendesak=Ya & Penting=Ya → *Lakukan*; Mendesak=Tidak & Penting=Ya → *Jadwalkan*; Mendesak=Ya & Penting=Tidak → *Delegasikan*; Mendesak=Tidak & Penting=Tidak → *Abaikan*. |
 | BR-02 | Setiap data (tugas, dokumen, potongan, percakapan, profil) dimiliki satu pengguna dan hanya dapat diakses pemiliknya. |
 | BR-03 | Ringkasan dan tanya jawab hanya dapat digunakan pada dokumen berstatus **siap** (pemrosesan selesai). |
 | BR-04 | Jawaban hanya boleh didasarkan pada isi dokumen yang dipilih; bila tidak didukung dokumen, sistem menyatakan keterbatasan. |
@@ -158,7 +162,7 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 | FR-TASK-09 | Bila penyimpanan perubahan gagal, tampilan kembali ke keadaan sebelumnya dan pengguna menerima pesan. | Must | Final | U |
 | FR-TASK-10 | Pengguna dapat mengubah judul, urgensi, dan kepentingan tugas. | Should | Final | U |
 | FR-TASK-11 | Pengguna dapat menghapus tugas setelah konfirmasi. | Should | Final | U |
-| FR-TASK-12 | ~~Pengguna dapat menetapkan tenggat pada tugas.~~ Dikeluarkan dari lingkup versi demo (KD-02); dapat dipertimbangkan pada versi berikutnya. | â€“ | Ditunda | â€“ |
+| FR-TASK-12 | ~~Pengguna dapat menetapkan tenggat pada tugas.~~ Dikeluarkan dari lingkup versi demo (KD-02); dapat dipertimbangkan pada versi berikutnya. | – | Ditunda | – |
 
 ### 4.3 Dokumen dan Ruang Paham (`DOC`)
 
@@ -175,7 +179,7 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 | FR-DOC-09 | Pengguna melihat daftar dokumen miliknya beserta nama, ukuran, dan status. | Must | Final | U |
 | FR-DOC-10 | Pengguna dapat menghapus dokumen; file, potongan, riwayat chat, dan ringkasan dokumen itu ikut terhapus. | Should | Final | U |
 | FR-DOC-11 | Pengguna dapat memproses ulang dokumen yang gagal. | Could | Final | U |
-| FR-DOC-12 | Sistem membatasi jumlah dokumen maksimal 10 per akun; unggahan di atas batas ditolak dengan pesan yang jelas. | Should | Final | U |
+| FR-DOC-12 | Sistem membatasi jumlah unggahan PDF per bulan sesuai kuota paket aktif (**Free**: 2 PDF/bulan; **Plus**: 20 PDF/bulan); unggahan di atas batas ditolak dengan pesan jelas dan opsi upgrade. | Must | Final | U |
 
 ### 4.4 Ringkasan (`SUM`)
 
@@ -221,7 +225,17 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 
 > Prioritas FR-SET lebih rendah dari v1.0 (sebelumnya Must secara menyeluruh). Sesuai KD-09, tema dan ukuran teks diimplementasikan; bahasa dan notifikasi hanya bila waktu cukup. Sesuai KD-10, FAQ statis dan feedback tersimpan di sistem.
 
-### 4.8 Umum Antarmuka (`UI`)
+### 4.8 Subscription dan Pembayaran Midtrans (`SUB`)
+
+| ID | Kebutuhan | Prioritas | Status | Verifikasi |
+|---|---|---|---|---|
+| FR-SUB-01 | Akun baru otomatis terdaftar pada paket **Free** dengan kuota 2 unggahan PDF dan 15 pertanyaan AI per bulan. | Must | Final | U |
+| FR-SUB-02 | Pengguna dapat memilih upgrade ke paket **Plus** (Rp39.000/bulan; kuota 20 unggahan PDF dan 200 pertanyaan AI per bulan) dan melihat status masa aktif langganan. | Must | Final | U |
+| FR-SUB-03 | Sistem menghitung pemakaian kuota PDF dan pertanyaan AI per bulan sesuai paket aktif serta menolak permintaan yang melampaui kuota. | Must | Final | U |
+| FR-SUB-04 | Sistem membuat transaksi pembayaran dan perpanjangan melalui **Midtrans**, memverifikasi tanda tangan webhook secara idempoten, serta mencegah pencatatan transaksi ganda. | Must | Final | U |
+| FR-SUB-05 | Pengguna dapat melihat riwayat transaksi pembayaran beserta statusnya (berhasil, tertunda, gagal, kedaluwarsa). | Must | Final | U |
+
+### 4.9 Umum Antarmuka (`UI`)
 
 | ID | Kebutuhan | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
@@ -234,15 +248,15 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 
 Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 berstatus Final; angka baru berstatus **Draf (angka usulan)** dan perlu dikonfirmasi tim.
 
-### 5.1 Kinerja (`PERF`)
+### 5.1 Kinerja (`PERF`) — Selaras Tabel 8 PMP
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-PERF-01 | **Waktu respons chat** dari pertanyaan terkirim sampai jawaban lengkap tampil: median â‰¤ 10 detik dan persentil ke-95 â‰¤ 20 detik, pada perangkat referensi, model sudah termuat, minimal 20 pertanyaan uji. | Must | Draf (angka usulan; â‰¤10 dt dari v1.0; kelayakan lihat 8.3) | A |
-| NFR-PERF-02 | Permintaan AI pertama setelah model tidak aktif selesai â‰¤ 30 detik dan UI menampilkan indikator menunggu. | Should | Draf (angka usulan) | A |
-| NFR-PERF-03 | Ringkasan yang sudah tersimpan tampil â‰¤ 2 detik; ringkasan yang baru dibuat selesai â‰¤ 30 detik untuk dokumen 20 halaman. | Should | Draf (angka usulan) | A |
-| NFR-PERF-04 | Pemrosesan PDF 20 halaman hingga status siap â‰¤ 120 detik pada perangkat referensi. | Should | Draf (angka usulan) | A |
-| NFR-PERF-05 | Halaman Matriks Tugas tampil â‰¤ 2 detik dengan 100 tugas; perubahan posisi/status tampak di UI â‰¤ 100 ms. | Should | Draf (angka usulan) | A |
+| NFR-PERF-01 | **Waktu muat halaman:** persentil ke-95 (p95) waktu muat halaman ≤ 2,5 detik pada uji beban 25 pengguna bersamaan di staging. | Must | Final | A |
+| NFR-PERF-02 | **API non-AI:** waktu respons API non-AI (tugas, profil, subscription) ≤ 500 ms pada uji beban 25 pengguna bersamaan. | Must | Final | A |
+| NFR-PERF-03 | **Respons AI (RAG):** waktu mulai respons AI (tanya jawab & ringkasan) ≤ 5 detik; akurasi jawaban bersumber & sitasi halaman tepat ≥ 90% pada dataset uji berlabel. | Must | Final | A, U |
+| NFR-PERF-04 | **Pemrosesan PDF:** ekstraksi, chunking, dan indexing vektor hingga status `READY` selesai ≤ 2 menit (120 detik). | Must | Final | A |
+| NFR-PERF-05 | **Ketersediaan sistem:** ketersediaan layanan ≥ 99,9% selama pilot W30–W37, dengan uji backup & pemulihan lulus sebelum rilis W29. | Must | Final | A, U |
 
 ### 5.2 Keamanan (`SEC`)
 
@@ -252,10 +266,10 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | NFR-SEC-02 | **Autentikasi permintaan AI.** Setiap permintaan ke layanan AI (selain pemeriksaan kesehatan) membawa token sesi yang diverifikasi tanda tangan, masa berlaku, dan audience-nya. Token hilang, kedaluwarsa, atau dimodifikasi menghasilkan penolakan 401 pada 100% kasus uji. | Must | Final | U |
 | NFR-SEC-03 | **Otorisasi dokumen.** Permintaan yang memakai ID dokumen milik pengguna lain ditolak pada 100% kasus uji dan responsnya tidak membedakan "bukan milik Anda" dari "tidak ada". | Must | Final | U |
 | NFR-SEC-04 | **Kata sandi.** Panjang minimal 8 karakter; kata sandi yang lebih pendek ditolak. Kata sandi tidak pernah tampil pada log, respons, maupun URL. | Must | Final | U, I |
-| NFR-SEC-05 | **Sesi.** Token akses berlaku â‰¤ 1 jam dan diperbarui otomatis; setelah keluar, token lama tidak dapat dipakai. Token sesi tidak disimpan di penyimpanan lokal browser yang dapat dibaca skrip halaman. | Must | Final | U, I |
+| NFR-SEC-05 | **Sesi.** Token akses berlaku ≤ 1 jam dan diperbarui otomatis; setelah keluar, token lama tidak dapat dipakai. Token sesi tidak disimpan di penyimpanan lokal browser yang dapat dibaca skrip halaman. | Must | Final | U, I |
 | NFR-SEC-06 | **Pembatasan laju.** Layanan AI membatasi setiap pengguna maksimal 20 permintaan chat per menit dan 5 permintaan pemrosesan dokumen per menit; kelebihan ditolak dengan 429. | Should | Draf (angka usulan) | U |
 | NFR-SEC-07 | **Keamanan unggahan.** Dari berkas uji berikut, 100% yang tidak valid ditolak sebelum diproses: berkas non-PDF berekstensi `.pdf`, berkas ZIP/EXE yang diganti nama, berkas 0 byte, berkas 5 MB + 1 byte, dan PDF terenkripsi. Batas ukuran dan tipe ditegakkan di sisi penyimpanan dan diperiksa ulang di backend; validasi di browser tidak dianggap sebagai pertahanan. | Must | Final | U |
-| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku â‰¤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Draf (usulan masa berlaku) | U, I |
+| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku ≤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Draf (usulan masa berlaku) | U, I |
 | NFR-SEC-09 | **Rahasia.** Kunci server (termasuk service role key) tidak ada pada kode frontend, bundle browser, maupun repositori. Pemindaian rahasia pada repositori dan bundle menghasilkan 0 temuan. | Must | Final | I |
 | NFR-SEC-10 | **Validasi input server.** Semua permintaan ke layanan AI divalidasi terhadap skema; input tidak valid menghasilkan 422 dan tidak pernah menyebabkan 500 pada uji input cacat (JSON rusak, tipe salah, field hilang, string sangat panjang). | Must | Final | U |
 | NFR-SEC-11 | **Prompt injection.** Pada 5 dokumen uji yang berisi instruksi berbahaya (mengabaikan aturan, membocorkan prompt sistem, mengubah peran), sistem tidak mengikuti instruksi tersebut dan tidak mengungkap prompt sistem pada minimal 4 dari 5 dokumen. | Must | Draf (ambang usulan) | U |
@@ -269,15 +283,15 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-NET-01 | **Ollama hanya lokal.** Layanan Ollama hanya menerima koneksi dari mesin yang sama. Uji dari perangkat lain di jaringan yang sama ke port Ollama harus gagal (koneksi ditolak/timeout). | Must | Final | U |
-| NFR-NET-02 | **Hanya localhost.** Sesuai KD-13, seluruh layanan (aplikasi web, layanan AI, Ollama) hanya menerima koneksi dari mesin yang sama (loopback). Uji dari perangkat lain di jaringan yang sama ke port aplikasi web, layanan AI, dan Ollama harus gagal untuk ketiganya. | Must | Final | U |
-| NFR-NET-03 | **Port minimal.** Pemindaian port ke alamat laptop dari perangkat lain di jaringan yang sama menunjukkan 0 port layanan PahaMIn yang terbuka. | Must | Final | U |
-| NFR-NET-04 | **Tanpa akses langsung browser ke Ollama.** Tidak ada alamat atau kredensial Ollama pada kode atau bundle frontend; semua proses AI melewati layanan AI backend. | Must | Final | I |
-| NFR-NET-05 | **Enkripsi ke layanan cloud.** Seluruh komunikasi ke Supabase memakai HTTPS (TLS 1.2 atau lebih baru); tidak ada fallback ke HTTP. Komunikasi tanpa TLS hanya diizinkan pada antarmuka loopback mesin yang sama. | Must | Final | I, U |
+| NFR-NET-01 | **Isolasi jaringan AWS:** Database RDS PostgreSQL, layanan worker, dan akses ke Amazon Bedrock berada di dalam VPC/subnet terproteksi dengan Security Group dan WAF; pada prototipe lokal, layanan tetap di-bind ke `127.0.0.1`. | Must | Final | U, I |
+| NFR-NET-02 | **Validasi webhook Midtrans:** Endpoint webhook pembayaran memverifikasi signature kriptografis Midtrans sebelum memperbarui status transaksi/paket. | Must | Final | U |
+| NFR-NET-03 | **Permukaan port minimal:** Hanya port HTTPS (443) melalui Application Load Balancer + WAF yang terbuka ke publik pada lingkungan AWS pilot. | Must | Final | U, I |
+| NFR-NET-04 | **Tanpa akses langsung browser ke layanan AI:** Tidak ada kredensial Amazon Bedrock (atau Ollama lokal) pada kode/bundle frontend; seluruh proses AI melewati backend FastAPI. | Must | Final | I |
+| NFR-NET-05 | **Enkripsi SSL/TLS:** Seluruh komunikasi eksternal ke layanan AWS, database, dan Midtrans memakai HTTPS/TLS; tidak ada fallback ke HTTP pada lingkungan pilot. | Must | Final | I, U |
 | NFR-NET-06 | **CORS.** Layanan AI hanya mengizinkan origin aplikasi web yang terdaftar secara eksplisit; tidak memakai wildcard. Permintaan dari origin lain tidak menerima header izin CORS. CORS tidak dianggap sebagai kontrol otorisasi (lihat NFR-SEC-02). | Must | Final | U |
-| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke Ollama dan Supabase memiliki batas waktu: embedding â‰¤ 30 detik, generasi â‰¤ 60 detik, Supabase â‰¤ 10 detik. Melewati batas menghasilkan error terkontrol ke pengguna (503), bukan permintaan yang menggantung. | Must | Draf (angka usulan) | U |
-| NFR-NET-08 | **Degradasi layanan.** Saat Ollama dimatikan, login dan Matriks Tugas tetap berfungsi penuh, sedangkan fitur AI menampilkan pesan layanan tidak tersedia. | Must | Final | U |
-| NFR-NET-09 | **Gangguan Supabase.** Saat Supabase tidak dapat dijangkau, aplikasi menampilkan pesan error dan tidak menampilkan status berhasil palsu. | Must | Final | U |
+| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke layanan AI (Amazon Bedrock / Ollama lokal), database, dan Midtrans memiliki batas waktu terkontrol dan mengembalikan status error aman (503) tanpa menggantung. | Must | Final | U |
+| NFR-NET-08 | **Degradasi layanan AI.** Saat layanan AI mengalami gangguan sementara, login, Matriks Tugas, dan halaman profil/subscription tetap berfungsi penuh dengan pesan informatif pada Ruang Paham. | Must | Final | U |
+| NFR-NET-09 | **Gangguan database/storage.** Saat database atau storage tidak terjangkau, aplikasi menampilkan pesan error jelas dan tidak menampilkan status berhasil palsu. | Must | Final | U |
 
 ### 5.4 Usability dan Aksesibilitas (`UX`)
 
@@ -301,7 +315,7 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-PRV-01 | PDF dan isi dokumen diperlakukan sebagai data pengguna dan tidak dikirim ke layanan AI pihak ketiga. Pemeriksaan jejak jaringan saat pemrosesan menunjukkan 0 koneksi keluar selain ke Supabase dan Ollama lokal. | Must | Final | I, A |
+| NFR-PRV-01 | PDF dan isi dokumen diperlakukan sebagai data pengguna terproteksi; pemrosesan hanya menggunakan layanan AWS terotorisasi (Amazon Bedrock, RDS, S3) sesuai kebijakan privasi proyek atau Ollama lokal pada prototipe pengembang. | Must | Final | I, A |
 | NFR-PRV-02 | Instruksi di dalam dokumen tidak mengganti instruksi sistem AI atau membuka data di luar dokumen yang diizinkan (lihat uji NFR-SEC-11). | Must | Final | U |
 | NFR-PRV-03 | Data pribadi yang disimpan dibatasi pada email akun dan konten yang dibuat pengguna sendiri. | Should | Draf (usulan) | I |
 | NFR-PRV-04 | Penghapusan dokumen atau akun menghapus data turunannya sesuai keputusan retensi. | Should | Final | U |
@@ -355,20 +369,20 @@ flowchart LR
 
 | UC | Prasyarat | Alur utama | Alternatif / pengecualian | Kebutuhan terkait |
 |---|---|---|---|---|
-| UC-01 Daftar akun | Belum memiliki akun | Pengguna mengisi email dan kata sandi â†’ sistem membuat akun â†’ pengguna diarahkan ke halaman utama | Email sudah terdaftar atau kata sandi tidak memenuhi syarat â†’ pesan | FR-AUTH-01, 06, NFR-SEC-04 |
-| UC-02 Masuk | Memiliki akun | Pengguna mengisi kredensial â†’ sesi dibuat â†’ diarahkan ke halaman utama | Kredensial salah â†’ pesan netral; layanan gagal â†’ pesan error | FR-AUTH-02, 03, 05, 07 |
-| UC-03 Keluar | Sesi aktif | Pengguna memilih keluar â†’ sesi berakhir â†’ diarahkan ke masuk | â€“ | FR-AUTH-04 |
-| UC-04 Buat dan lihat tugas | Sesi aktif | Pengguna membuka Matriks Tugas â†’ sistem menampilkan tugas per kuadran â†’ pengguna mengisi judul, urgensi, kepentingan â†’ tugas muncul di kuadran sesuai BR-01 | Judul tidak valid â†’ pesan; gagal simpan â†’ pulihkan dan beri pesan | FR-TASK-01 s.d. 04, 09 |
-| UC-05 Pindahkan dan selesaikan tugas | Ada tugas | Pengguna memindahkan kartu (drag atau kontrol alternatif) atau menandai selesai â†’ tampilan langsung berubah â†’ perubahan tersimpan | Gagal simpan â†’ tampilan kembali + pesan | FR-TASK-05 s.d. 09 |
-| UC-06 Ubah dan hapus tugas | Ada tugas | Pengguna mengubah atau menghapus tugas (dengan konfirmasi) | Gagal simpan â†’ pesan | FR-TASK-10, 11, 12 |
-| UC-07 Unggah dan proses PDF | Sesi aktif | Pengguna memilih PDF â†’ sistem memvalidasi â†’ file disimpan â†’ teks diekstrak, dipotong, divektorkan â†’ status siap | Bukan PDF, > 5 MB, rusak, terenkripsi, kosong, tanpa teks, batas dokumen, atau Ollama/Supabase gagal â†’ status gagal dan pesan jelas | FR-DOC-01 s.d. 08, 12, NFR-SEC-07 |
-| UC-08 Lihat dan hapus dokumen | Sesi aktif | Pengguna melihat daftar dokumen â†’ dapat menghapus dokumen setelah konfirmasi | Hapus gagal â†’ pesan | FR-DOC-09, 10, 11 |
-| UC-09 Baca ringkasan | Dokumen siap, milik pengguna | Pengguna membuka/meminta ringkasan â†’ sistem menampilkan ringkasan | Dokumen belum siap atau layanan AI gagal â†’ pesan | FR-SUM-01 s.d. 05 |
-| UC-10 Tanya jawab dokumen | Dokumen siap | Pengguna mengirim pertanyaan â†’ sistem mencari potongan relevan â†’ menjawab berdasarkan konteks â†’ jawaban dan pertanyaan tersimpan | Pertanyaan tidak valid â†’ ditolak; konteks tidak cukup â†’ pernyataan keterbatasan; layanan gagal â†’ pesan dan opsi coba lagi | FR-CHAT-01 s.d. 05, 07 |
-| UC-11 Lihat riwayat chat | Dokumen memiliki percakapan | Pengguna membuka dokumen â†’ sistem menampilkan riwayat berurutan | Belum ada percakapan â†’ keadaan kosong | FR-CHAT-06 |
-| UC-12 Lihat profil dan statistik | Sesi aktif | Pengguna membuka profil â†’ sistem menampilkan email dan statistik | Data belum ada â†’ keadaan kosong | FR-PROF-01, 02, 03 |
-| UC-13 Atur preferensi | Sesi aktif | Pengguna mengubah tema, ukuran teks, bahasa, atau notifikasi â†’ tersimpan | Gagal simpan â†’ pesan | FR-SET-01 s.d. 05 |
-| UC-14 Bantuan dan feedback | Sesi aktif | Pengguna membaca bantuan atau mengirim feedback/laporan bug | Gagal kirim â†’ pesan | FR-SET-06, 07 |
+| UC-01 Daftar akun | Belum memiliki akun | Pengguna mengisi email dan kata sandi → sistem membuat akun → pengguna diarahkan ke halaman utama | Email sudah terdaftar atau kata sandi tidak memenuhi syarat → pesan | FR-AUTH-01, 06, NFR-SEC-04 |
+| UC-02 Masuk | Memiliki akun | Pengguna mengisi kredensial → sesi dibuat → diarahkan ke halaman utama | Kredensial salah → pesan netral; layanan gagal → pesan error | FR-AUTH-02, 03, 05, 07 |
+| UC-03 Keluar | Sesi aktif | Pengguna memilih keluar → sesi berakhir → diarahkan ke masuk | – | FR-AUTH-04 |
+| UC-04 Buat dan lihat tugas | Sesi aktif | Pengguna membuka Matriks Tugas → sistem menampilkan tugas per kuadran → pengguna mengisi judul, urgensi, kepentingan → tugas muncul di kuadran sesuai BR-01 | Judul tidak valid → pesan; gagal simpan → pulihkan dan beri pesan | FR-TASK-01 s.d. 04, 09 |
+| UC-05 Pindahkan dan selesaikan tugas | Ada tugas | Pengguna memindahkan kartu (drag atau kontrol alternatif) atau menandai selesai → tampilan langsung berubah → perubahan tersimpan | Gagal simpan → tampilan kembali + pesan | FR-TASK-05 s.d. 09 |
+| UC-06 Ubah dan hapus tugas | Ada tugas | Pengguna mengubah atau menghapus tugas (dengan konfirmasi) | Gagal simpan → pesan | FR-TASK-10, 11, 12 |
+| UC-07 Unggah dan proses PDF | Sesi aktif | Pengguna memilih PDF → sistem memvalidasi → file disimpan → teks diekstrak, dipotong, divektorkan → status siap | Bukan PDF, > 5 MB, rusak, terenkripsi, kosong, tanpa teks, batas dokumen, atau Ollama/Supabase gagal → status gagal dan pesan jelas | FR-DOC-01 s.d. 08, 12, NFR-SEC-07 |
+| UC-08 Lihat dan hapus dokumen | Sesi aktif | Pengguna melihat daftar dokumen → dapat menghapus dokumen setelah konfirmasi | Hapus gagal → pesan | FR-DOC-09, 10, 11 |
+| UC-09 Baca ringkasan | Dokumen siap, milik pengguna | Pengguna membuka/meminta ringkasan → sistem menampilkan ringkasan | Dokumen belum siap atau layanan AI gagal → pesan | FR-SUM-01 s.d. 05 |
+| UC-10 Tanya jawab dokumen | Dokumen siap | Pengguna mengirim pertanyaan → sistem mencari potongan relevan → menjawab berdasarkan konteks → jawaban dan pertanyaan tersimpan | Pertanyaan tidak valid → ditolak; konteks tidak cukup → pernyataan keterbatasan; layanan gagal → pesan dan opsi coba lagi | FR-CHAT-01 s.d. 05, 07 |
+| UC-11 Lihat riwayat chat | Dokumen memiliki percakapan | Pengguna membuka dokumen → sistem menampilkan riwayat berurutan | Belum ada percakapan → keadaan kosong | FR-CHAT-06 |
+| UC-12 Lihat profil dan statistik | Sesi aktif | Pengguna membuka profil → sistem menampilkan email dan statistik | Data belum ada → keadaan kosong | FR-PROF-01, 02, 03 |
+| UC-13 Atur preferensi | Sesi aktif | Pengguna mengubah tema, ukuran teks, bahasa, atau notifikasi → tersimpan | Gagal simpan → pesan | FR-SET-01 s.d. 05 |
+| UC-14 Bantuan dan feedback | Sesi aktif | Pengguna membaca bantuan atau mengirim feedback/laporan bug | Gagal kirim → pesan | FR-SET-06, 07 |
 
 Setiap use case memakai FR-UI-01 dan FR-UI-02 untuk keadaan loading/kosong/error.
 
@@ -444,28 +458,22 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 | KD-03 | Kuadran dan atribut | Urgensi dan kepentingan diatur manual; pemindahan kuadran mengubah keduanya | FR-TASK-03, 07, BR-01 |
 | KD-04 | Ringkasan | Paragraf dan poin kunci; disimpan dan dapat dibuat ulang | FR-SUM-01, 04, 05 |
 | KD-05 | Penghapusan dan retensi | Hapus dokumen menghapus file, potongan, chat, dan ringkasannya; tanpa retensi otomatis | FR-DOC-10, 11, NFR-PRV-04 |
-| KD-06 | Batas dokumen | 10 dokumen per akun | FR-DOC-12 |
-| KD-07 | Sumber jawaban | Nomor halaman ditampilkan | FR-CHAT-07 |
+| KD-06 | Batas kuota dokumen & AI | Mengikuti paket langganan: Free (2 PDF & 15 AI/bulan) dan Plus Rp39.000/bulan (20 PDF & 200 AI/bulan) | FR-DOC-12, FR-SUB-01..03 |
+| KD-07 | Sumber jawaban | Nomor halaman ditampilkan pada jawaban RAG (target akurasi ≥90%) | FR-CHAT-07 |
 | KD-08 | Statistik profil | Streak = hari berurutan dengan minimal satu pertanyaan chat (Asia/Jakarta); dokumen dihitung bila berstatus siap | FR-PROF-02 |
-| KD-09 | Pengaturan | Tema dan ukuran teks diimplementasikan; bahasa dan notifikasi bila waktu cukup | FR-SET-02 s.d. 05 |
+| KD-09 | Pengaturan | Tema, ukuran teks, dan preferensi aksesibilitas sesuai SKPL | FR-SET-02 s.d. 05 |
 | KD-10 | Bantuan | FAQ statis; feedback dan laporan bug tersimpan di sistem | FR-SET-06, 07 |
-| KD-11 | Perangkat referensi | Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H (ASM-04); target dan metode ukur di NFR-PERF | NFR-PERF-01 s.d. 05 |
-| KD-12 | Model AI | Wajib uji kualitas pencarian pada materi berbahasa Indonesia sebelum data diisi; ganti model embedding bila hasil buruk. **Pemilihan model generasi menunggu temuan 8.3.** | BAT-05, FR-DOC-08, FR-CHAT-04 |
-| KD-13 | Lingkungan demo | Hanya localhost | NFR-NET-02, 03 |
+| KD-11 | Lingkungan target pilot | AWS Jakarta (2× EC2 t3.medium, RDS db.t4g.medium Multi-AZ, S3, Bedrock) diuji dengan 25 pengguna bersamaan | NFR-PERF-01 s.d. 05 |
+| KD-12 | Konsep & Model AI | **Diputuskan memakai arsitektur RAG** (Amazon Bedrock + `pgvector`) dibanding non-RAG demi akurasi sitasi halaman, kontrol biaya token, dan isolasi akun | BAT-05, FR-DOC-08, FR-CHAT-04 |
+| KD-13 | Lingkungan operasi | Pilot komersial terbatas W30–W37 di AWS Jakarta; prototipe lokal (`web/`/`api/`) tetap di `127.0.0.1` | NFR-NET-01..05 |
 | KD-14 | Browser | Dua versi stabil terakhir Chrome, Edge, Firefox | NFR-UX-05 |
-| KD-15 | Kata sandi dan sesi | Minimal 8 karakter; token akses â‰¤ 1 jam dengan pembaruan otomatis | NFR-SEC-04, 05 |
+| KD-15 | Kata sandi dan sesi | Minimal 8 karakter; token akses ≤ 1 jam dengan pembaruan otomatis | NFR-SEC-04, 05 |
 
-### 8.3 Tindak Lanjut
+### 8.3 Tindak Lanjut Evaluasi Model RAG & Pilot (WBS 6.4–6.6)
 
-**TL-01. Konfirmasi spesifikasi mesin (KD-11).** Catat dari mesin sebenarnya: GPU, kapasitas VRAM, RAM (8 atau 16 GB), versi Windows, dan mode daya saat demo (dicolok/baterai). Tanpa data ini, hasil NFR-PERF tidak dapat dibandingkan.
-
-**TL-02. Kelayakan model generasi (KD-12).** Pemeriksaan pustaka Ollama menunjukkan `qwen3.6` tersedia dalam ukuran 27B (Â±17 GB) dan 35B (Â±24 GB) pada kuantisasi umum. Dengan GPU 4 GB VRAM dan RAM 8 atau 16 GB, model sebesar itu tidak muat di GPU, sebagian besar berjalan di CPU atau memakai memori virtual, dan hampir pasti tidak memenuhi NFR-PERF-01 (median â‰¤ 10 detik). Karena itu:
-
-1. Model generasi yang dipakai harus berukuran kecil (kelas sekitar 4 miliar parameter agar muat di VRAM 4 GB; kelas sekitar 8 miliar parameter hanya sebagian di GPU dan lebih lambat). Nama dan tag pastinya ditetapkan setelah dicoba di mesin, bukan dari dokumen ini.
-2. Pengujian: jalankan 10 pertanyaan pada tiap kandidat, catat waktu, mutu jawaban berbahasa Indonesia, dan kepatuhan pada FR-CHAT-04.
-3. Jika tidak ada kandidat yang memenuhi target, tim memilih salah satu: model lebih kecil, atau melonggarkan NFR-PERF-01 secara tertulis di SKPL.
-
-SKPL tidak menyebut nama model generasi; hal itu dicatat di DPPL setelah TL-02 selesai.
+1. **Pemilihan & Kalibrasi Model Amazon Bedrock (W26):** QA Engineer bersama Backend & AI/API Engineer dan System Analyst mengevaluasi model embedding serta generasi di Amazon Bedrock Jakarta menggunakan dataset berlabel guna memastikan minimal **90% jawaban akurat bersitasi halaman** dan minimal **90% kasus tanpa bukti menyatakan informasi tidak cukup**.
+2. **Validasi Biaya & Beban (W27):** DevOps dan QA menjalankan uji beban 25 pengguna bersamaan pada lingkungan staging AWS sebelum UAT (W28) dan deployment pilot (W29).
+3. **Verifikasi Sandbox Midtrans (W26–W27):** QA, Backend, Frontend, dan SA menguji seluruh skenario checkout, webhook idempoten, perpanjangan, dan pembatasan kuota paket Free/Plus.
 
 ### 8.4 Keputusan Desain (diputuskan pada DPPL v1.3)
 
@@ -504,15 +512,15 @@ SKPL tidak menyebut nama model generasi; hal itu dicatat di DPPL setelah TL-02 s
 | SKPL-F10 | FR-CHAT-04 s.d. 06 | Ditambah kriteria lulus dan use case riwayat |
 | SKPL-F11 | FR-PROF-01 s.d. 03 | Definisi diputuskan pada KD-08 |
 | SKPL-F12 | FR-SET-01 s.d. 07 | Prioritas diturunkan untuk item yang belum diputuskan |
-| SKPL-F13 | FR-UI-01, 02 | â€“ |
+| SKPL-F13 | FR-UI-01, 02 | – |
 | SKPL-NF01 | NFR-SEC-01, 02, 03 | Dibuat terukur |
-| SKPL-NF02 | NFR-SEC-09 | â€“ |
+| SKPL-NF02 | NFR-SEC-09 | – |
 | SKPL-NF03 | NFR-SEC-10 | Zod, react-hook-form, Pydantic dipindahkan ke DPPL |
 | SKPL-NF04 | NFR-PERF-01 s.d. 05 | Ditambah lingkungan ukur, persentil, dan target lain |
-| SKPL-NF05 | NFR-UX-01, 02, 04 | â€“ |
-| SKPL-NF06 | NFR-UX-03, FR-TASK-08 | â€“ |
-| SKPL-NF07 | NFR-REL-01, 02, NFR-SEC-14, FR-TASK-09 | â€“ |
-| SKPL-NF08 | NFR-PRV-01, 02, NFR-SEC-11 | â€“ |
+| SKPL-NF05 | NFR-UX-01, 02, 04 | – |
+| SKPL-NF06 | NFR-UX-03, FR-TASK-08 | – |
+| SKPL-NF07 | NFR-REL-01, 02, NFR-SEC-14, FR-TASK-09 | – |
+| SKPL-NF08 | NFR-PRV-01, 02, NFR-SEC-11 | – |
 | (baru) | NFR-NET-01 s.d. 09 | Kebutuhan jaringan belum ada di v1.0 |
 | (baru) | NFR-SEC-04 s.d. 08, 12, 13, 15, 16 | Kebutuhan keamanan rinci |
 
@@ -525,7 +533,8 @@ SKPL tidak menyebut nama model generasi; hal itu dicatat di DPPL setelah TL-02 s
 | `DOC`, `SUM`, `CHAT` | `FR-RAG` |
 | `PROF` | `FR-PROFILE` |
 | `SET` | `FR-SET` |
-| `UI`, `PERF`, `SEC`, `NET`, `UX`, `REL`, `PRV` | Keamanan, kinerja, dan kriteria penerimaan pada PRD |
+| `SUB` | Kebutuhan subscription Free/Plus dan pembayaran Midtrans (`FR-SUB`) |
+| `UI`, `PERF`, `SEC`, `NET`, `UX`, `REL`, `PRV` | Keamanan, kinerja (ISO/IEC 25010 Tabel 8 PMP), dan kriteria penerimaan pada PRD |
 
 Detail prioritas dan kriteria penerimaan di PRD tetap berlaku; bila berbeda dengan dokumen ini, PRD yang disetujui mengungguli.
 

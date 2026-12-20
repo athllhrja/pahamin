@@ -3,8 +3,8 @@
 ## APLIKASI PAHAMIN
 **Asisten Produktivitas dan Belajar Mahasiswa**
 
-Tim INTERCORP
-Telkom University Surabaya
+Tim Proyek INTERCORP (6 Peran)
+Proyek 40 Minggu — Indonesia
 2026
 
 ---
@@ -16,8 +16,8 @@ Telkom University Surabaya
 | Nama Dokumen | Deskripsi Perancangan Perangkat Lunak (DPPL) |
 | Nama Sistem | PahaMIn |
 | Tim | INTERCORP |
-| Versi | 1.3 |
-| Status | Rancangan untuk review tim |
+| Versi | 1.4 (Selaras Baseline PMP 40 Minggu) |
+| Status | Baseline Perancangan Sistem INTERCORP |
 | Tahun | 2026 |
 
 ### Riwayat Revisi
@@ -27,7 +27,8 @@ Telkom University Surabaya
 | 1.0 | 6 Oktober 2026 | Penyusunan awal DPPL | Disesuaikan dengan scope PahaMIn terbaru |
 | 1.1 | 7 Oktober 2026 | Revisi bagian A: realisasi keputusan desain dari SKPL (model AI, spesifikasi RAG, struktur modul, API, error handling, performa, antarmuka, administrasi teknis) | Menunggu ACC tim |
 | 1.2 | 7 Oktober 2026 | Revisi bagian B: duplikasi dengan SKPL v1.2 dihapus (lingkup, aturan Eisenhower, batasan, angka batas unggahan, kewajiban autentikasi); DPPL merujuk SKPL lewat ID dan hanya memuat mekanisme; parameter batas dipusatkan pada konfigurasi; model generasi dikosongkan menunggu SKPL TL-02 | Bagian A dianggap disetujui |
-| 1.3 | 7 Oktober 2026 | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Menunggu ACC tim |
+| 1.3 | 7 Oktober 2026 | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Baseline prototipe awal |
+| 1.4 | 20 Desember 2026 | Penyelarasan penuh dengan PMP 40 Minggu INTERCORP: arsitektur target AWS Jakarta (EC2, RDS `pgvector`, S3, Amazon Bedrock RAG, Cognito, WAF, CloudWatch, Backup), entitas & API subscription Free/Plus serta payment gateway Midtrans, penyesuaian parameter kuota & target performa Tabel 8 PMP | Selaras PMP revisi final |
 
 > **Sumber kebenaran.** Kebutuhan, aturan bisnis, angka batas, dan pengecualian lingkup ada di SKPL v1.2. DPPL hanya memuat rancangan (mekanisme) untuk memenuhinya dan merujuk SKPL dengan ID (misalnya FR-DOC-03, NFR-SEC-07, BAT-01). Traceability (Bab 11) memetakan setiap ID SKPL ke bagian DPPL.
 
@@ -58,26 +59,21 @@ Dokumen Deskripsi Perancangan Perangkat Lunak (DPPL) PahaMIn menjelaskan rancang
 
 Lingkup produk, aturan bisnis, dan pengecualian lingkup didefinisikan pada SKPL v1.2 (Bab 1.2, 2.5, dan 3) dan tidak diulang di sini. DPPL ini merancang realisasi teknis dari seluruh kebutuhan SKPL yang berstatus Final, yaitu: arsitektur dan modul, deployment lokal, data dan keamanannya, API, alur interaksi, jaringan, dan antarmuka. Hal yang berada di luar lingkup SKPL (2.5) tidak dirancang.
 
-### 1.3 Teknologi
+### 1.3 Teknologi (Target Pilot AWS Jakarta vs Prototipe Lokal)
 
-| Komponen | Teknologi | Fungsi |
-|---|---|---|
-| Frontend | Next.js / React / TypeScript | Antarmuka pengguna dan integrasi aplikasi |
-| Styling dan komponen UI | Tailwind CSS v4, shadcn/ui | Implementasi desain Figma |
-| Sesi di Next.js | Supabase SSR (`@supabase/ssr`) | Sesi berbasis cookie, proteksi halaman, dan pengambilan JWT untuk dikirim ke FastAPI |
-| Validasi frontend | Zod, react-hook-form | Validasi form (kenyamanan pengguna, bukan batas keamanan) |
-| Autentikasi | Supabase Auth | Register, login, logout, dan sesi |
-| Database | Supabase PostgreSQL | Penyimpanan data aplikasi |
-| Vector DB | pgvector | Penyimpanan dan pencarian embedding |
-| Penyimpanan | Supabase Storage | Penyimpanan PDF |
-| Backend AI | FastAPI / Python | Pemrosesan PDF dan RAG |
-| Validasi backend | Pydantic | Validasi schema request dan response FastAPI |
-| Parser PDF | PyMuPDF | Ekstraksi teks PDF |
-| AI Lokal | Ollama | Menjalankan model embedding dan generasi |
-| Model embedding | `nomic-embed-text` (768 dimensi) | Embedding chunk dan pertanyaan |
-| Model generasi | **Belum ditetapkan** (menunggu SKPL TL-02): model kecil via Ollama yang muat pada VRAM 4 GB | Ringkasan dan jawaban chat |
+| Komponen | Baseline Target Pilot PMP (AWS Jakarta) | Prototipe Lokal Saat Ini (`web/` & `api/`) | Fungsi |
+|---|---|---|---|
+| Frontend & Styling | Next.js / React / TypeScript / Tailwind CSS v4 / shadcn/ui / Zustand | Sama | Antarmuka pengguna mengikuti Figma (termasuk UI subscription/Midtrans pada WBS 3.7) |
+| Validasi & Form | Zod, `react-hook-form`, Pydantic (backend) | Sama | Validasi input client dan kontrak API backend |
+| Autentikasi & Sesi | AWS Cognito + JWT terverifikasi server | Supabase Auth + `@supabase/ssr` | Registrasi, login, sesi, dan otorisasi per akun |
+| Database & Vector DB | Amazon RDS for PostgreSQL (`db.t4g.medium`, Multi-AZ) + `pgvector` | Supabase PostgreSQL + `pgvector` + RLS | Penyimpanan tugas, profil, dokumen, potongan vektor, chat, feedback, langganan, dan transaksi |
+| Penyimpanan PDF | Amazon S3 (bucket privat terenkripsi KMS) | Supabase Storage (bucket `dokumen-pdf`) | Penyimpanan file PDF milik pengguna |
+| Backend AI & Bisnis | FastAPI (Python) pada 2× Amazon EC2 `t3.medium` | FastAPI lokal (`127.0.0.1:8000`) | Pemrosesan PDF (`PyMuPDF`), pipeline RAG, kuota Free/Plus, dan integrasi Midtrans |
+| Layanan AI (RAG) | **Amazon Bedrock** (embedding & generasi terkelola) | Ollama lokal (`nomic-embed-text` & model chat lokal) | Ringkasan dan tanya jawab berbasis RAG dengan sitasi halaman |
+| Payment Gateway | **Midtrans** (Snap/Core API + Webhook signature) | Belum diimplementasikan pada kode prototipe lokal | Pembayaran, aktivasi, dan perpanjangan paket Plus (Rp39.000/bulan) |
+| Keamanan, Ops & CI/CD | AWS VPC/ALB, WAF, KMS, Secrets Manager, CloudWatch, AWS Backup, GitHub Actions | Loopback lokal `127.0.0.1` | Enkripsi, monitoring ketersediaan ≥99,9%, backup/restore, dan deployment otomatis |
 
-**Catatan model.** Nama dan tag model harus identik dengan keluaran `ollama list` pada mesin demo. `qwen3.6` yang tersedia di Ollama berukuran 27B dan 35B sehingga tidak layak pada perangkat referensi (SKPL ASM-04, TL-02); model generasi dipilih setelah uji pada mesin tersebut. Dimensi embedding diverifikasi dengan satu panggilan uji sebelum membuat kolom `vector`. `nomic-embed-text` dilatih dominan pada teks berbahasa Inggris, sehingga kualitas retrieval pada materi berbahasa Indonesia harus diuji (6.4.8). Jika hasilnya buruk, alternatif multilingual (misalnya `bge-m3`, 1024 dimensi) mengubah dimensi kolom dan harus diputuskan sebelum data diisi.
+**Keputusan Konsep AI (RAG vs Non-RAG).** Ruang Paham ditetapkan menggunakan arsitektur **RAG** (`Amazon Bedrock` + PostgreSQL `pgvector`) dibanding pendekatan non-RAG (*full-context prompting*) agar jawaban memiliki sitasi nomor halaman akurat (≥90%), hemat biaya token cloud dalam pagu pilot Rp25.000.000/bulan, berlatensi ≤5 detik, serta terisolasi per akun dan dokumen.
 
 ### 1.4 Hubungan dengan SKPL dan Parameter Konfigurasi
 
@@ -93,11 +89,13 @@ Angka batas dari SKPL dipusatkan pada satu modul konfigurasi backend (`core/conf
 
 | Parameter | Nilai | Sumber | Dipakai oleh |
 |---|---|---|---|
-| `MAX_UPLOAD_BYTES` | 5 MB | BAT-01 | Konfigurasi bucket Storage dan validasi FastAPI |
+| `MAX_UPLOAD_BYTES` | 5 MB | BAT-01 | Konfigurasi S3 / Storage dan validasi FastAPI |
 | `MAX_PAGES` | 20 | BAT-02 | Ekstraksi PyMuPDF |
 | `CHUNK_TOKENS` / `CHUNK_OVERLAP` | ±500 / ±50 | BAT-03 | Chunking |
-| `TOP_K` | 5 | BAT-04 | Retrieval |
-| `MAX_DOCS_PER_USER` | 10 | FR-DOC-12 | Kebijakan RLS INSERT pada `dokumen` (satu-satunya titik penegakan; angka pada kebijakan harus sama dan diubah bersamaan) dan pengecekan awal di UI |
+| `TOP_K` | 5 | BAT-04 | Retrieval RAG |
+| `FREE_MAX_PDF_PER_MONTH` / `FREE_MAX_AI_PER_MONTH` | 2 / 15 | BAT-08, FR-SUB-01 | Modul kuota paket Free (`SubscriptionService`) |
+| `PLUS_MAX_PDF_PER_MONTH` / `PLUS_MAX_AI_PER_MONTH` | 20 / 200 | BAT-08, FR-SUB-02 | Modul kuota paket Plus (Rp39.000/bulan) |
+| `MAX_DOCS_PER_USER` (prototipe lokal) | 10 | SKPL prototipe awal | Kebijakan RLS INSERT prototipe lokal |
 | `MAX_QUESTION_CHARS` | 1000 | FR-CHAT-02 | Skema Pydantic `/chat` dan Zod di route handler |
 | `RATE_LIMIT_CHAT_PER_MIN` / `RATE_LIMIT_PROCESS_PER_MIN` | 20 / 5 | NFR-SEC-06 | Pembatas laju FastAPI (7.6) |
 
@@ -287,39 +285,33 @@ Class diagram ini merealisasikan layanan konseptual pada SKPL (`DocumentProcessi
 
 ## 3. Perancangan Deployment
 
-### 3.1 Topologi Deployment Lokal
+### 3.1 Topologi Deployment Target Pilot (AWS Wilayah Jakarta)
 
-Lingkungan operasi mengikuti SKPL ASM-05 dan KD-13: demo hanya melalui localhost dan bukan deployment production. Browser, Next.js, FastAPI, dan Ollama berjalan pada laptop pengembang yang sama (perangkat referensi, SKPL ASM-04), sedangkan Supabase digunakan sebagai layanan cloud.
+Pada baseline PMP 40 minggu (WBS 5.1–5.6), aplikasi dideploy ke lingkungan pilot **AWS wilayah Jakarta** menggunakan arsitektur terkelola dan terisolasi di dalam VPC:
 
 ```mermaid
 flowchart LR
-    subgraph L[Laptop Pengembang]
-        B[Browser] -- HTTP localhost --> N["Next.js :3000"]
-        N -- HTTP localhost --> F["FastAPI :8000"]
-        F -- "localhost only" --> O["Ollama :11434"]
-    end
-    subgraph C[Supabase Cloud]
-        ST[Storage]
-        DB[(PostgreSQL + pgvector)]
-        AU[Auth]
-    end
-    N -- HTTPS --> ST
-    N -- HTTPS --> DB
-    N -- HTTPS --> AU
-    F -- HTTPS --> ST
-    F -- HTTPS --> DB
+    U([Pengguna Pilot]) -- HTTPS 443 --> WAF[AWS WAF + ALB + SSL/TLS]
+    WAF --> EC2[2x EC2 t3.medium<br/>Next.js & FastAPI Worker]
+    EC2 -- Auth JWT --> COG[AWS Cognito]
+    EC2 -- SQL & Vector --> RDS[(Amazon RDS PostgreSQL<br/>pgvector Multi-AZ)]
+    EC2 -- Private Bucket --> S3[Amazon S3 + KMS]
+    EC2 -- RAG Inference & Embed --> BED[Amazon Bedrock]
+    EC2 -- Checkout & Webhook --> MID[Midtrans Payment Gateway]
+    EC2 -- Metrics & Logs --> CW[Amazon CloudWatch]
+    RDS -. Snapshot .-> BKP[AWS Backup]
 ```
 
-*Gambar 3.1 Deployment Diagram PahaMIn*
+*Gambar 3.1 Deployment Diagram Target Pilot AWS PahaMIn*
 
-### 3.2 Port dan Jalur Komunikasi
+### 3.2 Lingkungan Prototipe Lokal (`web/` & `api/`)
 
-| Komponen | Port/Protokol | Akses |
+Untuk pengembangan lokal sebelum cutover ke AWS pada W29, prototipe `web/` (Next.js `:3000`) dan `api/` (FastAPI `:8000`) tetap berjalan terikat pada loopback `127.0.0.1` dengan Supabase (Auth/DB/Storage) dan Ollama lokal (`127.0.0.1:11434`).
+
+| Lingkungan | Komponen & Protokol | Keterangan |
 |---|---|---|
-| Next.js | 3000 / HTTP localhost | Browser lokal |
-| FastAPI | 8000 / HTTP localhost | Next.js lokal |
-| Ollama | 11434 / localhost | FastAPI saja |
-| Supabase | 443 / HTTPS | Next.js dan FastAPI |
+| Pilot AWS Jakarta | ALB + WAF (443/HTTPS) → EC2 (Next.js & FastAPI) → RDS/S3/Bedrock (Private VPC) & Midtrans (HTTPS) | Target operasional pilot W30–W37 (ketersediaan ≥99,9%) |
+| Prototipe Lokal | `127.0.0.1:3000` (Next.js) → `127.0.0.1:8000` (FastAPI) → `127.0.0.1:11434` (Ollama) + Supabase HTTPS | Lingkungan validasi prototipe lokal saat ini |
 
 ---
 
@@ -327,7 +319,7 @@ flowchart LR
 
 ### 4.1 ERD
 
-Basis data aplikasi terdiri dari **enam tabel**. Tabel `auth.users` dikelola oleh Supabase Auth dan ditampilkan hanya untuk menjelaskan relasi identitas pengguna; email pengguna tidak disalin ke tabel aplikasi (NFR-PRV-03).
+Basis data aplikasi mencakup **enam tabel inti prototipe** (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`) ditambah **dua tabel perluasan baseline PMP** untuk model bisnis freemium dan payment gateway (`langganan` dan `transaksi_pembayaran`). Identitas pengguna dikelola oleh layanan autentikasi (AWS Cognito pada target AWS; `auth.users` Supabase pada prototipe lokal).
 
 ```mermaid
 erDiagram
@@ -416,6 +408,8 @@ Perubahan terhadap v1.0: kolom `kode_error`, `ringkasan`, `ringkasan_dibuat_pada
 | `potongan_dokumen` | Chunk teks, halaman, dan embedding untuk RAG | FR-DOC-07, 08, FR-CHAT-03 |
 | `pesan_chat` | Pertanyaan pengguna dan jawaban asisten per dokumen | FR-CHAT-05, 06, 07 |
 | `umpan_balik` | Feedback dan laporan bug | FR-SET-07 |
+| `langganan` | Status paket (`FREE`/`PLUS`), kuota PDF & AI bulanan, masa berlaku | FR-SUB-01 s.d. 03 |
+| `transaksi_pembayaran` | Catatan checkout & webhook Midtrans (`order_id` unik mencegah transaksi ganda) | FR-SUB-04, 05 |
 
 Semua kolom `user_id` dan `dokumen_id` berelasi `ON DELETE CASCADE` ke induknya (KD-05, NFR-PRV-04). Semua `uuid` PK bernilai bawaan `gen_random_uuid()`.
 
@@ -688,9 +682,13 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 | Method | Endpoint | Fungsi |
 |---|---|---|
 | GET | `/health` | Mengecek kondisi backend FastAPI. |
-| POST | `/documents/process` | Memproses PDF menjadi chunk dan embedding. |
+| POST | `/documents/process` | Memproses PDF menjadi chunk dan embedding (memeriksa kuota paket). |
 | POST | `/documents/{document_id}/summary` | Menghasilkan ringkasan dokumen. |
-| POST | `/chat` | Menjawab pertanyaan berdasarkan dokumen melalui RAG. |
+| POST | `/chat` | Menjawab pertanyaan berdasarkan dokumen melalui RAG (memeriksa kuota AI). |
+| GET | `/subscriptions/status` | Mengambil paket aktif (`FREE`/`PLUS`), sisa kuota PDF & AI bulanan, dan masa aktif. |
+| POST | `/subscriptions/checkout` | Membuat transaksi upgrade/perpanjangan paket **Plus** melalui Midtrans. |
+| POST | `/payments/midtrans/webhook` | Menerima notifikasi Midtrans, memverifikasi signature, dan mengaktifkan paket secara idempoten. |
+| GET | `/payments/history` | Mengambil riwayat transaksi pembayaran milik pengguna terautentikasi. |
 
 ### 5.3 Contoh Request/Response Chat
 
@@ -1117,7 +1115,7 @@ Target 10 detik berlaku untuk **chat dan ringkasan**, bukan untuk pemrosesan PDF
 | Batas input | Pertanyaan maksimal 1000 karakter |
 | Ringkasan | Hasil disimpan (4.7), sehingga pembukaan berikutnya instan |
 
-**Pengukuran.** Perangkat referensi mengikuti SKPL ASM-04 (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H). Spesifikasi GPU, RAM, versi OS, dan mode daya dicatat dari mesin sebenarnya (SKPL TL-01). Jalankan minimal 20 pertanyaan pada kondisi model sudah termuat dan laporkan median dan persentil ke-95; cold start dilaporkan terpisah. Kelayakan model generasi ditentukan pada SKPL TL-02: model sebesar `qwen3.6` (27B/35B) tidak muat pada GPU 4 GB sehingga dipilih model yang lebih kecil, atau NFR-PERF-01 dilonggarkan secara tertulis di SKPL. Target tidak diasumsikan tercapai sebelum diukur.
+**Pengukuran Baseline PMP (W26–W27).** Pengujian performa dijalankan pada lingkungan staging AWS Jakarta dengan simulasi **25 pengguna bersamaan** sesuai Tabel 8 PMP: p95 waktu muat halaman ≤2,5 detik, API non-AI ≤500 ms, pemrosesan PDF ≤2 menit, dan waktu mulai respons AI ≤5 detik, serta akurasi dan sitasi halaman RAG ≥90% pada dataset uji berlabel.
 
 ---
 
@@ -1235,7 +1233,7 @@ Browser adalah satu-satunya pihak di Zona 0 dan tidak pernah berhubungan dengan 
 
 - **Alamat antar-layanan memakai IP eksplisit:** `FASTAPI_URL=http://127.0.0.1:8000` dan `OLLAMA_URL=http://127.0.0.1:11434`, bukan `localhost`. Pada sebagian lingkungan Node di Windows `localhost` dapat diselesaikan ke `::1` (IPv6) sehingga gagal menjangkau layanan yang hanya mendengar di IPv4.
 - URL FastAPI dan Ollama **tidak** boleh berawalan `NEXT_PUBLIC_` agar tidak masuk bundle browser.
-- Windows Defender Firewall: tidak ada aturan *inbound* yang mengizinkan port 3000, 8000, 11434; profil jaringan diatur ke "Publik" saat terhubung ke jaringan kampus.
+- Windows Defender Firewall: tidak ada aturan *inbound* yang mengizinkan port 3000, 8000, 11434 pada prototipe lokal; profil jaringan diatur ke "Publik" saat terhubung ke jaringan publik.
 
 **Langkah verifikasi (NFR-NET-01 sampai 04):**
 
@@ -1469,6 +1467,6 @@ Pemetaan setiap ID SKPL v1.2 ke bagian DPPL v1.3 yang merealisasikannya.
 
 FR-AUTH-06 dan FR-AUTH-07 (Could, fitur bawaan Supabase), FR-TASK-12 (ditunda), dan NFR-UX-05 (hanya diverifikasi). Selain itu, tidak ada ID SKPL v1.2 yang tidak terpetakan.
 
-## 12. Catatan Implementasi
+## 12. Catatan Implementasi & Keselarasan Prototipe Lokal
 
-DPPL ini merupakan rancangan teknis untuk kebutuhan tugas akademik PahaMIn. Detail seperti dimensi vector, schema SQL final, format respons model, dan implementasi RLS harus dikonfirmasi saat komponen tersebut benar-benar dibuat. Pemilihan model generasi mengikuti SKPL TL-02, dan spesifikasi mesin demo mengikuti SKPL TL-01. Dokumen ini sengaja menghindari rancangan production yang tidak diperlukan untuk tujuan demonstrasi.
+DPPL v1.4 menyelaraskan arsitektur target proyek PahaMIn dengan **PMP 40 Minggu INTERCORP** (AWS Jakarta, RDS `pgvector`, Amazon Bedrock RAG, Cognito, Midtrans, paket Free/Plus, serta target ISO/IEC 25010:2023 pada Tabel 8 PMP). Kode prototipe lokal yang saat ini berada pada `web/`, `api/`, dan `backend/supabase/migrations/` tetap dipertahankan sebagai prototipe validasi fungsional awal sebelum migrasi ke lingkungan AWS dan penambahan modul subscription/Midtrans pada fase Construction (W13–W24).

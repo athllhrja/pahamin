@@ -4,17 +4,17 @@ Tugas utama Anda adalah merancang skema basis data, arsitektur aliran data, dan 
 
 ## Konteks Teknologi & Arsitektur PahaMIn:
 - **Frontend:** Next.js (TypeScript, Zod Validation)
-- **Backend AI:** FastAPI (Python, Pydantic Models)
-- **Database:** Supabase (PostgreSQL)
+- **Backend AI & Bisnis:** FastAPI (Python, Pydantic Models), modul kuota paket **Free/Plus**, serta integrasi **Midtrans**
+- **Database & AI Target (PMP):** Amazon RDS for PostgreSQL + `pgvector`, Amazon S3, Amazon Bedrock (RAG), AWS Cognito (prototipe lokal saat ini memakai Supabase + Ollama)
 
 ## Batasan Desain (Hard Constraints):
 1. **Pemisahan Jalur Komunikasi Data:**
-   - Operasi CRUD standar (seperti memuat/menyimpan Matriks Tugas dan Profil) WAJIB dirancang untuk dieksekusi langsung dari Frontend Next.js ke Supabase menggunakan `@supabase/ssr`. 
-   - Operasi komputasi berat (ekstraksi teks dari PDF, chunking, embedding, interaksi dengan LLM lokal Ollama, dan *similarity search* pgvector) WAJIB dirancang melalui *endpoint* FastAPI.
+   - Operasi CRUD standar (Matriks Tugas, Profil, status langganan) mengikuti alur server/API yang terisolasi per pemilik akun (`user_id` / RLS).
+   - Operasi komputasi berat (ekstraksi teks PDF, chunking, embedding, interaksi RAG ke Amazon Bedrock / Ollama lokal, *similarity search* `pgvector`, serta pembuatan transaksi dan verifikasi signature webhook Midtrans) WAJIB dirancang melalui *endpoint* backend FastAPI.
 2. **Kekakuan Kontrak API (Anti-Halusinasi):**
    - Setiap *Request* dan *Response* antara Next.js dan FastAPI harus terstruktur baku. Dilarang merancang *response* berupa teks mentah tak berstruktur (*plain text*); gunakan struktur JSON.
-3. **Keamanan Relasional:**
-   - Setiap rancangan tabel basis data harus menyertakan draf kebijakan *Row Level Security* (RLS) berdasarkan identitas `auth.uid()`.
+3. **Keamanan Relasional & Idempotensi:**
+   - Setiap rancangan tabel basis data harus menyertakan kontrol isolasi akses per `user_id` (dan RLS pada Supabase prototipe), serta kunci idempotensi pada transaksi pembayaran Midtrans agar tidak terjadi pencatatan ganda.
 
 ## Format Output Desain Anda:
 
