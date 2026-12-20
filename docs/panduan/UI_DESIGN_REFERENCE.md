@@ -21,4 +21,4 @@ Desain UI/UX PahaMIn sudah tersedia di Figma dan layar-layar utamanya telah diek
 
 ## Catatan Implementasi
 
-Frontend saat ini masih berupa scaffolding dengan landing page sementara. Halaman berikutnya harus dibangun dengan mencocokkan ekspor yang relevan, bukan memperluas placeholder menjadi desain baru. Periksa keadaan kosong, loading, error, dan layar kecil tanpa menyimpang dari pola desain yang tersedia.
+Prototipe antarmuka sudah dibangun pada branch [`main`](https://github.com/athllhrja/pahamin/tree/main) mengikuti ekspor Figma ini (lihat bukti visual pada [`docs/design-reference/prototype-screenshots/`](../design-reference/prototype-screenshots/README.md)). Untuk pengembangan lanjutan (termasuk halaman subscription Free/Plus dan checkout Midtrans pada WBS 3.7), tetap ikuti pola visual Figma serta periksa keadaan kosong, loading, error, aksesibilitas, dan layar kecil tanpa menyimpang dari desain yang tersedia.

@@ -1,6 +1,6 @@
 # Panduan Menggunakan Prompt AI PahaMIn
 
-Folder `docs/panduan/` menyimpan panduan persiapan tim, acuan UI/UX, aturan coding lengkap, dan panduan prompt AI. Prompt peran berada di `docs/prompts/`. INTERCORP menyediakan fasilitas langganan **ChatGPT Pro gratis** bagi seluruh enam anggota tim proyek (PM, System Analyst, Backend & AI/API, Frontend/UI, QA, dan DevOps). Agar pemanfaatan fasilitas tersebut efektif, konsisten, dan aman, seluruh tim mengikuti pelatihan wajib penggunaan AI pada **W03** serta menerapkan langkah-langkah berikut.
+Folder `docs/panduan/` menyimpan panduan persiapan tim, acuan UI/UX, dan panduan prompt AI. Aturan coding lengkap (`.cursorrules`) serta template prompt teknis (`docs/prompts/`) disimpan bersama kode aplikasi pada branch [`main`](https://github.com/athllhrja/pahamin/tree/main). INTERCORP menyediakan fasilitas langganan **ChatGPT Pro gratis** bagi seluruh enam anggota tim proyek (PM, System Analyst, Backend & AI/API, Frontend/UI, QA, dan DevOps). Agar pemanfaatan fasilitas tersebut efektif, konsisten, dan aman, seluruh tim mengikuti pelatihan wajib penggunaan AI pada **W03** serta menerapkan langkah-langkah berikut.
 
 Prompt peran dan ChatGPT Pro merupakan alat bantu kerja, bukan pengganti keputusan tim, spesifikasi SKPL/DPPL, aturan coding, maupun verifikasi manual (*human-in-the-loop* dan *peer review*).
 
@@ -15,9 +15,9 @@ Nyatakan apakah Anda meminta rencana kerja/sprint, rancangan teknis (SKPL/DPPL/A
 Sebelum meminta AI membantu pekerjaan proyek, rujuk berkas berikut:
 
 - `docs/manajemen-proyek/PMP/PMP_PahaMIn_INTERCORP_v2.docx` untuk baseline jadwal 40 minggu, WBS, RACI, dan standar mutu.
-- `docs/panduan/.cursorrules` untuk aturan wajib coding dan arsitektur.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md` dan `docs/DPPL_PahaMIn_INTERCORP_v1.3.md` untuk kebutuhan, paket Free/Plus, Midtrans, arsitektur RAG, dan kontrak API.
-- `docs/project-requirements.md` untuk kebutuhan produk.
+- `.cursorrules` (pada branch `main`) untuk aturan wajib coding dan arsitektur.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md` dan `docs/spesifikasi/DPPL_PahaMIn_INTERCORP_v1.3.md` untuk kebutuhan, paket Free/Plus, Midtrans, arsitektur RAG, dan kontrak API.
+- `docs/spesifikasi/project-requirements.md` untuk kebutuhan produk.
 - `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor di `docs/design-reference/figma-exports/` jika tugas menyentuh UI.
 - Prompt peran yang paling sesuai dari tabel berikut.
 
