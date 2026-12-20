@@ -12,17 +12,17 @@ const features = [
   {
     title: "Matriks Eisenhower",
     description:
-      "Kelola prioritas tugas dalam empat kuadran dengan drag-and-drop yang instan.",
+      "Tambahkan tugas dan tentukan prioritas berdasarkan urgensi dan kepentingannya.",
   },
   {
     title: "Ruang Paham",
     description:
-      "Unggah PDF dan tanya-jawab interaktif dengan materimu lewat RAG chatbot.",
+      "Simpan materi PDF di ruang pribadimu, maksimal 5 MB per dokumen.",
   },
   {
-    title: "Dasbor Belajar",
+    title: "Akun Pribadi",
     description:
-      "Pantau rekam jejak belajarmu dengan streak dan statistik dokumen.",
+      "Masuk untuk mengakses tugas dan materi yang tersimpan di akunmu.",
   },
 ];
 
@@ -37,16 +37,12 @@ export default function Home() {
           Atasi beban mental, kuasai prioritasmu.
         </h1>
         <p className="max-w-xl text-lg leading-relaxed">
-          Platform manajemen tugas dan asisten belajar AI untuk mahasiswa,
-          menggabungkan Matriks Eisenhower dengan penyederhanaan materi secara
-          instan.
+          Kelola prioritas tugas dengan Matriks Eisenhower dan simpan materi
+          kuliah di Ruang Paham.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" render={<Link href="/login" />}>
             Masuk
-          </Button>
-          <Button size="lg" variant="outline" render={<Link href="/register" />}>
-            Buat Akun
           </Button>
         </div>
       </section>

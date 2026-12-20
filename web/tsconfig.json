@@ -19,10 +19,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@backend/*": ["../backend/*"]
     }
   },
   "include": [
+    "../backend/**/*.ts",
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
@@ -30,5 +32,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "../backend/node_modules"]
 }

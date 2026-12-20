@@ -1,32 +1,15 @@
 # Frontend PahaMIn
 
-Frontend PahaMIn menggunakan Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, dan Supabase SSR. Panduan proyek utama ada di [`../README.md`](../README.md).
+Frontend Next.js menyediakan form login (`/masuk`), tambah tugas (`/tugas`), dan upload PDF (`/ruang-paham`). Logika layanan dan migrasi Supabase berada di [../backend](../docs/BACKEND_SETUP.md). Ikuti panduan tersebut terlebih dahulu untuk memasang dependency, menyiapkan database, akun, dan `web/.env.local`.
 
-## Menjalankan Secara Lokal
+Jalankan dari folder ini:
 
-Pasang dependency dari folder `web`:
-
-```bash
-npm ci
+```powershell
+npm.cmd run dev
 ```
 
-Buat berkas `.env.local` di folder ini dan isi URL serta public anon key dari project Supabase:
+Buka `http://127.0.0.1:3000`. Perintah pemeriksaan: `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, dan `npm.cmd run build`.
 
-```text
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
+Komponen UI memanggil endpoint `/api/auth/login`, `/api/auth/logout`, `/api/tasks`, dan `/api/documents`. Handler dan logika backend berada di `backend/controllers` serta `backend/services`; file route Next.js hanya menghubungkannya. Adaptor SSR cookies di `lib/supabase/` dan proteksi routing di `proxy.ts` tetap berada di web karena terikat pada Next.js. Tidak diperlukan server AI.
 
-Jalankan server pengembangan:
-
-```bash
-npm run dev
-```
-
-Buka `http://localhost:3000`. Untuk perintah build dan pemeriksaan lint, jalankan `npm run build` atau `npm run lint` dari folder `web`.
-
-## Acuan UI/UX
-
-Sebelum membuat atau mengubah halaman, baca [`../docs/panduan/UI_DESIGN_REFERENCE.md`](../docs/panduan/UI_DESIGN_REFERENCE.md) dan lihat ekspor layar di [`../docs/design-reference/figma-exports/`](../docs/design-reference/figma-exports/). Pertahankan desain Figma sebagai acuan visual; implementasikan layar dengan komponen web, bukan screenshot.
-
-Aturan coding dan arsitektur lengkap ada di [`../docs/panduan/.cursorrules`](../docs/panduan/.cursorrules); `.cursorrules` di root menunjuk ke sana. Frontend masih berupa scaffolding dan landing page sementara; halaman produk belum selesai.
+Acuan visual berada di [../docs/panduan/UI_DESIGN_REFERENCE.md](../docs/panduan/UI_DESIGN_REFERENCE.md) dan aturan kode di [../docs/panduan/.cursorrules](../docs/panduan/.cursorrules).
