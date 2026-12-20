@@ -20,4 +20,5 @@ def chat_with_document(
     return service.answer_question(
         document_id=payload.document_id,
         question=payload.question,
+        style=payload.style,
     )

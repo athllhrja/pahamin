@@ -11,8 +11,9 @@ import {
   type ChatMessageItem,
 } from "@/components/ruang-paham/chat-message-list";
 import type { DocumentStatus } from "@/lib/ai/client";
+import type { ExplanationMode } from "@/lib/schemas/ruang-paham";
 
-export type ExplanationMode = "santai" | "analogi" | "step-by-step";
+export type { ExplanationMode } from "@/lib/schemas/ruang-paham";
 export type { ChatMessageItem };
 
 interface ChatWorkspaceProps {

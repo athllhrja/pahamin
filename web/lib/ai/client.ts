@@ -1,3 +1,5 @@
+import type { ExplanationMode } from "../schemas/ruang-paham";
+
 export type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
 
 export interface SourceItem {
@@ -149,9 +151,14 @@ export function requestDocumentSummary(
   });
 }
 
-export function sendChatQuestion(documentId: string, question: string) {
+export function sendChatQuestion(
+  documentId: string,
+  question: string,
+  style: ExplanationMode = "santai"
+) {
   return postAiEndpoint<ChatApiResponse>("/api/ai/chat", {
     document_id: documentId,
     question,
+    style,
   });
 }

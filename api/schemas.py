@@ -3,6 +3,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from core.config import MAX_QUESTION_CHARS
 
+ExplanationMode = Literal["santai", "analogi", "step-by-step"]
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -42,6 +44,7 @@ class SummaryResponse(StrictModel):
 class ChatRequest(StrictModel):
     document_id: UUID
     question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
+    style: ExplanationMode = "santai"
 
     @field_validator("question")
     @classmethod
