@@ -11,6 +11,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 | [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
 | [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Laporan eksekusi UAT Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`: RLS 2 akun, 5 PDF injection, kalibrasi `0.65`, benchmark `NFR-PERF-01`, negative upload/kuota, keyboard/`360px`, workflow CI, & coverage) | **PASS (`QA-S3-01` s.d. `QA-S3-07` termasuk Chrome/Edge/Firefox)**; eksekusi manual SQL Editor menunggu pemilik proyek |
+| [CODE_REVIEW_DAN_REFACTORING.md](CODE_REVIEW_DAN_REFACTORING.md) | Sprint 0 – Sprint 3 (`main`) | Catatan **Code Review** (6 pilar `.cursorrules` + alat statis) & katalog **Refactoring** (Extract Class/Module, Extract Method, pembaruan model, & penjagaan regresi) | **Selesai** (Tersinkron dengan `v1.4` & CI) |
 
 ## 2. Bukti Screenshot Live (`docs/qa/assets/`)
 

@@ -1,0 +1,65 @@
+# Log Code Review & Refactoring — PahaMIn (Tim INTERCORP)
+
+Dokumen ini mendokumentasikan praktik **Modern Code Review** (evaluasi *tool-based* dan inspeksi manual berbasis daftar periksa) serta catatan **Refactoring** yang diterapkan sepanjang Sprint 0 hingga Sprint 3 (`main`), selaras dengan materi **Code Review & Refactoring (`CAK3BAB3 #11`)** dan aturan arsitektur [`.cursorrules`](../panduan/.cursorrules).
+
+---
+
+## 1. Metode Code Review yang Diterapkan
+
+Mengacu pada prinsip *Modern Lightweight Code Review* (informal, berbasis alat, dan berkelanjutan pada setiap perubahan), proses review pada repositori PahaMIn menggabungkan dua lapisan:
+
+1. **Checklist Inspeksi Manual (`docs/prompts/quality-checker.md`):**
+   - **Aturan Nol Komentar:** tidak ada komentar atau docstring deskriptif di kode produksi/uji (kecuali direktif Next.js seperti `"use client"`).
+   - **Keamanan & Secret Boundary:** nol kredensial/layanan internal (`SUPABASE_SERVICE_ROLE_KEY`, URL Ollama) di komponen klien; panggilan AI selalu melewati Next.js gateway `/api/ai/*` (`DD-01`) dan JWT pengguna (`DD-02`).
+   - **Integritas UI/UX:** wajib Tailwind CSS + `cn()` tanpa *inline style* (`style={{...}}`); state Matriks memakai Zustand (`useMatrixStore`) alih-alih React Context.
+   - **Kualitas Backend Python:** *type hints* lengkap dan skema Pydantic `BaseModel` dengan `extra="forbid"`.
+   - **Anti-Silent Fail:** setiap blok `catch` dan respons `{ error }` Supabase wajib dicatat (`console.error` / logger backend) serta memberi umpan balik pengguna yang aman (toast Sonner / kode error terstruktur).
+   - **Anti-Spaghetti (Batas Monolitik):** setiap berkas `.tsx` di `web/` dan fungsi Python di `api/` dijaga **`<= 200` baris**.
+2. **Alat Bantu Statis & Otomatis (*Tool-Based Review*):**
+   - Frontend: TypeScript strict check (`tsc --noEmit`), `ESLint` (`npm --prefix web run lint`), `next build` (Turbopack), dan `node --test` (disertai `--experimental-test-coverage`).
+   - Backend: `python -m unittest`, `python -m compileall`, serta pengukuran kompleksitas siklomatik Basis Path (`radon cc`).
+   - CI Otomatis: workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) menjalankan seluruh pemeriksaan di atas setiap `push` dan `pull_request` ke `main`.
+
+---
+
+## 2. Log Temuan Code Review & Perbaikan Keamanan/Logika (Sprint 0 – Sprint 3)
+
+| ID / Sumber | Berkas Target | Temuan Review | Tindakan Perbaikan | Status Verifikasi |
+|---|---|---|---|---|
+| `CR-01` (`3abcee7` / `DEF-01`) | `web/proxy.ts` | Rute privat belum mengarahkan pengguna tanpa sesi ke halaman login | Menambahkan redirect terproteksi ke `/login?next=...` untuk prefiks privat (termasuk `/bantuan` pada Sprint 3) | **Closed** (`v0.2.0`, diperluas Sprint 3) |
+| `CR-02` (`DEF-02`, `DEF-03`, `DEF-05`) | `api/core/config.py`, `api/services/pdf_service.py`, `web/lib/ai/ruang-paham-actions.ts` | Mismatch default `STORAGE_BUCKET` (`"dokumen"` vs `"dokumen-pdf"`), pemetaan `kode_error` `"CORRUPT"` vs `"INVALID_PDF"`, serta payload `status_proses` ditolak `42501` oleh column-level `GRANT` SQL | Disamakan ke `"dokumen-pdf"`, `"INVALID_PDF"`, dan mengandalkan `DEFAULT 'PENDING'` pada database | **Closed** (`v0.3.0`) |
+| `CR-03` (`DEF-04`, `DEF-09`) | `web/components/auth/login-form.tsx`, `register-form.tsx`, `web/lib/profile/profile-actions.ts` | `nextPath` berisiko *open redirect* (`//`), label tautan auth belum konsisten, beberapa blok `catch` / `{ error }` terlewat, dan `.upsert()` ke `profil_pengguna` ditolak `42501` di browser | Menambahkan `resolveSafeRedirectPath`, memperbaiki label/aksi toast, menambahkan `console.error`, serta mengganti `.upsert()` menjadi `.update({ diperbarui_pada })` sesuai SQL grant (`0` error di UAT live) | **Closed** (Sprint 3, `e16dde1`) |
+| `CR-04` (`DEF-06`, `DEF-07`, `DEF-11`) | `web/lib/schemas/auth.ts`, `web/next.config.ts`, `web/package.json`, `api/requirements.txt`, `api/core/security.py` | Password login `min(6)` belum selaras dengan `min(8)`, `next@16.3.5` terkena advisory keamanan, header CSP/keamanan belum dipasang, `requirements.txt` belum dipin eksak, dan `_rate_buckets` menumpuk key kosong | Menyelaraskan `min(8)`, upgrade `next` & `eslint-config-next` ke `16.5.3`, memasang `headers()` CSP/XFO/nosniff, pinning eksak `requirements.txt`, dan ekstraksi `_prune_empty_buckets(now)` | **Closed** (Sprint 3, `e16dde1`) |
+| `CR-05` (UAT Browser `QA-S3-06`) | `web/components/layout/app-sidebar.tsx`, `app-header.tsx`, `matrix/task-composer-bar.tsx`, `quadrant-card.tsx`, `chat-composer.tsx` | `<aside>` selebar `260px` memicu overflow di `360x780`, dropdown header tertutup kartu di `<main>`, komposer `/matrix` menumpuk tautan sidebar di `1280x800`, `<header>`/`<aside>` tetap putih saat tema gelap, dan beberapa komponen melebihi `200` baris | Menambahkan mobile off-canvas drawer (`useUiStore`), `relative z-30` / `z-50` header, `absolute` positioning komposer `/matrix`, kelas tema gelap merata, `min-w-0` + `flex-wrap`, serta pemecahan komponen | **Closed** (Sprint 3, `e16dde1`) |
+
+---
+
+## 3. Catatan Refactoring (Pemetaan ke Katalog Week #11)
+
+Sesuai definisi refactoring (*menyusun ulang struktur internal kode tanpa mengubah perilaku eksternal*):
+
+### 3.1 Teknik Refactoring yang Diterapkan
+
+| Teknik Refactoring | Target Berkas / Commit | Kondisi Sebelumnya | Hasil Setelah Refactoring |
+|---|---|---|---|
+| **Extract Class / Module** *(Sprint 2, `09f49e6`)* | `web/components/ruang-paham/ruang-paham-view.tsx` | Orkestrasi upload, polling 2 detik, ringkasan, chat state, banner status, dan composer tergabung dalam komponen besar | Dipecah menjadi view shell [`ruang-paham-view.tsx`](../../web/components/ruang-paham/ruang-paham-view.tsx) (**85** baris) + [`chat-composer.tsx`](../../web/components/ruang-paham/chat-composer.tsx), [`chat-message-list.tsx`](../../web/components/ruang-paham/chat-message-list.tsx), [`document-status-banner.tsx`](../../web/components/ruang-paham/document-status-banner.tsx), hook [`use-ruang-paham.ts`](../../web/lib/ai/use-ruang-paham.ts), dan [`ruang-paham-actions.ts`](../../web/lib/ai/ruang-paham-actions.ts) |
+| **Extract Class / Module** *(Sprint 3, `e16dde1`)* | `web/components/matrix/matrix-view.tsx` | Logika store, mutasi Supabase, kuadran kartu, dialog edit/hapus, dan composer berada dalam satu komponen (> 200 baris) | Dipecah menjadi [`matrix-view.tsx`](../../web/components/matrix/matrix-view.tsx) (**144** baris), [`quadrant-card.tsx`](../../web/components/matrix/quadrant-card.tsx) (**167**), [`task-composer-bar.tsx`](../../web/components/matrix/task-composer-bar.tsx) (**127**), [`task-dialogs.tsx`](../../web/components/matrix/task-dialogs.tsx) (**198**), [`use-matrix-store.ts`](../../web/stores/use-matrix-store.ts), dan [`task-mutations.ts`](../../web/lib/matrix/task-mutations.ts) |
+| **Extract Class / Module** *(Sprint 3, `e16dde1`)* | `web/components/profile/profile-view.tsx`, `app-sidebar.tsx`, `settings-view.tsx`, `help-view.tsx` | Masing-masing komponen sempat melampaui batas `200` baris (`profile-view` 206, `app-sidebar` 203, `settings-view` 232, `help-view` 203) | Dipisahkan ke [`profile-stats-card.tsx`](../../web/components/profile/profile-stats-card.tsx) (**53**), [`profile-actions.ts`](../../web/lib/profile/profile-actions.ts), [`sidebar-document-list.tsx`](../../web/components/layout/sidebar-document-list.tsx) (**67**), [`settings-data.ts`](../../web/components/settings/settings-data.ts), [`preference-panels.tsx`](../../web/components/settings/preference-panels.tsx), dan [`feedback-history-panel.tsx`](../../web/components/settings/feedback-history-panel.tsx); komponen induk turun menjadi **173**, **186**, **147**, dan **197** baris |
+| **Extract Method** *(Sprint 3, `e16dde1`)* | [`api/core/security.py`](../../api/core/security.py), [`web/components/layout/app-sidebar.tsx`](../../web/components/layout/app-sidebar.tsx), [`web/lib/schemas/auth.ts`](../../web/lib/schemas/auth.ts) | Logika pembersihan timestamp di `enforce_rate_limit`, kelas tautan sidebar berulang, dan pengecekan `nextPath` bercampur inline | Diekstrak menjadi `_prune_empty_buckets(now)`, helper `navItemClass(active)`, dan `resolveSafeRedirectPath(nextPath)` yang mudah diuji terpisah |
+| **Separate Query from Modifier & Organizing Data** | [`web/types/domain.ts`](../../web/types/domain.ts), [`api/core/config.py`](../../api/core/config.py) | Tipe domain berulang antar fitur dan angka batas/threshold tersebar | Tipe domain dipusatkan di `web/types/domain.ts` dan konstanta RAG/batas (`MAX_PAGES`, `SIMILARITY_THRESHOLD = 0.65`) dipusatkan di `api/core/config.py` |
+| **Decompose Conditional & Remove Warning Hook** | [`web/components/ruang-paham/chat-composer.tsx`](../../web/components/ruang-paham/chat-composer.tsx), [`web/components/profile/profile-view.tsx`](../../web/components/profile/profile-view.tsx) | Pengecekan tipe file drag-drop gagal pada MIME kosong di browser tertentu, dan penggunaan `watch()` memicu peringatan ESLint React Compiler | Validasi PDF dipisah ke `validateSelectedPdf(file)` (fallback ekstensi `.pdf`), sedangkan header profil memakai state `displayName` eksplisit (menghilangkan warning linter) |
+
+---
+
+## 4. Pembaruan Model & Penjagaan Regresi
+
+Sesuai materi Week #11 bagian **Model Update** dan **Dangers of Refactoring**:
+
+1. **Sinkronisasi Model Perancangan:**
+   - [Class_Diagram_PahaMIn.md](../perancangan/Class_Diagram_PahaMIn.md) (Bab 8.2–8.4) diperbarui agar mencerminkan seluruh kelas, store, dan modul hasil pemecahan komponen Sprint 2 & Sprint 3.
+   - [DPPL_PahaMIn_INTERCORP_v1.4.md](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) (Bab `9.3`) dan [SKPL_PahaMIn_INTERCORP_v1.4.md](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) ditingkatkan ke Baseline `v1.4`.
+2. **Penjagaan Regresi (*Automated Verification Gate*):**
+   - Backend unit test: `api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v` → **13/13 OK** (termasuk `test_rate_limit_prunes_expired_empty_buckets`).
+   - Backend Basis Path (`radon cc api -i .venv,tests -s -a`): **71 blok**, rata-rata **`A (2.70)`**.
+   - Frontend/gateway unit test: `node --test web/tests/ruang-paham.test.mjs` → **8/8 PASS**.
+   - Statis & compliance `.cursorrules`: `tsc --noEmit` (**exit `0`**), `npm --prefix web run lint` (**0 error**, 4 warning bawaan `@next/next/no-img-element`), `npm --prefix web run build` (**exit `0`**), **0** berkas `.tsx > 200` baris, **0** komentar / `style={{` / `any` pada **44** berkas kode yang disentuh.

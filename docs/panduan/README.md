@@ -17,7 +17,7 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 - [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login, RAG, Matriks DnD, dan Pengaturan.
 - [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan peta navigasi rute aktual.
 - [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk seluruh 6 tabel.
-- [Dokumentasi QA & DUPL](../qa/README.md): laporan pengujian per sprint dan Dokumen Uji Perangkat Lunak (`DUPL`).
+- [Dokumentasi QA, Code Review & DUPL](../qa/README.md): laporan pengujian per sprint, catatan Code Review & Refactoring, dan Dokumen Uji Perangkat Lunak (`DUPL`).
 - [Manajemen Proyek (PC & PMP)](../manajemen-proyek/): dokumen dan aset Project Charter serta Project Management Plan.
 - [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.
 - [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
