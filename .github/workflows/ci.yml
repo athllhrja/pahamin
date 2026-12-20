@@ -54,6 +54,9 @@ jobs:
       - name: Run frontend unit tests
         run: node --test web/tests/ruang-paham.test.mjs
 
+      - name: Generate Next.js TypeScript types
+        run: ./web/node_modules/.bin/next typegen web
+
       - name: Run TypeScript typecheck
         run: ./web/node_modules/.bin/tsc --noEmit -p web/tsconfig.json
 
