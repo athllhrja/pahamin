@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   "/profil",
   "/settings",
   "/pengaturan",
+  "/bantuan",
 ];
 
 const AUTH_PATHS = ["/login", "/register", "/masuk", "/daftar"];

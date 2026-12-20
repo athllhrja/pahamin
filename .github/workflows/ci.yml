@@ -1,0 +1,68 @@
+name: CI PahaMIn
+
+on:
+  push:
+    branches:
+      - main
+      - feat/**
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Install backend dependencies
+        run: python -m pip install -r api/requirements.txt
+
+      - name: Compile check backend Python
+        run: python -m compileall -q api
+
+      - name: Run backend unit tests
+        env:
+          PYTHONPATH: api
+        run: python -m unittest discover -s api/tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix web ci
+
+      - name: Run frontend unit tests
+        run: node --test web/tests/ruang-paham.test.mjs
+
+      - name: Run TypeScript typecheck
+        run: ./web/node_modules/.bin/tsc --noEmit -p web/tsconfig.json
+
+      - name: Run ESLint
+        run: npm --prefix web run lint
+
+      - name: Build Next.js production bundle
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          FASTAPI_URL: http://127.0.0.1:8000
+        run: npm --prefix web run build

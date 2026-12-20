@@ -41,9 +41,10 @@ export default async function MatrixPage() {
   let initialTasks: MatrixTaskItem[] = [];
   const { data: rows } = await supabase
     .from("tugas")
-    .select("tugas_id, judul, mendesak, penting, selesai")
+    .select("tugas_id, judul, mendesak, penting, selesai, posisi")
     .eq("user_id", user.id)
-    .order("posisi", { ascending: true });
+    .order("posisi", { ascending: true })
+    .order("dibuat_pada", { ascending: false });
 
   if (rows) {
     initialTasks = rows.map((row) => ({
@@ -52,6 +53,7 @@ export default async function MatrixPage() {
       mendesak: Boolean(row.mendesak),
       penting: Boolean(row.penting),
       selesai: Boolean(row.selesai),
+      posisi: typeof row.posisi === "number" ? row.posisi : 0,
     }));
   }
 

@@ -14,6 +14,14 @@ import {
   processDocumentSchema,
   summaryRequestSchema,
 } from "../lib/schemas/ruang-paham.ts";
+import { loginSchema, resolveSafeRedirectPath } from "../lib/schemas/auth.ts";
+import { moveTaskInList, taskFormSchema } from "../lib/schemas/matrix.ts";
+import { profileSchema } from "../lib/schemas/profile.ts";
+import {
+  DEFAULT_PREFERENCES,
+  feedbackSchema,
+  parseUserPreferences,
+} from "../lib/schemas/settings.ts";
 
 test("chatRequestSchema validates UUID and trimmed question length", () => {
   const validId = "550e8400-e29b-41d4-a716-446655440000";
@@ -122,4 +130,125 @@ test("client helpers parse saved summary and map status/error codes", () => {
     cached: true,
   });
   assert.equal(parseSavedSummary("{invalid"), null);
+});
+
+test("auth schema enforces 8-char password and safe redirect path", () => {
+  assert.equal(
+    loginSchema.safeParse({ email: "a@b.id", password: "1234567" }).success,
+    false
+  );
+  assert.equal(
+    loginSchema.safeParse({ email: "a@b.id", password: "12345678" }).success,
+    true
+  );
+
+  assert.equal(resolveSafeRedirectPath("/matrix"), "/matrix");
+  assert.equal(resolveSafeRedirectPath("//evil.example"), "/ruang-paham");
+  assert.equal(resolveSafeRedirectPath("/\\evil.example"), "/ruang-paham");
+  assert.equal(resolveSafeRedirectPath("https://evil.example"), "/ruang-paham");
+  assert.equal(resolveSafeRedirectPath(null), "/ruang-paham");
+});
+
+test("profileSchema enforces bounds and phone format", () => {
+  const valid = profileSchema.safeParse({
+    fullName: "Andi Tester",
+    username: "andi_t",
+    phone: "+62 812-3456-7890",
+    bio: "Mahasiswa Informatika.",
+    institution: "Telkom University",
+    major: "Informatika",
+    semester: "Semester 5",
+    city: "Surabaya",
+  });
+  assert.equal(valid.success, true);
+
+  assert.equal(
+    profileSchema.safeParse({
+      fullName: "Andi",
+      username: "andi",
+      phone: "abc!@#",
+      bio: "",
+      institution: "",
+      major: "",
+      semester: "",
+      city: "",
+    }).success,
+    false
+  );
+  assert.equal(
+    profileSchema.safeParse({
+      fullName: "Andi",
+      username: "andi",
+      phone: "",
+      bio: "x".repeat(121),
+      institution: "",
+      major: "",
+      semester: "",
+      city: "",
+    }).success,
+    false
+  );
+});
+
+test("matrix task schema and BR-01 move helper enforce limits and alignment", () => {
+  assert.equal(
+    taskFormSchema.safeParse({ judul: "   ", mendesak: true, penting: true })
+      .success,
+    false
+  );
+  assert.equal(
+    taskFormSchema.safeParse({
+      judul: "x".repeat(151),
+      mendesak: true,
+      penting: true,
+    }).success,
+    false
+  );
+  const validTask = taskFormSchema.safeParse({
+    judul: "  Kerjakan laporan  ",
+    mendesak: false,
+    penting: true,
+  });
+  assert.equal(validTask.success, true);
+  if (validTask.success) {
+    assert.equal(validTask.data.judul, "Kerjakan laporan");
+  }
+
+  const initial = [
+    { id: "t1", judul: "Tugas 1", mendesak: true, penting: true, selesai: false, posisi: 0 },
+    { id: "t2", judul: "Tugas 2", mendesak: false, penting: true, selesai: false, posisi: 0 },
+  ];
+  const moved = moveTaskInList(initial, "t1", "DECIDE", 1);
+  assert.ok(moved);
+  assert.equal(moved.movedTask.mendesak, false);
+  assert.equal(moved.movedTask.penting, true);
+  assert.equal(moved.movedTask.posisi, 1);
+  assert.deepEqual(
+    moved.reorderedQuadrantUpdates.map((u) => u.tugas_id),
+    ["t2", "t1"]
+  );
+});
+
+test("settings preference parser and feedback schema enforce contracts", () => {
+  assert.deepEqual(parseUserPreferences(null), DEFAULT_PREFERENCES);
+  assert.deepEqual(parseUserPreferences({ theme: "dark", textSize: "large" }), {
+    theme: "dark",
+    textSize: "large",
+    language: "id",
+    taskReminder: true,
+    streakNotification: true,
+  });
+
+  assert.equal(
+    feedbackSchema.safeParse({ jenis: "bug", isi: "Tombol simpan tidak aktif saat koneksi lambat" }).success,
+    true
+  );
+  assert.equal(
+    feedbackSchema.safeParse({ jenis: "feedback", isi: "abc" }).success,
+    false
+  );
+  assert.equal(
+    feedbackSchema.safeParse({ jenis: "bug", isi: "a".repeat(2001) }).success,
+    false
+  );
 });

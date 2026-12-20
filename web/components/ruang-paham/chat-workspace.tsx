@@ -64,21 +64,21 @@ export function ChatWorkspace({
         const valid = validateSelectedPdf(e.dataTransfer.files?.[0] ?? null);
         if (valid) setSelectedFile(valid);
       }}
-      className="relative flex flex-1 flex-col items-center justify-between overflow-hidden px-6 py-6"
+      className="relative flex min-w-0 flex-1 flex-col items-center justify-between overflow-hidden px-3 py-4 sm:px-6 sm:py-6"
     >
       {dragActive && (
         <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs">
           <FileText className="h-12 w-12 text-[#2563eb]" />
-          <p className="mt-3 text-base font-semibold text-[#1e40af]">
+          <p className="mt-3 text-center text-base font-semibold text-[#1e40af]">
             Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)
           </p>
         </div>
       )}
 
-      <div className="pointer-events-none absolute top-1/3 h-72 w-72 -translate-x-40 rounded-full bg-pink-200/30 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/3 h-72 w-72 translate-x-40 rounded-full bg-yellow-200/30 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 h-72 w-72 -translate-x-40 rounded-full bg-pink-200/30 blur-3xl dark:bg-pink-900/20" />
+      <div className="pointer-events-none absolute top-1/3 h-72 w-72 translate-x-40 rounded-full bg-yellow-200/30 blur-3xl dark:bg-amber-900/20" />
 
-      <div className="z-10 flex items-center gap-1 rounded-full border border-[#dbeafe] bg-[#eff6ff]/90 p-1 shadow-xs">
+      <div className="z-10 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#dbeafe] bg-[#eff6ff]/90 p-1 shadow-xs sm:rounded-full dark:border-border dark:bg-card">
         {STYLE_MODES.map((mode) => {
           const IconComponent = mode.icon;
           const isActive = activeStyle === mode.key;
@@ -87,10 +87,10 @@ export function ChatWorkspace({
               key={mode.key}
               type="button"
               onClick={() => onChangeStyle(mode.key)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 ${
                 isActive
-                  ? "bg-white font-semibold text-[#2563eb] shadow-xs"
-                  : "text-[#6b7280] hover:text-[#111827]"
+                  ? "bg-white font-semibold text-[#2563eb] shadow-xs dark:bg-accent dark:text-foreground"
+                  : "text-[#6b7280] hover:text-[#111827] dark:text-muted-foreground dark:hover:text-foreground"
               }`}
             >
               <IconComponent className="h-3.5 w-3.5" />
@@ -103,11 +103,11 @@ export function ChatWorkspace({
       {statusBanner}
 
       {!isChatMode ? (
-        <div className="z-10 flex flex-1 flex-col items-center justify-center text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-[#111827] sm:text-5xl">
+        <div className="z-10 flex flex-1 flex-col items-center justify-center px-2 text-center">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">
             Sederhanakan <span className="text-[#2563eb]">Materimu</span>
           </h1>
-          <p className="mt-3 text-sm text-[#6b7280] sm:text-base">
+          <p className="mt-3 text-sm text-[#6b7280] sm:text-base dark:text-muted-foreground">
             Semua materi jadi lebih mudah dipahami di sini
           </p>
         </div>

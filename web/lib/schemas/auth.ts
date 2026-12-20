@@ -9,7 +9,7 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1, "Kata sandi wajib diisi.")
-    .min(6, "Kata sandi minimal 6 karakter."),
+    .min(8, "Kata sandi minimal 8 karakter."),
   rememberMe: z.boolean().optional(),
 });
 
@@ -33,3 +33,14 @@ export const registerSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export function resolveSafeRedirectPath(nextPath: string | null): string {
+  if (!nextPath) {
+    return "/ruang-paham";
+  }
+  const trimmed = nextPath.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return "/ruang-paham";
+  }
+  return trimmed;
+}

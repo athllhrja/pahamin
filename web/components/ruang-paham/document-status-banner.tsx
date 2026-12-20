@@ -41,7 +41,7 @@ export function DocumentStatusBanner({
 
   return (
     <div className="z-10 mt-3 flex w-full max-w-3xl flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs dark:border-border dark:bg-card">
         <div className="flex min-w-0 items-center gap-2.5">
           {status === "READY" && (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -57,10 +57,10 @@ export function DocumentStatusBanner({
             />
           )}
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#111827]">
+            <p className="truncate text-xs font-semibold text-[#111827] dark:text-foreground">
               {title}
             </p>
-            <p className="text-[11px] text-[#6b7280]">
+            <p className="text-[11px] text-[#6b7280] dark:text-muted-foreground">
               {status === "READY" &&
                 `Siap untuk tanya jawab${
                   pageCount ? ` (${pageCount} halaman terindeks)` : ""
@@ -130,18 +130,18 @@ export function DocumentStatusBanner({
       </div>
 
       {status === "READY" && summary && summaryOpen && (
-        <div className="rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs">
+        <div className="rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="font-semibold text-[#1e40af]">
+            <span className="font-semibold text-[#1e40af] dark:text-primary">
               Ringkasan Materi
             </span>
-            <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10px] font-medium text-[#2563eb]">
+            <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10px] font-medium text-[#2563eb] dark:bg-accent dark:text-foreground">
               {summary.cached ? "Tersimpan" : "Baru dibuat"}
             </span>
           </div>
-          <p className="leading-relaxed text-[#374151]">{summary.summary}</p>
+          <p className="leading-relaxed text-[#374151] dark:text-foreground">{summary.summary}</p>
           {summary.key_points.length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-[#4b5563]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[#4b5563] dark:text-muted-foreground">
               {summary.key_points.map((point, index) => (
                 <li key={`${index}-${point.slice(0, 16)}`}>{point}</li>
               ))}

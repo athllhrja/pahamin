@@ -42,12 +42,22 @@ def get_current_user(request: Request) -> AuthenticatedUser:
     )
 
 
+def _prune_empty_buckets(now: float) -> None:
+    expired_keys: list[str] = []
+    for key, timestamps in _rate_buckets.items():
+        while timestamps and now - timestamps[0] >= WINDOW_SECONDS:
+            timestamps.popleft()
+        if not timestamps:
+            expired_keys.append(key)
+    for key in expired_keys:
+        del _rate_buckets[key]
+
+
 def enforce_rate_limit(scope: str, user_id: UUID, limit_per_minute: int) -> None:
     now: float = time.monotonic()
+    _prune_empty_buckets(now)
     bucket_key: str = f"{scope}:{user_id}"
     timestamps: deque[float] = _rate_buckets[bucket_key]
-    while timestamps and now - timestamps[0] >= WINDOW_SECONDS:
-        timestamps.popleft()
     if len(timestamps) >= limit_per_minute:
         retry_after: int = max(1, math.ceil(WINDOW_SECONDS - (now - timestamps[0])))
         raise AppError(

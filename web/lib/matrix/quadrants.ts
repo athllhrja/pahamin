@@ -1,14 +1,7 @@
 import { AlertCircle, Calendar, Trash2, Users } from "lucide-react";
+import type { MatrixTaskItem, QuadrantKey } from "@/types/domain";
 
-export type QuadrantKey = "DO" | "DECIDE" | "DELEGATE" | "DELETE";
-
-export interface MatrixTaskItem {
-  id: string;
-  judul: string;
-  mendesak: boolean;
-  penting: boolean;
-  selesai: boolean;
-}
+export type { MatrixTaskItem, QuadrantKey };
 
 export const QUADRANT_CONFIG = [
   {
@@ -57,9 +50,20 @@ export const QUADRANT_CONFIG = [
   },
 ];
 
-export function getTaskQuadrant(task: MatrixTaskItem): QuadrantKey {
+export function getTaskQuadrant(task: Pick<MatrixTaskItem, "mendesak" | "penting">): QuadrantKey {
   if (task.mendesak && task.penting) return "DO";
   if (!task.mendesak && task.penting) return "DECIDE";
   if (task.mendesak && !task.penting) return "DELEGATE";
   return "DELETE";
+}
+
+export function getFlagsForQuadrant(key: QuadrantKey): {
+  mendesak: boolean;
+  penting: boolean;
+} {
+  const matched = QUADRANT_CONFIG.find((item) => item.key === key);
+  if (!matched) {
+    return { mendesak: true, penting: true };
+  }
+  return { mendesak: matched.mendesak, penting: matched.penting };
 }
