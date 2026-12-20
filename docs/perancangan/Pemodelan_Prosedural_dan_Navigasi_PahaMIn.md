@@ -1,6 +1,6 @@
 # Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Peta Navigasi Web — PahaMIn
 
-Dokumen ini melengkapi [DPPL PahaMIn v1.3](DPPL_PahaMIn_INTERCORP_v1.3.md) dan [SKPL PahaMIn v1.3](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md) untuk memenuhi pemodelan desain prosedural (**#3 Implementation of Procedural Design**) serta peta navigasi situs (**#4 User Interface Implementation**).
+Dokumen ini melengkapi [DPPL PahaMIn v1.4](DPPL_PahaMIn_INTERCORP_v1.4.md) dan [SKPL PahaMIn v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) untuk memenuhi pemodelan desain prosedural (**#3 Implementation of Procedural Design**) serta peta navigasi situs (**#4 User Interface Implementation**).
 
 ---
 

@@ -810,9 +810,9 @@ Pada Sprint 3, kesenjangan antara diagram layanan dengan implementasi frontend/b
 
 # 9. Sumber acuan
 
-- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
+- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
 - `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan Webpage Navigation Map aktual.
-- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
 - `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS seluruh 6 tabel.
 - `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram.
 - `docs/panduan/.cursorrules`: standar arsitektur PahaMIn yang menjadi batas implementasi.

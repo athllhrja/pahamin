@@ -5,19 +5,20 @@
 | Nama sistem | PahaMIn |
 | Tim | INTERCORP |
 | Jenis dokumen | SKPL / Software Requirements Specification |
-| Versi | 1.3 |
-| Status | Rancangan untuk review tim |
-| Tanggal | 7 Oktober 2026 |
+| Versi | 1.4 |
+| Status | Baseline Sprint 3 (Disetujui Tim) |
+| Tanggal | 20 Desember 2026 |
 | Acuan kebutuhan utama | [`project-requirements.md`](project-requirements.md) (PRD) |
 
 ### Riwayat Revisi
 
-| Versi | Tanggal | Perubahan |
-|---|---|---|
-| 1.0 | 1 Oktober 2026 | Penyusunan awal |
-| 1.1 | 7 Oktober 2026 | Kebutuhan dipecah menjadi atomik dengan ID baru dan metode verifikasi; NFR keamanan dan jaringan dibuat terukur; aktor dirapikan; use case dilengkapi; detail desain (library, class layanan) dikeluarkan ke DPPL; keputusan terbuka dikumpulkan dalam satu daftar dengan rekomendasi bawaan |
-| 1.2 | 7 Oktober 2026 | Seluruh keputusan KD diputuskan memakai rekomendasi bawaan; perangkat referensi (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H) dan lingkungan demo (hanya localhost) ditetapkan; status kebutuhan terkait berubah dari Draf menjadi Final; tenggat tugas dikeluarkan dari lingkup demo; ditambahkan temuan kelayakan model AI pada perangkat referensi |
-| 1.3 | 7 Oktober 2026 | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
+| Versi | Tanggal | Penulis / PIC | Perubahan |
+|---|---|---|---|
+| 1.0 | 1 Oktober 2026 | Tim INTERCORP (Analis Kebutuhan) | Penyusunan awal |
+| 1.1 | 7 Oktober 2026 | Tim INTERCORP (Analis Kebutuhan) | Kebutuhan dipecah menjadi atomik dengan ID baru dan metode verifikasi; NFR keamanan dan jaringan dibuat terukur; aktor dirapikan; use case dilengkapi; detail desain (library, class layanan) dikeluarkan ke DPPL; keputusan terbuka dikumpulkan dalam satu daftar dengan rekomendasi bawaan |
+| 1.2 | 7 Oktober 2026 | Tim INTERCORP (Analis & Arsitek) | Seluruh keputusan KD diputuskan memakai rekomendasi bawaan; perangkat referensi (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H) dan lingkungan demo (hanya localhost) ditetapkan; status kebutuhan terkait berubah dari Draf menjadi Final; tenggat tugas dikeluarkan dari lingkup demo; ditambahkan temuan kelayakan model AI pada perangkat referensi |
+| 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
+| 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Status dokumen ditingkatkan menjadi **Baseline Sprint 3 (Disetujui Tim)**; konfirmasi aktual `TL-01` (spesifikasi mesin uji) dan `TL-02` (`qwen2.5:3b` + kalibrasi threshold di DPPL v1.4, lulus `NFR-PERF-01` pada `QA-S3-04`); perapian tabel bagian 8.4 serta pembaruan referensi rute aktual (`/login`, `/settings`, `/pengaturan`, `/bantuan`) |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -458,16 +459,17 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 ### 8.3 Tindak Lanjut
 
 **TL-01. Konfirmasi spesifikasi mesin (KD-11).** Catat dari mesin sebenarnya: GPU, kapasitas VRAM, RAM (8 atau 16 GB), versi Windows, dan mode daya saat demo (dicolok/baterai). Tanpa data ini, hasil NFR-PERF tidak dapat dibandingkan.
+- **Status Konfirmasi (20 Desember 2026 — Sprint 3):** Terkonfirmasi pada mesin uji lokal (`Windows-10-10.0.26300-SP0`, `12` logical cores `AMD64 Family 25 Model 80`, `NVIDIA GeForce RTX 3050 Laptop GPU` `4096 MiB` VRAM, `13.86 GiB` RAM usable / 16 GB fisik, `Plugged In AC` `94%`).
 
-**TL-02. Kelayakan model generasi (KD-12).** Pemeriksaan pustaka Ollama menunjukkan `qwen3.6` tersedia dalam ukuran 27B (Â±17 GB) dan 35B (Â±24 GB) pada kuantisasi umum. Dengan GPU 4 GB VRAM dan RAM 8 atau 16 GB, model sebesar itu tidak muat di GPU, sebagian besar berjalan di CPU atau memakai memori virtual, dan hampir pasti tidak memenuhi NFR-PERF-01 (median â‰¤ 10 detik). Karena itu:
+**TL-02. Kelayakan model generasi (KD-12).** Pemeriksaan pustaka Ollama menunjukkan `qwen3.6` tersedia dalam ukuran 27B (±17 GB) dan 35B (±24 GB) pada kuantisasi umum. Dengan GPU 4 GB VRAM dan RAM 8 atau 16 GB, model sebesar itu tidak muat di GPU, sebagian besar berjalan di CPU atau memakai memori virtual, dan hampir pasti tidak memenuhi NFR-PERF-01 (median ≤ 10 detik). Karena itu:
 
 1. Model generasi yang dipakai harus berukuran kecil (kelas sekitar 4 miliar parameter agar muat di VRAM 4 GB; kelas sekitar 8 miliar parameter hanya sebagian di GPU dan lebih lambat). Nama dan tag pastinya ditetapkan setelah dicoba di mesin, bukan dari dokumen ini.
 2. Pengujian: jalankan 10 pertanyaan pada tiap kandidat, catat waktu, mutu jawaban berbahasa Indonesia, dan kepatuhan pada FR-CHAT-04.
 3. Jika tidak ada kandidat yang memenuhi target, tim memilih salah satu: model lebih kecil, atau melonggarkan NFR-PERF-01 secara tertulis di SKPL.
 
-SKPL tidak menyebut nama model generasi; hal itu dicatat di DPPL setelah TL-02 selesai.
+- **Status Konfirmasi (20 Desember 2026 — Sprint 3):** Model generasi ditetapkan **`qwen2.5:3b`** (`1.9 GB`) bersama **`nomic-embed-text:latest`** (`274 MB`) dan dicatat pada [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md). Pada benchmark `QA-S3-04` (20 pertanyaan), tercapai median **`3.519s`** (`<= 10s`) dan P95 **`4.001s`** (`<= 20s`), sehingga `NFR-PERF-01` terpenuhi tanpa pelonggaran target.
 
-### 8.4 Keputusan Desain (diputuskan pada DPPL v1.3)
+### 8.4 Keputusan Desain (diputuskan pada DPPL v1.3 dan diselaraskan pada v1.4)
 
 | ID | Pertanyaan | Keputusan | Bagian DPPL |
 |---|---|---|---|
@@ -477,7 +479,8 @@ SKPL tidak menyebut nama model generasi; hal itu dicatat di DPPL setelah TL-02 s
 | DD-04 | 403 atau 404 untuk dokumen milik orang lain? | `404` yang identik dengan dokumen tidak ada | 1.6, 5.7 |
 | DD-05 | Pemrosesan PDF sinkron atau asinkron? | Asinkron; status dipantau lewat `dokumen.status_proses` | 1.6, 6.5 |
 
----|---|---|---|
+| ID | Pertanyaan Desain | Alasan Penting | Kebutuhan Terkait |
+|---|---|---|---|
 | DD-01 | Siapa yang memanggil layanan AI: browser langsung atau perantara server web? | Menentukan batas kepercayaan, kebutuhan CORS, dan jalur jaringan | NFR-NET-02, 06 |
 | DD-02 | Layanan AI mengakses Supabase memakai token pengguna (RLS berlaku) atau service role (RLS terlewati)? | Menentukan apakah pengecekan kepemilikan manual menjadi satu-satunya pertahanan | NFR-SEC-01, 03 |
 | DD-03 | Urutan validasi unggahan: sebelum atau sesudah file mendarat di penyimpanan? | Menentukan cara NFR-SEC-07 dipenuhi | NFR-SEC-07 |

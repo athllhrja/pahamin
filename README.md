@@ -128,8 +128,8 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 ## Panduan Proyek
 
 - `docs/spesifikasi/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
-- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
-- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.4 (Baseline Sprint 3).
+- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.4 (Baseline Sprint 3).
 - `docs/perancangan/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta pemetaan implementasi login, RAG, Matriks, dan Setelan.
 - `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, Decision Table `BR-01`, PSPEC proses inti, dan peta navigasi situs aktual.
 - `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip transaksi SQL untuk uji `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS seluruh 6 tabel.

@@ -16,20 +16,22 @@ Telkom University Surabaya
 | Nama Dokumen | Deskripsi Perancangan Perangkat Lunak (DPPL) |
 | Nama Sistem | PahaMIn |
 | Tim | INTERCORP |
-| Versi | 1.3 |
-| Status | Rancangan untuk review tim |
+| Versi | 1.4 |
+| Status | Baseline Sprint 3 (Disetujui Tim) |
+| Tanggal | 20 Desember 2026 |
 | Tahun | 2026 |
 
 ### Riwayat Revisi
 
-| Versi | Tanggal | Perubahan | Keterangan |
-|---|---|---|---|
-| 1.0 | 6 Oktober 2026 | Penyusunan awal DPPL | Disesuaikan dengan scope PahaMIn terbaru |
-| 1.1 | 7 Oktober 2026 | Revisi bagian A: realisasi keputusan desain dari SKPL (model AI, spesifikasi RAG, struktur modul, API, error handling, performa, antarmuka, administrasi teknis) | Menunggu ACC tim |
-| 1.2 | 7 Oktober 2026 | Revisi bagian B: duplikasi dengan SKPL v1.2 dihapus (lingkup, aturan Eisenhower, batasan, angka batas unggahan, kewajiban autentikasi); DPPL merujuk SKPL lewat ID dan hanya memuat mekanisme; parameter batas dipusatkan pada konfigurasi; model generasi dikosongkan menunggu SKPL TL-02 | Bagian A dianggap disetujui |
-| 1.3 | 7 Oktober 2026 | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Menunggu ACC tim |
+| Versi | Tanggal | Penulis / PIC | Perubahan | Keterangan |
+|---|---|---|---|---|
+| 1.0 | 6 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Penyusunan awal DPPL | Disesuaikan dengan scope PahaMIn terbaru |
+| 1.1 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian A: realisasi keputusan desain dari SKPL (model AI, spesifikasi RAG, struktur modul, API, error handling, performa, antarmuka, administrasi teknis) | Menunggu ACC tim |
+| 1.2 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian B: duplikasi dengan SKPL v1.2 dihapus (lingkup, aturan Eisenhower, batasan, angka batas unggahan, kewajiban autentikasi); DPPL merujuk SKPL lewat ID dan hanya memuat mekanisme; parameter batas dipusatkan pada konfigurasi; model generasi dikosongkan menunggu SKPL TL-02 | Bagian A dianggap disetujui |
+| 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Menunggu ACC tim |
+| 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Baseline pasca-UAT & sinkronisasi implementasi: menetapkan `qwen2.5:3b` (`TL-02`), kalibrasi `SIMILARITY_THRESHOLD = 0,65` (`6.4.8`), peta halaman & struktur komponen aktual (`/login`, `/register`, `/matrix`, `/ruang-paham`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`, `web/proxy.ts`), serta menyelaraskan rujukan ke `SKPL v1.4` | **Disetujui Tim (Baseline Sprint 3)** |
 
-> **Sumber kebenaran.** Kebutuhan, aturan bisnis, angka batas, dan pengecualian lingkup ada di SKPL v1.2. DPPL hanya memuat rancangan (mekanisme) untuk memenuhinya dan merujuk SKPL dengan ID (misalnya FR-DOC-03, NFR-SEC-07, BAT-01). Traceability (Bab 11) memetakan setiap ID SKPL ke bagian DPPL.
+> **Sumber kebenaran.** Kebutuhan, aturan bisnis, angka batas, dan pengecualian lingkup ada di SKPL v1.4 ([`SKPL_PahaMIn_INTERCORP_v1.4.md`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)). DPPL hanya memuat rancangan (mekanisme) untuk memenuhinya dan merujuk SKPL dengan ID (misalnya FR-DOC-03, NFR-SEC-07, BAT-01). Traceability (Bab 11) memetakan setiap ID SKPL ke bagian DPPL.
 
 ## Daftar Isi
 
@@ -56,7 +58,7 @@ Dokumen Deskripsi Perancangan Perangkat Lunak (DPPL) PahaMIn menjelaskan rancang
 
 ### 1.2 Ruang Lingkup Perancangan
 
-Lingkup produk, aturan bisnis, dan pengecualian lingkup didefinisikan pada SKPL v1.2 (Bab 1.2, 2.5, dan 3) dan tidak diulang di sini. DPPL ini merancang realisasi teknis dari seluruh kebutuhan SKPL yang berstatus Final, yaitu: arsitektur dan modul, deployment lokal, data dan keamanannya, API, alur interaksi, jaringan, dan antarmuka. Hal yang berada di luar lingkup SKPL (2.5) tidak dirancang.
+Lingkup produk, aturan bisnis, dan pengecualian lingkup didefinisikan pada SKPL v1.4 (Bab 1.2, 2.5, dan 3) dan tidak diulang di sini. DPPL ini merancang realisasi teknis dari seluruh kebutuhan SKPL yang berstatus Final, yaitu: arsitektur dan modul, deployment lokal, data dan keamanannya, API, alur interaksi, jaringan, dan antarmuka. Hal yang berada di luar lingkup SKPL (2.5) tidak dirancang.
 
 ### 1.3 Teknologi
 
@@ -74,10 +76,10 @@ Lingkup produk, aturan bisnis, dan pengecualian lingkup didefinisikan pada SKPL 
 | Validasi backend | Pydantic | Validasi schema request dan response FastAPI |
 | Parser PDF | PyMuPDF | Ekstraksi teks PDF |
 | AI Lokal | Ollama | Menjalankan model embedding dan generasi |
-| Model embedding | `nomic-embed-text` (768 dimensi) | Embedding chunk dan pertanyaan |
-| Model generasi | **Belum ditetapkan** (menunggu SKPL TL-02): model kecil via Ollama yang muat pada VRAM 4 GB | Ringkasan dan jawaban chat |
+| Model embedding | `nomic-embed-text:latest` (768 dimensi) | Embedding chunk dan pertanyaan |
+| Model generasi | **`qwen2.5:3b`** (`1.9 GB`, Ollama lokal, muat pada VRAM 4 GB; dikonfirmasi lewat SKPL `TL-02`) | Ringkasan dan jawaban chat |
 
-**Catatan model.** Nama dan tag model harus identik dengan keluaran `ollama list` pada mesin demo. `qwen3.6` yang tersedia di Ollama berukuran 27B dan 35B sehingga tidak layak pada perangkat referensi (SKPL ASM-04, TL-02); model generasi dipilih setelah uji pada mesin tersebut. Dimensi embedding diverifikasi dengan satu panggilan uji sebelum membuat kolom `vector`. `nomic-embed-text` dilatih dominan pada teks berbahasa Inggris, sehingga kualitas retrieval pada materi berbahasa Indonesia harus diuji (6.4.8). Jika hasilnya buruk, alternatif multilingual (misalnya `bge-m3`, 1024 dimensi) mengubah dimensi kolom dan harus diputuskan sebelum data diisi.
+**Catatan model.** Nama dan tag model identik dengan keluaran `ollama list` pada mesin uji (`qwen2.5:3b` dan `nomic-embed-text:latest`). `qwen3.6` yang tersedia di Ollama berukuran 27B dan 35B sehingga tidak layak pada perangkat referensi (SKPL ASM-04, TL-02). Pada uji kalibrasi korpus Bahasa Indonesia (`6.4.8` / `QA-S3-03`), `nomic-embed-text` mencapai rentang kosinus `0,7147–0,8208` untuk pertanyaan *in-domain* vs `0,5708–0,6398` untuk *out-of-domain*, dengan akurasi penolakan `10/10` setelah threshold dikalibrasi menjadi `0,65`.
 
 ### 1.4 Hubungan dengan SKPL dan Parameter Konfigurasi
 
@@ -660,7 +662,7 @@ create policy pdf_delete on storage.objects for delete to authenticated
 
 ### 4.7 Keputusan Desain Data (menjawab keputusan terbuka SKPL)
 
-Butir di bawah telah disetujui (keputusan KD-01 s.d. KD-15 pada SKPL v1.2). Perubahan skema yang ditimbulkan sudah dimasukkan ke ERD dan kamus data (4.1, 4.2).
+Butir di bawah telah disetujui (keputusan KD-01 s.d. KD-15 pada SKPL v1.4). Perubahan skema yang ditimbulkan sudah dimasukkan ke ERD dan kamus data (4.1, 4.2).
 
 | Topik | Usulan | Dampak pada skema |
 |---|---|---|
@@ -1021,7 +1023,7 @@ language sql stable security invoker as $$
 $$;
 ```
 
-- **Threshold konteks tidak cukup:** chunk dengan `similarity` di bawah **0,5** dibuang (nilai awal, harus dikalibrasi, lihat 6.4.8). Jika tidak ada chunk tersisa, FastAPI langsung mengembalikan `insufficient_context` **tanpa memanggil LLM**, sehingga lebih cepat dan tidak berisiko mengarang jawaban.
+- **Threshold konteks tidak cukup:** nilai awal `0,5` dikalibrasi menjadi **`0,65`** (`SIMILARITY_THRESHOLD = 0.65` di `api/core/config.py`) berdasarkan hasil pengukuran korpus Bahasa Indonesia pada 6.4.8. Chunk dengan `similarity` di bawah threshold dibuang; jika tidak ada chunk tersisa, FastAPI langsung mengembalikan `insufficient_context` **tanpa memanggil LLM**, sehingga lebih cepat dan tidak berisiko mengarang jawaban.
 
 #### 6.4.5 Prompt Chat
 
@@ -1064,12 +1066,12 @@ Delimiter dan instruksi ini mengurangi, tetapi tidak menghilangkan, risiko promp
 - Keluaran diminta berformat JSON `{ "summary": string, "key_points": string[] }` (mode `format` Ollama), lalu divalidasi Pydantic. Jika gagal divalidasi, diulang satu kali; bila tetap gagal, respons `INTERNAL_ERROR`.
 - Hasil disimpan sesuai 4.7.
 
-#### 6.4.8 Verifikasi dan Kalibrasi (wajib sebelum implementasi dianggap selesai)
+#### 6.4.8 Verifikasi dan Kalibrasi (terverifikasi pada Sprint 3 — `QA-S3-03`)
 
-1. Verifikasi dimensi embedding dengan panggilan uji.
-2. Siapkan 2–3 PDF materi kuliah berbahasa Indonesia dan 10–20 pertanyaan uji (sebagian jawabannya ada, sebagian sengaja tidak ada dalam dokumen).
-3. Ukur: apakah chunk yang benar masuk top-5, dan berapa `similarity` untuk pertanyaan yang jawabannya ada dan yang tidak ada. Tetapkan threshold dari data ini.
-4. Jika retrieval buruk pada bahasa Indonesia, evaluasi model embedding multilingual (perubahan dimensi, lihat 1.3).
+1. Dimensi embedding `nomic-embed-text:latest` terverifikasi `768` dimensi sesuai kolom `vector(768)` pada `potongan_dokumen`.
+2. Diuji menggunakan dokumen materi kuliah Bahasa Indonesia 5 halaman (basis data relasional) dengan 5 pertanyaan *in-domain* dan 10 pertanyaan *out-of-domain*.
+3. Hasil pengukuran kosinus `cari_potongan`: pertanyaan *in-domain* berada di `0,7147–0,8208`, sedangkan pertanyaan *out-of-domain* berada di `0,5708–0,6398` (dengan `10/10` pertanyaan luar materi dijawab `insufficient_context`). Berdasarkan pemisahan tersebut, `SIMILARITY_THRESHOLD` ditetapkan menjadi **`0,65`**.
+4. Kualitas retrieval pada materi Bahasa Indonesia dinilai memadai tanpa perlu mengganti `nomic-embed-text` ke model dimensi lain.
 
 ### 6.5 Pemrosesan Asinkron dan Status Dokumen
 
@@ -1117,7 +1119,7 @@ Target 10 detik berlaku untuk **chat dan ringkasan**, bukan untuk pemrosesan PDF
 | Batas input | Pertanyaan maksimal 1000 karakter |
 | Ringkasan | Hasil disimpan (4.7), sehingga pembukaan berikutnya instan |
 
-**Pengukuran.** Perangkat referensi mengikuti SKPL ASM-04 (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H). Spesifikasi GPU, RAM, versi OS, dan mode daya dicatat dari mesin sebenarnya (SKPL TL-01). Jalankan minimal 20 pertanyaan pada kondisi model sudah termuat dan laporkan median dan persentil ke-95; cold start dilaporkan terpisah. Kelayakan model generasi ditentukan pada SKPL TL-02: model sebesar `qwen3.6` (27B/35B) tidak muat pada GPU 4 GB sehingga dipilih model yang lebih kecil, atau NFR-PERF-01 dilonggarkan secara tertulis di SKPL. Target tidak diasumsikan tercapai sebelum diukur.
+**Pengukuran & Hasil Konfirmasi (`QA-S3-04`).** Perangkat uji aktual (`TL-01`): `Windows-10-10.0.26300-SP0`, `12` *logical cores* `AMD64 Family 25 Model 80`, `NVIDIA GeForce RTX 3050 Laptop GPU` (`4096 MiB` VRAM), `13.86 GiB` RAM usable, `Plugged In AC` (`94%`). Model generasi ditetapkan **`qwen2.5:3b`** (`TL-02`). Pengukuran 20 pertanyaan chat (model termuat) menghasilkan median **`3,519s`** (`≤ 10s`), P95 **`4,001s`** (`≤ 20s`), ringkasan baru 20 halaman `24,227s` (`≤ 30s`), ringkasan tersimpan `0,591s` (`≤ 2s`), dan pemrosesan PDF 20 halaman `6,929s` (`≤ 120s`).
 
 ---
 
@@ -1284,37 +1286,40 @@ Browser adalah satu-satunya pihak di Zona 0 dan tidak pernah berhubungan dengan 
 
 Desain visual UI/UX sudah tersedia di Figma dan menjadi sumber kebenaran tampilan. DPPL tidak mendefinisikan ulang visual; bab ini hanya merancang struktur halaman, komponen, perilaku responsif, aksesibilitas, dan penanganan status yang direalisasikan oleh implementasi.
 
-### 9.2 Peta Halaman
+### 9.2 Peta Halaman (Diselaraskan dengan Implementasi Sprint 3)
 
-Nama rute disesuaikan dengan layar Figma.
-
-| Rute | Halaman | Akses | Use case |
+| Rute Aktual | Halaman | Akses | Use case |
 |---|---|---|---|
-| `/masuk`, `/daftar` | Autentikasi | Publik | UC-01 |
-| `/tugas` | Matriks Tugas | Login | UC-02 |
-| `/ruang-paham` | Daftar dokumen dan unggah PDF | Login | UC-03 |
-| `/ruang-paham/[documentId]` | Ringkasan dan chat per dokumen | Login, pemilik dokumen | UC-04, UC-05 |
-| `/profil` | Profil dan statistik | Login | UC-06 |
-| `/pengaturan`, `/bantuan` | Pengaturan dan bantuan | Login | UC-07 |
+| `/` | Landing / Pengarahan awal | Publik | — |
+| `/login`, `/register` | Autentikasi (disebut `/masuk`, `/daftar` pada draf awal) | Publik | UC-01, UC-02, UC-03 |
+| `/matrix` | Matriks Tugas Eisenhower (DnD + kontrol non-drag; draf awal `/tugas`) | Login | UC-04, UC-05, UC-06 |
+| `/ruang-paham` | Workspace dokumen PDF, ringkasan, dan tanya jawab RAG (`UC-07`–`UC-11`) | Login, pemilik dokumen | UC-07 s.d. UC-11 |
+| `/profile` | Profil pengguna dan statistik belajar (draf awal `/profil`) | Login | UC-12 |
+| `/settings`, `/pengaturan`, `/bantuan` | Setelan preferensi, FAQ akordion, dan form `umpan_balik` | Login | UC-13, UC-14 |
 
-Halaman berstatus "Login" dilindungi middleware Next.js berbasis Supabase SSR; pengguna tanpa sesi diarahkan ke `/masuk`. Proteksi ini hanya kenyamanan navigasi, bukan kontrol keamanan, karena otorisasi sebenarnya ada di RLS dan FastAPI.
+Halaman berstatus "Login" dilindungi fungsi proxy Next.js berbasis Supabase SSR (`web/proxy.ts`); pengguna tanpa sesi diarahkan ke `/login`. Proteksi ini hanya kenyamanan navigasi, bukan kontrol keamanan, karena otorisasi sebenarnya ada di RLS dan FastAPI.
 
-### 9.3 Struktur Komponen
+### 9.3 Struktur Komponen Aktual (`web/`)
 
 ```text
-src/
-├── app/                         # rute (App Router)
-├── components/ui/               # komponen dasar shadcn/ui
-├── features/
-│   ├── auth/                    # form masuk/daftar
-│   ├── tugas/                   # EisenhowerMatrix, QuadrantColumn, TaskCard, TaskForm, MoveTaskMenu
-│   ├── ruang-paham/             # UploadDropzone, DocumentList, SummaryPanel, ChatPanel, StatusBadge
-│   ├── profil/                  # StatCards
-│   └── pengaturan/              # SettingsForm, HelpSection, FeedbackForm
+web/
+├── app/                         # Rute App Router + gateway API (/api/ai/*)
+├── components/
+│   ├── ui/                      # Komponen dasar shadcn/ui
+│   ├── auth/                    # LoginForm, RegisterForm, AuthShellBackdrop
+│   ├── layout/                  # AppHeader, AppSidebar, SidebarDocumentList
+│   ├── matrix/                  # MatrixView, QuadrantCard, TaskComposerBar, Edit/Delete dialogs
+│   ├── profile/                 # ProfileView, ProfileStatsCard
+│   ├── providers/               # AppPreferencesProvider (tema & ukuran teks)
+│   ├── ruang-paham/             # RuangPahamView, ChatWorkspace, ChatComposer, DocumentStatusBanner, ChatMessageList
+│   └── settings/                # SettingsView, HelpView, OptionGroupPanel, FeedbackHistoryPanel
+├── stores/                      # Zustand stores (useMatrixStore, useUiStore)
+├── types/                       # Tipe domain bersama (domain.ts)
 └── lib/
-    ├── supabase/                # klien browser dan server (SSR)
-    ├── api/                     # klien FastAPI (pembawa JWT, parser error standar)
-    └── schemas/                 # skema Zod
+    ├── supabase/                # Klien browser dan server (SSR)
+    ├── ai/                      # Server gateway FastAPI, CSRF, dan hook Ruang Paham
+    ├── matrix/ & profile/       # Mutasi Supabase & tindakan profil
+    └── schemas/                 # Skema Zod (auth, matrix, profile, ruang-paham, settings)
 ```
 
 ### 9.4 Responsivitas dan Pemindahan Tugas (NFR-UX-03, FR-TASK-08)
@@ -1376,7 +1381,7 @@ Batasan produk (BAT), asumsi (ASM), dan pengecualian lingkup didefinisikan pada 
 
 ## 11. Traceability SKPL-DPPL
 
-Pemetaan setiap ID SKPL v1.2 ke bagian DPPL v1.3 yang merealisasikannya.
+Pemetaan setiap ID SKPL v1.4 ke bagian DPPL v1.4 yang merealisasikannya.
 
 ### 11.1 Kebutuhan Fungsional
 
@@ -1467,8 +1472,8 @@ Pemetaan setiap ID SKPL v1.2 ke bagian DPPL v1.3 yang merealisasikannya.
 
 ### 11.4 Kebutuhan Tanpa Rancangan pada Versi Ini
 
-FR-AUTH-06 dan FR-AUTH-07 (Could, fitur bawaan Supabase), FR-TASK-12 (ditunda), dan NFR-UX-05 (hanya diverifikasi). Selain itu, tidak ada ID SKPL v1.2 yang tidak terpetakan.
+FR-AUTH-06 dan FR-AUTH-07 (Could, fitur bawaan Supabase), FR-TASK-12 (ditunda), dan NFR-UX-05 (diverifikasi melalui UAT lintas browser `QA-S3-06`). Selain itu, tidak ada ID SKPL v1.4 yang tidak terpetakan.
 
 ## 12. Catatan Implementasi
 
-DPPL ini merupakan rancangan teknis untuk kebutuhan tugas akademik PahaMIn. Detail seperti dimensi vector, schema SQL final, format respons model, dan implementasi RLS harus dikonfirmasi saat komponen tersebut benar-benar dibuat. Pemilihan model generasi mengikuti SKPL TL-02, dan spesifikasi mesin demo mengikuti SKPL TL-01. Dokumen ini sengaja menghindari rancangan production yang tidak diperlukan untuk tujuan demonstrasi.
+DPPL `v1.4` merupakan baseline rancangan teknis pasca-implementasi dan verifikasi UAT Sprint 3 untuk aplikasi PahaMIn (`TL-01` mesin uji terkonfirmasi, model `qwen2.5:3b` `TL-02`, threshold kalibrasi `0,65`, serta pemetaan rute aktual `web/app/` dan `web/proxy.ts`). Detail pemodelan prosedural (DFD, PSPEC, Decision Table `BR-01`) dilengkapi pada `Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`, dan kueri verifikasi SQL 6 tabel disimpan di `backend/supabase/queries/verifikasi_crud_dan_rls.sql`.

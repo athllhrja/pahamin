@@ -1,6 +1,6 @@
 # Indeks Quality Assurance (QA) — PahaMIn
 
-Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per sprint untuk proyek **PahaMIn** (Tim INTERCORP), selaras dengan `SKPL v1.3` dan `DPPL v1.3`.
+Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per sprint untuk proyek **PahaMIn** (Tim INTERCORP), selaras dengan `SKPL v1.4` dan `DPPL v1.4`.
 
 ## 1. Dokumen QA & DUPL
 

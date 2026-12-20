@@ -1,6 +1,6 @@
 # Laporan & Rencana QA Sprint 3 — Menuju Rilis `v1.0.0`
 
-Dokumen ini mencatat hasil verifikasi Sprint 3 pada cabang `feat/sprint-3-final` sesuai `SKPL v1.3`, `DPPL v1.3`, serta materi pengujian lanjut, sekaligus mencatat sisa item manual sebelum penutupan rilis `v1.0.0`.
+Dokumen ini mencatat hasil verifikasi Sprint 3 pada cabang `feat/sprint-3-final` sesuai `SKPL v1.4`, `DPPL v1.4`, serta materi pengujian lanjut, sekaligus mencatat sisa item manual sebelum penutupan rilis `v1.0.0`.
 
 ## 1. Status Prasyarat Fitur & Perbaikan Sprint 3
 

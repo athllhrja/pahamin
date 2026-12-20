@@ -5,7 +5,7 @@
 | **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
 | **Versi Baseline** | `v0.3.0` (Penutup Sprint 2 — Baseline Integrasi RAG) |
-| **Acuan Spesifikasi** | `SKPL v1.3`, `DPPL v1.3`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
+| **Acuan Spesifikasi** | `SKPL v1.4`, `DPPL v1.4`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
 | **Status Pengujian** | **Conditional Pass (Baseline `v0.3.0`):** alur inti Autentikasi + RAG (`6.1b` & `6.2b`) lulus uji otomatis & live E2E; sisa fitur Matriks DnD, Pengaturan/Bantuan, dan uji keamanan/beban skala penuh dijadwalkan pada Sprint 3 (`v1.0.0`). |
 
 ---
