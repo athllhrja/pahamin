@@ -4,25 +4,26 @@ PahaMIn adalah web app untuk membantu mahasiswa mengelola prioritas tugas dengan
 
 ## Status Proyek
 
-Repository ini masih berada pada tahap scaffolding dan persiapan pengembangan.
-
-- Frontend Next.js sudah memiliki kerangka aplikasi, landing page sementara, komponen UI dasar, dan klien Supabase.
-- Backend FastAPI saat ini menyediakan endpoint pemeriksaan kesehatan `/health`.
-- Halaman produk, autentikasi yang terhubung, matriks tugas, pemrosesan PDF, dan chatbot RAG belum selesai diimplementasikan.
-- Desain UI/UX sudah tersedia dan menjadi acuan implementasi. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
+- Frontend Next.js (`web/`) mencakup landing page, autentikasi Supabase (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix`), Ruang Paham (`/ruang-paham`), Profil (`/profile`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
+- Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, serta generasi jawaban RAG.
+- Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/`.
+- Desain UI/UX di `docs/design-reference/figma-exports/` menjadi acuan visual utama. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
 
 ## Struktur Repository
 
 ```text
 pahamin/
-├── api/                         # Backend FastAPI untuk fitur AI
+├── api/                         # Backend AI FastAPI (ekstraksi PDF, RAG, Ollama)
+├── backend/                     # Skema dan migrasi database Supabase (SQL + RLS + pgvector)
+│   └── supabase/migrations/
 ├── docs/                        # Dokumentasi rekayasa, manajemen proyek, dan acuan desain
-│   ├── PC/                      # Dokumen dan aset Project Charter
-│   ├── PMP/                     # Dokumen dan aset Project Management Plan
 │   ├── design-reference/        # Ekspor layar Figma (31 PNG)
+│   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
+│   │   ├── PC/                  # Dokumen dan aset Project Charter
+│   │   └── PMP/                 # Dokumen dan aset Project Management Plan
 │   ├── panduan/                 # Panduan tim, prompt, desain, dan aturan coding
 │   └── prompts/                 # Template prompt peran AI
-├── web/                         # Frontend Next.js
+├── web/                         # Frontend Next.js & gateway server /api/ai/*
 ├── .cursorrules                 # Penunjuk untuk tool ke aturan coding lengkap
 ├── .gitignore                   # Aturan file yang tidak dimasukkan ke Git
 ├── AGENTS.md                    # Instruksi untuk coding agent
@@ -78,7 +79,7 @@ Kemudian, dari folder `web`, jalankan (terikat ke loopback `127.0.0.1`):
 npm run dev -- -H 127.0.0.1 -p 3000
 ```
 
-Buka `http://localhost:3000` di browser. Saat ini halaman yang tampil masih berupa landing page sementara.
+Buka `http://127.0.0.1:3000` di browser.
 
 ## Menjalankan Backend AI
 
@@ -114,17 +115,15 @@ Jalankan server lokal dari folder `api` (terikat ke loopback `127.0.0.1`):
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`. Endpoint pemrosesan PDF dan RAG belum tersedia.
+Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta endpoint fitur AI pada `/documents/process`, `/documents/{document_id}/summary`, dan `/chat`.
 
 ## Panduan Proyek
 
 - `docs/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
 - `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
 - `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
-- `docs/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF.
-- `docs/PPT Progress Pahamin.pptx`: presentasi progress perancangan selaras SKPL & DPPL v1.3.
-- `docs/PC/` dan `docs/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
-- `docs/CONTEKST_PROYEK3.md`: konteks dan status teknis yang tercatat untuk handoff.
+- `docs/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta alur login.
+- `docs/manajemen-proyek/PC/` dan `docs/manajemen-proyek/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
 - `docs/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
 - `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.
 - `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.

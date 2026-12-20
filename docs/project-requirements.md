@@ -7,7 +7,7 @@
 | Status dokumen | Rancangan lengkap untuk review tim |
 | Versi | 2.0 |
 | Terakhir diperbarui | 28 September 2026 |
-| Sumber utama | Keputusan scope terbaru, `docs/CONTEKST_PROYEK3.md`, dan `docs/panduan/UI_DESIGN_REFERENCE.md` beserta ekspor layar Figma |
+| Sumber utama | Keputusan scope terbaru, dokumen manajemen proyek (`docs/manajemen-proyek/`), dan `docs/panduan/UI_DESIGN_REFERENCE.md` beserta ekspor layar Figma |
 
 Dokumen ini menjelaskan masalah pengguna, ruang lingkup, kebutuhan fungsional, kualitas layanan, batas sistem, dan keputusan yang masih perlu disepakati. Ketentuan bertanda **Keputusan terbuka** belum boleh dianggap sebagai perilaku produk final.
 

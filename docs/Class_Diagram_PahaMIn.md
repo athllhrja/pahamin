@@ -30,7 +30,7 @@ Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta keran
 5. [Evaluasi kelengkapan class diagram](#5-evaluasi-kelengkapan-class-diagram)
 6. [Evaluasi kenormalan model data](#6-evaluasi-kenormalan-model-data)
 7. [Kerangka kode implementasi](#7-kerangka-kode-implementasi)
-8. [Rencana integrasi login](#8-rencana-integrasi-login)
+8. [Implementasi dan integrasi alur login (IMK – kode – database)](#8-implementasi-dan-integrasi-alur-login-imk--kode--database)
 9. [Sumber acuan](#9-sumber-acuan)
 
 ---
@@ -41,7 +41,7 @@ Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancanga
 
 PahaMIn membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi PDF melalui Ruang Paham berbasis RAG. Model mengikuti enam entitas aplikasi yang telah dirancang. Identitas akun dimiliki Supabase Auth; kelas layanan autentikasi ditampilkan sebagai integrasi eksternal.
 
-Dokumen ini juga menilai kelengkapan diagram dan normalisasi model relasional, serta menyediakan kerangka deklarasi kode tanpa isi logika method. Status repo dan langkah integrasi login dijelaskan sebagai rencana; laporan ini tidak mengimplementasikan atau menjalankan alur login.
+Dokumen ini juga menilai kelengkapan diagram dan normalisasi model relasional, menyediakan kerangka deklarasi kode tanpa isi logika method, serta mendokumentasikan implementasi alur login (`IMK – kode – database`) pada aplikasi web.
 
 ## 1.1 Ruang lingkup dan notasi
 
@@ -362,7 +362,7 @@ Operasi CRUD dokumen, profil, dan feedback dapat dipanggil dari Next.js ke Supab
 | Relasi siklus hidup | Komposisi dipakai pada data turunan yang dihapus bersama pemilik/induk sesuai cascade dan keputusan retensi. | File Storage tetap memerlukan aksi penghapusan di service; komposisi database saja tidak menghapus objek Storage. |
 | Enum dan nilai terbatas | Status dokumen, peran pesan, dan jenis feedback dimodelkan sebagai enumeration. | Samakan nilai enum aplikasi dengan constraint SQL dan payload API. |
 | Batas lapisan | Kelas domain dipisahkan dari layanan dan repository; autentikasi eksternal diberi label. | Jangan mencampur komponen UI, ORM, dan entitas domain dalam satu kelas besar. |
-| Fitur autentikasi | Alur login/register/logout tercakup melalui `AuthService`, tetapi belum merupakan bukti bahwa UI dan sesi telah berjalan. | Implementasikan dan verifikasi jalur UI–Supabase Auth–cookie/session–proteksi route. |
+| Fitur autentikasi | Alur login/register/logout tercakup melalui `AuthService` dan telah dihubungkan pada jalur IMK (`web/app/login`, `web/app/register`), kode proteksi sesi (`web/proxy.ts`), serta database Supabase (`auth.users` & `profil_pengguna`). | Verifikasi end-to-end dengan kredensial proyek Supabase aktif pada `web/.env.local`. |
 
 # 6. Evaluasi kenormalan model data
 
