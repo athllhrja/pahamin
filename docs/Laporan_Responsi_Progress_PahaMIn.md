@@ -1,5 +1,8 @@
 # LAPORAN RESPONSI PROGRESS PAHAMIN
 
+> **Catatan Arsip Historis (Snapshot 4 Desember 2026 — Akhir Sprint 1 / Pra-Integrasi):**  
+> Dokumen ini merupakan arsip kondisi repositori saat pemeriksaan responsi 4 Desember 2026 sebelum penggabungan branch `Backend-AI-FastAPI` dan integrasi gateway `/api/ai/*`. Untuk status terkini (`v0.3.0` — integrasi RAG end-to-end, migrasi SQL, unit test, & live E2E), rujuk [CHANGELOG.md](../CHANGELOG.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](qa/DUPL_PahaMIn_INTERCORP.md).
+
 ## Progress Implementasi Sistem PahaMIn
 
 **Tim:** INTERCORP  

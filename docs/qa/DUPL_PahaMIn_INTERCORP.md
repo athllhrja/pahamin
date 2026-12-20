@@ -1,0 +1,98 @@
+# Dokumen Uji Perangkat Lunak (DUPL) — Aplikasi PahaMIn
+
+| Informasi | Nilai |
+|---|---|
+| **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
+| **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
+| **Versi Baseline** | `v0.3.0` (Penutup Sprint 2 — Baseline Integrasi RAG) |
+| **Acuan Spesifikasi** | `SKPL v1.3`, `DPPL v1.3`, `Class_Diagram_PahaMIn.md` |
+| **Status Pengujian** | **Conditional Pass (Baseline `v0.3.0`):** alur inti Autentikasi + RAG (`6.1b` & `6.2b`) lulus uji otomatis & live E2E; sisa fitur Matriks DnD, Pengaturan/Bantuan, dan uji keamanan/beban skala penuh dijadwalkan pada Sprint 3 (`v1.0.0`). |
+
+---
+
+## 1. Tujuan & Ruang Lingkup Pengujian
+
+Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat lunak PahaMIn hingga baseline `v0.3.0`, mencakup:
+1. Pengujian **White-Box / Unit & Contract** pada backend FastAPI (`unittest`) dan frontend/gateway Next.js (`node --test`, `tsc`, `eslint`).
+2. Pengujian **Black-Box** (Equivalence Partitioning, Boundary Value Analysis, State Transition, dan Requirements-Based Testing terhadap `SKPL v1.3`).
+3. Verifikasi **Sequence Diagram Conformance** untuk alur utama (`Gambar 6.1b`, `Gambar 6.2b`, dan `Bab 8.1`).
+4. **Defect Log** dan **UAT Sign-off**.
+
+---
+
+## 2. Pengujian Black-Box (Teknik Partisi, Batas, & Transisi State)
+
+### 2.1 Equivalence Partitioning & Boundary Value Analysis (BVA)
+
+| ID Uji | Parameter / Input | Teknik | Partisi / Nilai Batas Diuji | Hasil yang Diharapkan | Hasil Aktual & Metode | Status |
+|---|---|---|---|---|---|---|
+| `BB-01` | Ukuran berkas PDF (`ukuran_file`) | BVA | `0 byte`, `2.688 byte` (valid), `5 MB` (`5.242.880 B`), `5 MB + 1 B` (`5.242.881 B`) | `0 B` dan `> 5 MB` ditolak (`413 FILE_TOO_LARGE` / pesan browser); `1 B..5 MB` diterima | `> 5 MB` teruji di `test_rag_pipeline.py` (`FILE_TOO_LARGE`); `2.688 B` lulus live browser | **PASS** |
+| `BB-02` | Magic header & isi PDF | Equivalence | Header non-`%PDF-`, byte rusak, PDF teks `< 100` karakter, PDF valid `>= 100` karakter | Non-PDF/rusak → `400 INVALID_PDF`; teks `< 100` → `400 NO_TEXT`; valid → ekstrak teks | Teruji otomatis di `test_rag_pipeline.py` (`INVALID_PDF`, `NO_TEXT`, valid) & live 3 halaman | **PASS** |
+| `BB-03` | Jumlah halaman PDF (`MAX_PAGES = 20`) | BVA | `0` halaman, `3` halaman, `20` halaman, `25` halaman | `0` halaman → `400 EMPTY`; `25` halaman dipotong memproses halaman `1..20` saja | `25` halaman → diproses `20` halaman teruji di `test_rag_pipeline.py`; `3` halaman lulus live | **PASS** |
+| `BB-04` | Panjang pertanyaan chat (`MAX_QUESTION_CHARS = 1000`) | BVA | `""` / spasi `"   "`, `"Apa itu RPC?"` (12 char), `1000` char, `1001` char | `""`/spasi & `1001` ditolak Zod & Pydantic (`422 VALIDATION_ERROR`); `1..1000` diterima | Lulus di `ruang-paham.test.mjs`, `test_rag_pipeline.py`, dan live `POST /chat` (`422`) | **PASS** |
+| `BB-05` | Kredensial Login & Register | Equivalence | Email kosong, email tanpa `@`, password valid, password salah | Error inline Zod per field; gagal login tampil `"Email atau kata sandi salah."` | Terverifikasi live di `/login` dan `/register` (`FR-AUTH-01`..`03`) | **PASS** |
+| `BB-06` | Kuota dokumen per akun (`MAX_DOCS_PER_USER = 10`) | BVA | Dokumen ke-`1` s.d. ke-`10` vs dokumen ke-`11` | Dokumen `1..10` diterima; ke-`11` ditolak trigger DB `QUOTA_EXCEEDED` + ditangani UI | Ditegakkan trigger `periksa_kuota_dokumen` & error handler UI; live diuji dokumen ke-1 (ke-11 masuk Sprint 3) | **PASS (Parsial)** |
+
+### 2.2 State Transition Testing (Siklus Status Dokumen — DPPL 6.3)
+
+| State Awal | Event / Transisi | State Tujuan | Hasil Pengujian | Status |
+|---|---|---|---|---|
+| *(Baru)* | Insert `dokumen` + upload Storage `dokumen-pdf` | `PENDING` | Teruji live (PostgreSQL `DEFAULT 'PENDING'`, izin kolom valid) | **PASS** |
+| `PENDING` | `POST /api/ai/process` → `prepare_processing()` lolos PyMuPDF | `PROCESSING` | Teruji di `test_rag_pipeline.py` & polling 2 detik live | **PASS** |
+| `PROCESSING` | Embedding Ollama & insert `potongan_dokumen` sukses | `READY` | Teruji di unit test & live (`Siap untuk tanya jawab (3 halaman terindeks)`) | **PASS** |
+| `PENDING` / `PROCESSING` | File rusak / PDF tanpa teks / Ollama `503` saat background | `FAILED` + `kode_error` | Teruji di unit test (`INVALID_PDF`, `UPSTREAM_UNAVAILABLE`, chunk parsial dibersihkan) | **PASS** |
+| `PROCESSING` > 10 menit | Job `pg_cron` (`bersihkan-dokumen-macet`) | `FAILED` (`TIMEOUT`) | Migration SQL diterapkan; belum diuji tunggu 10 menit secara live | **TERPASANG (Sprint 3)** |
+
+### 2.3 Requirements-Based Testing (`SKPL v1.3`)
+
+| Kelompok Kebutuhan | Cakupan `v0.3.0` | Hasil Ringkas |
+|---|---|---|
+| **Autentikasi (`FR-AUTH-01`..`05`)** | Terimplementasi & Teruji | Register, Login, pesan error netral, redirect proteksi sesi `proxy.ts` lulus live. |
+| **Matriks Tugas (`FR-TASK-01`..`11`)** | Terimplementasi Sebagian | Kuadran `BR-01`, tambah, centang, pindah via dropdown, & rollback error Supabase aktif. DnD `@hello-pangea/dnd`, Zustand, & edit/hapus masuk Sprint 3. |
+| **Ruang Paham (`FR-DOC-01`..`12`, `FR-SUM-01`..`05`, `FR-CHAT-01`..`07`)** | Terimplementasi & Teruji E2E | Upload, validasi server PyMuPDF, embedding, `READY` polling, ringkasan tersimpan/regen, RAG chat bersitasi halaman, `insufficient_context`, dan riwayat `pesan_chat` lulus unit + live E2E. |
+| **Profil (`FR-PROF-01`..`03`)** | Terimplementasi & Teruji | Email, identitas, hitung dokumen `READY`, dan `streak_belajar` terverifikasi live (`1 File diunggah`, `1 streak belajar!`). |
+| **Pengaturan & Bantuan (`FR-SET-01`..`07`)** | Belum di Frontend | Tabel `umpan_balik` & `profil_pengguna.preferensi` siap di DB; UI `/settings` & `/bantuan` masuk Sprint 3. |
+| **Keamanan & Jaringan (`NFR-SEC-*`, `NFR-NET-*`)** | Teruji Sebagian | CSRF `403`, Auth `401`, Validasi `422`, Non-owned `404` (`DD-04`), no service-role key, dan Ollama lokal lulus live. Uji 2-akun DB, 5 PDF prompt injection, & `next.config.ts` headers masuk Sprint 3. |
+
+---
+
+## 3. Verifikasi Sequence Diagram Conformance (Week #13)
+
+Pengujian kesesuaian alur **Gambar 6.1b (Unggah dan Proses PDF)** → **Gambar 6.2b (Tanya Materi Berbasis RAG)** dibuktikan dengan skenario browser live terhadap Supabase Cloud + Ollama lokal (`nomic-embed-text` + `qwen2.5:3b`):
+
+1. **Upload `READY`, Ringkasan Materi, & Jawaban RAG dengan Sitasi (`Sumber: Halaman 1, 2, 3`):**  
+   ![Bukti Upload READY, Ringkasan, dan Sitasi RAG](assets/screenshot_1_rag_chat_sitasi.png)
+
+2. **Kasus `insufficient_context` (Pertanyaan di Luar Materi Tanpa Halusinasi):**  
+   ![Bukti insufficient_context](assets/screenshot_2_insufficient_context.png)
+
+3. **Persistensi Riwayat `pesan_chat` Setelah Reload Halaman:**  
+   ![Bukti pesan_chat Reload](assets/screenshot_3_pesan_chat_reloaded.png)
+
+4. **Sinkronisasi Statistik Profil & Trigger `streak_belajar` (`1 File diunggah`, `1 streak belajar!`):**  
+   ![Bukti Statistik Profil dan Streak](assets/screenshot_4_profil_streak.png)
+
+---
+
+## 4. Defect Log (Sprint 0 – Sprint 2)
+
+| ID Defect | Ditemukan Pada | Deskripsi Masalah | Tingkat | Status | Tindakan / Catatan |
+|---|---|---|---|---|---|
+| `DEF-01` | Sprint 0 (`3abcee7`) | `web/proxy.ts` belum me-redirect rute privat | Medium | **Closed** (`v0.2.0`) | Proteksi redirect ke `/login?next=...` aktif di `web/proxy.ts`. |
+| `DEF-02` | Sprint 1 (Responsi) | `STORAGE_BUCKET` di FastAPI default `"dokumen"` (seharusnya `"dokumen-pdf"`) | High | **Closed** (`v0.3.0`) | Disamakan menjadi `"dokumen-pdf"` di `api/core/config.py`. |
+| `DEF-03` | Sprint 1 (Responsi) | `kode_error` memetakan `INVALID_PDF` menjadi `"CORRUPT"` (tidak sesuai DPPL 4.2) | Medium | **Closed** (`v0.3.0`) | Diperbaiki di `api/services/pdf_service.py` agar memakai `"INVALID_PDF"`. |
+| `DEF-04` | Sprint 1 (Responsi) | `MatrixView` & `RuangPahamView` tidak memeriksa nilai balik `{ error }` dari Supabase | High | **Closed** (`v0.3.0`) | Penanganan `{ error }` eksplisit, rollback, dan hapus Storage sebelum DB ditambahkan. |
+| `DEF-05` | Sprint 2 (Live E2E) | `insert` `dokumen` dari browser menyertakan `status_proses: "PENDING"` sehingga ditolak `42501` oleh column-level `GRANT` SQL | High | **Closed** (`v0.3.0`) | Dihapus dari payload `insert` (`ruang-paham-actions.ts`) agar memakai `DEFAULT 'PENDING'`. |
+| `DEF-06` | Sprint 1 (Responsi) | `loginSchema` memvalidasi `min(6)` sedangkan `registerSchema` & `NFR-SEC-04` mewajibkan `min(8)` | Low | **Open** | Dijadwalkan diselaraskan pada Sprint 3 (`web/lib/schemas/auth.ts`). |
+| `DEF-07` | Sprint 0 (`3abcee7`) | `next@16.3.5` terkena advisory `GHSA-vcvr-r3jv-pc5j` & `next.config.ts` belum punya security headers | Medium | **Open** | Upgrade ke `>= 16.3.6` dan pasang headers (`NFR-SEC-16`) di Sprint 3. |
+| `DEF-08` | Sprint 1–2 | `npm --prefix web run build` gagal di lingkungan offline karena `next/font/google` | Low | **Open** | Wajib verifikasi build produksi pada lingkungan jaringan aktif di Sprint 3. |
+
+---
+
+## 5. UAT Sign-Off
+
+| Peran / Area | Cakupan Sign-Off `v0.3.0` | Keputusan | Catatan |
+|---|---|---|---|
+| **Backend AI & Database** | Pipeline PyMuPDF, Ollama RAG, PostgreSQL `pgvector`, RLS, 12/12 unit test | **Approved (Baseline `v0.3.0`)** | Lanjutkan benchmark `NFR-PERF-01` & 5 PDF prompt injection di Sprint 3. |
+| **Frontend Gateway & Ruang Paham** | `/api/ai/*`, polling, ringkasan, sitasi, `insufficient_context`, 4/4 test, `tsc`/`lint` | **Approved (Baseline `v0.3.0`)** | Lanjutkan DnD Matriks, `/settings`, `/bantuan`, & security headers di Sprint 3. |
+| **Release Manager / QA Lead** | Baseline rilis penuh `v1.0.0` | **Pending Sprint 3** | Sign-off `v1.0.0` diberikan setelah seluruh item [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) berstatus `PASS`. |

@@ -1,0 +1,34 @@
+# Indeks Quality Assurance (QA) — PahaMIn
+
+Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per sprint untuk proyek **PahaMIn** (Tim INTERCORP), selaras dengan `SKPL v1.3` dan `DPPL v1.3`.
+
+## 1. Dokumen QA & DUPL
+
+| Dokumen | Versi / Sprint | Fokus Pengujian | Status Umum |
+|---|---|---|---|
+| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | `v0.3.0` (Rekap DUPL) | Kompilasi Black-Box (EP, BVA, State, Requirements), Conformance Sequence Diagram, Defect Log, & UAT Sign-off | Baseline `v0.3.0` (Menunggu Sprint 3 untuk Final `v1.0.0`) |
+| [sprint-0-spesifikasi-dan-audit.md](sprint-0-spesifikasi-dan-audit.md) | `v0.1.0` (Sprint 0) | Audit keamanan awal (`3abcee7`), audit cleanup, dan keselarasan SKPL–DPPL–Figma | Selesai diaudit; sebagian temuan sudah ditutup di Sprint 1–2 |
+| [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
+| [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
+| [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Sisa fitur SKPL (`/matrix` DnD, `/settings`, `/bantuan`), RLS 2 akun, 5 PDF prompt injection, benchmark `NFR-PERF-01`, & `next build` | **BELUM DIUJI** (Rencana Sprint 3) |
+
+## 2. Bukti Screenshot Live (`docs/qa/assets/`)
+
+- [screenshot_1_rag_chat_sitasi.png](assets/screenshot_1_rag_chat_sitasi.png): Upload PDF `READY (3 halaman terindeks)`, Ringkasan Materi, dan jawaban RAG dengan `Sumber: Halaman 1, Halaman 2, Halaman 3`.
+- [screenshot_2_insufficient_context.png](assets/screenshot_2_insufficient_context.png): Penolakan aman `insufficient_context` (`Di luar cakupan materi` / `"Informasi tersebut tidak ditemukan dalam materi."`).
+- [screenshot_3_pesan_chat_reloaded.png](assets/screenshot_3_pesan_chat_reloaded.png): Persistensi 4 baris `pesan_chat` dan status `READY` setelah hard reload `/ruang-paham`.
+- [screenshot_4_profil_streak.png](assets/screenshot_4_profil_streak.png): Halaman `/profile` menampilkan `File diunggah: 1` dan `1 streak belajar!` dari trigger `pesan_chat`.
+
+## 3. Cara Menjalankan Pengujian Otomatis Lokal
+
+```powershell
+# 1. Unit test backend RAG & PDF (Python)
+api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
+
+# 2. Unit test gateway, CSRF, & skema Zod (Node.js)
+node --test web\tests\ruang-paham.test.mjs
+
+# 3. TypeScript check & ESLint frontend
+web\node_modules\.bin\tsc.cmd -p web\tsconfig.json --noEmit
+npm --prefix web run lint
+```
