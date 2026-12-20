@@ -1,4 +1,4 @@
-# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v0.3.0`)
+# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (Sprint 3 / Berdasar `v0.3.0`)
 
 Dokumen ini disusun sebagai acuan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn pada lingkungan Windows (`localhost` / `127.0.0.1`).
 
@@ -75,6 +75,8 @@ OLLAMA_KEEP_ALIVE=30m
 ENABLE_DOCS=false
 ```
 
+*Catatan konfigurasi aplikasi:* batas ukuran/halaman PDF (`5 MB` / `20` halaman), ambang kemiripan RAG terkalibrasi (`SIMILARITY_THRESHOLD = 0.65`), dan *rate limit* (`20` chat/menit, `5` proses PDF/menit) terpusat di [api/core/config.py](../../api/core/config.py).
+
 ### 2.3 Menjalankan Layanan & Verifikasi Cepat
 Jalankan pada dua terminal terpisah dari root `pahamin/`:
 
@@ -88,7 +90,8 @@ npm --prefix web run dev -- -H 127.0.0.1 -p 3000
 
 Verifikasi kesehatan layanan:
 - Backend health check: `http://127.0.0.1:8000/health` harus mengembalikan `{"status":"ok","ollama":"up"}`.
-- Aplikasi web: `http://127.0.0.1:3000`.
+- Aplikasi web: `http://127.0.0.1:3000` (panduan lengkap fitur untuk pengguna akhir tersedia di [USER_MANUAL.md](USER_MANUAL.md)).
+- Verifikasi transaksi SQL 6 tabel & isolasi RLS: jalankan [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di **Supabase Dashboard → SQL Editor** sebelum rilis final `v1.0.0`.
 
 ### 2.4 Troubleshooting Umum
 - **Error `404` pada `/auth/v1/*` atau REST:** pastikan `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` hanya berisi base URL `https://<project-ref>.supabase.co` tanpa akhiran `/rest/v1/`.

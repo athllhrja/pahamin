@@ -37,7 +37,7 @@ Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta keran
 
 # 1. Tujuan dan ruang lingkup
 
-Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada SKPL/DPPL v1.3. Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
+Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada SKPL/DPPL v1.4 (diselaraskan dari baseline v1.3 hingga Sprint 3). Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
 
 PahaMIn membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi PDF melalui Ruang Paham berbasis RAG. Model mengikuti enam entitas aplikasi yang telah dirancang. Identitas akun dimiliki Supabase Auth; kelas layanan autentikasi ditampilkan sebagai integrasi eksternal.
 
@@ -354,7 +354,7 @@ Operasi CRUD dokumen, profil, dan feedback dapat dipanggil dari Next.js ke Supab
 
 | Aspek | Hasil evaluasi | Tindak lanjut |
 |---|---|---|
-| Cakupan objek domain | Lengkap untuk enam entitas persistensi PahaMIn v1.3 serta identitas Supabase Auth eksternal. | Pertahankan batas ini; jangan membuat kelas kuadran terpisah karena kuadran dihitung dari `mendesak` dan `penting`. |
+| Cakupan objek domain | Lengkap untuk enam entitas persistensi PahaMIn (`v1.4`) serta identitas Supabase Auth eksternal. | Pertahankan batas ini; jangan membuat kelas kuadran terpisah karena kuadran dihitung dari `mendesak` dan `penting`. |
 | Atribut dan tipe | Atribut utama telah dipetakan dari kamus data DPPL; tipe UML diberi representasi yang sesuai dengan tipe SQL. | Pastikan perubahan schema tercermin di diagram dan kode. |
 | Access modifier atribut | Atribut domain menggunakan `-` (private) agar perubahan dilakukan melalui operasi kelas. | Jangan membuka atribut langsung; validasi input pada service/API dan database. |
 | Operasi dan access modifier | Operasi domain/service yang terlihat oleh pemanggil menggunakan `+`; operasi internal layanan menggunakan `-`. | Tambahkan operasi hanya ketika use case atau kebutuhan arsitektur membutuhkannya. |
@@ -793,7 +793,7 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 | **IMK (Ruang Paham)** | `web/app/ruang-paham/page.tsx`, `web/components/ruang-paham/ruang-paham-view.tsx`, `chat-workspace.tsx`, `chat-composer.tsx`, `chat-message-list.tsx`, `document-status-banner.tsx` | `RuangPahamView()`, `DocumentStatusBanner()`, `ChatWorkspace()` | Menampilkan status `PENDING`/`PROCESSING`/`READY`/`FAILED`, panel Ringkas Materi, sitasi `Sumber: Halaman X`, dan label `Di luar cakupan materi` |
 | **Kode Klien & State** | `web/lib/ai/use-ruang-paham.ts`, `web/lib/ai/ruang-paham-actions.ts`, `web/lib/ai/client.ts`, `web/lib/schemas/ruang-paham.ts` | `uploadPdfAndCreateRecord()`, `fetchDocumentSnapshots()`, `waitUntilDocumentSettled()`, `sendChatQuestion()`, `removeDocumentAndStorage()` | Menjalankan urutan `DD-03` (metadata → Storage `dokumen-pdf` → `/api/ai/process`), polling 2 detik (`DD-05`), validasi Zod, dan penghapusan Storage sebelum DB (`DPPL 4.7`) |
 | **Kode Gateway (`DD-01`)** | `web/lib/ai/csrf.ts`, `web/lib/ai/gateway.ts`, `web/app/api/ai/process/route.ts`, `summary/[document_id]/route.ts`, `chat/route.ts` | `validateCsrfRequestHeaders()`, `forwardAiRequest()` | Cek CSRF (`Origin` + `application/json`), autentikasi sesi SSR, meneruskan Bearer JWT, `X-Request-ID`, timeout 65 detik, dan `Cache-Control: no-store` |
-| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ollama_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `nomic-embed-text`, pencarian top-5 `cari_potongan` (`threshold 0.5`), generasi `qwen2.5:3b`, `insufficient_context`, dan isolasi `404` (`DD-04`) |
+| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ollama_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `nomic-embed-text`, pencarian top-5 `cari_potongan` (`threshold 0.65`), generasi `qwen2.5:3b`, `insufficient_context`, dan isolasi `404` (`DD-04`) |
 | **Database (`pgvector` + RLS)** | `backend/supabase/migrations/202611180001` s.d. `202612040003` | `dokumen`, `potongan_dokumen`, `pesan_chat`, `cari_potongan()`, `periksa_kuota_dokumen()`, `perbarui_streak_belajar()` | Menegakkan kuota 10 dokumen, RLS via JWT pengguna (`DD-02`), indeks HNSW cosine, persistensi riwayat `pesan_chat`, dan update `streak_belajar` otomatis |
 
 ## 8.4 Pemetaan modul tambahan Sprint 3 (`v1.0.0`)

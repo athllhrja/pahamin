@@ -25,13 +25,13 @@ pahamin/
 │   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
 │   │   ├── PC/                  # Dokumen dan aset Project Charter
 │   │   └── PMP/                 # Dokumen dan aset Project Management Plan
-│   ├── panduan/                 # Panduan tim, runbook lokal, prompt, desain, dan aturan coding
-│   ├── perancangan/             # DPPL v1.3, Class Diagram, dan artefak desain sistem
+│   ├── panduan/                 # Panduan tim, User Manual, runbook lokal, prompt, & aturan coding
+│   ├── perancangan/             # DPPL v1.4, Class Diagram, & Pemodelan Prosedural/Navigasi
 │   ├── prompts/                 # Template prompt peran AI
-│   ├── qa/                      # Laporan QA per sprint, DUPL, dan screenshot bukti uji
-│   └── spesifikasi/             # SKPL v1.3 dan Product Requirements Document (PRD)
+│   ├── qa/                      # Laporan QA, DUPL, Code Review, & Laporan OO Metric Week 14
+│   └── spesifikasi/             # SKPL v1.4 dan Product Requirements Document (PRD)
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
-├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0)
+├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0 + Unreleased Sprint 3)
 ├── .cursorrules                 # Penunjuk untuk tool ke aturan coding lengkap
 ├── .gitignore                   # Aturan file yang tidak dimasukkan ke Git
 ├── AGENTS.md                    # Instruksi untuk coding agent
@@ -148,7 +148,7 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 
 ## Versioning & Quality Assurance
 
-- **Riwayat Versi:** Lihat [CHANGELOG.md](CHANGELOG.md) untuk daftar perubahan per sprint (`v0.1.0` → `v0.2.0` → `v0.3.0`).
+- **Riwayat Versi:** Lihat [CHANGELOG.md](CHANGELOG.md) untuk daftar perubahan per sprint (`v0.1.0` → `v0.2.0` → `v0.3.0` + `[Unreleased]` Sprint 3 menuju `v1.0.0`).
 - **Laporan QA & DUPL:** Lihat [docs/qa/README.md](docs/qa/README.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](docs/qa/DUPL_PahaMIn_INTERCORP.md).
 
 Sebelum mengerjakan tugas, periksa status Git agar perubahan lokal anggota tim tetap aman. Jangan mengirim kredensial, password, API key, atau isi berkas `.env` ke Git atau prompt AI.

@@ -4,17 +4,17 @@
 |---|---|
 | **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
-| **Versi Baseline** | `v0.3.0` (Penutup Sprint 2 — Baseline Integrasi RAG) |
+| **Versi Baseline** | Sprint 3 (berdasar `v0.3.0` — Siap Rilis `v1.0.0` pasca-eksekusi SQL) |
 | **Acuan Spesifikasi** | `SKPL v1.4`, `DPPL v1.4`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
-| **Status Pengujian** | **Conditional Pass (Baseline `v0.3.0`):** alur inti Autentikasi + RAG (`6.1b` & `6.2b`) lulus uji otomatis & live E2E; sisa fitur Matriks DnD, Pengaturan/Bantuan, dan uji keamanan/beban skala penuh dijadwalkan pada Sprint 3 (`v1.0.0`). |
+| **Status Pengujian** | **PASS (Sprint 3 / UAT Live):** seluruh alur Autentikasi, Matriks DnD/CRUD, RAG (`6.1b` & `6.2b`), Profil, Setelan/Bantuan, isolasi RLS 2 akun, prompt injection, kalibrasi `0.65`, benchmark `NFR-PERF-01`, dan smoke test lintas browser (Chrome/Chromium, Edge, Firefox) lulus (`QA-S3-01` s.d. `QA-S3-07`); hanya tersisa eksekusi manual [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase sebelum tag `v1.0.0`. |
 
 ---
 
 ## 1. Tujuan & Ruang Lingkup Pengujian
 
-Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat lunak PahaMIn hingga baseline `v0.3.0`, mencakup:
+Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat lunak PahaMIn hingga penutupan pengujian Sprint 3 (berdasar `v0.3.0`), mencakup:
 1. Pengujian **White-Box / Unit & Contract** pada backend FastAPI (`unittest`) dan frontend/gateway Next.js (`node --test`, `tsc`, `eslint`).
-2. Pengujian **Black-Box** (Equivalence Partitioning, Boundary Value Analysis, State Transition, dan Requirements-Based Testing terhadap `SKPL v1.3`).
+2. Pengujian **Black-Box** (Equivalence Partitioning, Boundary Value Analysis, State Transition, dan Requirements-Based Testing terhadap `SKPL v1.4`).
 3. Verifikasi **Sequence Diagram Conformance** untuk alur utama (`Gambar 6.1b`, `Gambar 6.2b`, dan `Bab 8.1`).
 4. **Defect Log** dan **UAT Sign-off**.
 
@@ -31,7 +31,7 @@ Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat luna
 | `BB-03` | Jumlah halaman PDF (`MAX_PAGES = 20`) | BVA | `0` halaman, `3` halaman, `20` halaman, `25` halaman | `0` halaman → `400 EMPTY`; `25` halaman dipotong memproses halaman `1..20` saja | `25` halaman → diproses `20` halaman teruji di `test_rag_pipeline.py`; `3` halaman lulus live | **PASS** |
 | `BB-04` | Panjang pertanyaan chat (`MAX_QUESTION_CHARS = 1000`) | BVA | `""` / spasi `"   "`, `"Apa itu RPC?"` (12 char), `1000` char, `1001` char | `""`/spasi & `1001` ditolak Zod & Pydantic (`422 VALIDATION_ERROR`); `1..1000` diterima | Lulus di `ruang-paham.test.mjs`, `test_rag_pipeline.py`, dan live `POST /chat` (`422`) | **PASS** |
 | `BB-05` | Kredensial Login & Register | Equivalence | Email kosong, email tanpa `@`, password valid, password salah | Error inline Zod per field; gagal login tampil `"Email atau kata sandi salah."` | Terverifikasi live di `/login` dan `/register` (`FR-AUTH-01`..`03`) | **PASS** |
-| `BB-06` | Kuota dokumen per akun (`MAX_DOCS_PER_USER = 10`) | BVA | Dokumen ke-`1` s.d. ke-`10` vs dokumen ke-`11` | Dokumen `1..10` diterima; ke-`11` ditolak trigger DB `QUOTA_EXCEEDED` + ditangani UI | Ditegakkan trigger `periksa_kuota_dokumen` & error handler UI; live diuji dokumen ke-1 (ke-11 masuk Sprint 3) | **PASS (Parsial)** |
+| `BB-06` | Kuota dokumen per akun (`MAX_DOCS_PER_USER = 10`) | BVA | Dokumen ke-`1` s.d. ke-`10` vs dokumen ke-`11` | Dokumen `1..10` diterima; ke-`11` ditolak trigger DB `QUOTA_EXCEEDED` + ditangani UI | Ditegakkan trigger `periksa_kuota_dokumen` & error handler UI; live `QA-S3-05` menguji dokumen ke-11 ditolak `P0001 QUOTA_EXCEEDED` dan hapus sidebar menyisakan `9` dokumen | **PASS** |
 
 ### 2.2 State Transition Testing (Siklus Status Dokumen — DPPL 6.3)
 
@@ -41,18 +41,18 @@ Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat luna
 | `PENDING` | `POST /api/ai/process` → `prepare_processing()` lolos PyMuPDF | `PROCESSING` | Teruji di `test_rag_pipeline.py` & polling 2 detik live | **PASS** |
 | `PROCESSING` | Embedding Ollama & insert `potongan_dokumen` sukses | `READY` | Teruji di unit test & live (`Siap untuk tanya jawab (3 halaman terindeks)`) | **PASS** |
 | `PENDING` / `PROCESSING` | File rusak / PDF tanpa teks / Ollama `503` saat background | `FAILED` + `kode_error` | Teruji di unit test (`INVALID_PDF`, `UPSTREAM_UNAVAILABLE`, chunk parsial dibersihkan) | **PASS** |
-| `PROCESSING` > 10 menit | Job `pg_cron` (`bersihkan-dokumen-macet`) | `FAILED` (`TIMEOUT`) | Migration SQL diterapkan; belum diuji tunggu 10 menit secara live | **TERPASANG (Sprint 3)** |
+| `PROCESSING` > 10 menit | Job `pg_cron` (`bersihkan-dokumen-macet`) | `FAILED` (`TIMEOUT`) | Migration SQL diterapkan; tidak dilakukan uji tunggu pasif 10 menit secara live | **TERPASANG (Migration SQL)** |
 
-### 2.3 Requirements-Based Testing (`SKPL v1.3`)
+### 2.3 Requirements-Based Testing (`SKPL v1.4`)
 
-| Kelompok Kebutuhan | Cakupan `v0.3.0` | Hasil Ringkas |
+| Kelompok Kebutuhan | Cakupan Sprint 3 | Hasil Ringkas |
 |---|---|---|
-| **Autentikasi (`FR-AUTH-01`..`05`)** | Terimplementasi & Teruji | Register, Login, pesan error netral, redirect proteksi sesi `proxy.ts` lulus live. |
-| **Matriks Tugas (`FR-TASK-01`..`11`)** | Terimplementasi Sebagian | Kuadran `BR-01`, tambah, centang, pindah via dropdown, & rollback error Supabase aktif. DnD `@hello-pangea/dnd`, Zustand, & edit/hapus masuk Sprint 3. |
-| **Ruang Paham (`FR-DOC-01`..`12`, `FR-SUM-01`..`05`, `FR-CHAT-01`..`07`)** | Terimplementasi & Teruji E2E | Upload, validasi server PyMuPDF, embedding, `READY` polling, ringkasan tersimpan/regen, RAG chat bersitasi halaman, `insufficient_context`, dan riwayat `pesan_chat` lulus unit + live E2E. |
-| **Profil (`FR-PROF-01`..`03`)** | Terimplementasi & Teruji | Email, identitas, hitung dokumen `READY`, dan `streak_belajar` terverifikasi live (`1 File diunggah`, `1 streak belajar!`). |
-| **Pengaturan & Bantuan (`FR-SET-01`..`07`)** | Belum di Frontend | Tabel `umpan_balik` & `profil_pengguna.preferensi` siap di DB; UI `/settings` & `/bantuan` masuk Sprint 3. |
-| **Keamanan & Jaringan (`NFR-SEC-*`, `NFR-NET-*`)** | Teruji Sebagian | CSRF `403`, Auth `401`, Validasi `422`, Non-owned `404` (`DD-04`), no service-role key, dan Ollama lokal lulus live. Uji 2-akun DB, 5 PDF prompt injection, & `next.config.ts` headers masuk Sprint 3. |
+| **Autentikasi (`FR-AUTH-01`..`05`)** | Terimplementasi & Teruji | Register, Login (`min(8)`), proteksi `nextPath`, sinkronisasi `profil_pengguna` aman tanpa console error, dan redirect sesi `proxy.ts` lulus live. |
+| **Matriks Tugas (`FR-TASK-01`..`11`)** | Terimplementasi Penuh & Teruji | Kuadran `BR-01`, tambah, centang, drag-and-drop `@hello-pangea/dnd`, store Zustand, pindah via dropdown, edit, hapus berkonfirmasi, rollback error Supabase, serta uji keyboard/`360px` lulus UAT. |
+| **Ruang Paham (`FR-DOC-01`..`12`, `FR-SUM-01`..`05`, `FR-CHAT-01`..`07`)** | Terimplementasi & Teruji E2E | Upload, validasi server PyMuPDF, kuota 10 dokumen (`QA-S3-05`), embedding, `READY` polling, ringkasan tersimpan/regen, RAG chat bersitasi (`threshold 0.65`), `insufficient_context`, dan riwayat `pesan_chat` lulus unit + live E2E. |
+| **Profil (`FR-PROF-01`..`03`)** | Terimplementasi & Teruji | Email, identitas, info akademik, hitung dokumen `READY`, dan `streak_belajar` terverifikasi live (`1 File diunggah`, `1 streak belajar!`, `0` console error). |
+| **Pengaturan & Bantuan (`FR-SET-01`..`07`)** | Terimplementasi Penuh & Teruji | Halaman `/settings` (`/pengaturan`) dan `/bantuan` aktif beserta tema gelap (`next-themes`), ukuran teks (`data-text-size`), bahasa, notifikasi, akordion FAQ, dan form/riwayat `umpan_balik` lulus UAT live. |
+| **Keamanan & Jaringan (`NFR-SEC-*`, `NFR-NET-*`)** | Terimplementasi & Teruji (`QA-S3-01`..`07`) | CSRF `403`, Auth `401`, Validasi `422`, Non-owned `404` (`DD-04`), isolasi RLS 2 akun pada 6 tabel/Storage/RPC/FastAPI, 5 PDF prompt injection chat, security headers (`next.config.ts`), `next@16.5.3`, dan Ollama lokal lulus live & CI; tersisa eksekusi manual `verifikasi_crud_dan_rls.sql`. |
 
 ---
 
@@ -72,9 +72,12 @@ Pengujian kesesuaian alur **Gambar 6.1b (Unggah dan Proses PDF)** → **Gambar 6
 4. **Sinkronisasi Statistik Profil & Trigger `streak_belajar` (`1 File diunggah`, `1 streak belajar!`):**  
    ![Bukti Statistik Profil dan Streak](assets/screenshot_4_profil_streak.png)
 
+5. **Tampilan Responsif Mobile `360x780` & Tema Gelap Penuh pada `/ruang-paham` (`QA-S3-06`):**  
+   ![Bukti Tampilan Mobile 360px dan Mode Gelap](assets/screenshot_5_sprint3_360px_dark_ui.png)
+
 ---
 
-## 4. Defect Log (Sprint 0 – Sprint 2)
+## 4. Defect Log (Sprint 0 – Sprint 3)
 
 | ID Defect | Ditemukan Pada | Deskripsi Masalah | Tingkat | Status | Tindakan / Catatan |
 |---|---|---|---|---|---|

@@ -6,7 +6,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 
 | Dokumen | Versi / Sprint | Fokus Pengujian | Status Umum |
 |---|---|---|---|
-| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | `v0.3.0` (Rekap DUPL) | Kompilasi Black-Box (EP, BVA, State, Requirements), Conformance Sequence Diagram, Defect Log, & UAT Sign-off | Baseline `v0.3.0` (Menunggu Sprint 3 untuk Final `v1.0.0`) |
+| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | Sprint 3 (Rekap DUPL) | Kompilasi Black-Box (EP, BVA, State, Requirements `SKPL v1.4`), Conformance Sequence Diagram, Defect Log, & UAT Sign-off | **Lulus UAT Sprint 3** (`QA-S3-01`..`07` PASS; siap tag `v1.0.0` pasca-eksekusi SQL) |
 | [sprint-0-spesifikasi-dan-audit.md](sprint-0-spesifikasi-dan-audit.md) | `v0.1.0` (Sprint 0) | Audit keamanan awal (`3abcee7`), audit cleanup, dan keselarasan SKPL–DPPL–Figma | Selesai diaudit; sebagian temuan sudah ditutup di Sprint 1–2 |
 | [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |

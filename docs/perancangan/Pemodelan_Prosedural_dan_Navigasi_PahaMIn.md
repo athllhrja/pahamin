@@ -48,7 +48,7 @@ flowchart TD
 
     M -->|"Email, password"| P1
     P1 <-->|"JWT & sesi"| AUTH
-    P1 -->|"Upsert profil awal"| D1
+    P1 -->|"Trigger profil & update diperbarui_pada"| D1
 
     M -->|"Judul, urgensi, kepentingan, aksi drag/edit/hapus"| P2
     P2 <-->|"CRUD terfilter RLS"| D2
@@ -112,7 +112,7 @@ Diimplementasikan di [`resolveQuadrantFromFlags`](../../web/lib/schemas/matrix.t
   1. Ambil dokumen via `get_owned_document(document_id)`; `IF` tidak ada / bukan milik user `THEN RAISE AppError(404, "NOT_FOUND")`.
   2. `IF` `status_proses != "READY"` `THEN RAISE AppError(409, "DOCUMENT_NOT_READY")`.
   3. Hitung vektor query `768d` lewat `OllamaClient.embed([question], is_query=True)`.
-  4. Panggil RPC `cari_potongan` (`limit = 5`); saring potongan dengan `similarity >= 0.5`.
+  4. Panggil RPC `cari_potongan` (`limit = 5`); saring potongan dengan `similarity >= 0.65` (`SIMILARITY_THRESHOLD`).
   5. `IF` hasil relevan kosong `THEN` simpan pesan + jawaban baku `"Informasi tersebut tidak ditemukan dalam materi."` ke `pesan_chat` dan `RETURN status="insufficient_context"`.
   6. Bungkus potongan relevan dalam delimiter `<konteks>...</konteks>` (pertahanan *prompt injection*), lalu panggil `OllamaClient.generate(...)`.
   7. `IF` keluaran model mengandung kalimat penolakan baku `THEN` simpan sebagai `insufficient_context` tanpa sitasi; `ELSE` simpan jawaban bersama daftar `SourceItem(potongan_id, halaman)` dan `RETURN status="success"`.
