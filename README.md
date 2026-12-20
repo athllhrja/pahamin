@@ -139,6 +139,7 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.
 - `docs/arsip/`: arsip historis laporan progres awal ([Laporan Responsi 4 Des 2026](docs/arsip/Laporan_Responsi_Progress_PahaMIn.md) dan ringkasan produk awal).
 - `docs/panduan/README.md`: indeks isi folder panduan.
+- `docs/panduan/USER_MANUAL.md`: panduan pengguna akhir (*End-User Manual*) untuk mahasiswa (*Ruang Paham, Matriks Tugas, Profil, Setelan/Bantuan, troubleshooting*).
 - `docs/panduan/RUNBOOK_LOKAL.md`: panduan instalasi dan administrasi lokal (*Supabase, SQL migrations, .env, Ollama*).
 - `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.
 - `docs/panduan/.cursorrules`: satu-satunya sumber lengkap aturan coding dan arsitektur.

@@ -5,6 +5,7 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 ## Isi Folder
 
 - [Panduan Persiapan Tim](Panduan_Persiapan_Tim_Proyek_PahaMIn.docx): pembagian tanggung jawab, tools, dan persiapan kerja anggota tim.
+- [Panduan Pengguna Akhir (End-User Manual)](USER_MANUAL.md): panduan lengkap fitur aplikasi PahaMIn untuk mahasiswa (*Functional Description*, *Quick Start*, *Reference Manual*, kode error PDF, & ringkasan admin).
 - [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md): panduan setup Supabase, SQL migrations, `.env`, Ollama, dan menjalankan layanan lokal (`v0.3.0`).
 - [Panduan Prompt AI](Panduan_Prompt_AI.md): cara memilih prompt peran, menyusun brief, dan memeriksa hasil AI.
 - [Acuan UI/UX Figma](UI_DESIGN_REFERENCE.md): aturan implementasi berdasarkan desain yang sudah dibuat.
