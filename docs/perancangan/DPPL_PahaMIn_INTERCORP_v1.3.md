@@ -699,7 +699,8 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 ```json
 {
   "document_id": "UUID",
-  "question": "Apa yang dimaksud RPC?"
+  "question": "Apa yang dimaksud RPC?",
+  "style": "analogi"
 }
 ```
 
@@ -708,7 +709,8 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 ```json
 {
   "answer": "RPC adalah ...",
-  "status": "success"
+  "status": "success",
+  "sources": [{ "potongan_id": "UUID", "halaman": 3 }]
 }
 ```
 
@@ -769,7 +771,7 @@ Dokumen yang belum berstatus `READY` ditolak dengan `DOCUMENT_NOT_READY` (409).
 
 ```json
 // Request
-{ "document_id": "UUID", "question": "Apa yang dimaksud RPC?" }
+{ "document_id": "UUID", "question": "Apa yang dimaksud RPC?", "style": "analogi" }
 
 // Response 200
 {
@@ -780,6 +782,8 @@ Dokumen yang belum berstatus `READY` ditolak dengan `DOCUMENT_NOT_READY` (409).
 ```
 
 Jika konteks tidak cukup, `status` bernilai `insufficient_context`, `answer` berisi pernyataan bahwa informasi tidak ditemukan dalam materi, dan `sources` kosong. Panjang `question` dibatasi 1–1000 karakter (Pydantic).
+
+Field `style` bersifat opsional, dengan nilai `santai` (bawaan), `analogi`, atau `step-by-step`. Route handler Next.js memvalidasi nilai dengan Zod dan FastAPI memvalidasinya ulang dengan Pydantic. Nilai di luar enumerasi menghasilkan `422 VALIDATION_ERROR`.
 
 ### 5.7 Format Error Standar
 
@@ -1048,6 +1052,8 @@ Pertanyaan: {question}
 
 Delimiter dan instruksi ini mengurangi, tetapi tidak menghilangkan, risiko prompt injection. Karena itu output model tetap divalidasi dan dirender sebagai teks aman di frontend (lihat 7.2).
 
+Instruksi sistem juga memuat gaya penjelasan sesuai `style`. Mode `santai` memakai bahasa sehari-hari, `analogi` memakai ilustrasi untuk memperjelas konsep materi, dan `step-by-step` menyusun penjelasan dalam langkah bernomor. Ketiga mode tetap mengikuti aturan konteks dokumen, penolakan saat konteks tidak cukup, dan sitasi sumber.
+
 #### 6.4.6 Parameter Generasi
 
 | Parameter | Nilai | Alasan |
@@ -1061,6 +1067,7 @@ Delimiter dan instruksi ini mengurangi, tetapi tidak menghilangkan, risiko promp
 
 - Jika seluruh teks dokumen ≤ ±3000 token, diringkas dalam satu panggilan.
 - Jika lebih panjang, dipakai **map-reduce**: ringkas tiap kelompok chunk berurutan, lalu gabungkan ringkasan parsial menjadi ringkasan akhir.
+- Teks dokumen dan ringkasan parsial ditempatkan dalam `<konteks>` sebagai string JSON. Karakter `<` dan `>` di dalam data di-escape menjadi `\u003c` dan `\u003e` agar tidak membentuk pembatas konteks baru. Instruksi sistem pada setiap tahap meminta model mengabaikan perintah yang ditujukan kepada asisten dan merangkum materi akademik saja. Efektivitas penguatan ini masih perlu diuji ulang menggunakan lima skenario `QA-S3-02` pada endpoint ringkasan.
 - Keluaran diminta berformat JSON `{ "summary": string, "key_points": string[] }` (mode `format` Ollama), lalu divalidasi Pydantic. Jika gagal divalidasi, diulang satu kali; bila tetap gagal, respons `INTERNAL_ERROR`.
 - Hasil disimpan sesuai 4.7.
 
