@@ -6,7 +6,7 @@ Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** set
 
 | Item | Lokasi Target | Kebutuhan Terkait |
 |---|---|---|
-| Drag-and-drop (`@hello-pangea/dnd`), store Zustand, pilihan urgensi saat tambah tugas, serta edit & hapus tugas | `web/components/matrix/` | `FR-TASK-01`, `10`, `11` |
+| Drag-and-drop (`@hello-pangea/dnd`), store Zustand, pilihan urgensi saat tambah tugas, serta edit & hapus tugas | `web/components/matrix/`, `web/stores/`, `web/types/` | `FR-TASK-01`, `10`, `11` |
 | Halaman `/settings` (`/pengaturan`) dan `/bantuan` (tema, ukuran teks, FAQ statis, form `umpan_balik`) | `web/app/settings/`, `web/app/bantuan/` | `FR-SET-01` s.d. `07` |
 | Penambahan security headers (CSP, `X-Content-Type-Options: nosniff`, frame protection) | `web/next.config.ts` | `NFR-SEC-16` |
 | Pembaruan versi `next` dari `16.3.5` ke versi patched (`>= 16.3.6`) | `web/package.json`, `web/package-lock.json` | `NFR-SEC-15` (`GHSA-vcvr-r3jv-pc5j`) |
@@ -33,5 +33,5 @@ Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** set
 |---|---|---|
 | DFD Level 0 / Level 1, PSPEC, dan Decision Table `BR-01` | `docs/perancangan/` (atau pembaruan `DPPL`) | Melengkapi pemodelan terstruktur & aturan kuadran Eisenhower |
 | Webpage Navigation Map aktual | `docs/perancangan/` | Mencerminkan seluruh rute aktual (`/`, `/login`, `/register`, `/ruang-paham`, `/matrix`, `/profile`, `/settings`, `/bantuan`) |
-| Skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel | `backend/supabase/` | Bukti uji query CRUD & seed data untuk seluruh tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`) di GitHub |
+| Skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel (dipisah dari folder `migrations/`) | `backend/supabase/seeds/` atau `backend/supabase/queries/` | Bukti uji query CRUD & seed data untuk seluruh tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`) di GitHub |
 | Penyelarasan akhir `Class_Diagram_PahaMIn.md` | `docs/perancangan/Class_Diagram_PahaMIn.md` | Sinkronisasi kelas, metode, atribut, dan dependensi final pasca implementasi Sprint 3 |
