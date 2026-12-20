@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** setelah baseline `v0.3.0`, sebagai syarat penutupan Sprint 3 dan rilis `v1.0.0` sesuai `SKPL v1.3` serta materi pengujian lanjut.
 
-## 1. Prasyarat Fitur Sprint 3 Sebelum UAT Final
+## 1. Prasyarat Fitur & Perbaikan Sprint 3 Sebelum UAT Final
 
 | Item | Lokasi Target | Kebutuhan Terkait |
 |---|---|---|
@@ -11,6 +11,9 @@ Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** set
 | Penambahan security headers (CSP, `X-Content-Type-Options: nosniff`, frame protection) | `web/next.config.ts` | `NFR-SEC-16` |
 | Pembaruan versi `next` dari `16.3.5` ke versi patched (`>= 16.3.6`) | `web/package.json`, `web/package-lock.json` | `NFR-SEC-15` (`GHSA-vcvr-r3jv-pc5j`) |
 | Penyelarasan panjang minimum password login `min(8)` dengan register | `web/lib/schemas/auth.ts` | `NFR-SEC-04` |
+| Penutupan celah open redirect `nextPath` (`!nextPath.startsWith("//")`), perbaikan label `"Sign In"` / tautan `"Forgot Password?"` yang masih mengarah ke `/register`, serta pemeriksaan `{ error }` pada `upsert` `profil_pengguna` & `console.error` (`catch`) pada `login-form.tsx`, `register-form.tsx`, dan `profile-view.tsx` | `web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx`, `web/components/profile/profile-view.tsx` | `FR-AUTH`, Keamanan Redirect & `.cursorrules` |
+| Penambahan validasi Zod pada form `MatrixView` & `ProfileView`, serta pengaktifan atau perapian tombol placeholder `Mic` | `web/components/matrix/matrix-view.tsx`, `web/components/profile/profile-view.tsx`, `web/components/ruang-paham/chat-composer.tsx` | `FR-TASK`, `FR-PROF`, `FR-CHAT`, `.cursorrules` |
+| Pinning versi eksak dependensi Python serta pembersihan key bucket kosong di `_rate_buckets` | `api/requirements.txt`, `api/core/security.py` | Reproducibility & Memori Server |
 
 ## 2. Daftar Pengujian Wajib Sprint 3 (`BELUM DIUJI`)
 
@@ -23,3 +26,12 @@ Dokumen ini merangkum seluruh item verifikasi yang **BELUM DIUJI / TERBUKA** set
 | `QA-S3-05` | `FR-DOC-10`, `12`, `NFR-SEC-07` | **Negative Upload & Kuota Live UI:** Unggah file `.exe` renamed `.pdf`, file `> 5MB`, PDF terenkripsi, PDF scan tanpa teks, unggahan ke-11, dan uji hapus dokumen dari sidebar. | Semua file cacat ditolak / status `FAILED` sesuai `kode_error`, unggahan ke-11 memicu toast batas kuota, hapus menghapus Storage & DB sekaligus. |
 | `QA-S3-06` | `NFR-UX-01`, `03`, `05` | **Uji Keyboard & Responsif Lintas Browser:** Jalankan alur utama hanya dengan keyboard (`Tab`/`Enter`) dan cek viewport `360px` pada Chrome, Edge, dan Firefox. | Tidak ada horizontal scroll pada `360px`; seluruh alur selesai dengan keyboard. |
 | `QA-S3-07` | `Release Gate` | **Production Build & CI:** Jalankan `npm --prefix web run build` pada mesin online, cek `Basis Path` / coverage unit test, dan pasang workflow CI. | `next build` exit `0`; seluruh unit & integration test lulus. |
+
+## 3. Artefak Dokumentasi & Materi Kuliah Menuju `v1.0.0`
+
+| Item Artefak | Target Lokasi / Lingkup | Tujuan |
+|---|---|---|
+| DFD Level 0 / Level 1, PSPEC, dan Decision Table `BR-01` | `docs/perancangan/` (atau pembaruan `DPPL`) | Melengkapi pemodelan terstruktur & aturan kuadran Eisenhower |
+| Webpage Navigation Map aktual | `docs/perancangan/` | Mencerminkan seluruh rute aktual (`/`, `/login`, `/register`, `/ruang-paham`, `/matrix`, `/profile`, `/settings`, `/bantuan`) |
+| Skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel | `backend/supabase/` | Bukti uji query CRUD & seed data untuk seluruh tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`) di GitHub |
+| Penyelarasan akhir `Class_Diagram_PahaMIn.md` | `docs/perancangan/Class_Diagram_PahaMIn.md` | Sinkronisasi kelas, metode, atribut, dan dependensi final pasca implementasi Sprint 3 |

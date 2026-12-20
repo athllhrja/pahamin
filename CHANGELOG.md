@@ -7,8 +7,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ### Rencana & Sisa Lingkup SKPL v1.3
 - Menambahkan drag-and-drop (`@hello-pangea/dnd`), state global Zustand, pilihan urgensi/kepentingan saat tambah tugas, serta ubah/hapus tugas pada `/matrix` (`FR-TASK-01`, `FR-TASK-10`, `FR-TASK-11`).
 - Mengimplementasikan halaman `/settings` (`/pengaturan`) dan `/bantuan` untuk preferensi (`profil_pengguna.preferensi`), FAQ statis, serta form `umpan_balik` (`FR-SET-01` s.d. `FR-SET-07`).
-- Menambahkan security headers di `web/next.config.ts` (`NFR-SEC-16`) dan memperbarui `next` dari `16.3.5` (`GHSA-vcvr-r3jv-pc5j`).
-- Menjalankan verifikasi penuh Sprint 3: isolasi RLS 2 akun langsung, 5 dokumen prompt injection (`NFR-SEC-11`), kalibrasi threshold `0.5`, benchmark latensi chat (`NFR-PERF-01`), dan `npm run build` produksi pada jaringan aktif.
+- Menambahkan security headers di `web/next.config.ts` (`NFR-SEC-16`), memperbarui `next` dari `16.3.5` (`GHSA-vcvr-r3jv-pc5j`), dan menyelaraskan `min(8)` pada `loginSchema` (`web/lib/schemas/auth.ts`).
+- Menutup celah open redirect `nextPath` (`!nextPath.startsWith("//")`), memperbaiki label `"Sign In"` / tautan `"Forgot Password?"` ke `/register`, serta menambahkan pemeriksaan `{ error }` pada `upsert` `profil_pengguna` dan `console.error` pada blok `catch` (`web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx`, `web/components/profile/profile-view.tsx`).
+- Menambahkan validasi Zod untuk form `MatrixView` & `ProfileView` serta mengaktifkan atau merapikan tombol placeholder `Mic` (`web/components/matrix/matrix-view.tsx`, `web/components/ruang-paham/chat-composer.tsx`).
+- Melakukan pinning versi eksak pada `api/requirements.txt` dan membersihkan key bucket kosong di `_rate_buckets` (`api/core/security.py`).
+- Menjalankan verifikasi penuh Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`: isolasi RLS 2 akun langsung, 5 PDF prompt injection, kalibrasi threshold + 10 pertanyaan luar materi, benchmark `NFR-PERF-01`, uji negatif/kuota upload, keyboard/`360px`, dan `npm run build` produksi pada jaringan aktif + CI).
+- Melengkapi artefak materi kuliah: DFD Level 0/1 + PSPEC/Decision Table `BR-01`, Webpage Navigation Map aktual, skrip SQL `INSERT` & `SELECT` untuk seluruh 6 tabel, serta penyelarasan akhir `docs/perancangan/Class_Diagram_PahaMIn.md`.
+- Merapikan kategori direktori dokumentasi pada `docs/` (`spesifikasi/`, `perancangan/`, `design-reference/`, `arsip/`).
 
 ---
 
@@ -36,9 +41,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [0.2.0] — 2026-10-27 (Sprint 1: Modul Autentikasi, UI Inti & Engine AI Terpisah)
 
 ### Added
-- **Frontend (`Frontend-Auth-Login`, `86e2d9d`, `3c2f10b`):** halaman `/login`, `/register`, proteksi sesi `web/proxy.ts`, validasi Zod (`web/lib/schemas/auth.ts`), UI awal `/ruang-paham`, `/matrix`, `/profile`, serta Sequence Diagram Login (`docs/Class_Diagram_PahaMIn.md` Bab 8).
+- **Frontend (`Frontend-Auth-Login`, `86e2d9d`, `3c2f10b`):** halaman `/login`, `/register`, proteksi sesi `web/proxy.ts`, validasi Zod (`web/lib/schemas/auth.ts`), UI awal `/ruang-paham`, `/matrix`, `/profile`, serta Sequence Diagram Login (`docs/perancangan/Class_Diagram_PahaMIn.md` Bab 8).
 - **Backend AI (`Backend-AI-FastAPI`, `afdd8f9`):** layanan FastAPI lengkap sesuai DPPL v1.3 (`DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient`, autentikasi JWT, sliding-window rate limiter, handler error terstruktur, dan penghapusan CORS wildcard).
-- **Dokumentasi Model & Manajemen Proyek (`989b1f5`–`83113b7`):** `docs/Class_Diagram_PahaMIn.md` dan artefak Project Charter & PMP.
+- **Dokumentasi Model & Manajemen Proyek (`989b1f5`–`83113b7`):** `docs/perancangan/Class_Diagram_PahaMIn.md` dan artefak Project Charter & PMP.
 
 ---
 
@@ -46,4 +51,4 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ### Added
 - **Scaffolding Awal (`9749856`, `e5f7413` / tag `VersiAwal`):** kerangka monorepo `web/` (Next.js, Tailwind CSS v4, shadcn/ui, Supabase client) dan `api/` (FastAPI `GET /health`), `.cursorrules`, serta 31 ekspor layar Figma (`docs/design-reference/figma-exports/`).
-- **Spesifikasi & Perancangan (`9bb7d8c`–`fdd2a69`):** `docs/project-requirements.md` (PRD v2.0), `docs/design-brief.md`, `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`, `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`, dan temuan audit keamanan/cleanup awal (`3abcee7`).
+- **Spesifikasi & Perancangan (`9bb7d8c`–`fdd2a69`):** `docs/spesifikasi/project-requirements.md` (PRD v2.0), `docs/design-reference/design-brief.md`, `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`, `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`, dan temuan audit keamanan/cleanup awal (`3abcee7`).

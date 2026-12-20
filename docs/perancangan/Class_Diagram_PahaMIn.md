@@ -798,7 +798,7 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 
 # 9. Sumber acuan
 
-- `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
+- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
 - `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram versi `v0.3.0`.
 - `docs/panduan/.cursorrules`: standar arsitektur PahaMIn yang menjadi batas implementasi.

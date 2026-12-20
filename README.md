@@ -18,13 +18,16 @@ pahamin/
 ├── backend/                     # Skema dan migrasi database Supabase (SQL + RLS + pgvector)
 │   └── supabase/migrations/
 ├── docs/                        # Dokumentasi rekayasa, manajemen proyek, QA, dan acuan desain
-│   ├── design-reference/        # Ekspor layar Figma (31 PNG)
+│   ├── arsip/                   # Arsip laporan responsi dan ringkasan produk awal
+│   ├── design-reference/        # Design brief dan ekspor layar Figma (31 PNG)
 │   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
 │   │   ├── PC/                  # Dokumen dan aset Project Charter
 │   │   └── PMP/                 # Dokumen dan aset Project Management Plan
 │   ├── panduan/                 # Panduan tim, runbook lokal, prompt, desain, dan aturan coding
+│   ├── perancangan/             # DPPL v1.3, Class Diagram, dan artefak desain sistem
 │   ├── prompts/                 # Template prompt peran AI
-│   └── qa/                      # Laporan QA per sprint, DUPL, dan screenshot bukti uji
+│   ├── qa/                      # Laporan QA per sprint, DUPL, dan screenshot bukti uji
+│   └── spesifikasi/             # SKPL v1.3 dan Product Requirements Document (PRD)
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
 ├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0)
 ├── .cursorrules                 # Penunjuk untuk tool ke aturan coding lengkap
@@ -47,7 +50,7 @@ Desain Figma yang sudah dibuat adalah sumber visual utama. Sebelum membangun ata
 
 - `docs/panduan/UI_DESIGN_REFERENCE.md`
 - `docs/design-reference/figma-exports/`
-- Bagian UI pada `docs/project-requirements.md`
+- Bagian UI pada `docs/spesifikasi/project-requirements.md`
 
 Bangun tampilan dengan komponen web yang berfungsi. PNG hanya menjadi referensi, bukan gambar screenshot untuk menggantikan halaman. Jika suatu keadaan atau interaksi tidak dijelaskan oleh desain dan dokumen, klarifikasi sebelum membuat perubahan visual yang substantif.
 
@@ -122,14 +125,15 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 
 ## Panduan Proyek
 
-- `docs/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
-- `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
-- `docs/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta alur login.
+- `docs/spesifikasi/project-requirements.md`: kebutuhan produk (PRD), scope, alur pengguna, dan keputusan produk.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`: Spesifikasi Kebutuhan Perangkat Lunak (SRS) v1.3.
+- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`: Deskripsi Perancangan Perangkat Lunak (SDD) v1.3.
+- `docs/perancangan/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta alur login.
 - `docs/manajemen-proyek/PC/` dan `docs/manajemen-proyek/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
-- `docs/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
+- `docs/design-reference/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
 - `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.
 - `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.
+- `docs/arsip/`: arsip historis laporan progres awal ([Laporan Responsi 4 Des 2026](docs/arsip/Laporan_Responsi_Progress_PahaMIn.md) dan ringkasan produk awal).
 - `docs/panduan/README.md`: indeks isi folder panduan.
 - `docs/panduan/RUNBOOK_LOKAL.md`: panduan instalasi dan administrasi lokal (*Supabase, SQL migrations, .env, Ollama*).
 - `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.

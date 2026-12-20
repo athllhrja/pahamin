@@ -5,7 +5,7 @@
 | **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
 | **Versi Baseline** | `v0.3.0` (Penutup Sprint 2 — Baseline Integrasi RAG) |
-| **Acuan Spesifikasi** | `SKPL v1.3`, `DPPL v1.3`, `Class_Diagram_PahaMIn.md` |
+| **Acuan Spesifikasi** | `SKPL v1.3`, `DPPL v1.3`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
 | **Status Pengujian** | **Conditional Pass (Baseline `v0.3.0`):** alur inti Autentikasi + RAG (`6.1b` & `6.2b`) lulus uji otomatis & live E2E; sisa fitur Matriks DnD, Pengaturan/Bantuan, dan uji keamanan/beban skala penuh dijadwalkan pada Sprint 3 (`v1.0.0`). |
 
 ---
@@ -86,6 +86,10 @@ Pengujian kesesuaian alur **Gambar 6.1b (Unggah dan Proses PDF)** → **Gambar 6
 | `DEF-06` | Sprint 1 (Responsi) | `loginSchema` memvalidasi `min(6)` sedangkan `registerSchema` & `NFR-SEC-04` mewajibkan `min(8)` | Low | **Open** | Dijadwalkan diselaraskan pada Sprint 3 (`web/lib/schemas/auth.ts`). |
 | `DEF-07` | Sprint 0 (`3abcee7`) | `next@16.3.5` terkena advisory `GHSA-vcvr-r3jv-pc5j` & `next.config.ts` belum punya security headers | Medium | **Open** | Upgrade ke `>= 16.3.6` dan pasang headers (`NFR-SEC-16`) di Sprint 3. |
 | `DEF-08` | Sprint 1–2 | `npm --prefix web run build` gagal di lingkungan offline karena `next/font/google` | Low | **Open** | Wajib verifikasi build produksi pada lingkungan jaringan aktif di Sprint 3. |
+| `DEF-09` | Sprint 1–2 | `nextPath` pada `login-form.tsx` belum menahan prefix `//`, label `"Sign In"` & tautan `"Forgot Password?"` masih mengarah ke `/register`, serta `upsert` `profil_pengguna` / blok `catch` di `login-form.tsx`, `register-form.tsx`, dan `profile-view.tsx` belum memeriksa `{ error }` / `console.error` | Medium | **Open** | Tutup celah `!nextPath.startsWith("//")`, perbaiki label/tautan auth, serta tambahkan cek `{ error }` pada `upsert` & `console.error` di ketiga komponen pada Sprint 3. |
+| `DEF-10` | Sprint 1–2 | Form `MatrixView` (`matrix-view.tsx`) & `ProfileView` (`profile-view.tsx`) belum memakai validasi Zod, serta tombol `Mic` (`matrix-view.tsx`, `chat-composer.tsx`) masih placeholder tanpa handler | Low | **Open** | Tambahkan skema Zod dan aktifkan atau rapikan tombol `Mic` di Sprint 3. |
+| `DEF-11` | Sprint 1–2 | `api/requirements.txt` masih memakai rentang versi (`>=,<`) dan `_rate_buckets` (`api/core/security.py`) belum menghapus key bucket kosong setelah timestamp kedaluwarsa | Low | **Open** | Pin versi eksak dependensi Python dan bersihkan key kosong `_rate_buckets` di Sprint 3. |
+| `DEF-12` | Sprint 0–2 | Artefak tugas kuliah (DFD Level 0/1 + PSPEC/Decision Table `BR-01`, Webpage Navigation Map aktual, skrip SQL `INSERT` & `SELECT` semua 6 tabel, serta penyelarasan akhir `docs/perancangan/Class_Diagram_PahaMIn.md`) belum dilengkapi | Low | **Open** | Lengkapi seluruh artefak perancangan & QA saat penutupan Sprint 3 (`v1.0.0`). |
 
 ---
 

@@ -4,7 +4,7 @@
 |---|---|
 | Produk | PahaMIn |
 | Status | Brief desain sebelum implementasi UI |
-| Sumber produk | `docs/project-requirements.md` |
+| Sumber produk | `docs/spesifikasi/project-requirements.md` |
 | Sumber visual | `docs/panduan/UI_DESIGN_REFERENCE.md` dan `docs/design-reference/figma-exports/` |
 | Prinsip implementasi | Menjaga desain Figma sebagai acuan visual; bukan memulai ulang desain |
 

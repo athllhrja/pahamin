@@ -10,7 +10,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 | [sprint-0-spesifikasi-dan-audit.md](sprint-0-spesifikasi-dan-audit.md) | `v0.1.0` (Sprint 0) | Audit keamanan awal (`3abcee7`), audit cleanup, dan keselarasan SKPL–DPPL–Figma | Selesai diaudit; sebagian temuan sudah ditutup di Sprint 1–2 |
 | [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
-| [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Sisa fitur SKPL (`/matrix` DnD, `/settings`, `/bantuan`), RLS 2 akun, 5 PDF prompt injection, benchmark `NFR-PERF-01`, & `next build` | **BELUM DIUJI** (Rencana Sprint 3) |
+| [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Sisa fitur SKPL (`/matrix` DnD, `/settings`, `/bantuan`), hardening kode (`DEF-09`–`DEF-11`), RLS 2 akun, 5 PDF prompt injection, benchmark `NFR-PERF-01`, `next build`, & artefak kuliah (`DEF-12`) | **BELUM DIUJI** (Rencana Sprint 3) |
 
 ## 2. Bukti Screenshot Live (`docs/qa/assets/`)
 

@@ -13,8 +13,8 @@ Nyatakan apakah Anda meminta rencana kerja, rancangan teknis, implementasi kode,
 Sebelum meminta AI mengubah proyek, baca:
 
 - `docs/panduan/.cursorrules` untuk aturan wajib coding dan arsitektur.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md` dan `docs/DPPL_PahaMIn_INTERCORP_v1.3.md` untuk kebutuhan, arsitektur, dan keputusan terakhir.
-- `docs/project-requirements.md` untuk kebutuhan produk.
+- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md` dan `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md` untuk kebutuhan, arsitektur, dan keputusan terakhir.
+- `docs/spesifikasi/project-requirements.md` untuk kebutuhan produk.
 - `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor di `docs/design-reference/figma-exports/` jika tugas menyentuh UI.
 - Prompt peran yang paling sesuai dari tabel berikut.
 
@@ -83,7 +83,7 @@ Pertanyaan terbuka: [keputusan yang belum disepakati, atau tulis "tidak ada"]
 ### Membuat rencana fitur
 
 ```text
-Baca `docs/panduan/.cursorrules`, `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`, dan `docs/prompts/task-breakdown.md`.
+Baca `docs/panduan/.cursorrules`, `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`, dan `docs/prompts/task-breakdown.md`.
 Target: implementasi halaman login sesuai ekspor Figma yang tersedia.
 PIC: Krisna untuk UI; Calvin untuk Auth dan Supabase; Alda untuk QA.
 Gunakan `docs/design-reference/figma-exports/LOGIN.png` dan `SIGN IN.png` sebagai acuan. Jangan merancang UI baru.
@@ -93,7 +93,7 @@ Hasilkan urutan micro-task, dependensi, file target, PIC, dan Definition of Done
 ### Meminta rancangan API
 
 ```text
-Baca `docs/panduan/.cursorrules`, `docs/project-requirements.md`, `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`, dan `docs/prompts/api-designer.md`.
+Baca `docs/panduan/.cursorrules`, `docs/spesifikasi/project-requirements.md`, `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`, dan `docs/prompts/api-designer.md`.
 Rancang kontrak API untuk upload PDF Ruang Paham. Ikuti batas PDF 5 MB dan ekstraksi maksimal 20 halaman.
 Berikan request/response JSON, error, validasi Pydantic yang dibutuhkan, alur data, dan kebutuhan akses database/RLS.
 Jangan menulis implementasi kode. Tandai keputusan yang belum ditetapkan sebagai pertanyaan.
@@ -102,7 +102,7 @@ Jangan menulis implementasi kode. Tandai keputusan yang belum ditetapkan sebagai
 ### Meminta implementasi UI
 
 ```text
-Baca `docs/panduan/.cursorrules`, `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`, `docs/panduan/UI_DESIGN_REFERENCE.md`, dan file komponen yang terkait.
+Baca `docs/panduan/.cursorrules`, `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`, `docs/panduan/UI_DESIGN_REFERENCE.md`, dan file komponen yang terkait.
 Implementasikan [nama layar/komponen] di [path target] mengikuti [nama file PNG Figma] di `docs/design-reference/figma-exports/`.
 Pertahankan layout, warna, tipografi, ikon, dan jarak sesuai acuan. Jangan mendesain ulang atau mengubah halaman lain.
 Gunakan komponen dan pola teknologi yang sudah tersedia. Jika desain tidak menjelaskan suatu keputusan visual, tanyakan sebelum membuat perubahan substantif.

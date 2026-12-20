@@ -1,7 +1,7 @@
 # LAPORAN RESPONSI PROGRESS PAHAMIN
 
 > **Catatan Arsip Historis (Snapshot 4 Desember 2026 — Akhir Sprint 1 / Pra-Integrasi):**  
-> Dokumen ini merupakan arsip kondisi repositori saat pemeriksaan responsi 4 Desember 2026 sebelum penggabungan branch `Backend-AI-FastAPI` dan integrasi gateway `/api/ai/*`. Untuk status terkini (`v0.3.0` — integrasi RAG end-to-end, migrasi SQL, unit test, & live E2E), rujuk [CHANGELOG.md](../CHANGELOG.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](qa/DUPL_PahaMIn_INTERCORP.md).
+> Dokumen ini merupakan arsip kondisi repositori saat pemeriksaan responsi 4 Desember 2026 sebelum penggabungan branch `Backend-AI-FastAPI` dan integrasi gateway `/api/ai/*`. Untuk status terkini (`v0.3.0` — integrasi RAG end-to-end, migrasi SQL, unit test, & live E2E), rujuk [CHANGELOG.md](../../CHANGELOG.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](../qa/DUPL_PahaMIn_INTERCORP.md).
 
 ## Progress Implementasi Sistem PahaMIn
 
@@ -61,7 +61,7 @@ Frontend merujuk tabel profil_pengguna, tugas, dokumen, dan pesan_chat, serta bu
 | DFD / alur data | Route Next.js mengambil dan mengirim data Supabase; komponen frontend menangani tugas, dokumen, profil, dan autentikasi. | Sebagian. DFD formal tidak ditemukan di berkas teks yang ditinjau; alur backend AI dalam DPPL masih berupa rancangan. |
 | Class diagram domain/layanan | MatrixView, RuangPahamView, ProfileView, form Auth, server pages, dan model data UI mewakili sebagian tanggung jawab domain. | Sebagian. Struktur aktual berorientasi halaman/komponen; kelas layanan dan repository pada diagram belum tersedia sebagai implementasi terpisah. |
 | Robustness diagram | Elemen boundary tampak pada halaman/form, control pada handler UI, dan entity pada operasi Supabase. | Belum dapat ditelusuri langsung. Tidak ditemukan robustness diagram formal atau pasangan pemetaan diagram-ke-kode. |
-| Sequence autentikasi | Urutan validasi form, Supabase Auth, cookie/session, proxy, dan route privat telah diringkas dalam docs/Class_Diagram_PahaMIn.md. | Kode alur tersedia; eksekusi end-to-end belum dibuktikan pada Supabase aktif. |
+| Sequence autentikasi | Urutan validasi form, Supabase Auth, cookie/session, proxy, dan route privat telah diringkas dalam docs/perancangan/Class_Diagram_PahaMIn.md. | Kode alur tersedia; eksekusi end-to-end belum dibuktikan pada Supabase aktif. |
 
 Untuk memenuhi traceability, diagram perlu disimpan bersama dokumentasi, setiap elemen penting dipetakan ke modul/endpoint/tabel, lalu skenario alurnya diverifikasi melalui pengujian integrasi.
 
@@ -99,11 +99,11 @@ Gambar berikut diambil dari ekspor desain Figma yang tersimpan di repository. Ga
 
 ### Matriks Tugas
 
-![Acuan Figma untuk Matriks Tugas](design-reference/figma-exports/MATRIKS%20TUGAS.png)
+![Acuan Figma untuk Matriks Tugas](../design-reference/figma-exports/MATRIKS%20TUGAS.png)
 
 ### Ruang Paham
 
-![Acuan Figma untuk Ruang Paham](design-reference/figma-exports/Main%20Content%20Shell.png)
+![Acuan Figma untuk Ruang Paham](../design-reference/figma-exports/Main%20Content%20Shell.png)
 
 Screenshot runtime belum dapat disertakan pada laporan ini: browser dokumentasi tidak berhasil mengakses server lokal, dan Supabase belum dikonfigurasi untuk menampilkan sesi/data aktual. Setelah environment tersedia, lampirkan screenshot dari /login, /matrix, /ruang-paham, dan /profile dengan data demonstrasi yang aman.
 
@@ -123,9 +123,9 @@ Fondasi produk dan sebagian layar serta alur data sudah diimplementasikan. Auten
 ## Sumber Pemeriksaan
 
 - README.md dan docs/CONTEKST_PROYEK3.md — konteks proyek dan status.
-- docs/DPPL_PahaMIn_INTERCORP_v1.3.md — arsitektur, ERD, RLS, API, dan rancangan interaksi.
-- docs/SKPL_PahaMIn_INTERCORP_v1.3.md dan docs/project-requirements.md — kebutuhan produk.
-- docs/Class_Diagram_PahaMIn.md — model domain/layanan dan alur autentikasi.
+- docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md — arsitektur, ERD, RLS, API, dan rancangan interaksi.
+- docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md dan docs/spesifikasi/project-requirements.md — kebutuhan produk.
+- docs/perancangan/Class_Diagram_PahaMIn.md — model domain/layanan dan alur autentikasi.
 - web/app/, web/components/, web/lib/, web/proxy.ts — implementasi frontend.
 - api/main.py, api/schemas.py, api/routers/health.py — implementasi backend yang tersedia.
 

@@ -12,14 +12,15 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 
 ## Referensi Proyek
 
-- [SKPL / SRS v1.3](../SKPL_PahaMIn_INTERCORP_v1.3.md): spesifikasi kebutuhan perangkat lunak, aturan bisnis, use case, dan log keputusan.
-- [DPPL / SDD v1.3](../DPPL_PahaMIn_INTERCORP_v1.3.md): perancangan arsitektur, deployment lokal, skema 6 tabel & RLS, API, sequence, keamanan, dan jaringan.
-- [Class Diagram](../Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login & RAG.
+- [SKPL / SRS v1.3](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md): spesifikasi kebutuhan perangkat lunak, aturan bisnis, use case, dan log keputusan.
+- [DPPL / SDD v1.3](../perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md): perancangan arsitektur, deployment lokal, skema 6 tabel & RLS, API, sequence, keamanan, dan jaringan.
+- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login & RAG.
 - [Dokumentasi QA & DUPL](../qa/README.md): laporan pengujian per sprint dan Dokumen Uji Perangkat Lunak (`DUPL`).
 - [Manajemen Proyek (PC & PMP)](../manajemen-proyek/): dokumen dan aset Project Charter serta Project Management Plan.
-- [Product Requirements Document](../project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.
-- [Design brief](../design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
+- [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.
+- [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
 - [Ekspor layar Figma](../design-reference/figma-exports/README.md): indeks referensi visual yang digunakan saat membangun UI.
+- [Arsip Historis](../arsip/Laporan_Responsi_Progress_PahaMIn.md): snapshot laporan responsi 4 Desember 2026 & ringkasan produk awal.
 - [Prompt peran AI](../prompts/): prompt untuk perencanaan, desain API, QA, review, perbaikan, dan dokumentasi.
 
 ## Urutan Membaca
