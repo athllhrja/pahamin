@@ -532,7 +532,7 @@ Detail prioritas dan kriteria penerimaan di PRD tetap berlaku; bila berbeda deng
 ### 9.3 Referensi Proyek
 
 - [PRD dan kriteria penerimaan](project-requirements.md)
-- [Konteks proyek](CONTEKST_PROYEK3.md)
+- [Dokumen manajemen proyek](manajemen-proyek/)
 - [Design brief](design-brief.md)
 - [Panduan UI/UX Figma](panduan/UI_DESIGN_REFERENCE.md)
 - [Ekspor layar Figma](design-reference/figma-exports/)

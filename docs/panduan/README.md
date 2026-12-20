@@ -14,7 +14,7 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 - [SKPL / SRS v1.3](../SKPL_PahaMIn_INTERCORP_v1.3.md): spesifikasi kebutuhan perangkat lunak, aturan bisnis, use case, dan log keputusan.
 - [DPPL / SDD v1.3](../DPPL_PahaMIn_INTERCORP_v1.3.md): perancangan arsitektur, deployment lokal, skema 6 tabel & RLS, API, sequence, keamanan, dan jaringan.
 - [Class Diagram](../Class_Diagram_PahaMIn.md): model kelas domain dan layanan beserta evaluasi normalisasi.
-- [Konteks proyek terbaru](../CONTEKST_PROYEK3.md): status teknis, pembagian tim, keputusan, dan rencana sprint yang tercatat.
+- [Manajemen Proyek (PC & PMP)](../manajemen-proyek/): dokumen dan aset Project Charter serta Project Management Plan.
 - [Product Requirements Document](../project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.
 - [Design brief](../design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
 - [Ekspor layar Figma](../design-reference/figma-exports/README.md): indeks referensi visual yang digunakan saat membangun UI.
@@ -23,7 +23,7 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 ## Urutan Membaca
 
 1. Baca panduan persiapan tim untuk memahami PIC dan tools.
-2. Baca konteks proyek dan PRD untuk memahami status serta scope kerja.
+2. Baca PRD, SKPL, DPPL, dan dokumentasi di `docs/manajemen-proyek/` untuk memahami scope serta status kerja.
 3. Sebelum mengubah kode, baca aturan coding dan arsitektur.
 4. Untuk pekerjaan UI, baca acuan UI/UX dan design brief, lalu buka ekspor layar yang relevan.
 5. Untuk menggunakan AI, baca panduan prompt dan prompt peran yang sesuai.
