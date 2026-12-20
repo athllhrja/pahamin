@@ -2,12 +2,13 @@
 
 PahaMIn adalah web app untuk membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi akademik melalui Ruang Paham berbasis dokumen PDF.
 
-## Status Proyek
+## Status Proyek (`v0.3.0`)
 
 - Frontend Next.js (`web/`) mencakup landing page, autentikasi Supabase (`/login`, `/register`, `proxy.ts`), Matriks Tugas (`/matrix`), Ruang Paham (`/ruang-paham`), Profil (`/profile`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
 - Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, serta generasi jawaban RAG.
 - Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/`.
 - Desain UI/UX di `docs/design-reference/figma-exports/` menjadi acuan visual utama. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
+- Sisa pekerjaan menuju `v1.0.0` (Sprint 3): drag-and-drop & edit/hapus tugas di `/matrix`, halaman `/settings` & `/bantuan`, security headers di `next.config.ts`, upgrade `next`, dan pengujian keamanan/performa penuh (`docs/qa/sprint-3-rencana-uat-keamanan.md`).
 
 ## Struktur Repository
 
@@ -16,14 +17,16 @@ pahamin/
 ├── api/                         # Backend AI FastAPI (ekstraksi PDF, RAG, Ollama)
 ├── backend/                     # Skema dan migrasi database Supabase (SQL + RLS + pgvector)
 │   └── supabase/migrations/
-├── docs/                        # Dokumentasi rekayasa, manajemen proyek, dan acuan desain
+├── docs/                        # Dokumentasi rekayasa, manajemen proyek, QA, dan acuan desain
 │   ├── design-reference/        # Ekspor layar Figma (31 PNG)
 │   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
 │   │   ├── PC/                  # Dokumen dan aset Project Charter
 │   │   └── PMP/                 # Dokumen dan aset Project Management Plan
-│   ├── panduan/                 # Panduan tim, prompt, desain, dan aturan coding
-│   └── prompts/                 # Template prompt peran AI
+│   ├── panduan/                 # Panduan tim, runbook lokal, prompt, desain, dan aturan coding
+│   ├── prompts/                 # Template prompt peran AI
+│   └── qa/                      # Laporan QA per sprint, DUPL, dan screenshot bukti uji
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
+├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0)
 ├── .cursorrules                 # Penunjuk untuk tool ke aturan coding lengkap
 ├── .gitignore                   # Aturan file yang tidak dimasukkan ke Git
 ├── AGENTS.md                    # Instruksi untuk coding agent
@@ -128,9 +131,15 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.
 - `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.
 - `docs/panduan/README.md`: indeks isi folder panduan.
+- `docs/panduan/RUNBOOK_LOKAL.md`: panduan instalasi dan administrasi lokal (*Supabase, SQL migrations, .env, Ollama*).
 - `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.
 - `docs/panduan/.cursorrules`: satu-satunya sumber lengkap aturan coding dan arsitektur.
 - `AGENTS.md` dan `.cursorrules` di root: penunjuk agar coding agent/tool membaca aturan lengkap tersebut.
 - `docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.docx`: panduan persiapan anggota tim.
+
+## Versioning & Quality Assurance
+
+- **Riwayat Versi:** Lihat [CHANGELOG.md](CHANGELOG.md) untuk daftar perubahan per sprint (`v0.1.0` → `v0.2.0` → `v0.3.0`).
+- **Laporan QA & DUPL:** Lihat [docs/qa/README.md](docs/qa/README.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](docs/qa/DUPL_PahaMIn_INTERCORP.md).
 
 Sebelum mengerjakan tugas, periksa status Git agar perubahan lokal anggota tim tetap aman. Jangan mengirim kredensial, password, API key, atau isi berkas `.env` ke Git atau prompt AI.

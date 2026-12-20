@@ -784,8 +784,21 @@ sequenceDiagram
 | **Kode (Server & Proteksi)** | `web/proxy.ts`, `web/lib/supabase/server.ts`, `web/app/ruang-paham/page.tsx` | `proxy(request)`, `supabase.auth.getUser()` | Memvalidasi sesi JWT pada server, melindungi rute privat, dan menyegarkan cookie sesi |
 | **Database (Auth & Tabel)** | `auth.users`, `public.profil_pengguna`, `public.dokumen`, `public.tugas` | `signInWithPassword()`, `signUp()`, `upsert()`, kebijakan RLS `auth.uid() = user_id` | Memverifikasi kredensial, menyimpan profil pengguna, dan mengisolasi data antar-akun |
 
+## 8.3 Pemetaan implementasi alur RAG (`Gambar 6.1b` & `Gambar 6.2b` DPPL)
+
+Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Unggah & Proses PDF) dan 6.2b (Tanya Materi Berbasis RAG) telah diintegrasikan lintas lapisan pada versi `v0.3.0`:
+
+| Lapisan | Berkas / Komponen Aktual | Method / Operasi Utama | Kesesuaian Sequence Diagram |
+|---|---|---|---|
+| **IMK (Ruang Paham)** | `web/app/ruang-paham/page.tsx`, `web/components/ruang-paham/ruang-paham-view.tsx`, `chat-workspace.tsx`, `chat-composer.tsx`, `chat-message-list.tsx`, `document-status-banner.tsx` | `RuangPahamView()`, `DocumentStatusBanner()`, `ChatWorkspace()` | Menampilkan status `PENDING`/`PROCESSING`/`READY`/`FAILED`, panel Ringkas Materi, sitasi `Sumber: Halaman X`, dan label `Di luar cakupan materi` |
+| **Kode Klien & State** | `web/lib/ai/use-ruang-paham.ts`, `web/lib/ai/ruang-paham-actions.ts`, `web/lib/ai/client.ts`, `web/lib/schemas/ruang-paham.ts` | `uploadPdfAndCreateRecord()`, `fetchDocumentSnapshots()`, `waitUntilDocumentSettled()`, `sendChatQuestion()`, `removeDocumentAndStorage()` | Menjalankan urutan `DD-03` (metadata → Storage `dokumen-pdf` → `/api/ai/process`), polling 2 detik (`DD-05`), validasi Zod, dan penghapusan Storage sebelum DB (`DPPL 4.7`) |
+| **Kode Gateway (`DD-01`)** | `web/lib/ai/csrf.ts`, `web/lib/ai/gateway.ts`, `web/app/api/ai/process/route.ts`, `summary/[document_id]/route.ts`, `chat/route.ts` | `validateCsrfRequestHeaders()`, `forwardAiRequest()` | Cek CSRF (`Origin` + `application/json`), autentikasi sesi SSR, meneruskan Bearer JWT, `X-Request-ID`, timeout 65 detik, dan `Cache-Control: no-store` |
+| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ollama_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `nomic-embed-text`, pencarian top-5 `cari_potongan` (`threshold 0.5`), generasi `qwen2.5:3b`, `insufficient_context`, dan isolasi `404` (`DD-04`) |
+| **Database (`pgvector` + RLS)** | `backend/supabase/migrations/202611180001` s.d. `202612040003` | `dokumen`, `potongan_dokumen`, `pesan_chat`, `cari_potongan()`, `periksa_kuota_dokumen()`, `perbarui_streak_belajar()` | Menegakkan kuota 10 dokumen, RLS via JWT pengguna (`DD-02`), indeks HNSW cosine, persistensi riwayat `pesan_chat`, dan update `streak_belajar` otomatis |
+
 # 9. Sumber acuan
 
-- `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, serta pembagian tanggung jawab frontend/backend.
-- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case login, kebutuhan fitur, dan aturan domain.
+- `docs/DPPL_PahaMIn_INTERCORP_v1.3.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
+- `docs/SKPL_PahaMIn_INTERCORP_v1.3.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
+- `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram versi `v0.3.0`.
 - `docs/panduan/.cursorrules`: standar arsitektur PahaMIn yang menjadi batas implementasi.

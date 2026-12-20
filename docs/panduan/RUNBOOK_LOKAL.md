@@ -1,0 +1,97 @@
+# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v0.3.0`)
+
+Dokumen ini disusun sebagai acuan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn pada lingkungan Windows (`localhost` / `127.0.0.1`).
+
+---
+
+## 1. Installation Instructions (Prasyarat & Instalasi)
+
+### 1.1 Prasyarat Perangkat Lunak
+- **Node.js** (`v20+`, teruji di `v24.19.0`) & **npm**
+- **Python** (`3.10+`, teruji di `3.10.4`)
+- **Ollama** (runtime LLM & embedding lokal di `http://127.0.0.1:11434`)
+- **Proyek Supabase** aktif (Cloud atau lokal)
+
+### 1.2 Instalasi Dependency Aplikasi
+Dari root repositori (`pahamin/`):
+
+```powershell
+# 1. Frontend Next.js
+npm --prefix web ci
+
+# 2. Backend AI FastAPI
+python -m venv api\.venv
+api\.venv\Scripts\python.exe -m pip install -r api\requirements.txt
+```
+
+### 1.3 Instalasi Ollama & Model AI Lokal
+```powershell
+winget install Ollama.Ollama
+```
+Buka terminal PowerShell baru setelah instalasi selesai (agar `PATH` diperbarui), pastikan service Ollama berjalan (`ollama serve` atau buka aplikasi desktop Ollama), lalu tarik dua model wajib:
+
+```powershell
+ollama pull nomic-embed-text
+ollama pull qwen2.5:3b
+ollama list
+```
+
+---
+
+## 2. System Administrator's Guide (Database, Env, & Operasional)
+
+### 2.1 Setup Proyek Supabase & Auth
+1. Pada **Supabase Dashboard → Authentication → Sign In / Providers → Email**:
+   - Pastikan **Enable Email provider** tetap **ON**.
+   - **Matikan (OFF)** opsi **Confirm email** sesuai keputusan `KD-01` agar akun baru pada `/register` langsung memperoleh sesi aktif tanpa menunggu email konfirmasi, lalu klik **Save**.
+2. Pada **Supabase Dashboard → SQL Editor**, jalankan kelima berkas migrasi di `backend/supabase/migrations/` **secara berurutan**:
+   1. [202611180001_forms.sql](../../backend/supabase/migrations/202611180001_forms.sql)
+   2. [202611180002_upload_receipts.sql](../../backend/supabase/migrations/202611180002_upload_receipts.sql)
+   3. [202612040001_ruang_paham.sql](../../backend/supabase/migrations/202612040001_ruang_paham.sql)
+   4. [202612040002_profil_tugas_umpan_balik.sql](../../backend/supabase/migrations/202612040002_profil_tugas_umpan_balik.sql)
+   5. [202612040003_timeout_dokumen.sql](../../backend/supabase/migrations/202612040003_timeout_dokumen.sql)
+   - *Catatan:* jika `202612040003_timeout_dokumen.sql` gagal karena ekstensi `pg_cron` belum aktif, aktifkan dulu **`pg_cron`** di **Database → Extensions**, lalu jalankan ulang file ke-5.
+   - *Catatan:* jika pada `storage.objects` muncul error izin `must be owner of table objects`, jalankan DDL tabel/trigger terlebih dahulu lalu buat 3 policy (`INSERT`, `SELECT`, `DELETE`) untuk bucket privat `dokumen-pdf` melalui **Storage → Policies**.
+
+### 2.2 Konfigurasi Environment Variables
+Ambil **Project URL** (`https://<project-ref>.supabase.co` — **tanpa akhiran `/rest/v1/`**) dan **Anon / Publishable Key** dari **Project Settings → Data API & API Keys**. Jangan pernah memasukkan `SUPABASE_SERVICE_ROLE_KEY` ke `web/.env.local` maupun `api/.env` (`DD-02`).
+
+**`web/.env.local`** *(disalin dari [web/.env.example](../../web/.env.example))*:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+FASTAPI_URL=http://127.0.0.1:8000
+```
+
+**`api/.env`** *(disalin dari [api/.env.example](../../api/.env.example))*:
+```env
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+SUPABASE_STORAGE_BUCKET=dokumen-pdf
+OLLAMA_URL=http://127.0.0.1:11434
+OLLAMA_EMBED_MODEL=nomic-embed-text
+OLLAMA_CHAT_MODEL=qwen2.5:3b
+OLLAMA_KEEP_ALIVE=30m
+ENABLE_DOCS=false
+```
+
+### 2.3 Menjalankan Layanan & Verifikasi Cepat
+Jalankan pada dua terminal terpisah dari root `pahamin/`:
+
+```powershell
+# Terminal 1: Backend AI FastAPI
+api\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000
+
+# Terminal 2: Frontend Next.js
+npm --prefix web run dev -- -H 127.0.0.1 -p 3000
+```
+
+Verifikasi kesehatan layanan:
+- Backend health check: `http://127.0.0.1:8000/health` harus mengembalikan `{"status":"ok","ollama":"up"}`.
+- Aplikasi web: `http://127.0.0.1:3000`.
+
+### 2.4 Troubleshooting Umum
+- **Error `404` pada `/auth/v1/*` atau REST:** pastikan `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` hanya berisi base URL `https://<project-ref>.supabase.co` tanpa akhiran `/rest/v1/`.
+- **Error `42501` saat unggah dokumen:** pastikan klien tidak mengirim kolom `status_proses` saat `INSERT` ke `dokumen`, karena SQL migration hanya memberi hak `INSERT` pada `(dokumen_id, user_id, nama_file, lokasi_file, ukuran_file, diunggah_pada)` dan memakai `DEFAULT 'PENDING'`.
+- **Login gagal setelah `/register`:** pastikan **Confirm email** pada Supabase Email Provider dimatikan (**OFF**) dan **Enable Email provider** tetap **ON**.
+- **Mode demo aktif (`/ruang-paham` tidak menyimpan data):** pastikan `web/.env.local` ada dan berisi URL & key Supabase yang valid, lalu restart server Next.js.
