@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import type { ChatMessageItem } from "@/components/ruang-paham/chat-message-list";
-import type { ExplanationMode } from "@/components/ruang-paham/chat-workspace";
 import {
   AiApiError,
   mapDocumentErrorCode,
@@ -20,7 +19,7 @@ import {
   waitUntilDocumentSettled,
   type DocumentStatusSnapshot,
 } from "@/lib/ai/ruang-paham-actions";
-import { chatRequestSchema } from "@/lib/schemas/ruang-paham";
+import { chatRequestSchema, type ExplanationMode } from "@/lib/schemas/ruang-paham";
 
 interface UseRuangPahamOptions {
   userId: string;
@@ -210,6 +209,7 @@ export function useRuangPaham({
       const parsed = chatRequestSchema.safeParse({
         document_id: targetDocId,
         question,
+        style: activeStyle,
       });
       if (!parsed.success) {
         toast.error(
@@ -232,7 +232,8 @@ export function useRuangPaham({
       try {
         const result = await sendChatQuestion(
           targetDocId,
-          parsed.data.question
+          parsed.data.question,
+          parsed.data.style
         );
         setMessages((prev) => [
           ...prev,
