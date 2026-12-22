@@ -4,6 +4,7 @@ import {
   mapDocumentErrorCode,
   normalizeDocumentStatus,
   parseSavedSummary,
+  sendChatQuestion,
 } from "../lib/ai/client.ts";
 import {
   resolveExpectedOrigin,
@@ -32,6 +33,7 @@ test("chatRequestSchema validates UUID and trimmed question length", () => {
   assert.equal(parsed.success, true);
   if (parsed.success) {
     assert.equal(parsed.data.question, "Apa itu pgvector?");
+    assert.equal(parsed.data.style, "santai");
   }
 
   assert.equal(
@@ -51,6 +53,25 @@ test("chatRequestSchema validates UUID and trimmed question length", () => {
     }).success,
     false
   );
+  assert.equal(chatRequestSchema.safeParse({
+    document_id: validId, question: "Hai", style: "invalid",
+  }).success, false);
+});
+
+test("sendChatQuestion forwards all three explanation styles", async (t) => {
+  const documentId = "550e8400-e29b-41d4-a716-446655440000";
+  const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ status: "success", answer: "Jawaban", sources: [] })
+  );
+  for (const style of ["santai", "analogi", "step-by-step"]) {
+    await sendChatQuestion(documentId, "Apa itu RPC?", style);
+    const [path, options] = fetchMock.mock.calls.at(-1).arguments;
+    assert.equal(path, "/api/ai/chat");
+    assert.deepEqual(JSON.parse(options.body), {
+      document_id: documentId, question: "Apa itu RPC?", style,
+    });
+    assert.equal(chatRequestSchema.parse(JSON.parse(options.body)).style, style);
+  }
 });
 
 test("processDocumentSchema and summaryRequestSchema enforce strict contracts", () => {

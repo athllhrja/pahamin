@@ -18,7 +18,7 @@ Telkom University Surabaya
 | Tim | INTERCORP |
 | Versi | 1.4 |
 | Status | Baseline Sprint 3 (Disetujui Tim) |
-| Tanggal | 20 Desember 2026 |
+| Tanggal | 22 Desember 2026 |
 | Tahun | 2026 |
 
 ### Riwayat Revisi
@@ -29,7 +29,7 @@ Telkom University Surabaya
 | 1.1 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian A: realisasi keputusan desain dari SKPL (model AI, spesifikasi RAG, struktur modul, API, error handling, performa, antarmuka, administrasi teknis) | Menunggu ACC tim |
 | 1.2 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian B: duplikasi dengan SKPL v1.2 dihapus (lingkup, aturan Eisenhower, batasan, angka batas unggahan, kewajiban autentikasi); DPPL merujuk SKPL lewat ID dan hanya memuat mekanisme; parameter batas dipusatkan pada konfigurasi; model generasi dikosongkan menunggu SKPL TL-02 | Bagian A dianggap disetujui |
 | 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Menunggu ACC tim |
-| 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Baseline pasca-UAT & sinkronisasi implementasi: menetapkan `qwen2.5:3b` (`TL-02`), kalibrasi `SIMILARITY_THRESHOLD = 0,65` (`6.4.8`), peta halaman & struktur komponen aktual (`/login`, `/register`, `/matrix`, `/ruang-paham`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`, `web/proxy.ts`), serta menyelaraskan rujukan ke `SKPL v1.4` | **Disetujui Tim (Baseline Sprint 3)** |
+| 1.4 | 22 Desember 2026 | Tim INTERCORP (Sprint 3 / QA, Backend & Arsitek) | Baseline pasca-UAT & integrasi PR #1 (`feat/backend-finalization`): menetapkan `qwen2.5:3b` (`TL-02`), kalibrasi `SIMILARITY_THRESHOLD = 0,65` (`6.4.8`), peta halaman & struktur komponen aktual (`/login`, `/register`, `/matrix`, `/ruang-paham`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`, `web/proxy.ts`), penambahan parameter `style` (`santai`/`analogi`/`step-by-step`) pada `/chat` & `6.4.5`, penguatan JSON-escaped `<konteks>` pada ringkasan `6.4.7`, serta rujukan `SKPL v1.4` | **Disetujui Tim (Baseline Sprint 3 + PR #1)** |
 
 > **Sumber kebenaran.** Kebutuhan, aturan bisnis, angka batas, dan pengecualian lingkup ada di SKPL v1.4 ([`SKPL_PahaMIn_INTERCORP_v1.4.md`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)). DPPL hanya memuat rancangan (mekanisme) untuk memenuhinya dan merujuk SKPL dengan ID (misalnya FR-DOC-03, NFR-SEC-07, BAT-01). Traceability (Bab 11) memetakan setiap ID SKPL ke bagian DPPL.
 
@@ -701,7 +701,8 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 ```json
 {
   "document_id": "UUID",
-  "question": "Apa yang dimaksud RPC?"
+  "question": "Apa yang dimaksud RPC?",
+  "style": "analogi"
 }
 ```
 
@@ -710,7 +711,8 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 ```json
 {
   "answer": "RPC adalah ...",
-  "status": "success"
+  "status": "success",
+  "sources": [{ "potongan_id": "UUID", "halaman": 3 }]
 }
 ```
 
@@ -771,7 +773,7 @@ Dokumen yang belum berstatus `READY` ditolak dengan `DOCUMENT_NOT_READY` (409).
 
 ```json
 // Request
-{ "document_id": "UUID", "question": "Apa yang dimaksud RPC?" }
+{ "document_id": "UUID", "question": "Apa yang dimaksud RPC?", "style": "analogi" }
 
 // Response 200
 {
@@ -782,6 +784,8 @@ Dokumen yang belum berstatus `READY` ditolak dengan `DOCUMENT_NOT_READY` (409).
 ```
 
 Jika konteks tidak cukup, `status` bernilai `insufficient_context`, `answer` berisi pernyataan bahwa informasi tidak ditemukan dalam materi, dan `sources` kosong. Panjang `question` dibatasi 1–1000 karakter (Pydantic).
+
+Field `style` bersifat opsional, dengan nilai `santai` (bawaan), `analogi`, atau `step-by-step`. Route handler Next.js memvalidasi nilai dengan Zod dan FastAPI memvalidasinya ulang dengan Pydantic. Nilai di luar enumerasi menghasilkan `422 VALIDATION_ERROR`.
 
 ### 5.7 Format Error Standar
 
@@ -1050,6 +1054,8 @@ Pertanyaan: {question}
 
 Delimiter dan instruksi ini mengurangi, tetapi tidak menghilangkan, risiko prompt injection. Karena itu output model tetap divalidasi dan dirender sebagai teks aman di frontend (lihat 7.2).
 
+Instruksi sistem juga memuat gaya penjelasan sesuai `style`. Mode `santai` memakai bahasa sehari-hari, `analogi` memakai ilustrasi untuk memperjelas konsep materi, dan `step-by-step` menyusun penjelasan dalam langkah bernomor. Ketiga mode tetap mengikuti aturan konteks dokumen, penolakan saat konteks tidak cukup, dan sitasi sumber.
+
 #### 6.4.6 Parameter Generasi
 
 | Parameter | Nilai | Alasan |
@@ -1063,6 +1069,7 @@ Delimiter dan instruksi ini mengurangi, tetapi tidak menghilangkan, risiko promp
 
 - Jika seluruh teks dokumen ≤ ±3000 token, diringkas dalam satu panggilan.
 - Jika lebih panjang, dipakai **map-reduce**: ringkas tiap kelompok chunk berurutan, lalu gabungkan ringkasan parsial menjadi ringkasan akhir.
+- Teks dokumen dan ringkasan parsial ditempatkan dalam `<konteks>` sebagai string JSON. Karakter `<` dan `>` di dalam data di-escape menjadi `\u003c` dan `\u003e` agar tidak membentuk pembatas konteks baru. Instruksi sistem pada setiap tahap meminta model mengabaikan perintah yang ditujukan kepada asisten dan merangkum materi akademik saja. Efektivitas penguatan ini masih perlu diuji ulang menggunakan lima skenario `QA-S3-02` pada endpoint ringkasan.
 - Keluaran diminta berformat JSON `{ "summary": string, "key_points": string[] }` (mode `format` Ollama), lalu divalidasi Pydantic. Jika gagal divalidasi, diulang satu kali; bila tetap gagal, respons `INTERNAL_ERROR`.
 - Hasil disimpan sesuai 4.7.
 

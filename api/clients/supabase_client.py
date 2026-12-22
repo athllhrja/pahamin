@@ -28,6 +28,16 @@ def _build_headers(
     return headers
 
 
+def _read_json_response(request: UrlRequest) -> Any:
+    with urlopen(request, timeout=SUPABASE_TIMEOUT_SECONDS) as response:
+        raw: bytes = response.read()
+    return json.loads(raw.decode("utf-8")) if raw else None
+
+
+def _is_retryable_error(error: OSError) -> bool:
+    return not isinstance(error, HTTPError) or error.code >= 500
+
+
 def _request_json(
     method: str,
     path: str,
@@ -47,17 +57,13 @@ def _request_json(
     attempts: int = 2 if retry_on_failure else 1
     for attempt in range(attempts):
         try:
-            with urlopen(req, timeout=SUPABASE_TIMEOUT_SECONDS) as resp:
-                raw: bytes = resp.read()
-                return json.loads(raw.decode("utf-8")) if raw else None
-        except HTTPError as exc:
-            if exc.code in (401, 403):
-                raise AppError(401, "AUTH_INVALID", "Sesi tidak valid atau telah berakhir.") from exc
-            if attempt + 1 < attempts and exc.code >= 500:
-                continue
-            raise AppError(503, "UPSTREAM_UNAVAILABLE", "Layanan data sedang tidak tersedia.") from exc
-        except (URLError, TimeoutError, OSError) as exc:
-            if attempt + 1 < attempts:
+            return _read_json_response(req)
+        except OSError as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+                if exc.code in (401, 403):
+                    raise AppError(401, "AUTH_INVALID", "Sesi tidak valid atau telah berakhir.") from exc
+            if attempt + 1 < attempts and _is_retryable_error(exc):
                 continue
             raise AppError(503, "UPSTREAM_UNAVAILABLE", "Layanan data sedang tidak tersedia.") from exc
     return None

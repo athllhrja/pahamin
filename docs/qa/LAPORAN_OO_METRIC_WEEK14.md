@@ -185,16 +185,16 @@ Berdasarkan hasil pengukuran **Radon CC**, **Radon MI**, **Lizard**, dan **ESLin
 
 ---
 
-## 6. Pemutakhiran Metrik Pasca-Sprint 3 (`main`)
+## 6. Pemutakhiran Metrik Pasca-Sprint 3 & Integrasi PR #1 (`main`)
 
-Setelah penambahan fitur penuh `/matrix` (DnD + Zustand + dialog CRUD), `/settings`, `/bantuan`, mobile drawer `360px`, security headers, serta ekstraksi fungsi helper ([CODE_REVIEW_DAN_REFACTORING.md](CODE_REVIEW_DAN_REFACTORING.md)), pengukuran ulang pada branch `main` menghasilkan:
+Setelah penambahan fitur penuh `/matrix` (DnD + Zustand + dialog CRUD), `/settings`, `/bantuan`, mobile drawer `360px`, security headers, ekstraksi helper ([CODE_REVIEW_DAN_REFACTORING.md](CODE_REVIEW_DAN_REFACTORING.md)), serta integrasi PR #1 (`feat/backend-finalization`, termasuk refactoring `_request_json` di `api/clients/supabase_client.py` dan `_format_summary_context` di `rag_service.py`), pengukuran ulang pada branch `main` menghasilkan:
 
-| Alat / Metrik | Snapshot Week 14 (`v0.3.0`) | Pasca-Sprint 3 (`main`) | Catatan Perubahan |
+| Alat / Metrik | Snapshot Week 14 (`v0.3.0`) | Pasca-Sprint 3 + PR #1 (`main`) | Catatan Perubahan |
 |---|---|---|---|
-| **Radon CC (`api/`)** | `70` blok, Avg **`A (2.69)`** | **`71` blok**, Avg **`A (2.70)`** | Bertambah 1 blok karena ekstraksi `_prune_empty_buckets` (`B (6)`) pada `api/core/security.py` (`enforce_rate_limit` turun ke `A (2)`). |
-| **Radon MI (`api/`)** | 13 berkas Grade **`A`** (`30.75–100.00`) | **13 berkas Grade `A`** (`30.75–100.00`) | `security.py` `44.53` (A); seluruh 13 modul tetap Grade `A`. |
-| **Lizard (`api/` + `web/`)** | `4.728` NLOC, `305` fungsi, `AvgCCN = 2,4`, `3` warnings, duplikasi `0,70%` | **`6.309` NLOC**, **`418` fungsi**, **`AvgCCN = 2,4`**, `3` warnings (`Fun Rt = 0.01`), duplikasi **`1,72%`** (`99,12%` unik) | Penambahan fitur Sprint 3 meningkatkan jumlah fungsi tanpa menaikkan `AvgCCN`; `AppSidebar` justru turun dari `CCN 25` → **`CCN 23`** setelah ekstraksi `SidebarDocumentList` & `navItemClass`. |
+| **Radon CC (`api/`)** | `70` blok, Avg **`A (2.69)`** | **`74` blok**, Avg **`A (2.64)`** | `_request_json` turun dari **`C (11)` → `B (9)`** lewat ekstraksi `_read_json_response` (`A / 2`) & `_is_retryable_error` (`A / 2`); `_format_summary_context` bernilai `A (1)`. **Seluruh 74 blok backend kini berada pada Grade `A` atau `B` (`0` blok Grade `C+`).** |
+| **Radon MI (`api/`)** | 13 berkas Grade **`A`** (`30.75–100.00`) | **13 berkas Grade `A`** (`30.59–100.00`) | `supabase_client.py` `30.59` (A), `rag_service.py` `33.69` (A), `security.py` `44.53` (A); seluruh 13 modul tetap Grade `A`. |
+| **Lizard (`api/` + `web/`)** | `4.728` NLOC, `305` fungsi, `AvgCCN = 2,4`, `3` warnings, duplikasi `0,70%` | **`6.344` NLOC**, **`421` fungsi**, **`AvgCCN = 2,4`**, `3` warnings (`Fun Rt = 0.01`, `nloc Rt = 0.05`), duplikasi **`1,71%`** (`99,13%` unik) | Penambahan fitur Sprint 3 dan hardening PR #1 menjaga `AvgCCN = 2,4`; `AppSidebar` turun dari `CCN 25` → **`CCN 23`** setelah ekstraksi `SidebarDocumentList` & `navItemClass`. |
 | **ESLint Complexity (`web/`)** | `12` warnings (`0` error) | **`16` warnings (`0` error)** | Bertambah halaman & view baru (`BantuanPage = 11`, `SettingsPage = 11`, `HelpView = 11`, `ProfileView = 12`); `AppSidebar` turun `25` → `23`. |
 
 **Sumber Bukti:**
-Output eksekusi lokal `radon cc api -i .venv,tests -a -s`, `radon mi api -i .venv,tests -s`, `lizard ... -Eduplicate`, dan `eslint --rule "complexity: [warn, 10]"` (Gambar 1–9 & pengukuran ulang Sprint 3); serta [Class_Diagram_PahaMIn.md](../perancangan/Class_Diagram_PahaMIn.md) dan materi perkuliahan *CAK3BAB3 Week #14 — OO Metric*.
+Output eksekusi lokal `radon cc api -i .venv,tests -a -s`, `radon mi api -i .venv,tests -s`, `lizard ... -Eduplicate`, dan `eslint --rule "complexity: [warn, 10]"` (Gambar 1–9 & pengukuran ulang pasca-integrasi PR #1 di `main`); serta [Class_Diagram_PahaMIn.md](../perancangan/Class_Diagram_PahaMIn.md) dan materi perkuliahan *CAK3BAB3 Week #14 — OO Metric*.
