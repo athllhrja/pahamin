@@ -33,6 +33,7 @@ export const registerSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type OAuthProvider = "google" | "github" | "azure";
 
 export function resolveSafeRedirectPath(nextPath: string | null): string {
   if (!nextPath) {
@@ -43,4 +44,16 @@ export function resolveSafeRedirectPath(nextPath: string | null): string {
     return "/ruang-paham";
   }
   return trimmed;
+}
+
+export function buildOAuthCallbackUrl(
+  origin: string,
+  nextPath: string | null
+): string {
+  const callbackUrl = new URL("/auth/callback", origin);
+  const destination = resolveSafeRedirectPath(nextPath);
+  if (destination !== "/ruang-paham") {
+    callbackUrl.searchParams.set("next", destination);
+  }
+  return callbackUrl.toString();
 }

@@ -115,7 +115,7 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 
 ### 2.5 Di Luar Lingkup
 
-Deployment production dan multi-server; load balancing, Redis, dan message queue; login pihak ketiga (Google/Gmail OAuth); dashboard administrator di dalam produk; generator kuis; Google Gemini; mode offline; monitoring production tingkat lanjut.
+Deployment production dan multi-server; load balancing, Redis, dan message queue; penyediaan kredensial OAuth pihak ketiga secara wajib pada rilis demo (tombol UI Google/GitHub/Microsoft dan callback PKCE `/auth/callback` tersedia opsional apabila provider diaktifkan di Supabase); dashboard administrator di dalam produk; generator kuis; Google Gemini; mode offline; monitoring production tingkat lanjut.
 
 ---
 

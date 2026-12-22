@@ -778,10 +778,10 @@ sequenceDiagram
 
 | Lapisan | Berkas / Komponen | Method / Operasi Utama | Peran dalam Alur Login |
 |---|---|---|---|
-| **IMK (Antarmuka)** | `web/app/login/page.tsx`, `web/app/register/page.tsx`, `web/components/auth/auth-shell-backdrop.tsx` | `LoginPage()`, `RegisterPage()`, `AuthShellBackdrop()` | Menyajikan kartu modal autentikasi sesuai desain Figma di atas *shell* Ruang Paham |
-| **IMK (Form & Interaksi)** | `web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx` | `onSubmit()`, `handleOAuth()` | Menangani input email/password, status `isSubmitting`, toast notifikasi, dan pesan error netral |
-| **Kode (Validasi & Klien)** | `web/lib/schemas/auth.ts`, `web/lib/supabase/client.ts` | `loginSchema`, `registerSchema`, `createBrowserClient()` | Memvalidasi skema input di sisi klien dan mengirim request autentikasi ke Supabase Auth |
-| **Kode (Server & Proteksi)** | `web/proxy.ts`, `web/lib/supabase/server.ts`, `web/app/ruang-paham/page.tsx` | `proxy(request)`, `supabase.auth.getUser()` | Memvalidasi sesi JWT pada server, melindungi rute privat, dan menyegarkan cookie sesi |
+| **IMK (Antarmuka)** | `web/app/login/page.tsx`, `web/app/register/page.tsx`, `web/components/auth/auth-shell-backdrop.tsx`, `social-auth-buttons.tsx` | `LoginPage()`, `RegisterPage()`, `AuthShellBackdrop()`, `SocialAuthButtons()` | Menyajikan kartu modal autentikasi beserta tombol sosial (`Google`, `GitHub`, `Microsoft`) sesuai desain Figma di atas *shell* Ruang Paham |
+| **IMK (Form & Interaksi)** | `web/components/auth/login-form.tsx`, `web/components/auth/register-form.tsx` | `onSubmit()`, `handleOAuth()` | Menangani input email/password, pemanggilan OAuth PKCE (`google`, `github`, `azure`), status `isSubmitting`, toast notifikasi, dan pesan error netral |
+| **Kode (Validasi & Klien)** | `web/lib/schemas/auth.ts`, `web/lib/supabase/client.ts` | `loginSchema`, `registerSchema`, `buildOAuthCallbackUrl()`, `createBrowserClient()` | Memvalidasi skema input di sisi klien, membangun callback `/auth/callback` berparameter `next` aman, dan mengirim request autentikasi ke Supabase Auth |
+| **Kode (Server & Proteksi)** | `web/proxy.ts`, `web/app/auth/callback/route.ts`, `web/lib/supabase/server.ts`, `web/app/ruang-paham/page.tsx` | `proxy(request)`, `GET()` callback, `supabase.auth.exchangeCodeForSession()`, `supabase.auth.getUser()` | Menukar kode PKCE OAuth menjadi cookie sesi, memvalidasi sesi JWT pada server, melindungi rute privat, dan menyegarkan cookie sesi |
 | **Database (Auth & Tabel)** | `auth.users`, `public.profil_pengguna`, `public.dokumen`, `public.tugas` | `signInWithPassword()`, `signUp()`, `upsert()`, kebijakan RLS `auth.uid() = user_id` | Memverifikasi kredensial, menyimpan profil pengguna, dan mengisolasi data antar-akun |
 
 ## 8.3 Pemetaan implementasi alur RAG (`Gambar 6.1b` & `Gambar 6.2b` DPPL)

@@ -1,0 +1,40 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { resolveSafeRedirectPath } from "@/lib/schemas/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = new URL(request.url);
+  const code = searchParams.get("code");
+  const oauthError = searchParams.get("error");
+  const destination = resolveSafeRedirectPath(searchParams.get("next"));
+
+  if (oauthError || !code) {
+    if (oauthError) {
+      console.error("autentikasi oauth gagal dari provider", { oauthError });
+    }
+    return NextResponse.redirect(new URL("/login?auth_error=oauth", origin));
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (error || !data.user) {
+      console.error("gagal menukar kode oauth menjadi sesi", error);
+      return NextResponse.redirect(new URL("/login?auth_error=oauth", origin));
+    }
+
+    const { error: profileError } = await supabase
+      .from("profil_pengguna")
+      .update({ diperbarui_pada: new Date().toISOString() })
+      .eq("user_id", data.user.id);
+    if (profileError) {
+      console.error("gagal menyinkronkan profil pengguna oauth", profileError);
+    }
+
+    return NextResponse.redirect(new URL(destination, origin));
+  } catch (err) {
+    console.error("gagal memproses callback autentikasi oauth", err);
+    return NextResponse.redirect(new URL("/login?auth_error=oauth", origin));
+  }
+}

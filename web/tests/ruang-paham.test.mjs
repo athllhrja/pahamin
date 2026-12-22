@@ -15,7 +15,11 @@ import {
   processDocumentSchema,
   summaryRequestSchema,
 } from "../lib/schemas/ruang-paham.ts";
-import { loginSchema, resolveSafeRedirectPath } from "../lib/schemas/auth.ts";
+import {
+  buildOAuthCallbackUrl,
+  loginSchema,
+  resolveSafeRedirectPath,
+} from "../lib/schemas/auth.ts";
 import { moveTaskInList, taskFormSchema } from "../lib/schemas/matrix.ts";
 import { profileSchema } from "../lib/schemas/profile.ts";
 import {
@@ -168,6 +172,18 @@ test("auth schema enforces 8-char password and safe redirect path", () => {
   assert.equal(resolveSafeRedirectPath("/\\evil.example"), "/ruang-paham");
   assert.equal(resolveSafeRedirectPath("https://evil.example"), "/ruang-paham");
   assert.equal(resolveSafeRedirectPath(null), "/ruang-paham");
+  assert.equal(
+    buildOAuthCallbackUrl("http://127.0.0.1:3000", null),
+    "http://127.0.0.1:3000/auth/callback"
+  );
+  assert.equal(
+    buildOAuthCallbackUrl("http://127.0.0.1:3000", "/matrix"),
+    "http://127.0.0.1:3000/auth/callback?next=%2Fmatrix"
+  );
+  assert.equal(
+    buildOAuthCallbackUrl("http://127.0.0.1:3000", "//evil.example"),
+    "http://127.0.0.1:3000/auth/callback"
+  );
 });
 
 test("profileSchema enforces bounds and phone format", () => {

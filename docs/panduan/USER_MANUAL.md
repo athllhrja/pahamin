@@ -102,7 +102,7 @@ Ikuti langkah berikut untuk memulai sesi belajar pertama Anda dalam 3 menit:
 - **Form Login (`/login`):**
   - Bidang: `Email`, `Password`, kotak centang `Remember me`, tombol utama **`Login`**.
   - Tautan **`Forgot Password?`**: menampilkan notifikasi informasi bahwa reset kata sandi mandiri belum diaktifkan (*"Fitur reset kata sandi belum diaktifkan. Hubungi admin proyek untuk pemulihan akun."*).
-  - Tombol sosial **`or continue With`** (Google, GitHub, Apple): hanya aktif jika penyedia OAuth diaktifkan oleh administrator di Supabase; jika belum dikonfigurasi, sistem akan menampilkan pesan galat tanpa merusak sesi.
+  - Tombol sosial **`or continue With`** (Google, GitHub, Microsoft): mengarahkan ke penyedia OAuth terkait dan kembali melalui `/auth/callback` untuk menukar kode sesi; hanya aktif jika penyedia OAuth terkait sudah diaktifkan oleh administrator di Supabase (bila belum dikonfigurasi, sistem menampilkan pesan galat tanpa merusak sesi).
   - Tautan **`Daftar`** mengarahkan ke `/register`.
 - **Form Registrasi (`/register`):**
   - Bidang: `Nama Lengkap`, `Email`, `Password (min. 8 karakter)`, tombol **`Daftar`**, dan tautan **`Login`** kembali ke halaman masuk.

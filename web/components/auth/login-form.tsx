@@ -8,16 +8,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import {
+  buildOAuthCallbackUrl,
   loginSchema,
   resolveSafeRedirectPath,
   type LoginInput,
+  type OAuthProvider,
 } from "@/lib/schemas/auth";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(() =>
+    searchParams.get("auth_error") === "oauth"
+      ? "Autentikasi sosial gagal atau dibatalkan. Pastikan metode masuk sudah diaktifkan."
+      : null
+  );
 
   const {
     register,
@@ -60,12 +67,20 @@ export function LoginForm() {
     }
   };
 
-  const handleOAuth = async (provider: "google" | "github" | "apple") => {
+  const handleOAuth = async (provider: OAuthProvider) => {
+    setAuthError(null);
     try {
       const supabase = createClient();
+      const redirectTo = buildOAuthCallbackUrl(
+        window.location.origin,
+        searchParams.get("next")
+      );
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${window.location.origin}/ruang-paham` },
+        options: {
+          redirectTo,
+          ...(provider === "azure" ? { scopes: "email" } : {}),
+        },
       });
       if (error) {
         console.error("gagal memulai login sosial", error);
@@ -76,9 +91,6 @@ export function LoginForm() {
       toast.error("Gagal memulai autentikasi sosial.");
     }
   };
-
-  const socialBtnClass =
-    "flex h-12 w-12 cursor-pointer items-center justify-center rounded-[6px] border-[1.5px] border-[#7da2ff] bg-white transition hover:bg-[#f5f8ff]";
 
   return (
     <div className="flex flex-col">
@@ -171,17 +183,7 @@ export function LoginForm() {
 
       <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">or continue With</div>
 
-      <div className="flex justify-center gap-3.5">
-        <button type="button" onClick={() => void handleOAuth("google")} aria-label="Login dengan Google" className={socialBtnClass}>
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" alt="Google" className="h-6 w-6" />
-        </button>
-        <button type="button" onClick={() => void handleOAuth("github")} aria-label="Login dengan GitHub" className={socialBtnClass}>
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" className="h-6 w-6" />
-        </button>
-        <button type="button" onClick={() => void handleOAuth("apple")} aria-label="Login dengan Apple" className={`${socialBtnClass} text-2xl font-medium text-[#111827]`}>
-          
-        </button>
-      </div>
+      <SocialAuthButtons onSelectProvider={(provider) => void handleOAuth(provider)} />
     </div>
   );
 }
