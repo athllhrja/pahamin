@@ -63,8 +63,7 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
       return;
     }
     toast.success("Anda telah keluar dari akun.");
-    router.push("/login");
-    router.refresh();
+    router.replace("/login");
   };
 
   const inputClass =
@@ -72,7 +71,7 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
-      <AppSidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed((prev) => !prev)} documents={[]} activeDocId={null} onSelectDoc={() => {}} onNewSession={() => {}} />
+      <AppSidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed((prev) => !prev)} documents={[]} activeDocId={null} onSelectDoc={() => { }} onNewSession={() => { }} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader userEmail={initialProfile.email} displayName={displayName} />
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">

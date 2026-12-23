@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, Settings, UserRound } from "lucide-react";
+import { Bell, Loader2, LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
+import { logoutUser } from "@/lib/authApi";
 import { useUiStore } from "@/stores/use-ui-store";
 
 interface NotificationItem {
@@ -39,18 +39,29 @@ interface AppHeaderProps {
   userEmail: string;
   displayName: string;
   title?: string;
+  showBrand?: boolean;
+  onOpenMobileMenu?: () => void;
 }
 
-export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHeaderProps) {
+export function AppHeader({
+  userEmail,
+  displayName,
+  title = "PahamIn",
+  showBrand = true,
+  onOpenMobileMenu,
+}: AppHeaderProps) {
   const router = useRouter();
   const toggleMobileNav = useUiStore((state) => state.toggleMobileNav);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    INITIAL_NOTIFICATIONS
+  );
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
-
   const unreadCount = notifications.filter((item) => !item.read).length;
+
   const initials = (displayName || userEmail || "U")
     .split(" ")
     .map((part) => part[0] ?? "")
@@ -61,23 +72,26 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (dropdownRef.current && !dropdownRef.current.contains(target)) setShowDropdown(false);
-      if (notifRef.current && !notifRef.current.contains(target)) setShowNotifications(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
+        setShowDropdown(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setShowNotifications(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleLogout = async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      toast.success("Anda telah keluar dari akun.");
-      router.push("/login");
-      router.refresh();
-    } catch {
-      toast.error("Gagal keluar dari sesi. Silakan coba lagi.");
+    if (isLoggingOut) {
+      return;
     }
+    setIsLoggingOut(true);
+    setShowDropdown(false);
+    await logoutUser();
+    toast.success("Anda telah keluar dari akun.");
+    router.replace("/login");
   };
 
   return (
@@ -103,7 +117,9 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
             className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
           >
             <Bell className="h-5 w-5" />
-            {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />}
+            {unreadCount > 0 && (
+              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />
+            )}
           </button>
 
           {showNotifications && (
@@ -139,7 +155,10 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
-            onClick={() => { setShowDropdown((prev) => !prev); setShowNotifications(false); }}
+            onClick={() => {
+              setShowDropdown((prev) => !prev);
+              setShowNotifications(false);
+            }}
             aria-label="Menu profil"
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs transition hover:bg-[#1d4ed8]"
           >
@@ -173,8 +192,12 @@ export function AppHeader({ userEmail, displayName, title = "PahamIn" }: AppHead
                 onClick={() => void handleLogout()}
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/40"
               >
-                <LogOut className="h-4 w-4" />
-                <span>Keluar</span>
+                {isLoggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
               </button>
             </div>
           )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { RuangPahamView } from "@/components/ruang-paham/ruang-paham-view";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import type { ChatMessageItem } from "@/components/ruang-paham/chat-workspace";

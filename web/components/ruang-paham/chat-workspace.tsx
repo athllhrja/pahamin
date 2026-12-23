@@ -31,10 +31,10 @@ const STYLE_MODES: Array<{
   label: string;
   icon: typeof Coffee;
 }> = [
-  { key: "santai", label: "Santai", icon: Coffee },
-  { key: "analogi", label: "Analogi", icon: Lightbulb },
-  { key: "step-by-step", label: "Step-by-step", icon: ListOrdered },
-];
+    { key: "santai", label: "Santai", icon: Coffee },
+    { key: "analogi", label: "Analogi", icon: Lightbulb },
+    { key: "step-by-step", label: "Step-by-step", icon: ListOrdered },
+  ];
 
 export function ChatWorkspace({
   messages,
@@ -88,11 +88,10 @@ export function ChatWorkspace({
               key={mode.key}
               type="button"
               onClick={() => onChangeStyle(mode.key)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 ${
-                isActive
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 ${isActive
                   ? "bg-white font-semibold text-[#2563eb] shadow-xs dark:bg-accent dark:text-foreground"
                   : "text-[#6b7280] hover:text-[#111827] dark:text-muted-foreground dark:hover:text-foreground"
-              }`}
+                }`}
             >
               <IconComponent className="h-3.5 w-3.5" />
               <span>{mode.label}</span>

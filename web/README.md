@@ -28,6 +28,8 @@ npm run dev -- -H 127.0.0.1 -p 3000
 
 Buka `http://127.0.0.1:3000`. Untuk pemeriksaan kode, jalankan `npm run lint`, `npx tsc --noEmit`, `node --test tests/ruang-paham.test.mjs`, atau `npm run build` dari folder `web`.
 
+> **Catatan CORS:** Backend FastAPI perlu mengizinkan CORS untuk `http://localhost:3000` agar komunikasi dengan frontend lokal berjalan lancar.
+
 ## Acuan UI/UX
 
 Sebelum membuat atau mengubah halaman, baca [`../docs/panduan/UI_DESIGN_REFERENCE.md`](../docs/panduan/UI_DESIGN_REFERENCE.md) dan lihat ekspor layar di [`../docs/design-reference/figma-exports/`](../docs/design-reference/figma-exports/). Pertahankan desain Figma sebagai acuan visual; implementasikan layar dengan komponen web, bukan screenshot.

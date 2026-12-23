@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { MatrixView } from "@/components/matrix/matrix-view";
 import { createClient } from "@/lib/supabase/server";
-import { MatrixView, type MatrixTaskItem } from "@/components/matrix/matrix-view";
+import type { MatrixTaskItem } from "@/types/domain";
 
 export const metadata: Metadata = {
   title: "Matriks Tugas",

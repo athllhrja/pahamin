@@ -1,5 +1,42 @@
 import { z } from "zod";
-import type { MatrixTaskItem, QuadrantKey } from "../../types/domain.ts";
+
+export const MAX_TASK_TITLE_LENGTH = 150;
+
+export const QUADRANT_KEYS = ["DO", "DECIDE", "DELEGATE", "DELETE"] as const;
+
+export type QuadrantKey = (typeof QUADRANT_KEYS)[number];
+
+export interface MatrixTaskItem {
+  id: string;
+  judul: string;
+  mendesak: boolean;
+  penting: boolean;
+  selesai: boolean;
+  posisi: number;
+  tenggat?: string | null;
+}
+
+export const taskTitleSchema = z
+  .string()
+  .trim()
+  .min(1, "Judul tugas wajib diisi.")
+  .max(
+    MAX_TASK_TITLE_LENGTH,
+    `Judul tugas maksimal ${MAX_TASK_TITLE_LENGTH} karakter.`
+  );
+
+export const createTaskSchema = z.object({
+  judul: taskTitleSchema,
+  quadrant: z.enum(QUADRANT_KEYS),
+});
+
+export const taskFormSchema = z.object({
+  judul: taskTitleSchema,
+  mendesak: z.boolean(),
+  penting: z.boolean(),
+});
+
+export type TaskFormInput = z.infer<typeof taskFormSchema>;
 
 export function resolveQuadrantFromFlags(
   mendesak: boolean,
@@ -21,37 +58,51 @@ export function resolveFlagsFromQuadrant(key: QuadrantKey): {
   return { mendesak: false, penting: false };
 }
 
-export const taskFormSchema = z.object({
-  judul: z
-    .string()
-    .trim()
-    .min(1, "Judul tugas wajib diisi.")
-    .max(150, "Judul tugas maksimal 150 karakter."),
-  mendesak: z.boolean(),
-  penting: z.boolean(),
-});
+export function getTaskQuadrant(task: MatrixTaskItem): QuadrantKey {
+  return resolveQuadrantFromFlags(task.mendesak, task.penting);
+}
 
-export type TaskFormInput = z.infer<typeof taskFormSchema>;
+export function getQuadrantFlags(quadrant: QuadrantKey): {
+  mendesak: boolean;
+  penting: boolean;
+} {
+  return resolveFlagsFromQuadrant(quadrant);
+}
 
-export interface MovedTaskResult {
-  nextTasks: MatrixTaskItem[];
-  movedTask: MatrixTaskItem;
+export function validateTaskTitle(
+  judul: string
+): { ok: true; judul: string } | { ok: false; message: string } {
+  const parsed = taskTitleSchema.safeParse(judul);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Judul tugas tidak valid.",
+    };
+  }
+  return { ok: true, judul: parsed.data };
+}
+
+export interface MovedTaskResult<T extends { id: string; mendesak: boolean; penting: boolean; posisi?: number } = MatrixTaskItem> {
+  nextTasks: T[];
+  movedTask: T;
   reorderedQuadrantUpdates: Array<{ tugas_id: string; posisi: number }>;
 }
 
-export function moveTaskInList(
-  tasks: MatrixTaskItem[],
+export function moveTaskInList<
+  T extends { id: string; mendesak: boolean; penting: boolean; posisi?: number },
+>(
+  tasks: T[],
   taskId: string,
   targetQuadrant: QuadrantKey,
   targetIndex?: number
-): MovedTaskResult | null {
+): MovedTaskResult<T> | null {
   const existing = tasks.find((item) => item.id === taskId);
   if (!existing) {
     return null;
   }
 
   const { mendesak, penting } = resolveFlagsFromQuadrant(targetQuadrant);
-  const updatedItem: MatrixTaskItem = {
+  const updatedItem: T = {
     ...existing,
     mendesak,
     penting,

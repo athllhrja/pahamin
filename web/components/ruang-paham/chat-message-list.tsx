@@ -33,9 +33,8 @@ export function ChatMessageList({ messages, loading }: ChatMessageListProps) {
         return (
           <div
             key={msg.id}
-            className={`flex gap-3 ${
-              msg.role === "user" ? "justify-end" : "justify-start"
-            }`}
+            className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"
+              }`}
           >
             {msg.role === "assistant" && (
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eff6ff] text-[#2563eb] dark:bg-accent">
@@ -43,11 +42,10 @@ export function ChatMessageList({ messages, loading }: ChatMessageListProps) {
               </div>
             )}
             <div
-              className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words sm:max-w-[80%] ${
-                msg.role === "user"
+              className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words sm:max-w-[80%] ${msg.role === "user"
                   ? "bg-[#2563eb] text-white"
                   : "border border-[#e5e7eb] bg-[#f8fafc] text-[#111827] dark:border-border dark:bg-background dark:text-foreground"
-              }`}
+                }`}
             >
               {msg.fileName && (
                 <div className="mb-1.5 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-black/10 px-2.5 py-1 text-xs">

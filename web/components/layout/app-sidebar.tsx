@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,6 +20,7 @@ export interface SidebarDocumentItem {
   id: string;
   title: string;
   status: DocumentStatus;
+  storagePath?: string;
   pageCount?: number | null;
   errorCode?: string | null;
   summary?: SummaryData | null;
@@ -29,9 +31,14 @@ interface AppSidebarProps {
   onToggle: () => void;
   documents: SidebarDocumentItem[];
   activeDocId: string | null;
-  onSelectDoc: (id: string) => void;
+  onSelectDoc: (docId: string) => void;
   onNewSession: () => void;
-  onDeleteDoc?: (id: string) => void;
+  onDeleteDoc?: (docId: string) => Promise<void> | void;
+  hasMoreDocuments?: boolean;
+  loadingMoreDocs?: boolean;
+  onLoadMoreDocuments?: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export function AppSidebar({
@@ -42,6 +49,11 @@ export function AppSidebar({
   onSelectDoc,
   onNewSession,
   onDeleteDoc,
+  hasMoreDocuments = false,
+  loadingMoreDocs = false,
+  onLoadMoreDocuments,
+  mobileOpen = false,
+  onCloseMobile,
 }: AppSidebarProps) {
   const pathname = usePathname();
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen);

@@ -1,77 +1,128 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Mail, User } from "lucide-react";
+import { Loader2, Mail, User } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { registerSchema, type RegisterInput } from "@/lib/schemas/auth";
+import { PasswordStrengthChecklist } from "@/components/auth/PasswordStrengthChecklist";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { registerUser } from "@/lib/authApi";
+import {
+  isPasswordValid,
+  validateEmail,
+  validateFullName,
+  validatePasswordMatch,
+} from "@/lib/validators";
+import { cn } from "@/lib/utils";
+
+interface RegisterTouchedState {
+  name: boolean;
+  email: boolean;
+  password: boolean;
+  confirmPassword: boolean;
+}
 
 export function RegisterForm() {
   const router = useRouter();
-  const [authError, setAuthError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: {
-      fullName: "",
-      email: "",
-      password: "",
-      rememberMe: false,
-    },
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [touched, setTouched] = useState<RegisterTouchedState>({
+    name: false,
+    email: false,
+    password: false,
+    confirmPassword: false,
   });
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const [emailConflict, setEmailConflict] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = async (values: RegisterInput) => {
+  const clearServerFieldError = (field: string) => {
+    setServerErrors((prev) => {
+      if (!(field in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const nameError =
+    serverErrors.name ?? (touched.name ? validateFullName(name) : null);
+  const emailError =
+    serverErrors.email ?? (touched.email ? validateEmail(email) : null);
+  const passwordError =
+    serverErrors.password ??
+    (touched.password && !isPasswordValid(password)
+      ? "Password belum memenuhi semua syarat."
+      : null);
+  const confirmError = touched.confirmPassword
+    ? validatePasswordMatch(password, confirmPassword)
+    : null;
+
+  const isFormValid =
+    validateFullName(name) === null &&
+    validateEmail(email) === null &&
+    isPasswordValid(password) &&
+    validatePasswordMatch(password, confirmPassword) === null;
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting || !isFormValid) {
+      setTouched({
+        name: true,
+        email: true,
+        password: true,
+        confirmPassword: true,
+      });
+      return;
+    }
+
+    setServerErrors({});
+    setEmailConflict(false);
     setAuthError(null);
+    setIsSubmitting(true);
+
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
-        email: values.email,
-        password: values.password,
-        options: {
-          data: {
-            full_name: values.fullName,
-            username: values.fullName,
-          },
-        },
+      const result = await registerUser({
+        name: name.trim(),
+        email: email.trim(),
+        password,
       });
 
-      if (error || !data.user) {
-        setAuthError(
-          "Pendaftaran gagal diproses. Pastikan email belum terdaftar dan kata sandi memenuhi syarat."
-        );
+      if (!result.ok) {
+        if (result.status === 409) {
+          setEmailConflict(true);
+          setServerErrors({ email: "Email sudah terdaftar" });
+          return;
+        }
+        if (result.status === 422 && result.fieldErrors) {
+          setServerErrors(result.fieldErrors);
+          return;
+        }
+        setAuthError(result.message);
         return;
       }
 
-      if (data.session) {
-        const { error: profileError } = await supabase
-          .from("profil_pengguna")
-          .update({ diperbarui_pada: new Date().toISOString() })
-          .eq("user_id", data.user.id);
-        if (profileError) {
-          console.error("gagal menyinkronkan profil pengguna baru", profileError);
-        }
-
+      if (result.data.access_token) {
         toast.success("Akun berhasil dibuat! Selamat datang di PahaMIn.");
         router.push("/ruang-paham");
         router.refresh();
         return;
       }
 
-      toast.success(
-        "Pendaftaran berhasil! Silakan periksa email Anda atau masuk ke akun Anda."
-      );
+      toast.success("Akun berhasil dibuat, silakan masuk");
       router.push("/login");
     } catch (err) {
       console.error("gagal menghubungi layanan pendaftaran", err);
       setAuthError("Gagal menghubungi layanan autentikasi. Coba lagi.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -94,26 +145,41 @@ export function RegisterForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col">
         <div className="mb-3">
           <label htmlFor="register-name" className="sr-only">
             Nama Lengkap
           </label>
-          <div className="flex h-[58px] items-center rounded-[8px] border border-[#cfd5df] bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:border-[#2563eb] focus-within:bg-white">
+          <div
+            className={cn(
+              "flex h-[58px] items-center rounded-xl border bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:bg-white",
+              nameError
+                ? "border-red-500 focus-within:border-red-500"
+                : "border-[#cfd5df] focus-within:border-[#2563eb]"
+            )}
+          >
             <User className="mr-3 h-[18px] w-[18px] shrink-0 text-[#6b7280]" />
             <input
               id="register-name"
+              name="name"
               type="text"
               autoComplete="name"
               placeholder="Nama Lengkap"
-              aria-invalid={Boolean(errors.fullName)}
-              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none"
-              {...register("fullName")}
+              value={name}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(nameError)}
+              aria-describedby={nameError ? "register-name-error" : undefined}
+              onChange={(event) => {
+                setName(event.target.value);
+                clearServerFieldError("name");
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
-          {errors.fullName && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.fullName.message}
+          {nameError && (
+            <p id="register-name-error" className="mt-1 text-sm text-red-600">
+              {nameError}
             </p>
           )}
         </div>
@@ -122,62 +188,93 @@ export function RegisterForm() {
           <label htmlFor="register-email" className="sr-only">
             Email
           </label>
-          <div className="flex h-[58px] items-center rounded-[8px] border border-[#cfd5df] bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:border-[#2563eb] focus-within:bg-white">
+          <div
+            className={cn(
+              "flex h-[58px] items-center rounded-xl border bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:bg-white",
+              emailError
+                ? "border-red-500 focus-within:border-red-500"
+                : "border-[#cfd5df] focus-within:border-[#2563eb]"
+            )}
+          >
             <Mail className="mr-3 h-[18px] w-[18px] shrink-0 text-[#6b7280]" />
             <input
               id="register-email"
+              name="email"
               type="email"
               autoComplete="email"
               placeholder="Email"
-              aria-invalid={Boolean(errors.email)}
-              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none"
-              {...register("email")}
+              value={email}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "register-email-error" : undefined}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailConflict(false);
+                clearServerFieldError("email");
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
-          {errors.email && (
-            <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
-          )}
-        </div>
-
-        <div className="mb-3">
-          <label htmlFor="register-password" className="sr-only">
-            Password
-          </label>
-          <div className="flex h-[58px] items-center rounded-[8px] border border-[#cfd5df] bg-[#f5f7fa] px-4 shadow-[0_2px_4px_rgba(0,0,0,0.04)] transition focus-within:border-[#2563eb] focus-within:bg-white">
-            <Lock className="mr-3 h-[18px] w-[18px] shrink-0 text-[#6b7280]" />
-            <input
-              id="register-password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Password (min. 8 karakter)"
-              aria-invalid={Boolean(errors.password)}
-              className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none"
-              {...register("password")}
-            />
-          </div>
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.password.message}
+          {emailError && (
+            <p id="register-email-error" className="mt-1 text-sm text-red-600">
+              {emailError}
+              {emailConflict && (
+                <>
+                  {" "}
+                  <Link
+                    href="/login"
+                    className="font-semibold text-[#2563eb] hover:underline"
+                  >
+                    Masuk
+                  </Link>
+                </>
+              )}
             </p>
           )}
         </div>
 
-        <div className="mt-1 mb-5 flex items-center justify-between">
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#374151]">
-            <input
-              type="checkbox"
-              className="h-[15px] w-[15px] rounded border-[#cfd5df] accent-[#2563eb]"
-              {...register("rememberMe")}
-            />
-            <span>Remember me</span>
-          </label>
+        <div className="mb-3">
+          <PasswordInput
+            id="register-password"
+            name="password"
+            label="Password"
+            placeholder="Password (min. 8 karakter)"
+            autoComplete="new-password"
+            value={password}
+            disabled={isSubmitting}
+            error={passwordError}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              clearServerFieldError("password");
+            }}
+            onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+          />
+          <PasswordStrengthChecklist password={password} />
+        </div>
+
+        <div className="mb-4">
+          <PasswordInput
+            id="register-confirm-password"
+            name="confirmPassword"
+            label="Konfirmasi Password"
+            placeholder="Konfirmasi Password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            disabled={isSubmitting}
+            error={confirmError}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            onBlur={() =>
+              setTouched((prev) => ({ ...prev, confirmPassword: true }))
+            }
+          />
         </div>
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={!isFormValid || isSubmitting}
           aria-busy={isSubmitting}
-          className="h-[52px] w-full cursor-pointer rounded-[8px] bg-[#2962ff] text-[18px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#2962ff] text-[18px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Loading..." : "Daftar"}
         </button>

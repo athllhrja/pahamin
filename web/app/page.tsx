@@ -1,32 +1,12 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-const features = [
-  {
-    title: "Matriks Eisenhower",
-    description:
-      "Kelola prioritas tugas dalam empat kuadran dengan drag-and-drop dan pemindahan instan.",
-  },
-  {
-    title: "Ruang Paham",
-    description:
-      "Unggah PDF dan tanya-jawab interaktif dengan materimu lewat RAG chatbot.",
-  },
-  {
-    title: "Dasbor Belajar",
-    description:
-      "Pantau rekam jejak belajarmu dengan streak dan statistik dokumen.",
-  },
-];
+import { fetchLandingContent } from "@/lib/api";
+import { Navbar } from "@/components/layout/Navbar";
+import { Hero } from "@/components/sections/Hero";
+import { HeroVisual } from "@/components/sections/HeroVisual";
+import { FeatureCards } from "@/components/sections/FeatureCards";
+import { FeatureShowcase } from "@/components/sections/FeatureShowcase";
+import { CtaSection } from "@/components/sections/CtaSection";
 
 export default async function Home() {
   if (
@@ -42,43 +22,20 @@ export default async function Home() {
     }
   }
 
+  const landingContent = await fetchLandingContent();
+
   return (
-    <main className="flex flex-1 flex-col items-center gap-12 px-6 py-20">
-      <section className="flex flex-col items-center gap-6 text-center">
-        <span className="rounded-full bg-primary/10 px-4 py-1 text-sm font-medium text-primary">
-          PahaMIn
-        </span>
-        <h1 className="max-w-2xl text-4xl font-semibold text-primary sm:text-5xl">
-          Atasi beban mental, kuasai prioritasmu.
-        </h1>
-        <p className="max-w-xl text-lg leading-relaxed">
-          Platform manajemen tugas dan asisten belajar AI untuk mahasiswa,
-          menggabungkan Matriks Eisenhower dengan penyederhanaan materi secara
-          instan.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" render={<Link href="/login" />}>
-            Masuk
-          </Button>
-          <Button size="lg" variant="outline" render={<Link href="/register" />}>
-            Buat Akun
-          </Button>
-        </div>
-      </section>
-      <section className="grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((feature) => (
-          <Card key={feature.title}>
-            <CardHeader>
-              <CardTitle>{feature.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription className="leading-relaxed">
-                {feature.description}
-              </CardDescription>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
-    </main>
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white text-[#111827]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
+        <Navbar content={landingContent.nav} />
+        <main className="flex-1">
+          <Hero content={landingContent.hero} />
+          <HeroVisual content={landingContent.heroVisual} />
+          <FeatureCards cards={landingContent.featureCards} />
+          <FeatureShowcase content={landingContent.showcase} />
+          <CtaSection content={landingContent.cta} />
+        </main>
+      </div>
+    </div>
   );
 }

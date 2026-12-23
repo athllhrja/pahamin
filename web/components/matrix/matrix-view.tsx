@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AppHeader } from "@/components/layout/app-header";
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import {
+  AppSidebar,
+  type SidebarDocumentItem,
+} from "@/components/layout/app-sidebar";
 import { QuadrantCard } from "@/components/matrix/quadrant-card";
 import { TaskComposerBar } from "@/components/matrix/task-composer-bar";
 import {
@@ -29,6 +33,7 @@ interface MatrixViewProps {
   userEmail: string;
   displayName: string;
   initialTasks: MatrixTaskItem[];
+  initialDocuments?: SidebarDocumentItem[];
 }
 
 export function MatrixView({
@@ -36,7 +41,9 @@ export function MatrixView({
   userEmail,
   displayName,
   initialTasks,
+  initialDocuments = [],
 }: MatrixViewProps) {
+  const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [editingTask, setEditingTask] = useState<MatrixTaskItem | null>(null);
   const [deletingTask, setDeletingTask] = useState<MatrixTaskItem | null>(null);
@@ -95,10 +102,10 @@ export function MatrixView({
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed((prev) => !prev)}
-        documents={[]}
+        documents={initialDocuments}
         activeDocId={null}
-        onSelectDoc={() => {}}
-        onNewSession={() => {}}
+        onSelectDoc={() => router.push("/ruang-paham")}
+        onNewSession={() => router.push("/ruang-paham")}
       />
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader userEmail={userEmail} displayName={displayName} />
