@@ -38,16 +38,15 @@ export function SocialAuthButtons({ onSelectProvider }: SocialAuthButtonsProps) 
       </button>
       <button
         type="button"
-        onClick={() => onSelectProvider("azure")}
-        aria-label="Login dengan Microsoft"
+        onClick={() => onSelectProvider("discord")}
+        aria-label="Login dengan Discord"
         className={SOCIAL_BTN_CLASS}
       >
-        <svg viewBox="0 0 21 21" aria-hidden="true" className="h-6 w-6">
-          <rect x="1" y="1" width="9" height="9" fill="#f25022" />
-          <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
-          <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
-          <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
-        </svg>
+        <img
+          src="https://cdn.jsdelivr.net/npm/simple-icons@14.0.0/icons/discord.svg"
+          alt="Discord"
+          className="h-6 w-6"
+        />
       </button>
     </div>
   );

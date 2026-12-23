@@ -79,7 +79,6 @@ export function LoginForm() {
         provider,
         options: {
           redirectTo,
-          ...(provider === "azure" ? { scopes: "email" } : {}),
         },
       });
       if (error) {
