@@ -67,3 +67,14 @@ Pemeriksaan otomatis dijalankan ulang setelah seluruh perubahan kode, merge `fea
 | ESLint | `npm --prefix web run lint` | **Exit `0`** (`0` error; tersisa warning `@next/next/no-img-element` ikon OAuth eksternal) |
 | Production Build | `npm --prefix web run build` | **Exit `0`** (`next build` Turbopack bersih, seluruh 20 rute terkompilasi) |
 | Kepatuhan `.cursorrules` | Audit `.tsx > 200` baris, `any`, inline `style`, module reachability | **`0`** `.tsx > 200` baris, **`0`** `any`, **`0`** inline style, **`0`** modul fitur *orphaned* |
+
+---
+
+## 5. Penyelesaian Uji Live 1–5 & Perbaikan UAT (25 Desember 2026)
+
+Seluruh sisa langkah verifikasi pasca-Opsi B telah dijalankan langsung oleh pemilik proyek beserta penutupan 4 temuan lapangan:
+- **SQL & RLS Live:** [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql) dan [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) **PASS** (`0` error, seluruh 6 kolom `rls_*_terlihat = 0`).
+- **RAG Quick Prompt/Keyword & Auto-Collapse Ringkasan:** Penambahan [rag_retrieval.py](../../api/services/rag_retrieval.py) + `summaryOpen` auto-collapse di [ruang-paham-store.ts](../../web/lib/stores/ruang-paham-store.ts) dan [chat-workspace.tsx](../../web/components/ruang-paham/chat-workspace.tsx) lolos uji live dan unit test.
+- **Kalender Klik Tenggat & Fix `Dialog` `focus-out`:** Penggantian `<input type="date">` dengan [deadline-calendar.tsx](../../web/components/tasks/deadline-calendar.tsx) dan pencegahan penutupan modal `focus-out` pada [dialog.tsx](../../web/components/ui/dialog.tsx) lolos uji `Tambah manual` dan edit tenggat.
+- **Auth Autofill & OAuth Live:** Perbaikan CSS autofill `#111827` pada [globals.css](../../web/app/globals.css), login **Discord & GitHub OAuth** live, profil/setelan/bantuan, serta pengecekan responsif `360px` + Dark Mode **PASS** *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)*.
+- **Verifikasi otomatis akhir:** `21/21` unit test Python (`radon cc` rata-rata `A / 2.94`, `0` blok Grade `C+`), `9/9` Node test, `12` file `59/59` Vitest, `next typegen`, `tsc`, `eslint` (`0` error), dan `next build` (**20/20 rute**, exit `0`).
