@@ -24,7 +24,7 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 - [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)*.
 - [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
 - [Ekspor layar Figma](../design-reference/figma-exports/README.md): indeks referensi visual yang digunakan saat membangun UI.
-- [Arsip Historis](../arsip/Laporan_Responsi_Progress_PahaMIn.md): snapshot laporan responsi 4 Desember 2026 & ringkasan produk awal.
+- [Arsip Historis (`docs/arsip/`)](../arsip/Laporan_Responsi_Progress_PahaMIn.md): snapshot laporan responsi 4 Des 2026, ringkasan produk awal, & arsip spesifikasi auth paralel ([BACKEND_REQUIREMENTS.md](../arsip/BACKEND_REQUIREMENTS.md)).
 - [Prompt peran AI](../prompts/): prompt untuk perencanaan, desain API, QA, review, perbaikan, dan dokumentasi.
 
 ## Urutan Membaca
