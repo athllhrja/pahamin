@@ -2,11 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DragDropContext } from "@hello-pangea/dnd";
 import { describe, expect, it } from "vitest";
 import { QuadrantCard } from "@/components/matrix/quadrant-card";
-import { QUADRANT_CONFIG } from "@/lib/matrix/quadrants";
+import { QUADRANT_CONFIG } from "@/components/matrix/quadrant-config";
 import type { MatrixTaskItem } from "@/lib/schemas/matrix";
 
-describe("QuadrantCard rendering", () => {
-  it("merender 20 tugas dan jumlah tugas dengan benar", () => {
+describe("QuadrantCard internal scroll layout", () => {
+  it("menjaga header tetap shrink-0 dan daftar 20 tugas scrollable dengan min-h-0 dan overflow-y-auto", () => {
     const twentyTasks: MatrixTaskItem[] = Array.from({ length: 20 }, (_, i) => ({
       id: `task-${i + 1}`,
       judul: `Tugas Nomor ${i + 1}`,
@@ -20,17 +20,20 @@ describe("QuadrantCard rendering", () => {
     const html = renderToStaticMarkup(
       <DragDropContext onDragEnd={() => {}}>
         <QuadrantCard
-          quad={QUADRANT_CONFIG[0]}
+          meta={QUADRANT_CONFIG[0]}
           tasks={twentyTasks}
           onToggleDone={() => {}}
-          onMoveQuadrant={() => {}}
-          onEditTask={() => {}}
-          onDeleteTask={() => {}}
+          onRequestEdit={() => {}}
+          onRequestDelete={() => {}}
         />
       </DragDropContext>
     );
 
-    expect(html).toContain("Tugas Nomor 1");
+    expect(html).toContain("min-h-0");
+    expect(html).toContain("overflow-hidden");
+    expect(html).toContain("shrink-0");
+    expect(html).toContain("overflow-y-auto");
+    expect(html).toContain("20 Tasks");
     expect(html).toContain("Tugas Nomor 20");
   });
 });

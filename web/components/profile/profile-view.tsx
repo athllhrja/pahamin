@@ -6,8 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GraduationCap, Save, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { AppHeader } from "@/components/layout/app-header";
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { ProfileStatsCard } from "@/components/profile/profile-stats-card";
 import { persistProfileChanges, signOutAccount } from "@/lib/profile/profile-actions";
 import { profileSchema, type ProfileFormInput } from "@/lib/schemas/profile";
@@ -22,7 +21,6 @@ interface ProfileViewProps {
 
 export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
   const router = useRouter();
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [displayName, setDisplayName] = useState(
     initialProfile.fullName || initialProfile.username || "Mahasiswa"
   );
@@ -70,10 +68,7 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
     "w-full rounded-xl border border-[#d1d5db] bg-[#f8fafc] px-3.5 py-2 text-sm text-[#111827] outline-none focus:border-[#2563eb] focus:bg-white dark:border-border dark:bg-background dark:text-foreground";
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
-      <AppSidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed((prev) => !prev)} documents={[]} activeDocId={null} onSelectDoc={() => { }} onNewSession={() => { }} />
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <AppHeader userEmail={initialProfile.email} displayName={displayName} />
+    <WorkspaceShell userEmail={initialProfile.email} displayName={displayName}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -166,7 +161,6 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
             />
           </div>
         </form>
-      </div>
-    </div>
+    </WorkspaceShell>
   );
 }

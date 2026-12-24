@@ -36,6 +36,7 @@ export interface ForgotPasswordPayload {
 
 export interface ResetPasswordPayload {
   token: string;
+  code?: string;
   new_password: string;
 }
 
@@ -66,6 +67,17 @@ function hasSupabaseConfig(): boolean {
 
 function isNetworkAuthError(error: { name?: string; status?: number }): boolean {
   return error.name === "AuthRetryableFetchError" || error.status === 0;
+}
+
+async function touchUserProfile(userId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("profil_pengguna")
+    .update({ diperbarui_pada: new Date().toISOString() })
+    .eq("user_id", userId);
+  if (error) {
+    console.error("Gagal menyinkronkan profil pengguna:", error);
+  }
 }
 
 export async function loginWithEmail(
@@ -105,9 +117,7 @@ export async function loginWithEmail(
       };
     }
 
-    await supabase
-      .from("profil_pengguna")
-      .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+    await touchUserProfile(data.user.id);
 
     const displayName =
       typeof data.user.user_metadata?.full_name === "string"
@@ -127,7 +137,8 @@ export async function loginWithEmail(
         },
       },
     };
-  } catch {
+  } catch (error: unknown) {
+    console.error("Gagal menghubungi layanan login:", error);
     return {
       ok: false,
       status: 0,
@@ -201,9 +212,7 @@ export async function registerUser(
     }
 
     if (data.session) {
-      await supabase
-        .from("profil_pengguna")
-        .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+      await touchUserProfile(data.user.id);
 
       return {
         ok: true,
@@ -233,7 +242,8 @@ export async function registerUser(
         },
       },
     };
-  } catch {
+  } catch (error: unknown) {
+    console.error("Gagal menghubungi layanan pendaftaran:", error);
     return {
       ok: false,
       status: 0,
@@ -253,9 +263,12 @@ export async function requestForgotPassword(
   try {
     const supabase = createClient();
     const redirectTo = `${window.location.origin}/reset-password`;
-    await supabase.auth.resetPasswordForEmail(payload.email, {
+    const { error } = await supabase.auth.resetPasswordForEmail(payload.email, {
       redirectTo,
     });
+    if (error) {
+      console.error("Permintaan reset password mengembalikan error:", error);
+    }
 
     return {
       ok: true,
@@ -264,7 +277,8 @@ export async function requestForgotPassword(
         message: "Jika email terdaftar, tautan reset telah dikirim.",
       },
     };
-  } catch {
+  } catch (error: unknown) {
+    console.error("Gagal menghubungi layanan reset password:", error);
     return {
       ok: false,
       status: 0,
@@ -284,12 +298,25 @@ export async function resetPasswordWithToken(
   try {
     const supabase = createClient();
 
-    if (payload.token && payload.token !== "session") {
+    if (payload.code) {
+      const { error: codeError } = await supabase.auth.exchangeCodeForSession(
+        payload.code
+      );
+      if (codeError) {
+        console.error("Gagal menukar kode recovery password:", codeError);
+        return {
+          ok: false,
+          status: 401,
+          message: "Tautan sudah kedaluwarsa, minta tautan baru",
+        };
+      }
+    } else if (payload.token && payload.token !== "session") {
       const { error: verifyError } = await supabase.auth.verifyOtp({
         token_hash: payload.token,
         type: "recovery",
       });
       if (verifyError) {
+        console.error("Gagal memverifikasi token recovery:", verifyError);
         return {
           ok: false,
           status: 401,
@@ -323,7 +350,8 @@ export async function resetPasswordWithToken(
       status: 200,
       data: { message: "Password berhasil diubah" },
     };
-  } catch {
+  } catch (error: unknown) {
+    console.error("Gagal memproses reset password:", error);
     return {
       ok: false,
       status: 0,
@@ -340,7 +368,10 @@ export async function logoutUser(): Promise<void> {
 
   try {
     const supabase = createClient();
-    await supabase.auth.signOut({ scope: "local" });
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      console.error("Gagal membersihkan sesi lokal:", error);
+    }
   } catch (error: unknown) {
     console.error("Gagal membersihkan sesi lokal:", error);
   }

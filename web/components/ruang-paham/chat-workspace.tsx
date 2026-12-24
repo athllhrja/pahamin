@@ -1,127 +1,167 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Coffee, FileText, Lightbulb, ListOrdered } from "lucide-react";
-import {
-  ChatComposer,
-  validateSelectedPdf,
-} from "@/components/ruang-paham/chat-composer";
-import {
-  ChatMessageList,
-  type ChatMessageItem,
-} from "@/components/ruang-paham/chat-message-list";
-import type { DocumentStatus } from "@/lib/ai/client";
-import type { ExplanationMode } from "@/lib/schemas/ruang-paham";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { FileText } from "lucide-react";
+import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
+import { ChatComposer } from "@/components/ruang-paham/chat-composer";
+import { ComposerModeSwitch } from "@/components/ruang-paham/composer-mode-switch";
+import { TaskPromptExamples } from "@/components/ruang-paham/task-prompt-examples";
+import { TaskReviewCard } from "@/components/ruang-paham/task-review-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
+import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
 
-export type { ExplanationMode } from "@/lib/schemas/ruang-paham";
-export type { ChatMessageItem };
+const ChatMessageList = dynamic(
+  () => import("@/components/ruang-paham/chat-message-list").then((m) => m.ChatMessageList),
+  {
+    loading: () => (
+      <div className="z-10 mb-4 flex w-full max-w-3xl flex-1 flex-col gap-4 px-2 py-4">
+        <Skeleton className="ml-auto h-12 w-2/3 rounded-2xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+      </div>
+    ),
+  }
+);
 
 interface ChatWorkspaceProps {
-  messages: ChatMessageItem[];
-  loading: boolean;
-  activeStyle: ExplanationMode;
-  activeDocStatus?: DocumentStatus | null;
-  statusBanner?: ReactNode;
-  onChangeStyle: (mode: ExplanationMode) => void;
-  onSend: (question: string, file: File | null) => Promise<void>;
+  userId: string;
 }
 
-const STYLE_MODES: Array<{
-  key: ExplanationMode;
-  label: string;
-  icon: typeof Coffee;
-}> = [
-    { key: "santai", label: "Santai", icon: Coffee },
-    { key: "analogi", label: "Analogi", icon: Lightbulb },
-    { key: "step-by-step", label: "Step-by-step", icon: ListOrdered },
-  ];
-
-export function ChatWorkspace({
-  messages,
-  loading,
-  activeStyle,
-  activeDocStatus,
-  statusBanner,
-  onChangeStyle,
-  onSend,
-}: ChatWorkspaceProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
   const [dragActive, setDragActive] = useState(false);
-  const isChatMode = messages.length > 0;
+
+  const chat = useRuangPahamStore();
+  const draftTasks = useTaskDraftStore((state) => state.draftTasks);
+  const isParsing = useTaskDraftStore((state) => state.status === "parsing");
+  const parseTextToDrafts = useTaskDraftStore((state) => state.parseTextToDrafts);
+  const cancelParsing = useTaskDraftStore((state) => state.cancelParsing);
+
+  const activeDoc = chat.documents.find((doc) => doc.id === chat.activeDocId) ?? null;
+  const isTaskMode = chat.composerMode === "task";
+  const hasDrafts = draftTasks.length > 0;
+  const isChatMode = chat.messages.length > 0 || chat.loadingMessages;
+
+  const handleSubmit = () => {
+    if (isTaskMode) {
+      void parseTextToDrafts(chat.inputText);
+      return;
+    }
+    void chat.sendMessage(userId);
+  };
+
+  const docBar = (
+    <ActiveDocumentBar
+      document={activeDoc}
+      activeStyle={chat.activeStyle}
+      showQuickPrompts={!isTaskMode && !isChatMode}
+      disabled={chat.loading}
+      summarizing={chat.summarizing}
+      onRetryProcess={() => activeDoc && void chat.retryProcessDocument(activeDoc.id)}
+      onSummarize={(regenerate) =>
+        activeDoc && void chat.summarizeDocument(activeDoc.id, regenerate)
+      }
+      onSelectPrompt={(prompt) => void chat.sendMessage(userId, prompt)}
+    />
+  );
+
+  const composer = (
+    <ChatComposer
+      composerMode={chat.composerMode}
+      inputText={chat.inputText}
+      selectedFile={chat.selectedFile}
+      loading={isTaskMode ? isParsing : chat.loading}
+      uploadingFile={chat.uploadingFile}
+      isRecording={chat.isRecording}
+      onChangeText={chat.setInputText}
+      onSelectFile={chat.selectFile}
+      onSetRecording={chat.setIsRecording}
+      onSubmit={handleSubmit}
+      onCancel={isTaskMode ? cancelParsing : chat.cancelRequest}
+    />
+  );
+
+  const modeSwitch = (
+    <ComposerModeSwitch composerMode={chat.composerMode} onSelectMode={chat.setComposerMode} />
+  );
 
   return (
     <div
-      onDragOver={(e) => {
-        e.preventDefault();
+      onDragOver={(event) => {
+        if (isTaskMode) return;
+        event.preventDefault();
         setDragActive(true);
       }}
-      onDragLeave={(e) => {
-        e.preventDefault();
+      onDragLeave={(event) => {
+        if (isTaskMode) return;
+        event.preventDefault();
         setDragActive(false);
       }}
-      onDrop={(e) => {
-        e.preventDefault();
+      onDrop={(event) => {
+        if (isTaskMode) return;
+        event.preventDefault();
         setDragActive(false);
-        const valid = validateSelectedPdf(e.dataTransfer.files?.[0] ?? null);
-        if (valid) setSelectedFile(valid);
+        const file = event.dataTransfer.files?.[0];
+        if (file) chat.selectFile(file);
       }}
-      className="relative flex min-w-0 flex-1 flex-col items-center justify-between overflow-hidden px-3 py-4 sm:px-6 sm:py-6"
+      className="relative flex flex-1 flex-col items-center overflow-y-auto px-4 py-6 sm:px-6"
     >
-      {dragActive && (
-        <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs">
+      {!isTaskMode && dragActive && (
+        <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs dark:bg-card/90">
           <FileText className="h-12 w-12 text-[#2563eb]" />
-          <p className="mt-3 text-center text-base font-semibold text-[#1e40af]">
+          <p className="mt-3 text-center text-base font-semibold text-[#1e40af] dark:text-foreground">
             Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)
           </p>
         </div>
       )}
 
-      <div className="pointer-events-none absolute top-1/3 h-72 w-72 -translate-x-40 rounded-full bg-pink-200/30 blur-3xl dark:bg-pink-900/20" />
-      <div className="pointer-events-none absolute top-1/3 h-72 w-72 translate-x-40 rounded-full bg-yellow-200/30 blur-3xl dark:bg-amber-900/20" />
-
-      <div className="z-10 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#dbeafe] bg-[#eff6ff]/90 p-1 shadow-xs sm:rounded-full dark:border-border dark:bg-card">
-        {STYLE_MODES.map((mode) => {
-          const IconComponent = mode.icon;
-          const isActive = activeStyle === mode.key;
-          return (
-            <button
-              key={mode.key}
-              type="button"
-              onClick={() => onChangeStyle(mode.key)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 ${isActive
-                  ? "bg-white font-semibold text-[#2563eb] shadow-xs dark:bg-accent dark:text-foreground"
-                  : "text-[#6b7280] hover:text-[#111827] dark:text-muted-foreground dark:hover:text-foreground"
-                }`}
-            >
-              <IconComponent className="h-3.5 w-3.5" />
-              <span>{mode.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {statusBanner}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[75%] -translate-y-1/2 rounded-full bg-rose-200/30 blur-3xl dark:bg-pink-900/20" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
 
       {!isChatMode ? (
-        <div className="z-10 flex flex-1 flex-col items-center justify-center px-2 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">
-            Sederhanakan <span className="text-[#2563eb]">Materimu</span>
-          </h1>
-          <p className="mt-3 text-sm text-[#6b7280] sm:text-base dark:text-muted-foreground">
-            Semua materi jadi lebih mudah dipahami di sini
-          </p>
+        <div className="z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
+          {!hasDrafts && (
+            <div className="space-y-2.5">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">
+                Sederhanakan <span className="text-[#2563eb]">Materimu</span>
+              </h1>
+              <p className="text-sm text-[#6b7280] sm:text-base dark:text-muted-foreground">
+                Semua materi jadi lebih mudah dipahami di sini
+              </p>
+            </div>
+          )}
+          {composer}
+          {modeSwitch}
+          {isTaskMode && hasDrafts ? (
+            <TaskReviewCard userId={userId} />
+          ) : isTaskMode && !chat.inputText.trim() ? (
+            <TaskPromptExamples onSelectExample={chat.setInputText} />
+          ) : (
+            docBar
+          )}
         </div>
       ) : (
-        <ChatMessageList messages={messages} loading={loading} />
+        <>
+          <div className="mb-2 flex w-full justify-center">{docBar}</div>
+          <ChatMessageList
+            messages={chat.messages}
+            loading={chat.loading || chat.loadingMessages}
+            hasOlderMessages={chat.hasOlderMessages}
+            loadingOlderMessages={chat.loadingOlderMessages}
+            onLoadOlder={() => void chat.loadOlderMessages()}
+            onRegenerate={() => void chat.regenerateLastResponse(userId)}
+          />
+          {isTaskMode && hasDrafts && (
+            <div className="mb-3 flex w-full justify-center">
+              <TaskReviewCard userId={userId} />
+            </div>
+          )}
+          <div className="z-10 flex w-full flex-col items-center gap-3">
+            {composer}
+            {modeSwitch}
+          </div>
+        </>
       )}
-
-      <ChatComposer
-        loading={loading}
-        activeDocStatus={activeDocStatus}
-        selectedFile={selectedFile}
-        onSelectFile={setSelectedFile}
-        onSubmitMessage={onSend}
-      />
     </div>
   );
 }

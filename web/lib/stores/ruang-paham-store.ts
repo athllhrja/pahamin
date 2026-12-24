@@ -5,14 +5,33 @@ import {
   type StateStorage,
 } from "zustand/middleware";
 import { toast } from "sonner";
+import {
+  AiApiError,
+  mapDocumentErrorCode,
+  normalizeDocumentStatus,
+  parseSavedSummary,
+  requestDocumentSummary,
+  sendChatQuestion,
+  triggerProcessDocument,
+  type SourceItem,
+  type SummaryData,
+} from "@/lib/ai/client";
+import {
+  fetchDocumentSnapshots,
+  waitUntilDocumentSettled,
+  type DocumentStatusSnapshot,
+} from "@/lib/ai/ruang-paham-actions";
 import { createClient } from "@/lib/supabase/client";
 import {
+  chatRequestSchema,
   validateChatSubmission,
   validatePdfFile,
 } from "@/lib/schemas/ruang-paham";
 
 export const DOCS_PAGE_SIZE = 15;
 export const MESSAGES_PAGE_SIZE = 20;
+const INSUFFICIENT_CONTEXT_TEXT =
+  "Informasi tersebut tidak ditemukan dalam materi.";
 
 export type ComposerMode = "chat" | "task";
 export type ExplanationMode = "santai" | "analogi" | "step-by-step";
@@ -22,13 +41,12 @@ export interface DocumentItem {
   title: string;
   status: string;
   storagePath?: string;
+  pageCount?: number | null;
+  errorCode?: string | null;
+  summary?: SummaryData | null;
 }
 
-export interface ChatSourceItem {
-  potongan_id: string;
-  halaman: number;
-  cuplikan?: string;
-}
+export type ChatSourceItem = SourceItem;
 
 export interface ChatMessageItem {
   id: string;
@@ -37,6 +55,7 @@ export interface ChatMessageItem {
   sources?: ChatSourceItem[];
   fileName?: string;
   style?: ExplanationMode;
+  isInsufficientContext?: boolean;
 }
 
 interface RuangPahamState {
@@ -49,6 +68,7 @@ interface RuangPahamState {
   activeStyle: ExplanationMode;
   loading: boolean;
   uploadingFile: boolean;
+  summarizing: boolean;
   loadingMessages: boolean;
   loadingMoreDocs: boolean;
   loadingOlderMessages: boolean;
@@ -56,10 +76,17 @@ interface RuangPahamState {
   hasOlderMessages: boolean;
   isRecording: boolean;
   requestToken: number;
-  hydrate: (initialDocuments: DocumentItem[], hasMore?: boolean) => Promise<void>;
+  hydrate: (
+    initialDocuments: DocumentItem[],
+    hasMore?: boolean,
+    initialMessages?: ChatMessageItem[]
+  ) => Promise<void>;
   loadMoreDocuments: (userId: string) => Promise<void>;
   selectDocument: (docId: string) => Promise<void>;
   loadOlderMessages: () => Promise<void>;
+  refreshProcessingDocuments: () => Promise<void>;
+  retryProcessDocument: (docId: string) => Promise<boolean>;
+  summarizeDocument: (docId: string, regenerate: boolean) => Promise<void>;
   startNewSession: () => void;
   setInputText: (value: string) => void;
   selectFile: (file: File | null) => void;
@@ -96,6 +123,10 @@ function hasSupabaseConfig(): boolean {
   );
 }
 
+function canCallBrowserApi(): boolean {
+  return typeof window !== "undefined";
+}
+
 function parseSources(raw: unknown): ChatSourceItem[] | undefined {
   if (!Array.isArray(raw)) {
     return undefined;
@@ -124,7 +155,61 @@ function parseSources(raw: unknown): ChatSourceItem[] | undefined {
   return items.length > 0 ? items : undefined;
 }
 
-function buildPlaceholderReply(
+function mapMessageRows(rows: Array<Record<string, unknown>>): ChatMessageItem[] {
+  return [...rows].reverse().map((row) => {
+    const role = row.peran === "user" ? "user" : "assistant";
+    const content = String(row.isi ?? "");
+    const sources = parseSources(row.sumber);
+    return {
+      id: String(row.pesan_id),
+      role,
+      content,
+      sources,
+      isInsufficientContext:
+        role === "assistant" &&
+        content === INSUFFICIENT_CONTEXT_TEXT &&
+        (!sources || sources.length === 0),
+    };
+  });
+}
+
+function mapDocumentRow(row: Record<string, unknown>): DocumentItem {
+  return {
+    id: String(row.dokumen_id),
+    title: String(row.nama_file),
+    status: normalizeDocumentStatus(row.status_proses),
+    storagePath: row.lokasi_file ? String(row.lokasi_file) : undefined,
+    pageCount:
+      typeof row.jumlah_halaman === "number" ? row.jumlah_halaman : null,
+    errorCode: typeof row.kode_error === "string" ? row.kode_error : null,
+    summary: parseSavedSummary(row.ringkasan, row.ringkasan_dibuat_pada),
+  };
+}
+
+function applySnapshotToDocs(
+  documents: DocumentItem[],
+  snapshot: DocumentStatusSnapshot
+): DocumentItem[] {
+  return documents.map((doc) => {
+    if (doc.id !== snapshot.id) {
+      return doc;
+    }
+    if (doc.status === "PROCESSING" && snapshot.status === "READY") {
+      toast.success(`"${doc.title}" siap untuk tanya jawab!`);
+    } else if (doc.status === "PROCESSING" && snapshot.status === "FAILED") {
+      toast.error(mapDocumentErrorCode(snapshot.errorCode));
+    }
+    return {
+      ...doc,
+      status: snapshot.status,
+      pageCount: snapshot.pageCount,
+      errorCode: snapshot.errorCode,
+      summary: snapshot.summary ?? doc.summary,
+    };
+  });
+}
+
+function buildFallbackReply(
   targetDocId: string | null,
   targetDocTitle: string,
   activeStyle: ExplanationMode
@@ -149,417 +234,664 @@ function buildPlaceholderReply(
 export const useRuangPahamStore = create<RuangPahamState>()(
   persist(
     (set, get) => ({
-  documents: [],
-  activeDocId: null,
-  messages: [],
-  inputText: "",
-  selectedFile: null,
-  composerMode: "chat",
-  activeStyle: "santai",
-  loading: false,
-  uploadingFile: false,
-  loadingMessages: false,
-  loadingMoreDocs: false,
-  loadingOlderMessages: false,
-  hasMoreDocuments: false,
-  hasOlderMessages: false,
-  isRecording: false,
-  requestToken: 0,
-
-  hydrate: async (initialDocuments, hasMore = false) => {
-    const firstDocId = initialDocuments[0]?.id ?? null;
-    set({
-      documents: initialDocuments,
-      activeDocId: firstDocId,
-      messages: [],
-      hasMoreDocuments: hasMore,
-      hasOlderMessages: false,
-    });
-    if (firstDocId && hasSupabaseConfig()) {
-      await get().selectDocument(firstDocId);
-    }
-  },
-
-  loadMoreDocuments: async (userId) => {
-    const { loadingMoreDocs, hasMoreDocuments, documents } = get();
-    if (loadingMoreDocs || !hasMoreDocuments || !hasSupabaseConfig()) {
-      return;
-    }
-
-    set({ loadingMoreDocs: true });
-    try {
-      const supabase = createClient();
-      const from = documents.length;
-      const to = from + DOCS_PAGE_SIZE - 1;
-      const { data, error } = await supabase
-        .from("dokumen")
-        .select("dokumen_id, nama_file, status_proses, lokasi_file")
-        .eq("user_id", userId)
-        .order("dibuat_pada", { ascending: false })
-        .range(from, to);
-
-      if (error) {
-        console.error("Gagal memuat dokumen tambahan:", error);
-        toast.error("Gagal memuat daftar dokumen berikutnya.");
-        set({ loadingMoreDocs: false });
-        return;
-      }
-
-      const nextDocs: DocumentItem[] = (data ?? []).map((row) => ({
-        id: String(row.dokumen_id),
-        title: String(row.nama_file),
-        status: String(row.status_proses),
-        storagePath: row.lokasi_file ? String(row.lokasi_file) : undefined,
-      }));
-
-      set((state) => ({
-        documents: [...state.documents, ...nextDocs],
-        hasMoreDocuments: nextDocs.length === DOCS_PAGE_SIZE,
-        loadingMoreDocs: false,
-      }));
-    } catch (error: unknown) {
-      console.error("Error saat memuat dokumen tambahan:", error);
-      toast.error("Gagal memuat daftar dokumen berikutnya.");
-      set({ loadingMoreDocs: false });
-    }
-  },
-
-  selectDocument: async (docId) => {
-    set({
-      activeDocId: docId,
-      loadingMessages: true,
-      hasOlderMessages: false,
-    });
-    if (!hasSupabaseConfig()) {
-      set({ messages: [], loadingMessages: false });
-      return;
-    }
-
-    try {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("pesan_chat")
-        .select("pesan_id, peran, isi, sumber")
-        .eq("dokumen_id", docId)
-        .order("urutan", { ascending: false })
-        .range(0, MESSAGES_PAGE_SIZE - 1);
-
-      if (error) {
-        console.error("Gagal memuat pesan_chat:", error);
-        toast.error("Gagal memuat riwayat percakapan dokumen.");
-        set({ loadingMessages: false });
-        return;
-      }
-
-      if (get().activeDocId !== docId) {
-        return;
-      }
-
-      const rows = data ?? [];
-      const mapped: ChatMessageItem[] = [...rows].reverse().map((row) => ({
-        id: String(row.pesan_id),
-        role: row.peran === "user" ? "user" : "assistant",
-        content: String(row.isi),
-        sources: parseSources(row.sumber),
-      }));
-
-      set({
-        messages: mapped,
-        hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
-        loadingMessages: false,
-      });
-    } catch (error: unknown) {
-      console.error("Error saat memuat riwayat pesan_chat:", error);
-      toast.error("Gagal memuat riwayat percakapan dokumen.");
-      set({ loadingMessages: false });
-    }
-  },
-
-  loadOlderMessages: async () => {
-    const {
-      activeDocId,
-      loadingOlderMessages,
-      hasOlderMessages,
-      messages,
-    } = get();
-    if (
-      !activeDocId ||
-      loadingOlderMessages ||
-      !hasOlderMessages ||
-      !hasSupabaseConfig()
-    ) {
-      return;
-    }
-
-    set({ loadingOlderMessages: true });
-    try {
-      const supabase = createClient();
-      const from = messages.length;
-      const to = from + MESSAGES_PAGE_SIZE - 1;
-      const { data, error } = await supabase
-        .from("pesan_chat")
-        .select("pesan_id, peran, isi, sumber")
-        .eq("dokumen_id", activeDocId)
-        .order("urutan", { ascending: false })
-        .range(from, to);
-
-      if (error) {
-        console.error("Gagal memuat pesan sebelumnya:", error);
-        toast.error("Gagal memuat riwayat pesan sebelumnya.");
-        set({ loadingOlderMessages: false });
-        return;
-      }
-
-      if (get().activeDocId !== activeDocId) {
-        return;
-      }
-
-      const rows = data ?? [];
-      const older: ChatMessageItem[] = [...rows].reverse().map((row) => ({
-        id: String(row.pesan_id),
-        role: row.peran === "user" ? "user" : "assistant",
-        content: String(row.isi),
-        sources: parseSources(row.sumber),
-      }));
-
-      set((state) => ({
-        messages: [...older, ...state.messages],
-        hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
-        loadingOlderMessages: false,
-      }));
-    } catch (error: unknown) {
-      console.error("Error saat memuat pesan sebelumnya:", error);
-      toast.error("Gagal memuat riwayat pesan sebelumnya.");
-      set({ loadingOlderMessages: false });
-    }
-  },
-
-  startNewSession: () => {
-    set({
+      documents: [],
       activeDocId: null,
       messages: [],
+      inputText: "",
       selectedFile: null,
+      composerMode: "chat",
+      activeStyle: "santai",
       loading: false,
       uploadingFile: false,
+      summarizing: false,
+      loadingMessages: false,
+      loadingMoreDocs: false,
+      loadingOlderMessages: false,
+      hasMoreDocuments: false,
       hasOlderMessages: false,
-    });
-  },
+      isRecording: false,
+      requestToken: 0,
 
-  setInputText: (value) => set({ inputText: value }),
-
-  selectFile: (file) => {
-    if (!file) {
-      set({ selectedFile: null });
-      return;
-    }
-    const validationError = validatePdfFile(file);
-    if (validationError) {
-      toast.error(validationError);
-      return;
-    }
-    set({ selectedFile: file });
-  },
-
-  setComposerMode: (mode) => set({ composerMode: mode }),
-
-  setActiveStyle: (style) => set({ activeStyle: style }),
-
-  setIsRecording: (recording) => set({ isRecording: recording }),
-
-  cancelRequest: () => {
-    set((state) => ({
-      loading: false,
-      uploadingFile: false,
-      requestToken: state.requestToken + 1,
-    }));
-    toast.info("Permintaan dibatalkan.");
-  },
-
-  sendMessage: async (userId, overrideText) => {
-    const { inputText, selectedFile, activeDocId, loading } = get();
-    if (loading) {
-      return;
-    }
-
-    const effectiveText = overrideText ?? inputText;
-    const validated = validateChatSubmission(effectiveText, selectedFile);
-    if (!validated.ok) {
-      toast.error(validated.message);
-      return;
-    }
-
-    const currentToken = get().requestToken + 1;
-    set({
-      loading: true,
-      uploadingFile: Boolean(validated.file),
-      requestToken: currentToken,
-    });
-
-    try {
-      let targetDocId = activeDocId;
-      let targetDocTitle =
-        get().documents.find((doc) => doc.id === activeDocId)?.title ??
-        validated.file?.name ??
-        "Dokumen";
-
-      if (validated.file) {
-        const newDocId = crypto.randomUUID();
-        const storagePath = `${userId}/${newDocId}.pdf`;
-
-        if (hasSupabaseConfig()) {
-          const supabase = createClient();
-          const { error: insertError } = await supabase.from("dokumen").insert({
-            dokumen_id: newDocId,
-            user_id: userId,
-            nama_file: validated.file.name,
-            lokasi_file: storagePath,
-            ukuran_file: validated.file.size,
-            status_proses: "PENDING",
+      hydrate: async (initialDocuments, hasMore = false, initialMessages) => {
+        const firstDocId = initialDocuments[0]?.id ?? null;
+        if (initialMessages !== undefined) {
+          set({
+            documents: initialDocuments,
+            activeDocId: firstDocId,
+            messages: initialMessages,
+            hasMoreDocuments: hasMore,
+            hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
+            loadingMessages: false,
           });
-
-          if (insertError) {
-            console.error("Gagal menyimpan metadata dokumen:", insertError);
-            toast.error("Gagal mengunggah dokumen. Input Anda tetap aman.");
-            set({ loading: false, uploadingFile: false });
-            return;
-          }
-
-          const { error: uploadError } = await supabase.storage
-            .from("dokumen-pdf")
-            .upload(storagePath, validated.file, {
-              contentType: "application/pdf",
-            });
-
-          if (uploadError) {
-            console.error("Gagal mengunggah PDF ke storage:", uploadError);
-            toast.error("Gagal mengunggah berkas PDF ke penyimpanan.");
-            await supabase
-              .from("dokumen")
-              .update({ status_proses: "FAILED" })
-              .eq("dokumen_id", newDocId);
-            set({ loading: false, uploadingFile: false });
-            return;
-          }
+          return;
         }
+        set({
+          documents: initialDocuments,
+          activeDocId: firstDocId,
+          messages: [],
+          hasMoreDocuments: hasMore,
+          hasOlderMessages: false,
+        });
+        if (firstDocId && hasSupabaseConfig()) {
+          await get().selectDocument(firstDocId);
+        }
+      },
 
-        if (get().requestToken !== currentToken) {
+      loadMoreDocuments: async (userId) => {
+        const { loadingMoreDocs, hasMoreDocuments, documents } = get();
+        if (loadingMoreDocs || !hasMoreDocuments || !hasSupabaseConfig()) {
           return;
         }
 
-        const newDoc: DocumentItem = {
-          id: newDocId,
-          title: validated.file.name,
-          status: "PROCESSING",
-          storagePath,
-        };
-        targetDocId = newDocId;
-        targetDocTitle = validated.file.name;
-        set((state) => ({
-          documents: [newDoc, ...state.documents],
-          activeDocId: newDocId,
+        set({ loadingMoreDocs: true });
+        try {
+          const supabase = createClient();
+          const from = documents.length;
+          const to = from + DOCS_PAGE_SIZE - 1;
+          const { data, error } = await supabase
+            .from("dokumen")
+            .select(
+              "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+            )
+            .eq("user_id", userId)
+            .order("dibuat_pada", { ascending: false })
+            .range(from, to);
+
+          if (error) {
+            console.error("Gagal memuat dokumen tambahan:", error);
+            toast.error("Gagal memuat daftar dokumen berikutnya.");
+            set({ loadingMoreDocs: false });
+            return;
+          }
+
+          const nextDocs = ((data ?? []) as Array<Record<string, unknown>>).map(
+            mapDocumentRow
+          );
+
+          set((state) => ({
+            documents: [...state.documents, ...nextDocs],
+            hasMoreDocuments: nextDocs.length === DOCS_PAGE_SIZE,
+            loadingMoreDocs: false,
+          }));
+        } catch (error: unknown) {
+          console.error("Error saat memuat dokumen tambahan:", error);
+          toast.error("Gagal memuat daftar dokumen berikutnya.");
+          set({ loadingMoreDocs: false });
+        }
+      },
+
+      selectDocument: async (docId) => {
+        set({
+          activeDocId: docId,
+          loadingMessages: true,
+          hasOlderMessages: false,
+        });
+        if (!hasSupabaseConfig()) {
+          set({ messages: [], loadingMessages: false });
+          return;
+        }
+
+        try {
+          const supabase = createClient();
+          const { data, error } = await supabase
+            .from("pesan_chat")
+            .select("pesan_id, peran, isi, sumber")
+            .eq("dokumen_id", docId)
+            .order("urutan", { ascending: false })
+            .range(0, MESSAGES_PAGE_SIZE - 1);
+
+          if (error) {
+            console.error("Gagal memuat pesan_chat:", error);
+            toast.error("Gagal memuat riwayat percakapan dokumen.");
+            set({ loadingMessages: false });
+            return;
+          }
+
+          if (get().activeDocId !== docId) {
+            return;
+          }
+
+          const rows = (data ?? []) as Array<Record<string, unknown>>;
+          set({
+            messages: mapMessageRows(rows),
+            hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
+            loadingMessages: false,
+          });
+        } catch (error: unknown) {
+          console.error("Error saat memuat riwayat pesan_chat:", error);
+          toast.error("Gagal memuat riwayat percakapan dokumen.");
+          set({ loadingMessages: false });
+        }
+      },
+
+      loadOlderMessages: async () => {
+        const {
+          activeDocId,
+          loadingOlderMessages,
+          hasOlderMessages,
+          messages,
+        } = get();
+        if (
+          !activeDocId ||
+          loadingOlderMessages ||
+          !hasOlderMessages ||
+          !hasSupabaseConfig()
+        ) {
+          return;
+        }
+
+        set({ loadingOlderMessages: true });
+        try {
+          const supabase = createClient();
+          const from = messages.length;
+          const to = from + MESSAGES_PAGE_SIZE - 1;
+          const { data, error } = await supabase
+            .from("pesan_chat")
+            .select("pesan_id, peran, isi, sumber")
+            .eq("dokumen_id", activeDocId)
+            .order("urutan", { ascending: false })
+            .range(from, to);
+
+          if (error) {
+            console.error("Gagal memuat pesan sebelumnya:", error);
+            toast.error("Gagal memuat riwayat pesan sebelumnya.");
+            set({ loadingOlderMessages: false });
+            return;
+          }
+
+          if (get().activeDocId !== activeDocId) {
+            return;
+          }
+
+          const rows = (data ?? []) as Array<Record<string, unknown>>;
+          const older = mapMessageRows(rows);
+          set((state) => ({
+            messages: [...older, ...state.messages],
+            hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
+            loadingOlderMessages: false,
+          }));
+        } catch (error: unknown) {
+          console.error("Error saat memuat pesan sebelumnya:", error);
+          toast.error("Gagal memuat riwayat pesan sebelumnya.");
+          set({ loadingOlderMessages: false });
+        }
+      },
+
+      refreshProcessingDocuments: async () => {
+        if (!hasSupabaseConfig()) {
+          return;
+        }
+        const processingIds = get()
+          .documents.filter((doc) => doc.status === "PROCESSING")
+          .map((doc) => doc.id);
+        if (processingIds.length === 0) {
+          return;
+        }
+
+        const snapshots = await fetchDocumentSnapshots(processingIds);
+        if (snapshots.length === 0) {
+          return;
+        }
+        set((state) => {
+          let nextDocs = state.documents;
+          for (const snapshot of snapshots) {
+            nextDocs = applySnapshotToDocs(nextDocs, snapshot);
+          }
+          return { documents: nextDocs };
+        });
+      },
+
+      retryProcessDocument: async (docId) => {
+        try {
+          await triggerProcessDocument(docId);
+          set((state) => ({
+            documents: state.documents.map((doc) =>
+              doc.id === docId
+                ? { ...doc, status: "PROCESSING", errorCode: null }
+                : doc
+            ),
+          }));
+          return true;
+        } catch (error: unknown) {
+          console.error("Gagal memicu pemrosesan dokumen:", error);
+          const snapshots = await fetchDocumentSnapshots([docId]);
+          if (snapshots.length > 0) {
+            set((state) => ({
+              documents: applySnapshotToDocs(state.documents, snapshots[0]),
+            }));
+          }
+          toast.error(
+            error instanceof AiApiError
+              ? error.message
+              : "Gagal memulai pemrosesan dokumen."
+          );
+          return false;
+        }
+      },
+
+      summarizeDocument: async (docId, regenerate) => {
+        if (get().summarizing) {
+          return;
+        }
+        set({ summarizing: true });
+        try {
+          const summary = await requestDocumentSummary(docId, regenerate);
+          set((state) => ({
+            documents: state.documents.map((doc) =>
+              doc.id === docId ? { ...doc, summary } : doc
+            ),
+          }));
+          toast.success(
+            summary.cached ? "Ringkasan dimuat." : "Ringkasan berhasil dibuat."
+          );
+        } catch (error: unknown) {
+          console.error("Gagal membuat ringkasan dokumen:", error);
+          toast.error(
+            error instanceof AiApiError
+              ? error.message
+              : "Gagal membuat ringkasan dokumen."
+          );
+        } finally {
+          set({ summarizing: false });
+        }
+      },
+
+      startNewSession: () => {
+        set({
+          activeDocId: null,
+          messages: [],
+          selectedFile: null,
+          loading: false,
           uploadingFile: false,
-        }));
-      }
+          hasOlderMessages: false,
+        });
+      },
 
-      if (get().requestToken !== currentToken) {
-        return;
-      }
+      setInputText: (value) => set({ inputText: value }),
 
-      const userBubble: ChatMessageItem = {
-        id: crypto.randomUUID(),
-        role: "user",
-        content:
-          validated.question ||
-          `Jelaskan ringkasan dari berkas ${validated.file?.name ?? "PDF"}.`,
-        fileName: validated.file?.name,
-      };
-
-      const assistantBubble = buildPlaceholderReply(
-        targetDocId,
-        targetDocTitle,
-        get().activeStyle
-      );
-
-      set((state) => ({
-        messages: [...state.messages, userBubble, assistantBubble],
-        inputText: overrideText ? state.inputText : "",
-        selectedFile: null,
-        loading: false,
-        uploadingFile: false,
-      }));
-    } catch (error: unknown) {
-      console.error("Gagal memproses pesan Ruang Paham:", error);
-      toast.error("Terjadi kendala saat mengirim pesan. Input Anda tetap aman.");
-      set({ loading: false, uploadingFile: false });
-    }
-  },
-
-  regenerateLastResponse: async () => {
-    const { messages, activeDocId, documents, loading } = get();
-    if (loading || messages.length === 0) {
-      return;
-    }
-
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage.role !== "assistant") {
-      return;
-    }
-
-    const targetDocTitle =
-      documents.find((doc) => doc.id === activeDocId)?.title ?? "Dokumen";
-    const refreshed = buildPlaceholderReply(
-      activeDocId,
-      targetDocTitle,
-      get().activeStyle
-    );
-
-    set({
-      messages: [...messages.slice(0, -1), refreshed],
-    });
-    toast.success("Jawaban diperbarui.");
-  },
-
-  deleteDocument: async (userId, doc) => {
-    try {
-      if (hasSupabaseConfig()) {
-        const supabase = createClient();
-        const storagePath = doc.storagePath || `${userId}/${doc.id}.pdf`;
-
-        const { error: storageError } = await supabase.storage
-          .from("dokumen-pdf")
-          .remove([storagePath]);
-
-        if (storageError) {
-          console.error("Gagal menghapus file PDF di storage:", storageError);
-        }
-
-        const { error: dbError } = await supabase
-          .from("dokumen")
-          .delete()
-          .eq("dokumen_id", doc.id);
-
-        if (dbError) {
-          console.error("Gagal menghapus dokumen di database:", dbError);
-          toast.error("Gagal menghapus dokumen. Silakan coba lagi.");
+      selectFile: (file) => {
+        if (!file) {
+          set({ selectedFile: null });
           return;
         }
-      }
+        const validationError = validatePdfFile(file);
+        if (validationError) {
+          toast.error(validationError);
+          return;
+        }
+        set({ selectedFile: file });
+      },
 
-      set((state) => {
-        const remaining = state.documents.filter((item) => item.id !== doc.id);
-        const wasActive = state.activeDocId === doc.id;
-        return {
-          documents: remaining,
-          activeDocId: wasActive ? null : state.activeDocId,
-          messages: wasActive ? [] : state.messages,
-        };
-      });
-      toast.success(`Dokumen "${doc.title}" berhasil dihapus.`);
-    } catch (error: unknown) {
-      console.error("Error saat menghapus dokumen:", error);
-      toast.error("Gagal menghapus dokumen. Silakan coba lagi.");
-    }
-  },
+      setComposerMode: (mode) => set({ composerMode: mode }),
+
+      setActiveStyle: (style) => set({ activeStyle: style }),
+
+      setIsRecording: (recording) => set({ isRecording: recording }),
+
+      cancelRequest: () => {
+        set((state) => ({
+          loading: false,
+          uploadingFile: false,
+          requestToken: state.requestToken + 1,
+        }));
+        toast.info("Permintaan dibatalkan.");
+      },
+
+      sendMessage: async (userId, overrideText) => {
+        const { inputText, selectedFile, activeDocId, loading } = get();
+        if (loading) {
+          return;
+        }
+
+        const effectiveText = overrideText ?? inputText;
+        const validated = validateChatSubmission(effectiveText, selectedFile);
+        if (!validated.ok) {
+          toast.error(validated.message);
+          return;
+        }
+
+        const currentToken = get().requestToken + 1;
+        set({
+          loading: true,
+          uploadingFile: Boolean(validated.file),
+          requestToken: currentToken,
+        });
+
+        try {
+          let targetDocId = activeDocId;
+          let targetDocTitle =
+            get().documents.find((doc) => doc.id === activeDocId)?.title ??
+            validated.file?.name ??
+            "Dokumen";
+          const useLiveApi = hasSupabaseConfig() && canCallBrowserApi();
+
+          if (validated.file) {
+            const newDocId = crypto.randomUUID();
+            const storagePath = `${userId}/${newDocId}.pdf`;
+
+            if (hasSupabaseConfig()) {
+              const supabase = createClient();
+              const { error: insertError } = await supabase
+                .from("dokumen")
+                .insert({
+                  dokumen_id: newDocId,
+                  user_id: userId,
+                  nama_file: validated.file.name,
+                  lokasi_file: storagePath,
+                  ukuran_file: validated.file.size,
+                });
+
+              if (insertError) {
+                console.error("Gagal menyimpan metadata dokumen:", insertError);
+                const isQuota =
+                  insertError.code === "P0001" ||
+                  insertError.message?.includes("QUOTA_EXCEEDED");
+                toast.error(
+                  isQuota
+                    ? "Batas maksimal 10 dokumen per akun telah tercapai."
+                    : "Gagal mengunggah dokumen. Input Anda tetap aman."
+                );
+                set({ loading: false, uploadingFile: false });
+                return;
+              }
+
+              const { error: uploadError } = await supabase.storage
+                .from("dokumen-pdf")
+                .upload(storagePath, validated.file, {
+                  contentType: "application/pdf",
+                });
+
+              if (uploadError) {
+                console.error("Gagal mengunggah PDF ke storage:", uploadError);
+                toast.error("Gagal mengunggah berkas PDF ke penyimpanan.");
+                const { error: rollbackError } = await supabase
+                  .from("dokumen")
+                  .delete()
+                  .eq("dokumen_id", newDocId);
+                if (rollbackError) {
+                  console.error("Gagal rollback metadata dokumen:", rollbackError);
+                }
+                set({ loading: false, uploadingFile: false });
+                return;
+              }
+            }
+
+            if (get().requestToken !== currentToken) {
+              return;
+            }
+
+            const newDoc: DocumentItem = {
+              id: newDocId,
+              title: validated.file.name,
+              status: "PROCESSING",
+              storagePath,
+              pageCount: null,
+              errorCode: null,
+              summary: null,
+            };
+            targetDocId = newDocId;
+            targetDocTitle = validated.file.name;
+            set((state) => ({
+              documents: [newDoc, ...state.documents],
+              activeDocId: newDocId,
+              messages: [],
+              uploadingFile: false,
+            }));
+
+            if (useLiveApi) {
+              const started = await get().retryProcessDocument(newDocId);
+              if (!started || get().requestToken !== currentToken) {
+                set({ loading: false, uploadingFile: false });
+                return;
+              }
+              if (!validated.question) {
+                set({
+                  selectedFile: null,
+                  loading: false,
+                  uploadingFile: false,
+                });
+                toast.info(
+                  "PDF diunggah. Sedang memproses halaman dan embedding..."
+                );
+                return;
+              }
+              await waitUntilDocumentSettled(newDocId, (snapshot) => {
+                set((state) => ({
+                  documents: applySnapshotToDocs(state.documents, snapshot),
+                }));
+              });
+              if (get().requestToken !== currentToken) {
+                return;
+              }
+            }
+          }
+
+          if (get().requestToken !== currentToken) {
+            return;
+          }
+
+          if (useLiveApi) {
+            if (!targetDocId) {
+              toast.info("Unggah atau pilih dokumen PDF terlebih dahulu.");
+              set({ loading: false, uploadingFile: false });
+              return;
+            }
+
+            const currentDoc = get().documents.find(
+              (doc) => doc.id === targetDocId
+            );
+            if (!validated.file && currentDoc && currentDoc.status !== "READY") {
+              toast.error("Dokumen belum siap. Tunggu hingga status menjadi siap.");
+              set({ loading: false, uploadingFile: false });
+              return;
+            }
+
+            const parsed = chatRequestSchema.safeParse({
+              document_id: targetDocId,
+              question: validated.question,
+              style: get().activeStyle,
+            });
+            if (!parsed.success) {
+              toast.error(
+                parsed.error.issues[0]?.message ?? "Pertanyaan tidak valid."
+              );
+              set({ loading: false, uploadingFile: false });
+              return;
+            }
+
+            const optimisticId = crypto.randomUUID();
+            const userBubble: ChatMessageItem = {
+              id: optimisticId,
+              role: "user",
+              content: parsed.data.question,
+              fileName: validated.file?.name,
+            };
+            set((state) => ({
+              messages: [...state.messages, userBubble],
+              inputText: overrideText ? state.inputText : "",
+              selectedFile: null,
+            }));
+
+            try {
+              const result = await sendChatQuestion(
+                targetDocId,
+                parsed.data.question,
+                parsed.data.style
+              );
+              if (get().requestToken !== currentToken) {
+                return;
+              }
+              set((state) => ({
+                messages: [
+                  ...state.messages,
+                  {
+                    id: crypto.randomUUID(),
+                    role: "assistant",
+                    content: result.answer,
+                    sources: result.sources,
+                    style: parsed.data.style,
+                    isInsufficientContext:
+                      result.status === "insufficient_context",
+                  },
+                ],
+                loading: false,
+                uploadingFile: false,
+              }));
+            } catch (chatError: unknown) {
+              set((state) => ({
+                messages: state.messages.filter((item) => item.id !== optimisticId),
+                inputText: overrideText ? state.inputText : parsed.data.question,
+                loading: false,
+                uploadingFile: false,
+              }));
+              throw chatError;
+            }
+            return;
+          }
+
+          const userBubble: ChatMessageItem = {
+            id: crypto.randomUUID(),
+            role: "user",
+            content:
+              validated.question ||
+              `Jelaskan ringkasan dari berkas ${validated.file?.name ?? "PDF"}.`,
+            fileName: validated.file?.name,
+          };
+          const assistantBubble = buildFallbackReply(
+            targetDocId,
+            targetDocTitle,
+            get().activeStyle
+          );
+          set((state) => ({
+            messages: [...state.messages, userBubble, assistantBubble],
+            inputText: overrideText ? state.inputText : "",
+            selectedFile: null,
+            loading: false,
+            uploadingFile: false,
+          }));
+        } catch (error: unknown) {
+          console.error("Gagal memproses pesan Ruang Paham:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Terjadi kendala saat mengirim pesan. Input Anda tetap aman."
+          );
+          set({ loading: false, uploadingFile: false });
+        }
+      },
+
+      regenerateLastResponse: async () => {
+        const { messages, activeDocId, documents, loading, activeStyle } = get();
+        if (loading || messages.length === 0) {
+          return;
+        }
+
+        const lastMessage = messages[messages.length - 1];
+        if (lastMessage.role !== "assistant") {
+          return;
+        }
+
+        if (hasSupabaseConfig() && canCallBrowserApi() && activeDocId) {
+          const previousUserMsg = [...messages]
+            .slice(0, -1)
+            .reverse()
+            .find((msg) => msg.role === "user");
+          if (previousUserMsg) {
+            const currentToken = get().requestToken + 1;
+            set({ loading: true, requestToken: currentToken });
+            try {
+              const result = await sendChatQuestion(
+                activeDocId,
+                previousUserMsg.content,
+                activeStyle
+              );
+              if (get().requestToken !== currentToken) {
+                return;
+              }
+              const refreshed: ChatMessageItem = {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: result.answer,
+                sources: result.sources,
+                style: activeStyle,
+                isInsufficientContext: result.status === "insufficient_context",
+              };
+              set((state) => ({
+                messages: [...state.messages.slice(0, -1), refreshed],
+                loading: false,
+              }));
+              toast.success("Jawaban diperbarui.");
+              return;
+            } catch (error: unknown) {
+              console.error("Gagal memperbarui jawaban RAG:", error);
+              toast.error(
+                error instanceof Error
+                  ? error.message
+                  : "Gagal memperbarui jawaban."
+              );
+              set({ loading: false });
+              return;
+            }
+          }
+        }
+
+        const targetDocTitle =
+          documents.find((doc) => doc.id === activeDocId)?.title ?? "Dokumen";
+        const refreshed = buildFallbackReply(
+          activeDocId,
+          targetDocTitle,
+          activeStyle
+        );
+
+        set({
+          messages: [...messages.slice(0, -1), refreshed],
+        });
+        toast.success("Jawaban diperbarui.");
+      },
+
+      deleteDocument: async (userId, doc) => {
+        try {
+          if (hasSupabaseConfig()) {
+            const supabase = createClient();
+            const storagePath = doc.storagePath || `${userId}/${doc.id}.pdf`;
+
+            const { error: storageError } = await supabase.storage
+              .from("dokumen-pdf")
+              .remove([storagePath]);
+
+            if (storageError) {
+              console.error("Gagal menghapus file PDF di storage:", storageError);
+              toast.error("Gagal menghapus berkas dari penyimpanan.");
+              return;
+            }
+
+            const { error: dbError } = await supabase
+              .from("dokumen")
+              .delete()
+              .eq("dokumen_id", doc.id);
+
+            if (dbError) {
+              console.error("Gagal menghapus dokumen di database:", dbError);
+              toast.error("Gagal menghapus dokumen. Silakan coba lagi.");
+              return;
+            }
+          }
+
+          set((state) => {
+            const remaining = state.documents.filter((item) => item.id !== doc.id);
+            const wasActive = state.activeDocId === doc.id;
+            return {
+              documents: remaining,
+              activeDocId: wasActive ? null : state.activeDocId,
+              messages: wasActive ? [] : state.messages,
+            };
+          });
+          toast.success(`Dokumen "${doc.title}" berhasil dihapus.`);
+        } catch (error: unknown) {
+          console.error("Error saat menghapus dokumen:", error);
+          toast.error("Gagal menghapus dokumen. Silakan coba lagi.");
+        }
+      },
     }),
     {
       name: "pahamin-chat-style",

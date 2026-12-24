@@ -22,8 +22,8 @@ export function SidebarNav({
   onNavigate,
 }: SidebarNavProps) {
   const pathname = usePathname();
-  const isRuangPaham = pathname.startsWith("/ruang-paham");
-  const isMatrix = pathname.startsWith("/matrix");
+  const isRuangPaham = pathname === "/ruang-paham" || pathname === "/";
+  const isMatrix = pathname.startsWith("/matrix") || pathname.startsWith("/tugas");
   const isChatSettings = pathname.startsWith("/pengaturan/chat");
 
   return (

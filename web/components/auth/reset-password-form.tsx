@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthErrorAlert, AuthSubmitButton } from "@/components/auth/auth-field";
 import { PasswordStrengthChecklist } from "@/components/auth/PasswordStrengthChecklist";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { resetPasswordWithToken } from "@/lib/authApi";
@@ -14,13 +14,14 @@ import { isPasswordValid, validatePasswordMatch } from "@/lib/validators";
 export function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryCode = searchParams.get("code")?.trim() ?? "";
   const queryToken =
     searchParams.get("token")?.trim() ??
     searchParams.get("token_hash")?.trim() ??
     "";
 
   const [hasRecoverySession, setHasRecoverySession] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(!queryToken);
+  const [checkingSession, setCheckingSession] = useState(!queryToken && !queryCode);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [touchedPassword, setTouchedPassword] = useState(false);
@@ -30,36 +31,28 @@ export function ResetPasswordForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (queryToken) {
-      return;
-    }
+    if (queryToken || queryCode) return;
 
     let cancelled = false;
     const checkSession = async () => {
       try {
         const supabase = createClient();
         const { data } = await supabase.auth.getSession();
-        if (!cancelled) {
-          setHasRecoverySession(Boolean(data.session));
-        }
-      } catch {
-        if (!cancelled) {
-          setHasRecoverySession(false);
-        }
+        if (!cancelled) setHasRecoverySession(Boolean(data.session));
+      } catch (error: unknown) {
+        console.error("Gagal memeriksa sesi pemulihan password:", error);
+        if (!cancelled) setHasRecoverySession(false);
       } finally {
-        if (!cancelled) {
-          setCheckingSession(false);
-        }
+        if (!cancelled) setCheckingSession(false);
       }
     };
 
     void checkSession();
-    return () => {
-      cancelled = true;
-    };
-  }, [queryToken]);
+    return () => { cancelled = true; };
+  }, [queryToken, queryCode]);
 
-  const effectiveToken = queryToken || (hasRecoverySession ? "session" : "");
+  const effectiveToken =
+    queryToken || (queryCode ? "code" : hasRecoverySession ? "session" : "");
 
   if (checkingSession) {
     return (
@@ -81,10 +74,7 @@ export function ResetPasswordForm() {
         >
           Tautan tidak valid
         </div>
-        <Link
-          href="/forgot-password"
-          className="mt-5 text-sm font-semibold text-[#2563eb] hover:underline"
-        >
+        <Link href="/forgot-password" className="mt-5 text-sm font-semibold text-[#2563eb] hover:underline">
           Minta tautan reset baru
         </Link>
       </div>
@@ -116,16 +106,13 @@ export function ResetPasswordForm() {
 
     try {
       const result = await resetPasswordWithToken({
-        token: effectiveToken,
+        token: queryToken || (hasRecoverySession ? "session" : ""),
+        code: queryCode || undefined,
         new_password: password,
       });
 
       if (!result.ok) {
-        if (
-          result.status === 400 ||
-          result.status === 401 ||
-          result.status === 410
-        ) {
+        if (result.status === 400 || result.status === 401 || result.status === 410) {
           setTokenExpired(true);
           setSubmitError("Tautan sudah kedaluwarsa, minta tautan baru");
           return;
@@ -150,26 +137,16 @@ export function ResetPasswordForm() {
         Buat password baru untuk akunmu.
       </p>
 
-      {submitError && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-600"
-        >
-          {submitError}
-          {tokenExpired && (
-            <>
-              {" "}
-              <Link
-                href="/forgot-password"
-                className="font-semibold text-[#2563eb] underline"
-              >
-                Minta tautan baru
-              </Link>
-            </>
-          )}
-        </div>
-      )}
+      <AuthErrorAlert message={submitError}>
+        {tokenExpired && (
+          <>
+            {" "}
+            <Link href="/forgot-password" className="font-semibold text-[#2563eb] underline">
+              Minta tautan baru
+            </Link>
+          </>
+        )}
+      </AuthErrorAlert>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col">
         <div className="mb-3">
@@ -203,21 +180,13 @@ export function ResetPasswordForm() {
           />
         </div>
 
-        <button
-          type="submit"
+        <AuthSubmitButton
           disabled={!isFormValid || isSubmitting}
-          aria-busy={isSubmitting}
-          className="flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#2962ff] text-[16px] font-semibold text-white transition hover:bg-[#1f54e8] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              <span>Menyimpan...</span>
-            </>
-          ) : (
-            "Ubah Password"
-          )}
-        </button>
+          isSubmitting={isSubmitting}
+          idleLabel="Ubah Password"
+          loadingLabel="Menyimpan..."
+          textSizeClass="text-[16px]"
+        />
       </form>
     </div>
   );

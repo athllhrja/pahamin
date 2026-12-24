@@ -5,6 +5,7 @@ export type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
 export interface SourceItem {
   potongan_id: string;
   halaman: number;
+  cuplikan?: string;
 }
 
 export interface SummaryData {

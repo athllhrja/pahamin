@@ -69,6 +69,7 @@ function isMissingColumnError(error: { code?: string; message?: string }): boole
   return (
     error.code === "42703" ||
     error.code === "PGRST204" ||
+    error.code === "42501" ||
     Boolean(error.message?.includes("tenggat"))
   );
 }

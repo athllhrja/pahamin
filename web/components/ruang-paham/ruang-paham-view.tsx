@@ -1,22 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   AppSidebar,
   type SidebarDocumentItem,
 } from "@/components/layout/app-sidebar";
-import type { ChatMessageItem } from "@/components/ruang-paham/chat-message-list";
 import { ChatWorkspace } from "@/components/ruang-paham/chat-workspace";
-import { DocumentStatusBanner } from "@/components/ruang-paham/document-status-banner";
-import { useRuangPaham } from "@/lib/ai/use-ruang-paham";
+import { useMatrixRealtime } from "@/lib/hooks/use-matrix-realtime";
+import type { MatrixTaskItem } from "@/lib/schemas/matrix";
+import { useMatrixStore } from "@/lib/stores/matrix-store";
+import {
+  useRuangPahamStore,
+  type ChatMessageItem,
+} from "@/lib/stores/ruang-paham-store";
 
 interface RuangPahamViewProps {
   userId: string;
   userEmail: string;
   displayName: string;
   initialDocuments: SidebarDocumentItem[];
-  initialMessages: ChatMessageItem[];
+  initialMessages?: ChatMessageItem[];
+  initialTasks?: MatrixTaskItem[];
+  hasMoreDocuments?: boolean;
 }
 
 export function RuangPahamView({
@@ -25,24 +31,56 @@ export function RuangPahamView({
   displayName,
   initialDocuments,
   initialMessages,
+  initialTasks = [],
+  hasMoreDocuments = false,
 }: RuangPahamViewProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const {
-    documents,
-    activeDocId,
-    activeDoc,
-    messages,
-    loading,
-    summarizing,
-    activeStyle,
-    setActiveStyle,
-    handleSelectDoc,
-    handleDeleteDoc,
-    handleProcessDoc,
-    handleSummarize,
-    handleSend,
-    resetSession,
-  } = useRuangPaham({ userId, initialDocuments, initialMessages });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const hydratedTasksRef = useRef(false);
+
+  const documents = useRuangPahamStore((state) => state.documents);
+  const activeDocId = useRuangPahamStore((state) => state.activeDocId);
+  const storeHasMoreDocs = useRuangPahamStore(
+    (state) => state.hasMoreDocuments
+  );
+  const loadingMoreDocs = useRuangPahamStore((state) => state.loadingMoreDocs);
+  const hydrate = useRuangPahamStore((state) => state.hydrate);
+  const loadMoreDocuments = useRuangPahamStore(
+    (state) => state.loadMoreDocuments
+  );
+  const selectDocument = useRuangPahamStore((state) => state.selectDocument);
+  const refreshProcessingDocuments = useRuangPahamStore(
+    (state) => state.refreshProcessingDocuments
+  );
+  const startNewSession = useRuangPahamStore((state) => state.startNewSession);
+  const deleteDocument = useRuangPahamStore((state) => state.deleteDocument);
+  const hydrateTasks = useMatrixStore((state) => state.hydrate);
+
+  const hasProcessingDocs = documents.some((doc) => doc.status === "PROCESSING");
+
+  useEffect(() => {
+    void hydrate(initialDocuments, hasMoreDocuments, initialMessages);
+  }, [hydrate, initialDocuments, hasMoreDocuments, initialMessages]);
+
+  useEffect(() => {
+    if (hydratedTasksRef.current) {
+      return;
+    }
+    hydratedTasksRef.current = true;
+    hydrateTasks(initialTasks);
+  }, [hydrateTasks, initialTasks]);
+
+  useEffect(() => {
+    if (userId === "demo-user" || !hasProcessingDocs) {
+      return;
+    }
+    const timer = setInterval(() => {
+      void refreshProcessingDocuments();
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [userId, hasProcessingDocs, refreshProcessingDocuments]);
+
+  useMatrixRealtime(userId);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
@@ -51,34 +89,23 @@ export function RuangPahamView({
         onToggle={() => setIsCollapsed((prev) => !prev)}
         documents={documents}
         activeDocId={activeDocId}
-        onSelectDoc={(docId) => void handleSelectDoc(docId)}
-        onNewSession={resetSession}
-        onDeleteDoc={(docId) => void handleDeleteDoc(docId)}
+        onSelectDoc={(docId) => void selectDocument(docId)}
+        onNewSession={startNewSession}
+        onDeleteDoc={(doc) => deleteDocument(userId, doc)}
+        hasMoreDocuments={storeHasMoreDocs}
+        loadingMoreDocs={loadingMoreDocs}
+        onLoadMoreDocuments={() => void loadMoreDocuments(userId)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <AppHeader userEmail={userEmail} displayName={displayName} />
-        <ChatWorkspace
-          messages={messages}
-          loading={loading}
-          activeStyle={activeStyle}
-          activeDocStatus={activeDoc?.status ?? null}
-          statusBanner={
-            activeDoc ? (
-              <DocumentStatusBanner
-                title={activeDoc.title}
-                status={activeDoc.status}
-                pageCount={activeDoc.pageCount}
-                errorCode={activeDoc.errorCode}
-                summary={activeDoc.summary}
-                summarizing={summarizing}
-                onRetryProcess={() => void handleProcessDoc(activeDoc.id)}
-                onSummarize={(regenerate) => void handleSummarize(regenerate)}
-              />
-            ) : null
-          }
-          onChangeStyle={setActiveStyle}
-          onSend={handleSend}
+        <AppHeader
+          userEmail={userEmail}
+          displayName={displayName}
+          showBrand={isCollapsed}
+          onOpenMobileMenu={() => setMobileOpen(true)}
         />
+        <ChatWorkspace userId={userId} />
       </div>
     </div>
   );
