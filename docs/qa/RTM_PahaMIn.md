@@ -4,7 +4,7 @@
 |---|---|
 | **Nama Proyek** | PahaMIn (*Partner Belajar Mahasiswa Indonesia*) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
-| **Baseline Kode & Rilis** | Cabang `main` (`b36ad81` / `ae079d2`, pasca-`v0.3.0` + Opsi B + UAT Live 1–5; target rilis `v1.0.0`) |
+| **Baseline Kode & Rilis** | Cabang `main` (`v1.0.0` — pasca-`v0.3.0` + Opsi B + UAT Live 1–5 + `npm audit` `0` CVE) |
 | **Acuan Kebutuhan** | [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) (41 `FR-*`, 35 `NFR-*`) & [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
 | **Laporan QA Terkait** | [DUPL](DUPL_PahaMIn_INTERCORP.md), [Sprint 1](sprint-1-auth-db-matriks-backend.md), [Sprint 2](sprint-2-integrasi-rag-e2e.md), [Sprint 3](sprint-3-rencana-uat-keamanan.md), [Audit Opsi B](AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) |
 
@@ -18,7 +18,7 @@
 | Kategori | Total Item SKPL | Terpenuhi (`PASS`) | Terimplementasi / Catatan Khusus | Belum Diuji Penuh / Di luar Cakupan Demo |
 |---|---:|---:|---:|---:|
 | Kebutuhan Fungsional (`FR-*`) | 41 *(1 ditunda di v1.4, diaktifkan kembali di Sprint 3)* | **39** | **2** (`FR-AUTH-06` nonaktif per `KD-01`; `FR-AUTH-07` UI/kode lulus, email SMTP bergantung konfigurasi SMTP Supabase) | 0 |
-| Kebutuhan Nonfungsional (`NFR-*`) | 35 | **28** | **7** (`NFR-PERF-05` 100 tugas terukur terpisah, `NFR-SEC-15`, `NFR-NET-01`..`03` uji LAN fisik, `NFR-UX-02` audit rasio WCAG otomatis, `NFR-REL-03` tunggu pasif 15 menit, `NFR-PRV-04` hapus akun mandiri) | — *(lihat rincian jujur tiap baris)* |
+| Kebutuhan Nonfungsional (`NFR-*`) | 35 | **28** | **7** (`NFR-PERF-05` 100 tugas terukur terpisah, `NFR-SEC-15` `npm audit 0 CVE` / `pip-audit` belum terpasang, `NFR-NET-01`..`03` uji LAN fisik, `NFR-UX-02` audit rasio WCAG otomatis, `NFR-REL-03` tunggu pasif 15 menit, `NFR-PRV-04` hapus akun mandiri) | — *(lihat rincian jujur tiap baris)* |
 
 ---
 
@@ -124,7 +124,7 @@
 | `NFR-SEC-12` | Keluaran AI aman tanpa eksekusi HTML/XSS | [markdown-content.tsx](../../web/components/ruang-paham/markdown-content.tsx) (`react-markdown` tanpa HTML mentah) | `QA-S3-02` (`pi_4_xss_payload`: `0` skrip tereksekusi) | **Terpenuhi (`PASS`)** |
 | `NFR-SEC-13` | Log bebas data sensitif + ID korelasi permintaan | `X-Request-ID` ([errors.py](../../api/core/errors.py), [gateway.ts](../../web/lib/ai/gateway.ts)), logging non-PII | Inspeksi log di `pdf_service.py`, `rag_service.py`, & `errors.py` | **Terpenuhi (`PASS`)** |
 | `NFR-SEC-14` | Pesan error bebas stack trace / path / prompt internal | `register_exception_handlers()` ([errors.py](../../api/core/errors.py)), `buildErrorJson()` ([gateway.ts](../../web/lib/ai/gateway.ts)) | `test_rag_pipeline.py`, `QA-S2-API-02`..`05` | **Terpenuhi (`PASS`)** |
-| `NFR-SEC-15` | Audit dependensi `0` *critical/high* | `next@16.5.3` menutup `GHSA-vcvr-r3jv-pc5j` (`DEF-07`), pinning eksak `api/requirements.txt` | Update `next@16.5.3` & pinning selesai; pemindaian CVE `npm audit` / `pip-audit` akhir belum dijalankan ulang di rilis ini | **Terpasang Update (`Audit CVE Akhir Tertunda`)** |
+| `NFR-SEC-15` | Audit dependensi `0` *critical/high* | `next@16.5.3` + `npm --prefix web audit fix` (patch `zod`, `shadcn`/`cross-spawn`, `undici`, dll.) & pinning eksak `api/requirements.txt` | `npm --prefix web audit fix` menghasilkan **`0 vulnerabilities`** (`597` paket, `0` critical/high); `pip-audit` untuk backend Python belum terpasang di venv lokal | **Lulus Frontend (`0` CVE; `pip-audit` Belum Terpasang)** |
 | `NFR-SEC-16` | Header keamanan frontend (CSP, nosniff, DENY framing) | `headers()` di [web/next.config.ts](../../web/next.config.ts) (`X-Frame-Options: DENY`, CSP, `nosniff`, `microphone=(self)`) | Inspeksi `next.config.ts` & `next build` exit `0` | **Terpenuhi (`PASS`)** |
 | `NFR-NET-01`..`03` | Ollama & layanan hanya listen di localhost / 0 port LAN | `--host 127.0.0.1` pada `uvicorn` & `next dev`, `OLLAMA_URL=http://127.0.0.1:11434` (`RUNBOOK_LOKAL.md`) | Terverifikasi pada konfigurasi perintah jalankan layanan; uji pemindaian port dari perangkat LAN kedua belum dijalankan | **Sesuai Konfigurasi (Belum Uji Scan LAN)** |
 | `NFR-NET-04` | Tanpa akses langsung browser ke Ollama | Browser memanggil `/api/ai/*` Next.js → FastAPI → Ollama ([gateway.ts](../../web/lib/ai/gateway.ts)) | `NFR-SEC-09`, inspeksi kode frontend (`0` rujukan `OLLAMA_URL` di `web/`) | **Terpenuhi (`PASS`)** |

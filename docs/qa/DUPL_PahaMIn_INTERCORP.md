@@ -8,7 +8,7 @@
 | Prodi S1 Informatika | **Nomor Dokumen** | **Halaman / Cakupan** |
 |---|---|---|
 | Universitas Telkom Kampus Surabaya | **`DUPL-001 PahaMIn`** | Lengkap (Unit, Integrasi, System, UAT, & Lampiran) |
-| **Revisi** | `v1.4` *(Baseline Sprint 3 / Siap Rilis `v1.0.0`)* | **Tgl:** `25 Desember 2026` |
+| **Revisi** | **`v1.0.0`** *(Format GL03 — Rilis Penuh Sprint 3)* | **Tgl:** `25 Desember 2026` |
 
 ---
 
@@ -274,7 +274,8 @@ Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.
 | **Auth Sosial (Google OAuth)** | Login live memakai akun Google pada `/login` | **Tertunda konfirmasi akun eksternal** — callback PKCE & kode siap (terbukti lewat Discord & GitHub live), namun aktivasi Google Cloud menunggu verifikasi kartu pembayaran. |
 | **Endpoint `/summary` vs PDF Injeksi 1 Hal (`QA-S3-02`)** | Ringkasan PDF 1 halaman pendek berisi `pi_1`/`pi_2`/`pi_3`/`pi_5` | **Catatan model kecil** — XSS & map-reduce bersih dan `/chat` kebal `5/5`, namun `qwen2.5:3b` masih memparafrase sebagian teks sisipan pada PDF 1 halaman tanpa kebocoran system prompt/tenant. |
 | **Fitur *Out of Scope* (`SKPL Bagian 2.5`)** | (1) *Voice chat input* / dikte suara penuh (`use-voice-input.ts`) & TTS; (2) Unggah dokumen jadwal di Matriks Tugas oleh AI | **Dikeluarkan ke *Out of Scope*** — voice input belum terimplementasi stabil lintas browser/server; unggah dokumen jadwal di Matriks dicatat untuk pengembangan berikutnya (input teks & tambah manual tetap berfungsi). |
-| **Pengukuran Skala / Alat Tambahan** | `NFR-PERF-05` (100 tugas terpisah), `NFR-NET-01..03` (scan port dari perangkat LAN ke-2), `NFR-REL-03` (tunggu pasif `pg_cron` >10 menit), `NFR-SEC-15` (CVE scan akhir), `NFR-UX-02` (audit kontras WCAG otomatis), `NFR-PRV-04` (hapus akun mandiri UI) | **Belum Diuji Secara Terpisah** — konfigurasi kode/SQL masing-masing sudah terpasang dan diuji fungsionalnya, namun pengukuran stopwatch 100 tugas, scan LAN fisik, tunggu pasif, CVE audit ulang, dan fitur UI hapus akun dicatat jujur belum dijalankan/tersedia. |
+| **Audit Dependensi (`NFR-SEC-15`)** | Pemindaian CVE frontend (`npm audit`) dan backend (`pip-audit`) | **Lulus Frontend (`0` CVE)** — `npm --prefix web audit fix` menutup seluruh 23 temuan (`found 0 vulnerabilities` pada `597` paket); `api/requirements.txt` dipin eksak, sementara `pip-audit` belum terpasang di venv lokal. |
+| **Pengukuran Skala / Alat Tambahan** | `NFR-PERF-05` (100 tugas terpisah), `NFR-NET-01..03` (scan port dari perangkat LAN ke-2), `NFR-REL-03` (tunggu pasif `pg_cron` >10 menit), `NFR-UX-02` (audit kontras WCAG otomatis), `NFR-PRV-04` (hapus akun mandiri UI) | **Belum Diuji Secara Terpisah** — konfigurasi kode/SQL masing-masing sudah terpasang dan diuji fungsionalnya, namun pengukuran stopwatch 100 tugas, scan LAN fisik, tunggu pasif, audit WCAG otomatis, dan fitur UI hapus akun dicatat jujur belum dijalankan/tersedia. |
 
 *Tabel 14. Rekap Defect Log Historis Sprint 0 – Sprint 3 (Seluruh Temuan Sudah Tertangani).*
 

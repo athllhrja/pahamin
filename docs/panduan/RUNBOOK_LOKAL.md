@@ -1,4 +1,4 @@
-# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (Sprint 3 / Berdasar `v0.3.0`)
+# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v1.0.0`)
 
 Dokumen ini disusun sebagai acuan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn pada lingkungan Windows (`localhost` / `127.0.0.1`).
 

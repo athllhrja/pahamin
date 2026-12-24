@@ -2,7 +2,13 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — Cabang Sprint 3 (Menuju `v1.0.0`)
+## [Unreleased]
+
+*(Belum ada perubahan tambahan setelah rilis `v1.0.0`.)*
+
+---
+
+## [1.0.0] — 2026-12-25 (Sprint 3: Rilis Penuh PahaMIn)
 
 ### Added & Changed (Implementasi Cabang Sprint 3)
 - **Matriks Tugas Penuh & Input Tugas Bahasa Natural (`FR-TASK-01`, `08`, `09`, `10`, `11`):** menambahkan drag-and-drop `@hello-pangea/dnd`, store Zustand terpusat ([matrix-store.ts](web/lib/stores/matrix-store.ts), [task-draft-store.ts](web/lib/stores/task-draft-store.ts)), tipe domain & skema Zod ([matrix.ts](web/lib/schemas/matrix.ts)), *scroll internal* 2×2 (`QuadrantCard`, `TaskCard`), input bahasa natural + review draf dua tahap (`/api/tasks/parse`, `/api/tasks/confirm` dengan fallback lokal), `ManualTaskForm`, `EditTaskPopover`, `DeleteTaskDialog`, dukungan `tenggat` ([202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) + fallback runtime), serta sinkronisasi Realtime (`useMatrixRealtime`).
@@ -14,7 +20,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 - **Dukungan OAuth Callback, Discord/GitHub Live & Perbaikan UAT Akhir (`DEF-15`):** menyambungkan callback PKCE [web/app/auth/callback/route.ts](web/app/auth/callback/route.ts) (`exchangeCodeForSession` + `buildOAuthCallbackUrl` + sinkronisasi `profil_pengguna` & penanganan `auth_error=oauth`) melalui [social-auth-buttons.tsx](web/components/auth/social-auth-buttons.tsx) dan [login-form.tsx](web/components/auth/login-form.tsx), menggabungkan `origin/feat/discord-oauth`, menambah pemulihan *quick prompt* & *keyword fallback* RAG ([rag_retrieval.py](api/services/rag_retrieval.py), [rag_service.py](api/services/rag_service.py)), auto-collapse ringkasan & ruang chat fleksibel ([ruang-paham-store.ts](web/lib/stores/ruang-paham-store.ts), [chat-workspace.tsx](web/components/ruang-paham/chat-workspace.tsx)), kalender klik tenggat + pencegahan `focus-out` dialog ([deadline-calendar.tsx](web/components/tasks/deadline-calendar.tsx), [dialog.tsx](web/components/ui/dialog.tsx)), perbaikan autofill `/login` ([globals.css](web/app/globals.css)), dan penyelarasan ambang FAQ `0,65` ([settings-data.ts](web/components/settings/settings-data.ts)).
 
-### Selesai Diverifikasi & Siap Tag Rilis `v1.0.0`
+### Verified & Released (`v1.0.0`)
+- Penyelarasan versi rilis penuh **`1.0.0`** pada [web/package.json](web/package.json), [web/package-lock.json](web/package-lock.json), [api/main.py](api/main.py), [api/.env.example](api/.env.example) (`OLLAMA_CHAT_MODEL=qwen2.5:3b`, `SUPABASE_STORAGE_BUCKET=dokumen-pdf`), serta eksekusi `npm --prefix web audit fix` dengan hasil **`0 vulnerabilities`** pada `597` paket (`21/21` Python `unittest`, `9/9` Node test, `59/59` Vitest, `tsc --noEmit`, `eslint`, & `next build` seluruhnya lulus).
 - Eksekusi live [202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) & [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard (`rls_*_terlihat = 0`), uji live OAuth **Discord & GitHub**, serta uji **Pengujian 1–5** telah lulus seluruhnya *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)*.
 - RTM final telah dikunci di [docs/qa/RTM_PahaMIn.md](docs/qa/RTM_PahaMIn.md), disertai pembaruan [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) dan [README.md](README.md) dengan tangkapan layar aplikasi aktual — siap untuk pembuatan tag `v1.0.0`.
 - Perbaikan penuh encoding UTF-8 (*mojibake* → `→`, `≤`, `±`, `–`) pada [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), penegasan *Out of Scope* untuk rencana unggah & pembacaan AI dokumen jadwal mahasiswa di Matriks Tugas (penambahan manual tetap tersedia) serta fitur *voice chat input* yang belum terimplementasi penuh/stabil, penyelarasan keterbacaan umum (Mermaid DPPL, rumus OO Metric, catatan PRD & aturan `.cursorrules`), serta kelengkapan materi Week #1–#14 ([KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md), Kamus Data DFD & kontrol GUI di [Pemodelan Prosedural & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md), serta strategi Unit/White-Box Week #12 pada [DUPL](docs/qa/DUPL_PahaMIn_INTERCORP.md)).

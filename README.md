@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Rilis-v1.0.0-2563eb?style=flat-square" alt="Rilis v1.0.0">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/Ollama-qwen2.5%3A3b%20%2B%20nomic--embed--text-111111?style=flat-square" alt="Ollama Lokal">

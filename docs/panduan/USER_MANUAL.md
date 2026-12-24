@@ -1,7 +1,7 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** Cabang Sprint 3 (`main`, berdasar `v0.3.0` → Siap Rilis `v1.0.0`)  
+**Versi Aplikasi:** `v1.0.0` (Sprint 3 / Branch `main`)  
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) & Rujukan Cepat Administrator Sistem  
 **Standar Acuan:** Materi Kuliah *Code Standard & User Manual* (Week #10), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md)
 
