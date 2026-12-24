@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient, create_ai_client
 from clients.supabase_client import SupabaseClient
 from core.security import AuthenticatedUser, require_chat_user
 from schemas import ChatRequest, ChatResponse
 from services.rag_service import RagChatService
 
 router = APIRouter()
-ollama_client = OllamaClient()
+ollama_client: AiClient = create_ai_client()
 
 
 @router.post("/chat", response_model=ChatResponse)

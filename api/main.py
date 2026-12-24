@@ -3,14 +3,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient, create_ai_client
 from core.config import ENABLE_DOCS, validate_runtime_config
 from core.errors import register_exception_handlers
 from routers.chat import router as chat_router
 from routers.documents import router as documents_router
 from routers.health import router as health_router
 
-ollama_client = OllamaClient()
+ollama_client: AiClient = create_ai_client()
 
 
 @asynccontextmanager

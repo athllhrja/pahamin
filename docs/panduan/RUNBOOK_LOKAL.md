@@ -70,10 +70,16 @@ FASTAPI_URL=http://127.0.0.1:8000
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_ANON_KEY=<anon-atau-publishable-key>
 SUPABASE_STORAGE_BUCKET=dokumen-pdf
+AI_PROVIDER=ollama
 OLLAMA_URL=http://127.0.0.1:11434
 OLLAMA_EMBED_MODEL=nomic-embed-text
 OLLAMA_CHAT_MODEL=qwen2.5:3b
 OLLAMA_KEEP_ALIVE=30m
+GEMINI_API_KEY=
+GEMINI_EMBED_MODEL=gemini-embedding-001
+GEMINI_CHAT_MODEL=gemini-2.5-flash
+SIMILARITY_THRESHOLD=0.65
+PROCESS_PDF_SYNC=false
 ENABLE_DOCS=false
 ```
 
@@ -100,3 +106,44 @@ Verifikasi kesehatan layanan:
 - **Error `42501` saat unggah dokumen:** pastikan klien tidak mengirim kolom `status_proses` saat `INSERT` ke `dokumen`, karena SQL migration hanya memberi hak `INSERT` pada `(dokumen_id, user_id, nama_file, lokasi_file, ukuran_file, diunggah_pada)` dan memakai `DEFAULT 'PENDING'`.
 - **Login gagal setelah `/register`:** pastikan **Confirm email** pada Supabase Email Provider dimatikan (**OFF**) dan **Enable Email provider** tetap **ON**.
 - **Mode demo aktif (`/ruang-paham` tidak menyimpan data):** pastikan `web/.env.local` ada dan berisi URL & key Supabase yang valid, lalu restart server Next.js. Bila menjalankan lewat `docker compose up`, pastikan `web/.env` tersedia sesuai konfigurasi `docker-compose.yml`.
+
+---
+
+## 3. Opsi Hosting Cloud Gratis 24/7 (Vercel + Render Free + Gemini API)
+
+Secara default (`v1.0.0`), PahaMIn berjalan dengan `AI_PROVIDER=ollama` secara lokal. Apabila aplikasi ingin diakses publik **24/7 tanpa menyalakan komputer/Ollama lokal** dan tanpa biaya sewa server berbayar, gunakan arsitektur terpisah berikut:
+
+| Komponen | Platform Disarankan | Root Directory | Catatan Penting |
+|---|---|---|---|
+| **Frontend + SSR Gateway (`web/`)** | **Vercel (Hobby Free)** | `web` | Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL=https://<service-api>.onrender.com` (tanpa `/`). `web/` meneruskan permintaan `/api/ai/*` dari server ke backend `api/` (tidak memicu CORS browser). |
+| **Backend AI Engine (`api/`)** | **Render Free Web Service** *(atau host Python persisten lain)* | `api` | Jalankan `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`. Render Free dapat *sleep* setelah ±15 menit idle (*cold start* beberapa puluh detik). |
+| **LLM & Embedding (`768d`)** | **Google Gemini API (Google AI Studio Free Tier)** | — | Aktifkan `AI_PROVIDER=gemini` dengan `GEMINI_EMBED_MODEL=gemini-embedding-001` (output `768` dimensi ternormalisasi L2) dan `GEMINI_CHAT_MODEL=gemini-2.5-flash`. |
+| **Database, Auth & Storage** | **Supabase Free** | — | Skema `vector(768)` tetap sama (`0` migrasi SQL tambahan). |
+
+### 3.1 Daftar Environment Variables Produksi Cloud
+- **Vercel (`web/`):**
+  ```env
+  NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+  FASTAPI_URL=https://<nama-service-anda>.onrender.com
+  ```
+- **Render (`api/`):**
+  ```env
+  SUPABASE_URL=https://<project-ref>.supabase.co
+  SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+  SUPABASE_STORAGE_BUCKET=dokumen-pdf
+  AI_PROVIDER=gemini
+  GEMINI_API_KEY=<api-key-google-ai-studio>
+  GEMINI_EMBED_MODEL=gemini-embedding-001
+  GEMINI_CHAT_MODEL=gemini-2.5-flash
+  SIMILARITY_THRESHOLD=0.65
+  PROCESS_PDF_SYNC=false
+  ENABLE_DOCS=false
+  ```
+
+### 3.2 Konfigurasi Auth, Privasi & Konsistensi Vektor
+1. **Supabase Auth Redirect URLs:** tambahkan `https://<domain-vercel-anda>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs** (serta sesuaikan **Site URL**) agar login Email, Discord, dan GitHub kembali ke URL produksi.
+2. **Keamanan Kunci API:** `GEMINI_API_KEY` **hanya** boleh ditaruh di variabel environment backend `api/` (Render), jangan pernah dimasukkan ke variabel `NEXT_PUBLIC_*` atau dashboard `web/`.
+3. **Catatan Privasi Data:** berbeda dari mode bawaan lokal `v1.0.0` (`AI_PROVIDER=ollama`), mengaktifkan `AI_PROVIDER=gemini` mengirim potongan teks PDF dan pertanyaan pengguna ke Google Gemini API.
+4. **Konsistensi Ruang Vektor:** jangan mencampur dokumen yang diindeks oleh `nomic-embed-text` dan `gemini-embedding-001` dalam query yang sama. Jika akun Anda sebelumnya mengunggah PDF di mode Ollama lokal dan beralih ke `gemini`, unggah ulang PDF tersebut agar vektor `potongan_dokumen` dihitung ulang dengan `gemini-embedding-001`.
+5. **Mode Sinkron Opsional (`PROCESS_PDF_SYNC=true`):** hanya aktifkan `PROCESS_PDF_SYNC=true` apabila Anda menjalankan `api/` pada platform *serverless* tanpa dukungan proses latar (`BackgroundTasks`). Pada host persisten seperti Render (`uvicorn`), biarkan `PROCESS_PDF_SYNC=false`.

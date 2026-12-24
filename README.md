@@ -106,9 +106,9 @@ flowchart LR
 | **Frontend & SSR Gateway (`web/`)** | Next.js `16.5.3` (App Router + Turbopack), React `19.2.8`, TypeScript `strict`, Tailwind CSS `v4`, shadcn/ui (`@base-ui/react`), Lucide React | Antarmuka halaman publik/privat, `web/proxy.ts` proteksi sesi, dan server gateway `/api/ai/*` & `/api/tasks/*` (`DD-01`). |
 | **State, Form & Interaksi** | Zustand `5.0.15`, Zod `4.6.5`, React Hook Form `7.88.0`, `@hello-pangea/dnd` `18.0.1`, `next-themes`, Sonner | Manajemen state Matriks & Ruang Paham (*Optimistic UI*), validasi form, *drag-and-drop*, serta notifikasi toast. |
 | **Backend AI Engine (`api/`)** | Python `3.10`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic (`extra="forbid"`) | Validasi isi PDF server-side, ekstraksi teks ≤ 20 hal, *chunking* ±500 token overlap 50, *rate limit*, & orkestrasi RAG. |
-| **Model AI Lokal (`Ollama`)** | `nomic-embed-text` (`768` dimensi), `qwen2.5:3b` (`1,9 GB`) | Pembuatan vektor semantik chunk/query serta generasi ringkasan & jawaban chat 3 gaya secara lokal. |
+| **Model AI (`Ollama` / `Gemini API`)** | Lokal: `nomic-embed-text` (`768d`), `qwen2.5:3b` · Cloud opsional (`AI_PROVIDER=gemini`): `gemini-embedding-001` (`768d`), `gemini-2.5-flash` | Pembuatan vektor semantik chunk/query serta generasi ringkasan & jawaban chat 3 gaya secara lokal (default `v1.0.0`) atau cloud 24/7. |
 | **Database, Auth & Storage (`backend/`)** | Supabase Auth (Email + PKCE OAuth), PostgreSQL + `pgvector` HNSW, `pg_cron`, Supabase Storage (`dokumen-pdf`) | Autentikasi, penyimpanan 6 tabel domain (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), dan kebijakan **RLS**. |
-| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **89/89** unit test otomatis, verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
+| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **99/99** unit test otomatis, verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
 
 ---
 
@@ -170,7 +170,7 @@ npm ci
 npm run dev -- -H 127.0.0.1 -p 3000
 ```
 
-> Untuk panduan setup terperinci dan solusi kendala umum (PowerShell venv, batas file, konfigurasi OAuth, & SQL verification), baca **[Runbook Lokal (`RUNBOOK_LOKAL.md`)](docs/panduan/RUNBOOK_LOKAL.md)**.
+> Untuk panduan setup terperinci dan solusi kendala umum (PowerShell venv, batas file, konfigurasi OAuth, hosting cloud, & SQL verification), baca **[Runbook Lokal (`RUNBOOK_LOKAL.md`)](docs/panduan/RUNBOOK_LOKAL.md)**.
 
 <details>
 <summary><strong>Alternatif: Menjalankan dengan Docker Compose (<code>docker-compose.yml</code>)</strong></summary>
@@ -184,10 +184,22 @@ docker compose up --build
 </details>
 
 <details>
+<summary><strong>Alternatif: Hosting Cloud Gratis 24/7 (Vercel + Render Free + Google Gemini API)</strong></summary>
+
+Jika ingin mengonlinekan PahaMIn 24/7 tanpa menyalakan Ollama di laptop dan tanpa mengubah logika aplikasi:
+
+1. **Frontend `web/` → Vercel (Hobby Free):** atur *Root Directory* menjadi `web`, lalu isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL=https://<service-api-anda>.onrender.com` (tanpa akhiran `/`).
+2. **Backend `api/` → Render Free (atau host Python persisten lain):** atur *Root Directory* menjadi `api` dengan `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`, lalu pasang `AI_PROVIDER=gemini`, `GEMINI_API_KEY` (dari Google AI Studio *free tier*, **hanya** di backend `api/`), `GEMINI_EMBED_MODEL=gemini-embedding-001` (`768` dimensi ternormalisasi, cocok langsung dengan kolom `vector(768)` Supabase), `GEMINI_CHAT_MODEL=gemini-2.5-flash`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_STORAGE_BUCKET=dokumen-pdf`.
+3. **Supabase Auth:** tambahkan `https://<domain-vercel>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs**.
+4. **Catatan Privasi & Vector:** mode `AI_PROVIDER=gemini` mengirim teks potongan PDF dan pertanyaan chat ke Google Gemini API (berbeda dari mode bawaan lokal `v1.0.0` `AI_PROVIDER=ollama`), dan dokumen yang sudah di-indeks via Ollama sebaiknya diunggah ulang jika beralih ke embedding Gemini agar ruang vektor tetap konsisten.
+
+</details>
+
+<details>
 <summary><strong>Verifikasi Pengujian Otomatis &amp; Pemeriksaan Kualitas Lokal</strong></summary>
 
 ```powershell
-# 1. Unit test Backend AI (21/21 Python unittest)
+# 1. Unit test Backend AI (31/31 Python unittest)
 api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
 
 # 2. Kontrak Zod, CSRF & AI Gateway (9/9 Node test)

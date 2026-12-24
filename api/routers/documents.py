@@ -1,8 +1,9 @@
 from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, status
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient, create_ai_client
 from clients.supabase_client import SupabaseClient
+import core.config as config
 from core.security import AuthenticatedUser, get_current_user, require_process_user
 from schemas import (
     ProcessDocumentRequest,
@@ -14,7 +15,7 @@ from services.pdf_service import DocumentProcessingService
 from services.rag_service import SummaryService
 
 router = APIRouter()
-ollama_client = OllamaClient()
+ollama_client: AiClient = create_ai_client()
 
 
 @router.post(
@@ -30,12 +31,15 @@ def process_document(
     supabase = SupabaseClient(access_token=user.access_token, user_id=user.user_id)
     service = DocumentProcessingService(supabase=supabase, ollama=ollama_client)
     pages, _ = service.prepare_processing(payload.document_id)
-    background_tasks.add_task(
-        service.process_in_background,
-        payload.document_id,
-        pages,
-        user.request_id,
-    )
+    if config.PROCESS_PDF_SYNC:
+        service.process_sync(payload.document_id, pages, user.request_id)
+    else:
+        background_tasks.add_task(
+            service.process_in_background,
+            payload.document_id,
+            pages,
+            user.request_id,
+        )
     return ProcessDocumentResponse(
         document_id=payload.document_id,
         status="processing",

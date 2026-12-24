@@ -5,7 +5,7 @@ from typing import Any
 from uuid import UUID
 from pydantic import ValidationError
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient
 from clients.supabase_client import SupabaseClient
 from core.config import (
     INSUFFICIENT_CONTEXT_MESSAGE,
@@ -76,9 +76,9 @@ def _parse_cached_summary(raw_value: Any) -> SummaryPayload | None:
 
 
 class SummaryService:
-    def __init__(self, supabase: SupabaseClient, ollama: OllamaClient) -> None:
+    def __init__(self, supabase: SupabaseClient, ollama: AiClient) -> None:
         self.supabase: SupabaseClient = supabase
-        self.ollama: OllamaClient = ollama
+        self.ollama: AiClient = ollama
 
     def get_summary(self, document_id: UUID, regenerate: bool) -> SummaryResponse:
         doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
@@ -155,9 +155,9 @@ class SummaryService:
 
 
 class RagChatService:
-    def __init__(self, supabase: SupabaseClient, ollama: OllamaClient) -> None:
+    def __init__(self, supabase: SupabaseClient, ollama: AiClient) -> None:
         self.supabase: SupabaseClient = supabase
-        self.ollama: OllamaClient = ollama
+        self.ollama: AiClient = ollama
 
     def _list_valid_chunks(self, document_id: UUID) -> list[dict[str, Any]]:
         raw_chunks: Any = self.supabase.list_document_chunks(document_id)

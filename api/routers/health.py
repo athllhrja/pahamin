@@ -1,10 +1,10 @@
 from fastapi import APIRouter
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient, create_ai_client
 from schemas import HealthResponse
 
 router = APIRouter()
-ollama_client = OllamaClient()
+ollama_client: AiClient = create_ai_client()
 
 
 @router.get("/health", response_model=HealthResponse)

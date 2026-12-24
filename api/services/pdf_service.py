@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 import pymupdf
 
-from clients.ollama_client import OllamaClient
+from clients.ai_client import AiClient
 from clients.supabase_client import SupabaseClient
 from core.config import (
     CHUNK_OVERLAP,
@@ -101,9 +101,9 @@ def split_pages_into_chunks(pages: list[PageText]) -> list[ChunkData]:
 
 
 class DocumentProcessingService:
-    def __init__(self, supabase: SupabaseClient, ollama: OllamaClient) -> None:
+    def __init__(self, supabase: SupabaseClient, ollama: AiClient) -> None:
         self.supabase: SupabaseClient = supabase
-        self.ollama: OllamaClient = ollama
+        self.ollama: AiClient = ollama
 
     def prepare_processing(
         self,
@@ -146,24 +146,40 @@ class DocumentProcessingService:
         request_id: str,
     ) -> None:
         async with _processing_semaphore:
-            try:
-                await asyncio.to_thread(self._embed_and_save, document_id, pages)
-            except AppError as exc:
-                logger.error(
-                    "background_process_failed document_id=%s code=%s request_id=%s",
-                    document_id,
-                    exc.code,
-                    request_id,
-                )
-                self._mark_failed_safe(document_id, exc.code)
-            except Exception as exc:
-                logger.error(
-                    "background_process_crash document_id=%s error_type=%s request_id=%s",
-                    document_id,
-                    type(exc).__name__,
-                    request_id,
-                )
-                self._mark_failed_safe(document_id, "INTERNAL_ERROR")
+            await asyncio.to_thread(self.run_processing, document_id, pages, request_id)
+
+    def process_sync(
+        self,
+        document_id: UUID,
+        pages: list[PageText],
+        request_id: str,
+    ) -> None:
+        self.run_processing(document_id, pages, request_id)
+
+    def run_processing(
+        self,
+        document_id: UUID,
+        pages: list[PageText],
+        request_id: str,
+    ) -> None:
+        try:
+            self._embed_and_save(document_id, pages)
+        except AppError as exc:
+            logger.error(
+                "background_process_failed document_id=%s code=%s request_id=%s",
+                document_id,
+                exc.code,
+                request_id,
+            )
+            self._mark_failed_safe(document_id, exc.code)
+        except Exception as exc:
+            logger.error(
+                "background_process_crash document_id=%s error_type=%s request_id=%s",
+                document_id,
+                type(exc).__name__,
+                request_id,
+            )
+            self._mark_failed_safe(document_id, "INTERNAL_ERROR")
 
     def _embed_and_save(self, document_id: UUID, pages: list[PageText]) -> None:
         chunks: list[ChunkData] = split_pages_into_chunks(pages)
