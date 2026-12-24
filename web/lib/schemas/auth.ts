@@ -33,7 +33,7 @@ export const registerSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
-export type OAuthProvider = "google" | "github" | "azure";
+export type OAuthProvider = "google" | "github" | "discord";
 
 export function resolveSafeRedirectPath(nextPath: string | null): string {
   if (!nextPath) {

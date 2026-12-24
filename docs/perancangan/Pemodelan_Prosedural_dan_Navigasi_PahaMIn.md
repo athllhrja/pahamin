@@ -158,7 +158,7 @@ flowchart TD
 | `/` | Server entry redirect (`/` → `/ruang-paham` / `/login` atau demo) | — | [page.tsx](../../web/app/page.tsx) |
 | `/login` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/masuk` → `/login` | [login-form.tsx](../../web/components/auth/login-form.tsx) |
 | `/register` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/daftar` → `/register` | [register-form.tsx](../../web/components/auth/register-form.tsx) |
-| `/auth/callback` | Publik (PKCE `exchangeCodeForSession` OAuth Google, GitHub, Microsoft/`azure`) | — | [route.ts](../../web/app/auth/callback/route.ts) |
+| `/auth/callback` | Publik (PKCE `exchangeCodeForSession` OAuth Google, GitHub, Discord) | — | [route.ts](../../web/app/auth/callback/route.ts) |
 | `/ruang-paham` | Dilindungi JWT SSR | — | [ruang-paham-view.tsx](../../web/components/ruang-paham/ruang-paham-view.tsx) |
 | `/matrix` | Dilindungi JWT SSR | `/tugas` | [matrix-view.tsx](../../web/components/matrix/matrix-view.tsx) |
 | `/profile` | Dilindungi JWT SSR | `/profil` | [profile-view.tsx](../../web/components/profile/profile-view.tsx) |

@@ -1140,7 +1140,7 @@ Kewajiban dinyatakan pada NFR-SEC-01 sampai 05 dan FR-AUTH (SKPL). Mekanisme:
 - **Verifikasi JWT di FastAPI** (dependency `get_current_user` pada `core/security.py`): algoritma ditetapkan eksplisit dari konfigurasi, token dengan algoritma lain atau `none` ditolak. Tanda tangan diverifikasi dengan JWKS proyek bila proyek memakai signing key asimetrik, atau dengan JWT secret bila proyek masih memakai HS256 (jenis yang dipakai dicek di dashboard dan dicatat saat implementasi). Klaim yang diperiksa: `exp`, `aud` (`authenticated`), `iss` (URL Auth proyek), dan `sub` sebagai identitas pengguna. Alternatif yang lebih sederhana tetapi menambah satu round trip per permintaan adalah memvalidasi token dengan memanggil endpoint pengguna Supabase.
 - **Otorisasi kepemilikan:** setiap service memanggil `DocumentRepository.get_owned(user_id, document_id)` sebelum bekerja. Hasil kosong (dokumen tidak ada atau bukan milik) menghasilkan `404 NOT_FOUND` yang identik (DD-04, 5.7). Karena akses ke Supabase memakai JWT pengguna (DD-02), RLS menjadi lapisan kedua dengan hasil yang sama.
 - **Kata sandi dan sesi:** panjang minimal 8 karakter diatur pada konfigurasi Supabase Auth dan divalidasi dengan Zod di form (NFR-SEC-04). Masa berlaku token akses ≤ 1 jam (pengaturan JWT expiry Supabase, bawaan 3600 detik) dengan penyegaran otomatis oleh Supabase SSR. Keluar memanggil `signOut` dan menghapus cookie sesi (FR-AUTH-04, NFR-SEC-05). Pesan login gagal dibuat netral (FR-AUTH-03). Kata sandi tidak pernah dicatat pada log.
-- Login pihak ketiga bersifat opsional melalui Supabase Auth (`google`, `github`, dan Microsoft/`azure`) lewat callback PKCE `/auth/callback` (`exchangeCodeForSession` dengan pengalihan aman `resolveSafeRedirectPath`); apabila penyedia belum diaktifkan di Dashboard Supabase, antarmuka menampilkan umpan balik error yang aman tanpa merusak sesi. Verifikasi email dan pemulihan kata sandi (FR-AUTH-06, 07; prioritas Could) belum diaktifkan pada antarmuka demo.
+- Login pihak ketiga bersifat opsional melalui Supabase Auth (`google`, `github`, dan `discord`) lewat callback PKCE `/auth/callback` (`exchangeCodeForSession` dengan pengalihan aman `resolveSafeRedirectPath`). Apabila penyedia belum diaktifkan di Dashboard Supabase, antarmuka menampilkan umpan balik error yang aman. Verifikasi email dan pemulihan kata sandi (FR-AUTH-06, 07; prioritas Could) belum diaktifkan pada antarmuka demo.
 
 ### 7.2 Threat Model Ringkas
 
@@ -1298,7 +1298,7 @@ Desain visual UI/UX sudah tersedia di Figma dan menjadi sumber kebenaran tampila
 | Rute Aktual | Halaman | Akses | Use case |
 |---|---|---|---|
 | `/` | Landing / Pengarahan awal | Publik | — |
-| `/login`, `/register`, `/auth/callback` | Autentikasi & callback PKCE OAuth (`google`, `github`, `azure`/Microsoft) | Publik | UC-01, UC-02, UC-03 |
+| `/login`, `/register`, `/auth/callback` | Autentikasi & callback PKCE OAuth (`google`, `github`, `discord`) | Publik | UC-01, UC-02, UC-03 |
 | `/matrix` | Matriks Tugas Eisenhower (DnD + kontrol non-drag; draf awal `/tugas`) | Login | UC-04, UC-05, UC-06 |
 | `/ruang-paham` | Workspace dokumen PDF, ringkasan, dan tanya jawab RAG (`UC-07`–`UC-11`) | Login, pemilik dokumen | UC-07 s.d. UC-11 |
 | `/profile` | Profil pengguna dan statistik belajar (draf awal `/profil`) | Login | UC-12 |

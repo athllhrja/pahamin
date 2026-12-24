@@ -44,7 +44,7 @@ ollama list
 1. Pada **Supabase Dashboard → Authentication → Sign In / Providers → Email**:
    - Pastikan **Enable Email provider** tetap **ON**.
    - **Matikan (OFF)** opsi **Confirm email** sesuai keputusan `KD-01` agar akun baru pada `/register` langsung memperoleh sesi aktif tanpa menunggu email konfirmasi, lalu klik **Save**.
-   - *(Opsional — untuk login sosial Google, GitHub, dan Microsoft/`azure`):* aktifkan masing-masing provider dengan Client ID & Client Secret di **Sign In / Providers**, lalu tambahkan `http://127.0.0.1:3000/auth/callback` dan `http://localhost:3000/auth/callback` pada **Authentication → URL Configuration → Redirect URLs**.
+   - *(Opsional — untuk login sosial Google, GitHub, dan Discord):* aktifkan masing-masing provider dengan Client ID & Client Secret di **Sign In / Providers**, lalu tambahkan `http://127.0.0.1:3000/auth/callback` dan `http://localhost:3000/auth/callback` pada **Authentication → URL Configuration → Redirect URLs**. Pada Discord Developer Portal, buat aplikasi dan masukkan URL callback Supabase `https://<project-ref>.supabase.co/auth/v1/callback` di menu OAuth2 → Redirects.
 2. Pada **Supabase Dashboard → SQL Editor**, jalankan kelima berkas migrasi di `backend/supabase/migrations/` **secara berurutan**:
    1. [202611180001_forms.sql](../../backend/supabase/migrations/202611180001_forms.sql)
    2. [202611180002_upload_receipts.sql](../../backend/supabase/migrations/202611180002_upload_receipts.sql)

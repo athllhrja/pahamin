@@ -14,7 +14,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 - **Dukungan OAuth Callback & Microsoft (`azure`):** mengganti tombol sosial Apple (``) pada [login-form.tsx](web/components/auth/login-form.tsx) menjadi **Microsoft (`azure`)** melalui komponen [social-auth-buttons.tsx](web/components/auth/social-auth-buttons.tsx), serta menambahkan route handler PKCE [web/app/auth/callback/route.ts](web/app/auth/callback/route.ts) (`exchangeCodeForSession` + `buildOAuthCallbackUrl` + sinkronisasi `profil_pengguna` & penanganan `auth_error=oauth`) untuk seluruh provider OAuth (`google`, `github`, `azure`), lengkap dengan unit test pada [ruang-paham.test.mjs](web/tests/ruang-paham.test.mjs).
 
+- **OAuth Discord (`discord`):** mengganti provider Microsoft pada tombol login dan konfigurasi provider. Callback PKCE tetap digunakan untuk Google, GitHub, dan Discord.
+
 ### Pending sebelum Tag Rilis `v1.0.0`
+- Pengujian login Discord langsung menunggu konfigurasi provider pada Supabase.
 - Eksekusi manual [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard oleh pemilik proyek.
 - Menunggu potensi PR frontend susulan (jika ada), lalu mengunci RTM final sebelum tag `v1.0.0`.
 
