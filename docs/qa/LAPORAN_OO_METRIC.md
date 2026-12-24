@@ -1,29 +1,6 @@
-# LAPORAN PROJECT TUGAS BESAR
-# IMPLEMENTASI PERANGKAT LUNAK
-# APLIKASI “PahaMIn”
-
-**TUGAS WEEK #14 – OO METRIC & EKSPLORASI APLIKASI**
-
-Disusun oleh:
-**Tim INTERCORP (IMPAL-03-07)**
-
-| No | Nama Mahasiswa | NIM |
-|---|---|---|
-| 1. | Calvin Immanuel Lado | 103072400158 |
-| 2. | Andi Athallah Radja Maliq Muhammad | 103072400034 |
-| 3. | Krisna Putra Wicaksana | 103072400079 |
-| 4. | Hierelda Talahatu | 103072400028 |
-
-**IMPLEMENTASI PERANGKAT LUNAK**
-**FAKULTAS DIREKTORAT KAMPUS SURABAYA**
-**UNIVERSITAS TELKOM**
-**2026/2027**
-
----
-
 ## 1. Tujuan dan Eksplorasi Aplikasi OO Metric
 
-Mengacu pada kerangka **Goal–Question–Metric (GQM)** (Materi Week #14, slide 11 & 33) dan instruksi **Tugas Eksplorasi** (slide 42), pengukuran ini bertujuan menilai kompleksitas, modularitas, serta *maintainability* kode sumber aplikasi **PahaMIn** (snapshot awal Week 14 pada branch `main`, commit `992d604`, baseline `v0.3.0`) sebelum pengerjaan Sprint 3 (`v1.0.0`), dilengkapi pemutakhiran perbandingan metrik pasca-Sprint 3 pada Bagian 6.
+Mengacu pada kerangka **Goal–Question–Metric (GQM)**, pengukuran ini bertujuan menilai kompleksitas, modularitas, serta *maintainability* kode sumber aplikasi **PahaMIn** (snapshot awal Week 14 pada branch `main`, commit `992d604`, baseline `v0.3.0`) sebelum pengerjaan Sprint 3 (`v1.0.0`), dilengkapi pemutakhiran perbandingan metrik pasca-Sprint 3 pada Bagian 6.
 
 Pada materi slide disebutkan contoh aplikasi **JHawk 6.1.3**, namun hasil penelusuran menunjukkan bahwa **JHawk hanya mendukung bahasa Java**. Karena PahaMIn dibangun menggunakan **Python 3.10 + FastAPI (`api/`)** pada backend dan **TypeScript + Next.js (`web/`)** pada frontend, tim mengeksplorasi beberapa aplikasi padanan yang mendukung stack tersebut:
 
