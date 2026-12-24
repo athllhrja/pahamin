@@ -78,7 +78,7 @@ flowchart TD
 
 ### 2.1 Decision Table `BR-01` — Penentuan Kuadran Eisenhower
 
-Diimplementasikan di [`resolveQuadrantFromFlags`](../../web/lib/schemas/matrix.ts) dan [`getTaskQuadrant`](../../web/lib/matrix/quadrants.ts).
+Diimplementasikan di [`resolveQuadrantFromFlags` & `getTaskQuadrant`](../../web/lib/schemas/matrix.ts) serta [`QUADRANT_CONFIG`](../../web/components/matrix/quadrant-config.ts).
 
 | Kondisi / Aksi | R1 | R2 | R3 | R4 |
 |---|---|---|---|---|
@@ -128,12 +128,15 @@ Diimplementasikan di [`resolveQuadrantFromFlags`](../../web/lib/schemas/matrix.t
 
 ```mermaid
 flowchart TD
-    ROOT["/ (Entry Server Route)"]
+    ROOT["/ (Landing Page / Entry)"]
     LOGIN["/login (Masuk)"]
     REG["/register (Daftar Akun)"]
-    RP["/ruang-paham (Ruang Paham AI)"]
-    MTX["/matrix (Matriks Eisenhower)"]
+    FORGOT["/forgot-password (Lupa Password)"]
+    RESET["/reset-password (Atur Ulang Password)"]
+    RP["/ruang-paham (Ruang Paham AI & Composer Tugas)"]
+    MTX["/matrix (Matriks Eisenhower + Draft Review)"]
     PROF["/profile (Profil Pengguna)"]
+    CHATSET["/pengaturan/chat (Gaya Penjelasan AI)"]
     SET["/settings (Setelan Tema, Teks, Bahasa, Notif)"]
     BANT["/bantuan (FAQ, Laporkan Bug, Feedback)"]
     PRX{{"web/proxy.ts (Cek Sesi SSR)"}}
@@ -141,27 +144,35 @@ flowchart TD
     ROOT -->|"Belum Login"| LOGIN
     ROOT -->|"Sudah Login"| RP
     LOGIN <-->|"Daftar / Login"| REG
+    LOGIN -->|"Forgot Password?"| FORGOT
+    FORGOT -.->|"Email Recovery Link"| RESET
+    RESET -->|"Sukses Ubah"| LOGIN
     LOGIN -->|"Sukses + nextPath aman"| RP
 
     PRX -.->|"Tanpa Sesi -> Redirect 307 + ?next="| LOGIN
-    RP <-->|"Sidebar Navigasi"| MTX
+    RP <-->|"Sidebar Navigasi / Konfirmasi Draft"| MTX
     RP <-->|"Header Dropdown / Sidebar"| PROF
+    RP <-->|"Sidebar Konfigurasi / ActiveDocBar"| CHATSET
     RP <-->|"Sidebar Setelan & bantuan"| SET
     MTX <-->|"Sidebar"| PROF
     MTX <-->|"Sidebar"| SET
     PROF <-->|"Header Dropdown"| SET
+    SET <-->|"Tautan Gaya Penjelasan AI"| CHATSET
     SET <-->|"Tab / Tautan Pusat Bantuan"| BANT
 ```
 
 | Rute Aktual | Jenis & Proteksi (`web/proxy.ts`) | Alias Redirect | Komponen Utama |
 |---|---|---|---|
-| `/` | Server entry redirect (`/` → `/ruang-paham` / `/login` atau demo) | — | [page.tsx](../../web/app/page.tsx) |
+| `/` | Server entry (Landing Page publik; redirect ke `/ruang-paham` bila sudah login) | — | [page.tsx](../../web/app/page.tsx) |
 | `/login` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/masuk` → `/login` | [login-form.tsx](../../web/components/auth/login-form.tsx) |
 | `/register` | Publik (redirect ke `/ruang-paham` bila sudah login) | `/daftar` → `/register` | [register-form.tsx](../../web/components/auth/register-form.tsx) |
+| `/forgot-password` & `/reset-password` | Publik / Recovery token (`?code=` / `?token_hash=` / sesi recovery) | — | [forgot-password-form.tsx](../../web/components/auth/forgot-password-form.tsx), [reset-password-form.tsx](../../web/components/auth/reset-password-form.tsx) |
 | `/auth/callback` | Publik (PKCE `exchangeCodeForSession` OAuth Google, GitHub, Discord) | — | [route.ts](../../web/app/auth/callback/route.ts) |
 | `/ruang-paham` | Dilindungi JWT SSR | — | [ruang-paham-view.tsx](../../web/components/ruang-paham/ruang-paham-view.tsx) |
 | `/matrix` | Dilindungi JWT SSR | `/tugas` | [matrix-view.tsx](../../web/components/matrix/matrix-view.tsx) |
+| `/pengaturan/chat` | Dilindungi JWT SSR | — | [chat-settings-view.tsx](../../web/components/pengaturan/chat-settings-view.tsx) |
 | `/profile` | Dilindungi JWT SSR | `/profil` | [profile-view.tsx](../../web/components/profile/profile-view.tsx) |
 | `/settings` | Dilindungi JWT SSR | `/pengaturan` → `/settings` | [settings-view.tsx](../../web/components/settings/settings-view.tsx) |
 | `/bantuan` | Dilindungi JWT SSR | — | [help-view.tsx](../../web/components/settings/help-view.tsx) |
 | `/api/ai/*` | Server Route Handlers (CSRF + JWT Bearer) | — | `process`, `summary/[document_id]`, `chat` |
+| `/api/tasks/*` | Server Route Handlers (CSRF + `getUser()` + fallback lokal) | — | `parse`, `confirm` |

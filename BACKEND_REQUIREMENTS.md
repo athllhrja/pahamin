@@ -1,6 +1,7 @@
 # Kebutuhan Backend Autentikasi — PahaMIn (`api/`)
 
-Dokumen ini berisi spesifikasi endpoint autentikasi yang belum tersedia di backend FastAPI (`api/`) berdasarkan hasil audit.
+> [!NOTE]
+> **Status Terkini (`main`):** Dokumen ini merupakan spesifikasi historis saat pengembangan frontend paralel sebelum penyambungan ke Supabase Auth. Autentikasi aktif (`Login`, `Register`, `Forgot/Reset Password`, `Logout`, dan `OAuth Google/GitHub/Discord`) kini dijalankan melalui **Supabase Auth** di [web/lib/authApi.ts](web/lib/authApi.ts) dan [web/app/auth/callback/route.ts](web/app/auth/callback/route.ts), sementara `api/` (FastAPI) difokuskan pada layanan RAG AI (`/health`, `/documents/process`, `/documents/{document_id}/summary`, `/chat`). Untuk ringkasan status terkini, lihat [AUTH_BACKEND_STATUS.md](AUTH_BACKEND_STATUS.md).
 
 ---
 

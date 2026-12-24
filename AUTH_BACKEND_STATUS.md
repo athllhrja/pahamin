@@ -1,12 +1,12 @@
-# Status Audit Backend Autentikasi (`api/`)
+# Status Audit Backend Autentikasi (`api/` vs Supabase Auth)
 
-Audit read-only dilakukan pada folder `api/` (FastAPI). Saat ini `api/` baru menyediakan endpoint pemeriksaan kesehatan `GET /health` (`api/routers/health.py`) dan belum memiliki router atau skema autentikasi.
+> [!NOTE]
+> **Pembaruan Status (`main` Pasca-Opsi B):** Autentikasi PahaMIn pada [web/lib/authApi.ts](web/lib/authApi.ts) telah tersambung langsung ke **Supabase Auth** (bukan endpoint `/api/auth/*` FastAPI). Sementara itu, `api/` (FastAPI) menyediakan endpoint RAG penuh (`/health`, `/documents/process`, `/documents/{document_id}/summary`, `/chat`).
 
-| Fitur | Endpoint (Method + Path) | Request Body | Response | Status |
-|---|---|---|---|---|
-| Login | `POST /api/auth/login` | `{ "email": "string", "password": "string" }` | `{ "access_token": "string", "token_type": "bearer", "user": { "id": "string", "name": "string", "email": "string" } }` | BELUM ADA |
-| Register / Sign Up | `POST /api/auth/register` | `{ "name": "string", "email": "string", "password": "string" }` | `{ "message": "string", "user": { "id": "string", "name": "string", "email": "string" } }` | BELUM ADA |
-| Forgot Password | `POST /api/auth/forgot-password` | `{ "email": "string" }` | `{ "message": "string" }` | BELUM ADA |
-| Reset Password | `POST /api/auth/reset-password` | `{ "token": "string", "new_password": "string" }` | `{ "message": "string" }` | BELUM ADA |
-| Change Password (Authenticated) | `POST /api/auth/change-password` | `{ "current_password": "string", "new_password": "string" }` | `{ "message": "string" }` | BELUM ADA |
-| OAuth Login (Google / GitHub / Apple) | `GET /api/auth/oauth/{provider}` | Query: `redirect_uri` | Redirect ke halaman OAuth provider / callback token | BELUM ADA |
+| Fitur | Mekanisme Aktif Saat Ini | Berkas Utama | Status |
+|---|---|---|---|
+| Login & Register | Supabase Auth (`signInWithPassword`, `signUp`) + sinkronisasi `profil_pengguna` | [authApi.ts](web/lib/authApi.ts), [login-form.tsx](web/components/auth/login-form.tsx), [register-form.tsx](web/components/auth/register-form.tsx) | **AKTIF (Supabase Auth)** |
+| Forgot & Reset Password | Supabase Auth (`resetPasswordForEmail`, `exchangeCodeForSession`, `verifyOtp`, `updateUser`) | [forgot-password-form.tsx](web/components/auth/forgot-password-form.tsx), [reset-password-form.tsx](web/components/auth/reset-password-form.tsx) | **AKTIF (Supabase Auth)** |
+| OAuth Login (`Google`, `GitHub`, `Discord`) | Supabase Auth PKCE `signInWithOAuth` → callback PKCE SSR | [social-auth-buttons.tsx](web/components/auth/social-auth-buttons.tsx), [auth/callback/route.ts](web/app/auth/callback/route.ts) | **AKTIF (Supabase Auth)** |
+| Natural Task Parse & Confirm | Next.js Gateway `/api/tasks/parse` & `/api/tasks/confirm` (CSRF + `getUser()`) dengan fallback lokal otomatis | [task-gateway.ts](web/lib/tasks/task-gateway.ts), [parse-tasks.ts](web/lib/tasks/parse-tasks.ts), [confirm-tasks.ts](web/lib/tasks/confirm-tasks.ts) | **AKTIF (Fallback Lokal; Endpoint FastAPI Opsional)** |
+| RAG PDF Processing, Summary, Chat | Next.js Gateway `/api/ai/*` → FastAPI `api/routers/documents.py` & `api/routers/chat.py` | [gateway.ts](web/lib/ai/gateway.ts), [rag_service.py](api/services/rag_service.py), [pdf_service.py](api/services/pdf_service.py) | **AKTIF (FastAPI + Ollama + Supabase)** |

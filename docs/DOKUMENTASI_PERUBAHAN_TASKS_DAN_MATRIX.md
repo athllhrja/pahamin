@@ -129,11 +129,10 @@ Semua panggilan dari browser diarahkan ke Route Handler Next.js (meneruskan toke
 
 ---
 
-## 5. Hasil Verifikasi Kualitas
+## 5. Hasil Verifikasi & Catatan Rekonsiliasi `main` (Opsi B)
 
-Seluruh pemeriksaan dijalankan di dalam container `pahamin-web`:
-- `npx tsc --noEmit`: **Lulus (0 error)**
-- `npm run lint`: **Lulus (0 error, 0 warning)**
-- `npm test`: **Lulus (11 file test, 55/55 test passed)**
-- `npm run build`: **Lulus (production build Next.js 16 Turbopack bersih)**
-- Kepatuhan aturan proyek: seluruh file `.tsx` ≤ 200 baris, tanpa `any`, tanpa inline `style`, tanpa dead code, dan tanpa komentar deskriptif di dalam kode.
+Setelah digabung ke `main` dan direkonsiliasi melalui **Opsi B** (lihat [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](qa/AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md)):
+- Seluruh alur tugas bahasa natural, `/pengaturan/chat`, dan *scroll internal* `/matrix` terhubung ke `RuangPahamView` dan `MatrixView` sebagai sumber kebenaran tunggal (`useRuangPahamStore`, `useMatrixStore`, `useTaskDraftStore`), dengan menghapus store duplikat lama.
+- `useRuangPahamStore` tetap memanggil pipeline FastAPI RAG nyata (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`, polling 2 detik, `DocumentStatusBanner`, & sitasi), sedangkan tautan `/pengaturan/chat` dibuka melalui `SidebarNav` dan `SettingsView` dengan tetap menjaga tautan `/settings` pada footer `AppSidebar`.
+- Migrasi SQL [202612240001_tugas_tenggat.sql](../backend/supabase/migrations/202612240001_tugas_tenggat.sql) ditambahkan untuk kolom `tenggat` (fallback runtime tetap dipertahankan), `Permissions-Policy` membuka `microphone=(self)`, serta `/api/tasks/*` diperkuat dengan validasi CSRF & `getUser()`.
+- Verifikasi akhir pada `main` (termasuk `feat/discord-oauth`): **`19/19`** Python unit test, **`9/9`** Node test, **`55/55`** Vitest (`11` file), `next typegen`, `tsc --noEmit`, `eslint` (`0` error), dan `next build` seluruhnya lulus.

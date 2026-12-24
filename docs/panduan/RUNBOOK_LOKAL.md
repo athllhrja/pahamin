@@ -45,12 +45,13 @@ ollama list
    - Pastikan **Enable Email provider** tetap **ON**.
    - **Matikan (OFF)** opsi **Confirm email** sesuai keputusan `KD-01` agar akun baru pada `/register` langsung memperoleh sesi aktif tanpa menunggu email konfirmasi, lalu klik **Save**.
    - *(Opsional — untuk login sosial Google, GitHub, dan Discord):* aktifkan masing-masing provider dengan Client ID & Client Secret di **Sign In / Providers**, lalu tambahkan `http://127.0.0.1:3000/auth/callback` dan `http://localhost:3000/auth/callback` pada **Authentication → URL Configuration → Redirect URLs**. Pada Discord Developer Portal, buat aplikasi dan masukkan URL callback Supabase `https://<project-ref>.supabase.co/auth/v1/callback` di menu OAuth2 → Redirects.
-2. Pada **Supabase Dashboard → SQL Editor**, jalankan kelima berkas migrasi di `backend/supabase/migrations/` **secara berurutan**:
+2. Pada **Supabase Dashboard → SQL Editor**, jalankan keenam berkas migrasi di `backend/supabase/migrations/` **secara berurutan**:
    1. [202611180001_forms.sql](../../backend/supabase/migrations/202611180001_forms.sql)
    2. [202611180002_upload_receipts.sql](../../backend/supabase/migrations/202611180002_upload_receipts.sql)
    3. [202612040001_ruang_paham.sql](../../backend/supabase/migrations/202612040001_ruang_paham.sql)
    4. [202612040002_profil_tugas_umpan_balik.sql](../../backend/supabase/migrations/202612040002_profil_tugas_umpan_balik.sql)
    5. [202612040003_timeout_dokumen.sql](../../backend/supabase/migrations/202612040003_timeout_dokumen.sql)
+   6. [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql) *(menambah kolom `tenggat` dan `GRANT UPDATE(tenggat)` pada `public.tugas`)*
    - *Catatan:* jika `202612040003_timeout_dokumen.sql` gagal karena ekstensi `pg_cron` belum aktif, aktifkan dulu **`pg_cron`** di **Database → Extensions**, lalu jalankan ulang file ke-5.
    - *Catatan:* jika pada `storage.objects` muncul error izin `must be owner of table objects`, jalankan DDL tabel/trigger terlebih dahulu lalu buat 3 policy (`INSERT`, `SELECT`, `DELETE`) untuk bucket privat `dokumen-pdf` melalui **Storage → Policies**.
 
@@ -98,4 +99,4 @@ Verifikasi kesehatan layanan:
 - **Error `404` pada `/auth/v1/*` atau REST:** pastikan `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` hanya berisi base URL `https://<project-ref>.supabase.co` tanpa akhiran `/rest/v1/`.
 - **Error `42501` saat unggah dokumen:** pastikan klien tidak mengirim kolom `status_proses` saat `INSERT` ke `dokumen`, karena SQL migration hanya memberi hak `INSERT` pada `(dokumen_id, user_id, nama_file, lokasi_file, ukuran_file, diunggah_pada)` dan memakai `DEFAULT 'PENDING'`.
 - **Login gagal setelah `/register`:** pastikan **Confirm email** pada Supabase Email Provider dimatikan (**OFF**) dan **Enable Email provider** tetap **ON**.
-- **Mode demo aktif (`/ruang-paham` tidak menyimpan data):** pastikan `web/.env.local` ada dan berisi URL & key Supabase yang valid, lalu restart server Next.js.
+- **Mode demo aktif (`/ruang-paham` tidak menyimpan data):** pastikan `web/.env.local` ada dan berisi URL & key Supabase yang valid, lalu restart server Next.js. Bila menjalankan lewat `docker compose up`, pastikan `web/.env` tersedia sesuai konfigurasi `docker-compose.yml`.

@@ -6,7 +6,8 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 
 | Dokumen | Versi / Sprint | Fokus Pengujian | Status Umum |
 |---|---|---|---|
-| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | Sprint 3 (Rekap DUPL) | Kompilasi Black-Box (EP, BVA, State, Requirements `SKPL v1.4`), Conformance Sequence Diagram, Defect Log, & UAT Sign-off | **Lulus UAT Sprint 3** (`QA-S3-01`..`07` PASS; siap tag `v1.0.0` pasca-eksekusi SQL) |
+| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | Sprint 3 (Rekap DUPL) | Kompilasi Black-Box (EP, BVA, State, Requirements `SKPL v1.4`), Conformance Sequence Diagram, Defect Log (`DEF-01`..`DEF-14`), & UAT Sign-off | **Lulus UAT Sprint 3 & Opsi B** (`QA-S3-01`..`07` + unifikasi `5c5ae4a` + Discord OAuth; siap tag `v1.0.0` pasca-eksekusi SQL) |
+| [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) | Sprint 3 (`main` Pasca-`5c5ae4a`) | Audit merge frontend (`6c71463` / `5c5ae4a`), penyatuan store Opsi B (RAG + Matrix + `/pengaturan/chat`), migrasi `tenggat`, & integrasi `feat/discord-oauth` | **Selesai & Terverifikasi** (`19/19` Python, `9/9` Node, `55/55` Vitest, `tsc`, `lint`, `next build` lulus) |
 | [sprint-0-spesifikasi-dan-audit.md](sprint-0-spesifikasi-dan-audit.md) | `v0.1.0` (Sprint 0) | Audit keamanan awal (`3abcee7`), audit cleanup, dan keselarasan SKPL–DPPL–Figma | Selesai diaudit; sebagian temuan sudah ditutup di Sprint 1–2 |
 | [sprint-1-auth-db-matriks-backend.md](sprint-1-auth-db-matriks-backend.md) | `v0.2.0` (Sprint 1) | Auth/Proxy, Skema DB & RLS (5 SQL migrations), Matriks Tugas dasar, dan layanan FastAPI RAG | Sebagian terverifikasi live di Sprint 2; DnD & edit/hapus masuk Sprint 3 |
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
@@ -31,7 +32,11 @@ api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
 # 2. Unit test gateway, CSRF, & skema Zod (Node.js)
 node --test web\tests\ruang-paham.test.mjs
 
-# 3. TypeScript check & ESLint frontend
+# 3. Unit test frontend, store Zustand, & task parser (Vitest)
+npm --prefix web test
+
+# 4. TypeScript check & ESLint frontend
+web\node_modules\.bin\next.cmd typegen web
 web\node_modules\.bin\tsc.cmd -p web\tsconfig.json --noEmit
 npm --prefix web run lint
 ```
