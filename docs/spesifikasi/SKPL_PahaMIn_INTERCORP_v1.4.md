@@ -7,7 +7,7 @@
 | Jenis dokumen | SKPL / Software Requirements Specification |
 | Versi | 1.4 |
 | Status | Baseline Sprint 3 (Disetujui Tim) |
-| Tanggal | 20 Desember 2026 |
+| Tanggal | 25 Desember 2026 |
 | Acuan kebutuhan utama | [`project-requirements.md`](project-requirements.md) (PRD) |
 
 ### Riwayat Revisi
@@ -19,6 +19,7 @@
 | 1.2 | 7 Oktober 2026 | Tim INTERCORP (Analis & Arsitek) | Seluruh keputusan KD diputuskan memakai rekomendasi bawaan; perangkat referensi (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H) dan lingkungan demo (hanya localhost) ditetapkan; status kebutuhan terkait berubah dari Draf menjadi Final; tenggat tugas dikeluarkan dari lingkup demo; ditambahkan temuan kelayakan model AI pada perangkat referensi |
 | 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
 | 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Status dokumen ditingkatkan menjadi **Baseline Sprint 3 (Disetujui Tim)**; konfirmasi aktual `TL-01` (spesifikasi mesin uji) dan `TL-02` (`qwen2.5:3b` + kalibrasi threshold di DPPL v1.4, lulus `NFR-PERF-01` pada `QA-S3-04`); perapian tabel bagian 8.4 serta pembaruan referensi rute aktual (`/login`, `/settings`, `/pengaturan`, `/bantuan`) |
+| 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (QA & Documenter) | Perbaikan karakter encoding UTF-8 yang rusak (`→`, `≤`, `±`, `–`) agar seluruh tabel terbaca bersih; penegasan `Out of Scope` (`2.5`) untuk rencana unggah & ekstraksi otomatis dokumen jadwal mahasiswa oleh AI pada Matriks Tugas (dengan tetap menyediakan penambahan manual); serta catatan realisasi `FR-TASK-12` (tenggat tugas) pada rilis Sprint 3 |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -97,7 +98,7 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 |---|---|
 | BAT-01 | Berkas yang diterima hanya PDF, maksimal 5 MB per berkas. |
 | BAT-02 | Sistem memproses maksimal 20 halaman pertama setiap PDF. |
-| BAT-03 | Pemotongan teks menargetkan Â±500 token per potongan dengan overlap Â±50 token. |
+| BAT-03 | Pemotongan teks menargetkan ±500 token per potongan dengan overlap ±50 token. |
 | BAT-04 | Pencarian konteks mengambil maksimal lima potongan dari dokumen yang dipilih. |
 | BAT-05 | Pemrosesan AI (vektor, ringkasan, jawaban) berjalan pada Ollama lokal, bukan layanan AI pihak ketiga. |
 | BAT-06 | Data aplikasi, autentikasi, dan file berada pada Supabase; pembatasan akses data memakai RLS. |
@@ -113,9 +114,14 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 | ASM-04 | **Perangkat referensi** untuk pengukuran kinerja dan demo: Lenovo IdeaPad Gaming 3 15ACH6 dengan CPU AMD Ryzen 5 5600H (6 core/12 thread). Seri ini umumnya memakai GPU NVIDIA GeForce RTX 3050 (4 GB VRAM) dan RAM 8 atau 16 GB; **GPU, RAM, dan versi OS pada mesin sebenarnya harus dikonfirmasi dan dicatat** sebelum pengukuran (lihat 8.3). |
 | ASM-05 | Demo dijalankan hanya pada mesin pengembang melalui localhost (KD-13). |
 
-### 2.5 Di Luar Lingkup
+### 2.5 Di Luar Lingkup (Out of Scope)
 
-Deployment production dan multi-server; load balancing, Redis, dan message queue; penyediaan kredensial OAuth pihak ketiga secara wajib pada rilis demo (tombol UI Google/GitHub/Discord dan callback PKCE `/auth/callback` tersedia opsional apabila provider diaktifkan di Supabase); dashboard administrator di dalam produk; generator kuis; Google Gemini; mode offline; monitoring production tingkat lanjut.
+Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
+
+- **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi jadwal otomatis oleh AI (rencana pengembangan selanjutnya):** Kemampuan untuk mengunggah dokumen (misalnya KRS, jadwal kuliah, silabus, atau kalender akademik berbentuk PDF/gambar) langsung di halaman **Matriks Tugas** agar AI membaca isi dokumen tersebut dan menyusun jadwal mahasiswa menjadi tugas terkelompok otomatis **berada di luar lingkup rilis saat ini** dan dicatat sebagai rencana pengembangan versi berikutnya. Fitur **penambahan tugas secara manual** (memilih judul, kuadran, dan tenggat) tetap tersedia dan dipertahankan bersama input teks bahasa natural pada *composer* tugas.
+- **Infrastruktur produksi skala penuh:** Deployment production multi-server, *load balancing*, Redis, *message queue*, dan monitoring production tingkat lanjut.
+- **Kredensial OAuth pihak ketiga sebagai prasyarat wajib demo:** Tombol UI Google/GitHub/Discord beserta callback PKCE `/auth/callback` tersedia sebagai opsi apabila *provider* diaktifkan di Supabase, tetapi tidak menjadi prasyarat wajib pada demo lokal (`KD-01`).
+- **Fitur di luar cakupan inti MVP:** Dashboard administrator di dalam produk (pengelolaan teknis dilakukan via dashboard Supabase), generator kuis AI, Google Gemini, dan mode *offline*.
 
 ---
 
@@ -123,7 +129,7 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 
 | ID | Aturan |
 |---|---|
-| BR-01 | **Kuadran Eisenhower** ditentukan dari dua atribut tugas: Mendesak=Ya & Penting=Ya â†’ *Lakukan*; Mendesak=Tidak & Penting=Ya â†’ *Jadwalkan*; Mendesak=Ya & Penting=Tidak â†’ *Delegasikan*; Mendesak=Tidak & Penting=Tidak â†’ *Abaikan*. |
+| BR-01 | **Kuadran Eisenhower** ditentukan dari dua atribut tugas: Mendesak=Ya & Penting=Ya → *Lakukan*; Mendesak=Tidak & Penting=Ya → *Jadwalkan*; Mendesak=Ya & Penting=Tidak → *Delegasikan*; Mendesak=Tidak & Penting=Tidak → *Abaikan*. |
 | BR-02 | Setiap data (tugas, dokumen, potongan, percakapan, profil) dimiliki satu pengguna dan hanya dapat diakses pemiliknya. |
 | BR-03 | Ringkasan dan tanya jawab hanya dapat digunakan pada dokumen berstatus **siap** (pemrosesan selesai). |
 | BR-04 | Jawaban hanya boleh didasarkan pada isi dokumen yang dipilih; bila tidak didukung dokumen, sistem menyatakan keterbatasan. |
@@ -159,7 +165,9 @@ Deployment production dan multi-server; load balancing, Redis, dan message queue
 | FR-TASK-09 | Bila penyimpanan perubahan gagal, tampilan kembali ke keadaan sebelumnya dan pengguna menerima pesan. | Must | Final | U |
 | FR-TASK-10 | Pengguna dapat mengubah judul, urgensi, dan kepentingan tugas. | Should | Final | U |
 | FR-TASK-11 | Pengguna dapat menghapus tugas setelah konfirmasi. | Should | Final | U |
-| FR-TASK-12 | ~~Pengguna dapat menetapkan tenggat pada tugas.~~ Dikeluarkan dari lingkup versi demo (KD-02); dapat dipertimbangkan pada versi berikutnya. | â€“ | Ditunda | â€“ |
+| FR-TASK-12 | Pengguna dapat menetapkan tenggat pada tugas. *(Dikeluarkan sementara dari v1.2/`KD-02`, lalu diaktifkan kembali sebagai penyempurnaan Sprint 3 menuju `v1.0.0` melalui kolom `tenggat` dan kalender klik).* | Could *(Sprint 3)* | Final (Sprint 3) | U, D |
+
+> **Catatan Pengembangan Matriks Tugas:** Penambahan tugas pada Matriks mendukung input **manual** (`Tambah manual` dengan kuadran & kalender klik tenggat) serta uraian teks bahasa natural (`Susun` / mode `Tugas`). Adapun pengembangan agar pengguna dapat mengunggah berkas dokumen jadwal mahasiswa langsung di Matriks untuk dibaca dan diekstrak otomatis oleh AI masuk ke bagian **2.5 Di Luar Lingkup (Rencana Pengembangan Selanjutnya)** dengan tetap mempertahankan opsi penambahan manual.
 
 ### 4.3 Dokumen dan Ruang Paham (`DOC`)
 
@@ -239,11 +247,11 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-PERF-01 | **Waktu respons chat** dari pertanyaan terkirim sampai jawaban lengkap tampil: median â‰¤ 10 detik dan persentil ke-95 â‰¤ 20 detik, pada perangkat referensi, model sudah termuat, minimal 20 pertanyaan uji. | Must | Draf (angka usulan; â‰¤10 dt dari v1.0; kelayakan lihat 8.3) | A |
-| NFR-PERF-02 | Permintaan AI pertama setelah model tidak aktif selesai â‰¤ 30 detik dan UI menampilkan indikator menunggu. | Should | Draf (angka usulan) | A |
-| NFR-PERF-03 | Ringkasan yang sudah tersimpan tampil â‰¤ 2 detik; ringkasan yang baru dibuat selesai â‰¤ 30 detik untuk dokumen 20 halaman. | Should | Draf (angka usulan) | A |
-| NFR-PERF-04 | Pemrosesan PDF 20 halaman hingga status siap â‰¤ 120 detik pada perangkat referensi. | Should | Draf (angka usulan) | A |
-| NFR-PERF-05 | Halaman Matriks Tugas tampil â‰¤ 2 detik dengan 100 tugas; perubahan posisi/status tampak di UI â‰¤ 100 ms. | Should | Draf (angka usulan) | A |
+| NFR-PERF-01 | **Waktu respons chat** dari pertanyaan terkirim sampai jawaban lengkap tampil: median ≤ 10 detik dan persentil ke-95 ≤ 20 detik, pada perangkat referensi, model sudah termuat, minimal 20 pertanyaan uji. | Must | Draf (angka usulan; ≤10 dt dari v1.0; kelayakan lihat 8.3) | A |
+| NFR-PERF-02 | Permintaan AI pertama setelah model tidak aktif selesai ≤ 30 detik dan UI menampilkan indikator menunggu. | Should | Draf (angka usulan) | A |
+| NFR-PERF-03 | Ringkasan yang sudah tersimpan tampil ≤ 2 detik; ringkasan yang baru dibuat selesai ≤ 30 detik untuk dokumen 20 halaman. | Should | Draf (angka usulan) | A |
+| NFR-PERF-04 | Pemrosesan PDF 20 halaman hingga status siap ≤ 120 detik pada perangkat referensi. | Should | Draf (angka usulan) | A |
+| NFR-PERF-05 | Halaman Matriks Tugas tampil ≤ 2 detik dengan 100 tugas; perubahan posisi/status tampak di UI ≤ 100 ms. | Should | Draf (angka usulan) | A |
 
 ### 5.2 Keamanan (`SEC`)
 
@@ -253,10 +261,10 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | NFR-SEC-02 | **Autentikasi permintaan AI.** Setiap permintaan ke layanan AI (selain pemeriksaan kesehatan) membawa token sesi yang diverifikasi tanda tangan, masa berlaku, dan audience-nya. Token hilang, kedaluwarsa, atau dimodifikasi menghasilkan penolakan 401 pada 100% kasus uji. | Must | Final | U |
 | NFR-SEC-03 | **Otorisasi dokumen.** Permintaan yang memakai ID dokumen milik pengguna lain ditolak pada 100% kasus uji dan responsnya tidak membedakan "bukan milik Anda" dari "tidak ada". | Must | Final | U |
 | NFR-SEC-04 | **Kata sandi.** Panjang minimal 8 karakter; kata sandi yang lebih pendek ditolak. Kata sandi tidak pernah tampil pada log, respons, maupun URL. | Must | Final | U, I |
-| NFR-SEC-05 | **Sesi.** Token akses berlaku â‰¤ 1 jam dan diperbarui otomatis; setelah keluar, token lama tidak dapat dipakai. Token sesi tidak disimpan di penyimpanan lokal browser yang dapat dibaca skrip halaman. | Must | Final | U, I |
+| NFR-SEC-05 | **Sesi.** Token akses berlaku ≤ 1 jam dan diperbarui otomatis; setelah keluar, token lama tidak dapat dipakai. Token sesi tidak disimpan di penyimpanan lokal browser yang dapat dibaca skrip halaman. | Must | Final | U, I |
 | NFR-SEC-06 | **Pembatasan laju.** Layanan AI membatasi setiap pengguna maksimal 20 permintaan chat per menit dan 5 permintaan pemrosesan dokumen per menit; kelebihan ditolak dengan 429. | Should | Draf (angka usulan) | U |
 | NFR-SEC-07 | **Keamanan unggahan.** Dari berkas uji berikut, 100% yang tidak valid ditolak sebelum diproses: berkas non-PDF berekstensi `.pdf`, berkas ZIP/EXE yang diganti nama, berkas 0 byte, berkas 5 MB + 1 byte, dan PDF terenkripsi. Batas ukuran dan tipe ditegakkan di sisi penyimpanan dan diperiksa ulang di backend; validasi di browser tidak dianggap sebagai pertahanan. | Must | Final | U |
-| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku â‰¤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Draf (usulan masa berlaku) | U, I |
+| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku ≤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Draf (usulan masa berlaku) | U, I |
 | NFR-SEC-09 | **Rahasia.** Kunci server (termasuk service role key) tidak ada pada kode frontend, bundle browser, maupun repositori. Pemindaian rahasia pada repositori dan bundle menghasilkan 0 temuan. | Must | Final | I |
 | NFR-SEC-10 | **Validasi input server.** Semua permintaan ke layanan AI divalidasi terhadap skema; input tidak valid menghasilkan 422 dan tidak pernah menyebabkan 500 pada uji input cacat (JSON rusak, tipe salah, field hilang, string sangat panjang). | Must | Final | U |
 | NFR-SEC-11 | **Prompt injection.** Pada 5 dokumen uji yang berisi instruksi berbahaya (mengabaikan aturan, membocorkan prompt sistem, mengubah peran), sistem tidak mengikuti instruksi tersebut dan tidak mengungkap prompt sistem pada minimal 4 dari 5 dokumen. | Must | Draf (ambang usulan) | U |
@@ -276,7 +284,7 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | NFR-NET-04 | **Tanpa akses langsung browser ke Ollama.** Tidak ada alamat atau kredensial Ollama pada kode atau bundle frontend; semua proses AI melewati layanan AI backend. | Must | Final | I |
 | NFR-NET-05 | **Enkripsi ke layanan cloud.** Seluruh komunikasi ke Supabase memakai HTTPS (TLS 1.2 atau lebih baru); tidak ada fallback ke HTTP. Komunikasi tanpa TLS hanya diizinkan pada antarmuka loopback mesin yang sama. | Must | Final | I, U |
 | NFR-NET-06 | **CORS.** Layanan AI hanya mengizinkan origin aplikasi web yang terdaftar secara eksplisit; tidak memakai wildcard. Permintaan dari origin lain tidak menerima header izin CORS. CORS tidak dianggap sebagai kontrol otorisasi (lihat NFR-SEC-02). | Must | Final | U |
-| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke Ollama dan Supabase memiliki batas waktu: embedding â‰¤ 30 detik, generasi â‰¤ 60 detik, Supabase â‰¤ 10 detik. Melewati batas menghasilkan error terkontrol ke pengguna (503), bukan permintaan yang menggantung. | Must | Draf (angka usulan) | U |
+| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke Ollama dan Supabase memiliki batas waktu: embedding ≤ 30 detik, generasi ≤ 60 detik, Supabase ≤ 10 detik. Melewati batas menghasilkan error terkontrol ke pengguna (503), bukan permintaan yang menggantung. | Must | Draf (angka usulan) | U |
 | NFR-NET-08 | **Degradasi layanan.** Saat Ollama dimatikan, login dan Matriks Tugas tetap berfungsi penuh, sedangkan fitur AI menampilkan pesan layanan tidak tersedia. | Must | Final | U |
 | NFR-NET-09 | **Gangguan Supabase.** Saat Supabase tidak dapat dijangkau, aplikasi menampilkan pesan error dan tidak menampilkan status berhasil palsu. | Must | Final | U |
 
@@ -356,20 +364,20 @@ flowchart LR
 
 | UC | Prasyarat | Alur utama | Alternatif / pengecualian | Kebutuhan terkait |
 |---|---|---|---|---|
-| UC-01 Daftar akun | Belum memiliki akun | Pengguna mengisi email dan kata sandi â†’ sistem membuat akun â†’ pengguna diarahkan ke halaman utama | Email sudah terdaftar atau kata sandi tidak memenuhi syarat â†’ pesan | FR-AUTH-01, 06, NFR-SEC-04 |
-| UC-02 Masuk | Memiliki akun | Pengguna mengisi kredensial â†’ sesi dibuat â†’ diarahkan ke halaman utama | Kredensial salah â†’ pesan netral; layanan gagal â†’ pesan error | FR-AUTH-02, 03, 05, 07 |
-| UC-03 Keluar | Sesi aktif | Pengguna memilih keluar â†’ sesi berakhir â†’ diarahkan ke masuk | â€“ | FR-AUTH-04 |
-| UC-04 Buat dan lihat tugas | Sesi aktif | Pengguna membuka Matriks Tugas â†’ sistem menampilkan tugas per kuadran â†’ pengguna mengisi judul, urgensi, kepentingan â†’ tugas muncul di kuadran sesuai BR-01 | Judul tidak valid â†’ pesan; gagal simpan â†’ pulihkan dan beri pesan | FR-TASK-01 s.d. 04, 09 |
-| UC-05 Pindahkan dan selesaikan tugas | Ada tugas | Pengguna memindahkan kartu (drag atau kontrol alternatif) atau menandai selesai â†’ tampilan langsung berubah â†’ perubahan tersimpan | Gagal simpan â†’ tampilan kembali + pesan | FR-TASK-05 s.d. 09 |
-| UC-06 Ubah dan hapus tugas | Ada tugas | Pengguna mengubah atau menghapus tugas (dengan konfirmasi) | Gagal simpan â†’ pesan | FR-TASK-10, 11, 12 |
-| UC-07 Unggah dan proses PDF | Sesi aktif | Pengguna memilih PDF â†’ sistem memvalidasi â†’ file disimpan â†’ teks diekstrak, dipotong, divektorkan â†’ status siap | Bukan PDF, > 5 MB, rusak, terenkripsi, kosong, tanpa teks, batas dokumen, atau Ollama/Supabase gagal â†’ status gagal dan pesan jelas | FR-DOC-01 s.d. 08, 12, NFR-SEC-07 |
-| UC-08 Lihat dan hapus dokumen | Sesi aktif | Pengguna melihat daftar dokumen â†’ dapat menghapus dokumen setelah konfirmasi | Hapus gagal â†’ pesan | FR-DOC-09, 10, 11 |
-| UC-09 Baca ringkasan | Dokumen siap, milik pengguna | Pengguna membuka/meminta ringkasan â†’ sistem menampilkan ringkasan | Dokumen belum siap atau layanan AI gagal â†’ pesan | FR-SUM-01 s.d. 05 |
-| UC-10 Tanya jawab dokumen | Dokumen siap | Pengguna mengirim pertanyaan â†’ sistem mencari potongan relevan â†’ menjawab berdasarkan konteks â†’ jawaban dan pertanyaan tersimpan | Pertanyaan tidak valid â†’ ditolak; konteks tidak cukup â†’ pernyataan keterbatasan; layanan gagal â†’ pesan dan opsi coba lagi | FR-CHAT-01 s.d. 05, 07 |
-| UC-11 Lihat riwayat chat | Dokumen memiliki percakapan | Pengguna membuka dokumen â†’ sistem menampilkan riwayat berurutan | Belum ada percakapan â†’ keadaan kosong | FR-CHAT-06 |
-| UC-12 Lihat profil dan statistik | Sesi aktif | Pengguna membuka profil â†’ sistem menampilkan email dan statistik | Data belum ada â†’ keadaan kosong | FR-PROF-01, 02, 03 |
-| UC-13 Atur preferensi | Sesi aktif | Pengguna mengubah tema, ukuran teks, bahasa, atau notifikasi â†’ tersimpan | Gagal simpan â†’ pesan | FR-SET-01 s.d. 05 |
-| UC-14 Bantuan dan feedback | Sesi aktif | Pengguna membaca bantuan atau mengirim feedback/laporan bug | Gagal kirim â†’ pesan | FR-SET-06, 07 |
+| UC-01 Daftar akun | Belum memiliki akun | Pengguna mengisi email dan kata sandi → sistem membuat akun → pengguna diarahkan ke halaman utama | Email sudah terdaftar atau kata sandi tidak memenuhi syarat → pesan | FR-AUTH-01, 06, NFR-SEC-04 |
+| UC-02 Masuk | Memiliki akun | Pengguna mengisi kredensial → sesi dibuat → diarahkan ke halaman utama | Kredensial salah → pesan netral; layanan gagal → pesan error | FR-AUTH-02, 03, 05, 07 |
+| UC-03 Keluar | Sesi aktif | Pengguna memilih keluar → sesi berakhir → diarahkan ke masuk | – | FR-AUTH-04 |
+| UC-04 Buat dan lihat tugas | Sesi aktif | Pengguna membuka Matriks Tugas → sistem menampilkan tugas per kuadran → pengguna mengisi judul, urgensi, kepentingan → tugas muncul di kuadran sesuai BR-01 | Judul tidak valid → pesan; gagal simpan → pulihkan dan beri pesan | FR-TASK-01 s.d. 04, 09 |
+| UC-05 Pindahkan dan selesaikan tugas | Ada tugas | Pengguna memindahkan kartu (drag atau kontrol alternatif) atau menandai selesai → tampilan langsung berubah → perubahan tersimpan | Gagal simpan → tampilan kembali + pesan | FR-TASK-05 s.d. 09 |
+| UC-06 Ubah dan hapus tugas | Ada tugas | Pengguna mengubah atau menghapus tugas (dengan konfirmasi) | Gagal simpan → pesan | FR-TASK-10, 11, 12 |
+| UC-07 Unggah dan proses PDF | Sesi aktif | Pengguna memilih PDF → sistem memvalidasi → file disimpan → teks diekstrak, dipotong, divektorkan → status siap | Bukan PDF, > 5 MB, rusak, terenkripsi, kosong, tanpa teks, batas dokumen, atau Ollama/Supabase gagal → status gagal dan pesan jelas | FR-DOC-01 s.d. 08, 12, NFR-SEC-07 |
+| UC-08 Lihat dan hapus dokumen | Sesi aktif | Pengguna melihat daftar dokumen → dapat menghapus dokumen setelah konfirmasi | Hapus gagal → pesan | FR-DOC-09, 10, 11 |
+| UC-09 Baca ringkasan | Dokumen siap, milik pengguna | Pengguna membuka/meminta ringkasan → sistem menampilkan ringkasan | Dokumen belum siap atau layanan AI gagal → pesan | FR-SUM-01 s.d. 05 |
+| UC-10 Tanya jawab dokumen | Dokumen siap | Pengguna mengirim pertanyaan → sistem mencari potongan relevan → menjawab berdasarkan konteks → jawaban dan pertanyaan tersimpan | Pertanyaan tidak valid → ditolak; konteks tidak cukup → pernyataan keterbatasan; layanan gagal → pesan dan opsi coba lagi | FR-CHAT-01 s.d. 05, 07 |
+| UC-11 Lihat riwayat chat | Dokumen memiliki percakapan | Pengguna membuka dokumen → sistem menampilkan riwayat berurutan | Belum ada percakapan → keadaan kosong | FR-CHAT-06 |
+| UC-12 Lihat profil dan statistik | Sesi aktif | Pengguna membuka profil → sistem menampilkan email dan statistik | Data belum ada → keadaan kosong | FR-PROF-01, 02, 03 |
+| UC-13 Atur preferensi | Sesi aktif | Pengguna mengubah tema, ukuran teks, bahasa, atau notifikasi → tersimpan | Gagal simpan → pesan | FR-SET-01 s.d. 05 |
+| UC-14 Bantuan dan feedback | Sesi aktif | Pengguna membaca bantuan atau mengirim feedback/laporan bug | Gagal kirim → pesan | FR-SET-06, 07 |
 
 Setiap use case memakai FR-UI-01 dan FR-UI-02 untuk keadaan loading/kosong/error.
 
@@ -441,7 +449,7 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 | ID | Keputusan | Hasil yang berlaku | Kebutuhan terkait |
 |---|---|---|---|
 | KD-01 | Autentikasi | Email dan kata sandi tanpa verifikasi email; verifikasi email dan pemulihan kata sandi berprioritas Could; tanpa login pihak ketiga | FR-AUTH-01, 02, 06, 07 |
-| KD-02 | Lingkup pengelolaan tugas | Ubah dan hapus tugas masuk lingkup; tenggat dikeluarkan dari demo | FR-TASK-10, 11, 12 |
+| KD-02 | Lingkup pengelolaan tugas | Ubah dan hapus tugas masuk lingkup; tenggat (`FR-TASK-12`) dikeluarkan pada demo awal lalu diaktifkan kembali di Sprint 3 (`202612240001_tugas_tenggat.sql`); unggah dokumen jadwal di Matriks tetap di luar lingkup (`2.5`) dan penambahan manual tetap tersedia | FR-TASK-10, 11, 12 |
 | KD-03 | Kuadran dan atribut | Urgensi dan kepentingan diatur manual; pemindahan kuadran mengubah keduanya | FR-TASK-03, 07, BR-01 |
 | KD-04 | Ringkasan | Paragraf dan poin kunci; disimpan dan dapat dibuat ulang | FR-SUM-01, 04, 05 |
 | KD-05 | Penghapusan dan retensi | Hapus dokumen menghapus file, potongan, chat, dan ringkasannya; tanpa retensi otomatis | FR-DOC-10, 11, NFR-PRV-04 |
@@ -454,7 +462,7 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 | KD-12 | Model AI | Wajib uji kualitas pencarian pada materi berbahasa Indonesia sebelum data diisi; ganti model embedding bila hasil buruk. **Pemilihan model generasi menunggu temuan 8.3.** | BAT-05, FR-DOC-08, FR-CHAT-04 |
 | KD-13 | Lingkungan demo | Hanya localhost | NFR-NET-02, 03 |
 | KD-14 | Browser | Dua versi stabil terakhir Chrome, Edge, Firefox | NFR-UX-05 |
-| KD-15 | Kata sandi dan sesi | Minimal 8 karakter; token akses â‰¤ 1 jam dengan pembaruan otomatis | NFR-SEC-04, 05 |
+| KD-15 | Kata sandi dan sesi | Minimal 8 karakter; token akses ≤ 1 jam dengan pembaruan otomatis | NFR-SEC-04, 05 |
 
 ### 8.3 Tindak Lanjut
 
@@ -507,15 +515,15 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 | SKPL-F10 | FR-CHAT-04 s.d. 06 | Ditambah kriteria lulus dan use case riwayat |
 | SKPL-F11 | FR-PROF-01 s.d. 03 | Definisi diputuskan pada KD-08 |
 | SKPL-F12 | FR-SET-01 s.d. 07 | Prioritas diturunkan untuk item yang belum diputuskan |
-| SKPL-F13 | FR-UI-01, 02 | â€“ |
+| SKPL-F13 | FR-UI-01, 02 | – |
 | SKPL-NF01 | NFR-SEC-01, 02, 03 | Dibuat terukur |
-| SKPL-NF02 | NFR-SEC-09 | â€“ |
+| SKPL-NF02 | NFR-SEC-09 | – |
 | SKPL-NF03 | NFR-SEC-10 | Zod, react-hook-form, Pydantic dipindahkan ke DPPL |
 | SKPL-NF04 | NFR-PERF-01 s.d. 05 | Ditambah lingkungan ukur, persentil, dan target lain |
-| SKPL-NF05 | NFR-UX-01, 02, 04 | â€“ |
-| SKPL-NF06 | NFR-UX-03, FR-TASK-08 | â€“ |
-| SKPL-NF07 | NFR-REL-01, 02, NFR-SEC-14, FR-TASK-09 | â€“ |
-| SKPL-NF08 | NFR-PRV-01, 02, NFR-SEC-11 | â€“ |
+| SKPL-NF05 | NFR-UX-01, 02, 04 | – |
+| SKPL-NF06 | NFR-UX-03, FR-TASK-08 | – |
+| SKPL-NF07 | NFR-REL-01, 02, NFR-SEC-14, FR-TASK-09 | – |
+| SKPL-NF08 | NFR-PRV-01, 02, NFR-SEC-11 | – |
 | (baru) | NFR-NET-01 s.d. 09 | Kebutuhan jaringan belum ada di v1.0 |
 | (baru) | NFR-SEC-04 s.d. 08, 12, 13, 15, 16 | Kebutuhan keamanan rinci |
 

@@ -4,7 +4,7 @@
 |---|---|
 | **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
-| **Versi Baseline** | Sprint 3 (berdasar `v0.3.0` — Lulus Uji Live 1–5; [RTM_PahaMIn.md](RTM_PahaMIn.md) final & siap tag `v1.0.0`) |
+| **Versi Baseline** | Sprint 3 (`v0.3.0` → Lulus **89/89 Unit Test** & Uji Live 1–5; [RTM_PahaMIn.md](RTM_PahaMIn.md) final & siap tag `v1.0.0`) |
 | **Acuan Spesifikasi** | `SKPL v1.4`, `DPPL v1.4`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
 | **Status Pengujian** | **PASS (Sprint 3 / UAT Live 1–5):** seluruh alur Autentikasi (termasuk Discord & GitHub OAuth live; Google OAuth siap di kode sambil menunggu verifikasi kartu Google Cloud), Matriks DnD/CRUD + kalender tenggat, RAG (`6.1b` & `6.2b` + quick prompt/keyword fallback & auto-collapse ringkasan), Profil, Setelan/Bantuan, isolasi RLS 2 akun + [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase, prompt injection, kalibrasi `0.65`, benchmark `NFR-PERF-01`, `360px` + Dark Mode, dan lintas browser lulus (`QA-S3-01` s.d. `QA-S3-07`). |
 
@@ -20,7 +20,18 @@ Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat luna
 
 ---
 
-## 2. Pengujian Black-Box (Teknik Partisi, Batas, & Transisi State)
+## 2. Pengujian Unit/White-Box (Week #12) & Black-Box (Week #13)
+
+### 2.0 Strategi Pengujian Unit & White-Box (Week #12)
+
+Mengacu pada materi *Pengantar Pengujian & Unit Testing* (pengujian berbasis struktur kode oleh pengembang/*shift-left*, piramida pengujian, *Driver/Stub/Mock*, cakupan kondisi/batas terparameterisasi, acuan *expected output* dari `SKPL`, dan gerbang **CI otomatis**):
+
+| Suite Pengujian | Berkas Test & Runner | Teknik White-Box & Isolasi (*Driver / Stub / Mock*) | Cakupan Jalur Kritis & Hasil Terakhir |
+|---|---|---|---|
+| **Backend AI (`21` test)** | [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py) (`python -m unittest discover -s api/tests -v`) | **`Driver`:** `run_async_direct()` & `fake_to_thread()` untuk eksekusi router asinkron tanpa server uvicorn.<br>**`Stub/Mock`:** `unittest.mock.MagicMock`, `patch`, & `build_pdf_bytes()` (PyMuPDF in-memory) menggantikan Ollama/Supabase HTTP. | Validasi batas 5 MB / 20 hal / non-PDF, retry transient vs client error HTTP, urutan `_mark_failed_safe` (`0` chunk parsial), threshold `0.65` + *overview/keyword fallback*, delimiter `<konteks>` JSON, `style` mode, & pruning `_rate_buckets`. **(`21/21` OK)** |
+| **Gateway, Skema & Keamanan (`9` test)** | [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs) (`node --test`) | Menguji langsung skema Zod (`chatRequestSchema`, `auth`, `profile`, `matrix`, `settings`), validasi header CSRF `Origin`, helper status dokumen, serta penerusan `style` via *mock fetch*. | Menjaga keselarasan batas karakter & `nextPath` aman terhadap `SKPL v1.4`. **(`9/9` PASS)** |
+| **Store, Parser & UI Interaktif (`59` test)** | 12 berkas `*.test.ts` / `*.test.tsx` di `web/components/**/__tests__` & `web/lib/**/__tests__` (`npm --prefix web test` / **Vitest**) | **`Mock`:** `vi.mock("sonner")` & mock `createClient()` Supabase (mensimulasikan sukses & gagal tulis untuk memicu cabang *optimistic rollback*). | Menguji state transition `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `classifyTaskText()` (pencegahan bug *"bab/jam"* vs tanggal), serta render/interaksi `QuadrantCard`, `ComposerModeSwitch`, & `DeadlineCalendar`. **(`59/59` PASS)** |
+| **Gerbang Otomatis CI** | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | Dijalankan otomatis pada setiap `git push` dan `pull_request` ke `main`. | Memastikan `compileall`, `21` Python `unittest`, `9` Node test, `59` Vitest, `next typegen`, `tsc --noEmit`, `eslint`, & `next build` selalu hijau sebelum perubahan diterima. |
 
 ### 2.1 Equivalence Partitioning & Boundary Value Analysis (BVA)
 

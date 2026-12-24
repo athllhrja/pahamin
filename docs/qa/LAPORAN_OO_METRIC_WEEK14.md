@@ -87,7 +87,7 @@ Sesuai instruksi **Class Exercise (Tubes Group)** pada Slide 41 (*“Calculate W
 
 *Tabel 3. Rincian perhitungan Cyclomatic Complexity dan WMC kelas `SupabaseClient`.*
 
-$$\text{WMC}(\text{SupabaseClient}) = 1 + 5 + 1 + 4 + 2 + 2 + 3 + 3 + 4 + 1 = \mathbf{26}$$
+**Perhitungan total:** `WMC(SupabaseClient) = 1 + 5 + 1 + 4 + 2 + 2 + 3 + 3 + 4 + 1 = 26`
 
 ---
 

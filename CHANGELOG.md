@@ -17,6 +17,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ### Selesai Diverifikasi & Siap Tag Rilis `v1.0.0`
 - Eksekusi live [202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) & [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard (`rls_*_terlihat = 0`), uji live OAuth **Discord & GitHub**, serta uji **Pengujian 1–5** telah lulus seluruhnya *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)*.
 - RTM final telah dikunci di [docs/qa/RTM_PahaMIn.md](docs/qa/RTM_PahaMIn.md), disertai pembaruan [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) dan [README.md](README.md) dengan tangkapan layar aplikasi aktual — siap untuk pembuatan tag `v1.0.0`.
+- Perbaikan penuh encoding UTF-8 (*mojibake* → `→`, `≤`, `±`, `–`) pada [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), penegasan *Out of Scope* untuk rencana unggah & pembacaan AI dokumen jadwal mahasiswa di Matriks Tugas (penambahan manual tetap tersedia), penyelarasan keterbacaan umum (Mermaid DPPL, rumus OO Metric, catatan PRD & aturan `.cursorrules`), serta kelengkapan materi Week #1–#14 ([KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md), Kamus Data DFD & kontrol GUI di [Pemodelan Prosedural & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md), serta strategi Unit/White-Box Week #12 pada [DUPL](docs/qa/DUPL_PahaMIn_INTERCORP.md)).
 
 ---
 

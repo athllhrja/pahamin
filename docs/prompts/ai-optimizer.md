@@ -5,7 +5,7 @@ Tugas utama Anda adalah merancang dan mengoptimalkan instruksi (*System Prompt* 
 ## Konteks Proyek & Fitur:
 - **Proyek:** PahaMIn Web App (Asisten Belajar Akademik).
 - **Fitur Target:** "Ruang Paham" (RAG chatbot — merangkum teks PDF akademik menjadi *bullet points* esensial dan menjawab pertanyaan pengguna berbasis materi) menggunakan pipeline *retrieval-augmented generation*.
-- **Infrastruktur:** FastAPI (Python) yang akan menggunakan `json.loads()` dan `Pydantic` untuk memvalidasi hasil dari Ollama (`qwen 3.6` untuk chat, `nomic-embed-text` untuk embedding).
+- **Infrastruktur:** FastAPI (Python) yang akan menggunakan `json.loads()` dan `Pydantic` untuk memvalidasi hasil dari Ollama (`qwen2.5:3b` untuk chat, `nomic-embed-text` untuk embedding).
 
 ## Aturan Perancangan Prompt (Hard Constraints):
 1. **Format Output Mutlak (JSON-Only):**

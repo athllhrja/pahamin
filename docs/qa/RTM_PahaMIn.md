@@ -148,9 +148,12 @@
 
 ---
 
-## 4. Fitur Tambahan di Luar Baseline SKPL `v1.4` yang Terverifikasi
+## 4. Fitur Tambahan di Luar Baseline SKPL `v1.4` & Rencana Pengembangan Selanjutnya (*Out of Scope*)
 Selain 41 kebutuhan fungsional pada `SKPL v1.4`, implementasi final `main` juga mencakup dan memverifikasi fitur berikut:
 1. **Landing Page Publik (`/`)**: [web/app/page.tsx](../../web/app/page.tsx), hero CTA, showcase, & FAQ ringkas.
 2. **Login Sosial OAuth PKCE (Google, GitHub, Discord):** [auth/callback/route.ts](../../web/app/auth/callback/route.ts), [social-auth-buttons.tsx](../../web/components/auth/social-auth-buttons.tsx) — **Discord** dan **GitHub** terverifikasi live pada Pengujian 4; **Google** siap di kode sambil menunggu verifikasi kartu pada akun Google Cloud.
 3. **Natural Task Mode (`Chat | Tugas`) & `/api/tasks/*`:** [task-draft-store.ts](../../web/lib/stores/task-draft-store.ts), [parse-tasks.ts](../../web/lib/tasks/parse-tasks.ts), [confirm-tasks.ts](../../web/lib/tasks/confirm-tasks.ts) (dengan fallback deterministik lokal `Mode lokal` dan validasi CSRF + `getUser()`).
 4. **Halaman Gaya Penjelasan Chat (`/pengaturan/chat`) & Auto-Collapse Ringkasan:** [chat-settings-view.tsx](../../web/components/pengaturan/chat-settings-view.tsx), `summaryOpen` auto-collapse ([ruang-paham-store.ts](../../web/lib/stores/ruang-paham-store.ts)), dan *quick-prompt/keyword fallback* RAG ([rag_retrieval.py](../../api/services/rag_retrieval.py)).
+
+> **Di Luar Lingkup (*Out of Scope*) Rilis Saat Ini ([SKPL Bagian 2.5](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md#25-di-luar-lingkup-out-of-scope)):**  
+> Kemampuan mengunggah dokumen jadwal mahasiswa langsung di halaman **Matriks Tugas** agar AI membaca dan menyusun tugas otomatis dari dokumen tersebut dicatat sebagai **rencana pengembangan selanjutnya**, dengan tetap mempertahankan **penambahan tugas secara manual** (dan input teks bahasa natural) pada rilis ini.

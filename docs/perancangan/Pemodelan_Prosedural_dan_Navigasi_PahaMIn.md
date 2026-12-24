@@ -72,6 +72,18 @@ flowchart TD
     P5 <-->|"Insert/Select laporan"| D6
 ```
 
+### 1.3 Pemetaan Proses DFD ke Modul Kode & Kamus Data (*Data Dictionary* — Week #3)
+
+Mengacu pada materi *Implementation of Procedural Design* (aturan pemetaan **DFD → kode**: proses menjadi fungsi/layanan, aliran data menjadi skema DTO/Validasi, data store menjadi tabel PostgreSQL, dan pemeriksaan **Data Dictionary**):
+
+| Proses DFD | Deskripsi Singkat | Fungsi / Modul Kode Aktual | Kamus Data Aliran Utama (*Input → Output*) | Data Store |
+|---|---|---|---|---|
+| **1.0 Autentikasi & Sesi** | Daftar, masuk, lupa/reset sandi, OAuth PKCE, & penjagaan rute | `registerUser()`, `loginWithEmail()`, `requestForgotPassword()`, `resetPasswordWithToken()`, `GET /auth/callback`, `web/proxy.ts` | `loginSchema` (`email`, `password` min 8, `rememberMe`) & PKCE `?code=` → HTTP-only Session Cookie + `profil_pengguna.diperbarui_pada` | `auth.users`, `D1: profil_pengguna` |
+| **2.0 Kelola Matriks Tugas** | CRUD tugas 4 kuadran, pemilahan teks natural, & kalender tenggat | `useMatrixStore`, `moveTaskInList()`, `classifyTaskText()`, `parseTasksHandler()`, `confirmTasksHandler()` | `MatrixTaskItem` (`id`, `user_id`, `judul` ≤ 150, `mendesak`, `penting`, `tenggat?`, `selesai`, `posisi`) + `DraftTask` | `D2: tugas` |
+| **3.0 Proses PDF & Ringkasan** | Validasi server, ekstraksi ≤ 20 hal, embedding 768d, & ringkasan | `DocumentProcessingService`, `validate_and_extract_pages()`, `split_pages_into_chunks()`, `SummaryService.get_summary()` | Biner PDF (`<= 5 MB`, `%PDF-`) → `ChunkPayload` (500 token, overlap 50, `vector(768)`) → `SummaryResult` (`ringkasan`, `poin_kunci`, `cached`) | `dokumen-pdf`, `D3: dokumen`, `D4: potongan_dokumen` |
+| **4.0 Tanya Jawab RAG** | Pencarian vektor/keyword & generasi jawaban bersitasi + gaya bahasa | `RagChatService.answer_question()`, `retrieve_context_chunks()`, `forwardAiRequest()`, `cari_potongan()` | `ChatRequest` (`document_id` UUID, `question` 1..1000, `style`: `santai`/`analogi`/`step-by-step`) → `ChatResponse` (`status`, `answer`, `sources[]`) | `D4: potongan_dokumen`, `D5: pesan_chat`, `D1` |
+| **5.0 Profil, Setelan & Bantuan** | Biodata akademik, preferensi UI, statistik streak, FAQ, & bug/feedback | `persistProfileChanges()`, `chat-settings-view.tsx`, `settings-view.tsx`, `help-view.tsx` | `profileSchema` (`nama_lengkap`, `bio` ≤ 120, akademik), `preferencesSchema` (`theme`, `textSize`, `language`), `feedbackSchema` (`tipe`, `isi` 5..2000) | `D1: profil_pengguna`, `D6: umpan_balik` |
+
 ---
 
 ## 2. Process Specification (PSPEC) & Decision Table
@@ -121,6 +133,11 @@ Diimplementasikan di [`resolveQuadrantFromFlags` & `getTaskQuadrant`](../../web/
 
 - **Pre-condition:** `tasks` array `MatrixTaskItem`, `targetQuadrant` anggota `{"DO", "DECIDE", "DELEGATE", "DELETE"}`.
 - **Post-condition:** Mengembalikan tugas yang dipindah dengan atribut `(mendesak, penting)` selaras `BR-01` dan indeks `posisi >= 0` terurut ulang pada kuadran tujuan, atau `null` bila `taskId` tidak ditemukan.
+
+### 2.5 PSPEC 2.1 — `parseTasksFromText` & `DeadlineCalendar` ([parse-tasks.ts](../../web/lib/tasks/parse-tasks.ts), [classify-task.ts](../../web/lib/utils/classify-task.ts))
+
+- **Pre-condition:** Masukan teks natural non-kosong (`1..1000` karakter) dari mode composer `Tugas` atau kolom *Susun* `/matrix`, maupun pilihan tanggal opsional (`YYYY-MM-DD`) pada `DeadlineCalendar`.
+- **Post-condition:** Mengembalikan daftar draf tugas terklasifikasi ke kuadran awal (`DO`..`DELETE`) beserta tenggat opsional (dengan pengecualian angka non-tanggal seperti *bab*, *jam*, *halaman*, *sesi*) untuk ditinjau sebelum disimpan melalui `/api/tasks/confirm` atau langsung via `ManualTaskForm`.
 
 ---
 
@@ -176,3 +193,14 @@ flowchart TD
 | `/bantuan` | Dilindungi JWT SSR | — | [help-view.tsx](../../web/components/settings/help-view.tsx) |
 | `/api/ai/*` | Server Route Handlers (CSRF + JWT Bearer) | — | `process`, `summary/[document_id]`, `chat` |
 | `/api/tasks/*` | Server Route Handlers (CSRF + `getUser()` + fallback lokal) | — | `parse`, `confirm` |
+
+### 3.1 Pemetaan Kontrol Antarmuka & Media Input/Output (Week #4)
+
+Mengacu pada materi *User Interface Implementation* (klasifikasi media input, media output informasi, dan komponen kontrol GUI web):
+
+| Halaman / Modul | Kontrol GUI & Media Input | Media Output Informasi | Kontrol Ramah Aksesibilitas |
+|---|---|---|---|
+| **Autentikasi (`/login`, `/register`, `/forgot-password`)** | *Text box* email, input kata sandi + toggle tampilkan sandi, *checkbox* `Remember me`, tombol OAuth PKCE (`Google`, `GitHub`, `Discord`), tautan navigasi. | Indikator kekuatan kata sandi (*checklist* syarat), pesan validasi inline per field, pesan error netral. | Label `aria-*`, kontras teks `#111827` pada mode autofill, operasi `Tab`/`Enter` penuh. |
+| **Ruang Paham (`/ruang-paham`)** | *File upload / drag-and-drop dropzone* PDF, tombol switch mode **`Chat \| Tugas`**, input teks/suara (*Web Speech microphone*), tombol `Ringkas Materi` & `Buat Ulang Ringkasan`, *quick prompt* siap klik. | Banner status proses (`PENDING`/`PROCESSING`/`READY`/`FAILED`), kartu ringkasan *auto-collapse*, balon chat Markdown + sitasi tooltip `Halaman X`, lencana `Di luar cakupan materi`. | Shortcut keyboard komposer, indikator non-warna (ikon + teks status), panel drawer mobile `< 768px`. |
+| **Matriks Eisenhower (`/matrix`)** | Input teks pencarian, tab filter (`Semua`/`Aktif`/`Selesai`), composer bahasa natural, modal `Tambah Tugas Manual`, **jendela kalender klik** (`DeadlineCalendar` dengan pintasan `Hari ini`/`Besok`/`+7 Hari`), pegangan *drag-and-drop*, *checkbox* selesai. | Papan 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete`) ber-*scroll internal*, penghitung `X/Y selesai`, lencana tanggal tenggat, toast konfirmasi & rollback error. | Pemilih kuadran (*dropdown picker*) non-drag di edit dialog untuk keyboard dan layar `360px`, `line-through` non-warna. |
+| **Profil, Gaya Chat, Setelan & Bantuan** | Input teks & info akademik, *radio cards* gaya AI (`Santai`/`Analogi`/`Step-by-step`), tombol tema/ukuran teks/bahasa, *toggle switch* notifikasi, akordion FAQ, & form laporan bug/feedback. | Kartu metrik statistik (`File diunggah`, `Tugas dikerjakan`, `streak belajar`), riwayat kiriman `umpan_balik`, penerapan tema & skala teks seketika. | Penutupan dialog/drawer via `Esc`, focus ring `focus-visible:ring-2`, 0 overflow horizontal di `360px`. |

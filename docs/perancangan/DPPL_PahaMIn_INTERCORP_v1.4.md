@@ -205,7 +205,7 @@ flowchart LR
     subgraph HTTP[Lapisan HTTP]
         R1[documents router]
         R2[chat router]
-        SEC[security: verifikasi JWT]
+        SEC["security: verifikasi JWT"]
     end
     subgraph SVC[Lapisan Service]
         DPS[DocumentProcessingService]
@@ -213,9 +213,9 @@ flowchart LR
         RAG[RagChatService]
     end
     subgraph DATA[Repository dan Client]
-        REPO[Document / Chunk / Chat Repository]
+        REPO["Document / Chunk / Chat Repository"]
         OC[OllamaClient]
-        SC[Supabase Client + Storage]
+        SC["Supabase Client + Storage"]
         PDF[PyMuPDF]
     end
     R1 --> SEC

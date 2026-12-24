@@ -68,7 +68,7 @@ AI harus memahami kapan menggunakan TypeScript dan kapan menggunakan Python.
 
 Teknologi:
 
-- Next.js 15+
+- Next.js 16+
 - React 19
 - TypeScript
 - `strict: true`
@@ -197,10 +197,10 @@ Alur drag-and-drop wajib menggunakan pendekatan **Optimistic UI**:
 
 - Teks hasil ekstraksi wajib dipecah menjadi *chunks* berukuran **±500 token** dengan overlap **50 token**.
 - Setiap *chunk* wajib di-embed menggunakan model embedding Ollama **`nomic-embed-text`**.
-- Vektor embedding disimpan di Supabase **pgvector** pada tabel `document_chunks`.
+- Vektor embedding disimpan di Supabase **pgvector** pada tabel `potongan_dokumen`.
 - Saat pengguna bertanya, pertanyaan di-embed lalu dilakukan *similarity search* untuk mengambil **maksimal 5 *chunks*** terdekat.
-- *Chunks* relevan digabungkan dengan pertanyaan menjadi *prompt* dan dikirim ke model chat Ollama (**qwen 3.6**).
-- Riwayat percakapan wajib disimpan di tabel `chat_messages` pada Supabase.
+- *Chunks* relevan digabungkan dengan pertanyaan menjadi *prompt* dan dikirim ke model chat Ollama (**`qwen2.5:3b`**).
+- Riwayat percakapan wajib disimpan di tabel `pesan_chat` pada Supabase.
 
 ### 6.3 Performa
 

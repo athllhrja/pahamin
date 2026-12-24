@@ -5,9 +5,12 @@
 | Produk | PahaMIn |
 | Tim | INTERCORP |
 | Status dokumen | Rancangan lengkap untuk review tim |
-| Versi | 2.0 |
-| Terakhir diperbarui | 28 September 2026 |
+| Versi | 2.0 (Arsip Awal — Tersinkron ke SKPL/DPPL v1.4) |
+| Terakhir diperbarui | 28 September 2026 *(Catatan Penyelarasan: 25 Desember 2026)* |
 | Sumber utama | Keputusan scope terbaru, dokumen manajemen proyek (`docs/manajemen-proyek/`), dan `docs/panduan/UI_DESIGN_REFERENCE.md` beserta ekspor layar Figma |
+
+> [!NOTE]
+> Dokumen ini merupakan **Product Requirements Document (PRD) awal** saat perumusan produk (28 September 2026). Seluruh keputusan terbuka (`KD-01`–`KD-15`), penamaan tabel aktual (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), serta penetapan model AI aktual (**`qwen2.5:3b`** + **`nomic-embed-text`**, menggantikan usulan awal `qwen 3.6`) telah difinalkan dalam [SKPL v1.4](SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md).
 
 Dokumen ini menjelaskan masalah pengguna, ruang lingkup, kebutuhan fungsional, kualitas layanan, batas sistem, dan keputusan yang masih perlu disepakati. Ketentuan bertanda **Keputusan terbuka** belum boleh dianggap sebagai perilaku produk final.
 
@@ -72,6 +75,7 @@ Developer yang mengelola infrastruktur melalui dashboard Supabase dan lingkungan
 
 ### 4.2 Di Luar Scope MVP
 
+- **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi otomatis oleh AI (rencana pengembangan selanjutnya):** Fitur agar mahasiswa dapat mengunggah dokumen jadwal/kalender akademik di Matriks Tugas dan AI membaca isi dokumen tersebut secara otomatis direncanakan untuk pengembangan berikutnya; **penambahan tugas secara manual** tetap dipertahankan tersedia pada rilis saat ini.
 - Kuis dan penilaian otomatis.
 - Mode offline.
 - Model AI atau layanan generasi berbayar.

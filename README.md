@@ -162,6 +162,7 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/arsip/`: arsip historis laporan progres awal ([Laporan Responsi 4 Des 2026](docs/arsip/Laporan_Responsi_Progress_PahaMIn.md) dan ringkasan produk awal).
 - `docs/panduan/README.md`: indeks isi folder panduan.
 - `docs/panduan/USER_MANUAL.md`: panduan pengguna akhir (*End-User Manual*) untuk mahasiswa (*Ruang Paham, Matriks Tugas, Profil, Setelan/Bantuan, troubleshooting*).
+- `docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md`: rangkuman perencanaan konstruksi (*Controlling Works*), manajemen konfigurasi (SCM/Git), pemrograman defensif, dan standar kode untuk pembaca umum & penilai.
 - `docs/panduan/RUNBOOK_LOKAL.md`: panduan instalasi dan administrasi lokal (*Supabase, SQL migrations, .env, Ollama*).
 - `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.
 - `docs/panduan/.cursorrules`: satu-satunya sumber lengkap aturan coding dan arsitektur.
