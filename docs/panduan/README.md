@@ -18,7 +18,8 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 - [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login, RAG, Matriks DnD, dan Pengaturan.
 - [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan peta navigasi rute aktual.
 - [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk seluruh 6 tabel.
-- [Dokumentasi QA, Code Review, OO Metric & DUPL](../qa/README.md): laporan pengujian per sprint, catatan Code Review & Refactoring, laporan OO Metric Week 14, dan Dokumen Uji Perangkat Lunak (`DUPL`).
+- [Requirements Traceability Matrix (`RTM_PahaMIn.md`)](../qa/RTM_PahaMIn.md): keterlacakan final seluruh kebutuhan `FR`/`NFR` `SKPL v1.4` terhadap kode aktual, pengujian, dan bukti live.
+- [Dokumentasi QA, Code Review, OO Metric & DUPL](../qa/README.md): laporan pengujian per sprint, catatan Code Review & Refactoring, laporan OO Metric Week 14, `RTM`, dan Dokumen Uji Perangkat Lunak (`DUPL`).
 - [Manajemen Proyek (PC & PMP)](../manajemen-proyek/): dokumen dan aset Project Charter serta Project Management Plan.
 - [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka.
 - [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.

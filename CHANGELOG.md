@@ -14,9 +14,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 - **Dukungan OAuth Callback, Discord/GitHub Live & Perbaikan UAT Akhir (`DEF-15`):** menyambungkan callback PKCE [web/app/auth/callback/route.ts](web/app/auth/callback/route.ts) (`exchangeCodeForSession` + `buildOAuthCallbackUrl` + sinkronisasi `profil_pengguna` & penanganan `auth_error=oauth`) melalui [social-auth-buttons.tsx](web/components/auth/social-auth-buttons.tsx) dan [login-form.tsx](web/components/auth/login-form.tsx), menggabungkan `origin/feat/discord-oauth`, menambah pemulihan *quick prompt* & *keyword fallback* RAG ([rag_retrieval.py](api/services/rag_retrieval.py), [rag_service.py](api/services/rag_service.py)), auto-collapse ringkasan & ruang chat fleksibel ([ruang-paham-store.ts](web/lib/stores/ruang-paham-store.ts), [chat-workspace.tsx](web/components/ruang-paham/chat-workspace.tsx)), kalender klik tenggat + pencegahan `focus-out` dialog ([deadline-calendar.tsx](web/components/tasks/deadline-calendar.tsx), [dialog.tsx](web/components/ui/dialog.tsx)), perbaikan autofill `/login` ([globals.css](web/app/globals.css)), dan penyelarasan ambang FAQ `0,65` ([settings-data.ts](web/components/settings/settings-data.ts)).
 
-### Selesai Diverifikasi & Pending Tag Rilis `v1.0.0`
+### Selesai Diverifikasi & Siap Tag Rilis `v1.0.0`
 - Eksekusi live [202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) & [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard (`rls_*_terlihat = 0`), uji live OAuth **Discord & GitHub**, serta uji **Pengujian 1–5** telah lulus seluruhnya *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)*.
-- Mengunci RTM final (`RTM_PahaMIn.md`) sebelum membuat tag `v1.0.0`.
+- RTM final telah dikunci di [docs/qa/RTM_PahaMIn.md](docs/qa/RTM_PahaMIn.md), disertai pembaruan [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) dan [README.md](README.md) dengan tangkapan layar aplikasi aktual — siap untuk pembuatan tag `v1.0.0`.
 
 ---
 

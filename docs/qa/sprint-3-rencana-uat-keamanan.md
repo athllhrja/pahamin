@@ -34,7 +34,7 @@ Dokumen ini mencatat hasil verifikasi Sprint 3 pada cabang `feat/sprint-3-final`
 | DFD Level 0 / Level 1, PSPEC, Decision Table `BR-01` & Webpage Navigation Map | [Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) | **Selesai** |
 | Penyelarasan akhir `Class_Diagram_PahaMIn.md` | [Class_Diagram_PahaMIn.md](../perancangan/Class_Diagram_PahaMIn.md) | **Selesai** |
 | Skrip SQL transaksi 6 tabel (`INSERT`/`UPDATE`/`SELECT`/RPC/RLS) | [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) | **Lulus di SQL Editor Supabase Dashboard** (seluruh 6 tabel, RPC, & cek RLS `rls_*_terlihat = 0`, 0 error) |
-| Migrasi `tenggat` & RTM final (`RTM_PahaMIn.md`) | [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql) & RTM rilis `v1.0.0` | **Migrasi `tenggat` terpasang & terverifikasi live**; tersisa finalisasi `RTM_PahaMIn.md` dan tag `v1.0.0` |
+| Migrasi `tenggat` & RTM final (`RTM_PahaMIn.md`) | [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql) & [RTM_PahaMIn.md](RTM_PahaMIn.md) | **Selesai & terverifikasi live** (`tenggat` terpasang; RTM final terkunci, siap tag `v1.0.0`) |
 
 ## 4. Verifikasi Lanjutan Pasca-Integrasi PR #1 (`feat/backend-finalization`, 21–22 Desember 2026)
 

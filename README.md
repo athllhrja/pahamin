@@ -9,13 +9,26 @@
 - **Pelacakan Aktivitas Belajar, Profil & Personalisasi (`/profile`, `/settings`, `/pengaturan`, `/pengaturan/chat`, `/bantuan`):** Memantau jumlah dokumen terproses, tugas terselesaikan, dan **streak belajar** harian otomatis lewat trigger basis data; mengatur gaya penjelasan AI (`/pengaturan/chat`), tema tampilan (**Terang**, **Gelap**, **Ikuti Sistem**), ukuran teks (**Kecil**, **Normal**, **Besar**), preferensi bahasa dan notifikasi; serta mengakses FAQ akordion maupun pelaporan bug/umpan balik.
 - **Privasi Data & Keamanan Terstruktur:** Autentikasi pengguna dikelola lewat Supabase Auth (email/password, `/forgot-password`, `/reset-password`, serta OAuth PKCE Google, GitHub, dan Discord lewat `/auth/callback`) & proteksi rute server (`web/proxy.ts`), seluruh permintaan AI melalui gateway server Next.js (`/api/ai/*` dengan pengecekan CSRF `Origin`, penerusan JWT, dan *rate limit*), pemrosesan AI berjalan lokal tanpa mengirim PDF ke LLM cloud pihak ketiga, serta isolasi data lintas akun ditegakkan melalui kebijakan *Row-Level Security* (RLS) pada keenam tabel dan bucket privat `dokumen-pdf`.
 
+## Tampilan Aplikasi PahaMIn
+
+### Halaman Awal (Landing Page)
+![Halaman Awal PahaMIn](docs/panduan/assets/landing-page.png)
+
+### Ruang Paham (RAG PDF, Gaya Penjelasan & Ringkasan Otomatis)
+![Workspace Ruang Paham](docs/panduan/assets/ruang-paham-ringkasan.png)
+
+### Matriks Tugas Eisenhower & Kalender Klik Tenggat
+![Matriks Tugas Eisenhower PahaMIn](docs/panduan/assets/matrix-eisenhower.png)
+
+> Panduan visual lengkap untuk seluruh halaman (`/login`, `/ruang-paham`, `/matrix`, **Kalender Tenggat**, `/pengaturan/chat`, `/profile`, `/settings`, `/bantuan`, serta tampilan mobile `360px` & Dark Mode) tersedia pada **[User Manual PahaMIn](docs/panduan/USER_MANUAL.md)**.
+
 ## Status Proyek (`v0.3.0` → Cabang Sprint 3 Menuju `v1.0.0`)
 
 - Frontend Next.js (`web/`) mencakup landing page (`/`), autentikasi Supabase (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`, `proxy.ts`), Matriks Tugas (`/matrix` dengan drag-and-drop `@hello-pangea/dnd`, *scroll internal* 2×2, input tugas bahasa natural + konfirmasi draf `/api/tasks/*`, store Zustand, tenggat, serta dialog ubah/hapus tugas), Ruang Paham (`/ruang-paham`), Profil (`/profile`), Pengaturan Gaya Chat (`/pengaturan/chat`), Setelan & Bantuan (`/settings`, `/pengaturan`, `/bantuan` untuk preferensi & `umpan_balik`), security headers (`web/next.config.ts`), dan route handler gateway AI (`/api/ai/process`, `/api/ai/summary/[document_id]`, `/api/ai/chat`).
 - Backend FastAPI (`api/`) menyediakan endpoint `/health`, `/documents/process`, `/documents/{document_id}/summary`, dan `/chat` untuk ekstraksi PDF (PyMuPDF), chunking, embedding Ollama (`nomic-embed-text`), pencarian vektor Supabase `pgvector`, pembersihan bucket rate limit, serta generasi jawaban RAG.
 - Skema database dan kebijakan RLS tersimpan di `backend/supabase/migrations/` (`6` berkas migrasi berurutan termasuk `202612240001_tugas_tenggat.sql`), sedangkan skrip uji SQL `INSERT`/`SELECT`/isolasi RLS 6 tabel berada di `backend/supabase/queries/`.
 - Desain UI/UX di `docs/design-reference/figma-exports/` menjadi acuan visual utama. Jangan membuat ulang desain dari nol atau mengganti arah visualnya.
-- Seluruh pengujian lokal **Pengujian 1–5** telah selesai dan lulus: migrasi [202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) & skrip [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard (`rls_*_terlihat = 0`), Ruang Paham RAG + *quick prompt/keyword fallback* & auto-collapse ringkasan, Matriks DnD + kalender klik tenggat, Auth + Discord/GitHub OAuth live (*Google OAuth menunggu verifikasi kartu pada akun Google Cloud*), serta tampilan `360px` + Dark Mode; rincian audit dan hasil pengujian tersedia di [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](docs/qa/AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) & [laporan QA Sprint 3](docs/qa/sprint-3-rencana-uat-keamanan.md). Tersisa penguncian RTM final (`RTM_PahaMIn.md`) sebelum membuat tag `v1.0.0`.
+- Seluruh pengujian lokal **Pengujian 1–5** telah selesai dan lulus: migrasi [202612240001_tugas_tenggat.sql](backend/supabase/migrations/202612240001_tugas_tenggat.sql) & skrip [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase Dashboard (`rls_*_terlihat = 0`), Ruang Paham RAG + *quick prompt/keyword fallback* & auto-collapse ringkasan, Matriks DnD + kalender klik tenggat, Auth + Discord/GitHub OAuth live (*Google OAuth menunggu verifikasi kartu pada akun Google Cloud*), serta tampilan `360px` + Dark Mode. **RTM final** telah disusun di [RTM_PahaMIn.md](docs/qa/RTM_PahaMIn.md) bersama [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](docs/qa/AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) dan [laporan QA Sprint 3](docs/qa/sprint-3-rencana-uat-keamanan.md); seluruh artefak siap untuk pembuatan tag rilis `v1.0.0`.
 
 ## Struktur Repository
 
@@ -35,7 +48,7 @@ pahamin/
 │   ├── panduan/                 # Panduan tim, User Manual, runbook lokal, prompt, & aturan coding
 │   ├── perancangan/             # DPPL v1.4, Class Diagram, & Pemodelan Prosedural/Navigasi
 │   ├── prompts/                 # Template prompt peran AI
-│   ├── qa/                      # Laporan QA, DUPL, Code Review, & Laporan OO Metric Week 14
+│   ├── qa/                      # Laporan QA, RTM, DUPL, Code Review, & Laporan OO Metric Week 14
 │   └── spesifikasi/             # SKPL v1.4 dan Product Requirements Document (PRD)
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
 ├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0 + Unreleased Sprint 3)
@@ -158,6 +171,6 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 ## Versioning & Quality Assurance
 
 - **Riwayat Versi:** Lihat [CHANGELOG.md](CHANGELOG.md) untuk daftar perubahan per sprint (`v0.1.0` → `v0.2.0` → `v0.3.0` + `[Unreleased]` Sprint 3 menuju `v1.0.0`).
-- **Laporan QA & DUPL:** Lihat [docs/qa/README.md](docs/qa/README.md) dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](docs/qa/DUPL_PahaMIn_INTERCORP.md).
+- **Laporan QA, RTM & DUPL:** Lihat [docs/qa/RTM_PahaMIn.md](docs/qa/RTM_PahaMIn.md), [docs/qa/README.md](docs/qa/README.md), dan [docs/qa/DUPL_PahaMIn_INTERCORP.md](docs/qa/DUPL_PahaMIn_INTERCORP.md).
 
 Sebelum mengerjakan tugas, periksa status Git agar perubahan lokal anggota tim tetap aman. Jangan mengirim kredensial, password, API key, atau isi berkas `.env` ke Git atau prompt AI.
