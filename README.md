@@ -39,16 +39,13 @@ pahamin/
 │   └── supabase/
 │       ├── migrations/          # 6 berkas SQL DDL, RLS, pgvector, pg_cron, & kolom tenggat
 │       └── queries/             # Skrip SQL verifikasi INSERT, SELECT, RPC, dan isolasi RLS
-├── docs/                        # Dokumentasi rekayasa, manajemen proyek, QA, dan acuan desain
+├── docs/                        # Dokumentasi rekayasa, panduan, QA, dan acuan desain
 │   ├── arsip/                   # Arsip laporan responsi dan ringkasan produk awal
 │   ├── design-reference/        # Design brief dan ekspor layar Figma (31 PNG)
-│   ├── manajemen-proyek/        # Artefak manajemen proyek (PC & PMP)
-│   │   ├── PC/                  # Dokumen dan aset Project Charter
-│   │   └── PMP/                 # Dokumen dan aset Project Management Plan
-│   ├── panduan/                 # Panduan tim, User Manual, runbook lokal, prompt, & aturan coding
+│   ├── panduan/                 # Panduan tim, User Manual, Konstruksi/SCM, runbook lokal, & aturan coding
 │   ├── perancangan/             # DPPL v1.4, Class Diagram, & Pemodelan Prosedural/Navigasi
 │   ├── prompts/                 # Template prompt peran AI
-│   ├── qa/                      # Laporan QA, RTM, DUPL, Code Review, & Laporan OO Metric Week 14
+│   ├── qa/                      # Laporan QA, RTM, DUPL (GL03), dokumentasi perubahan Matrix, Code Review, & OO Metric
 │   └── spesifikasi/             # SKPL v1.4 dan Product Requirements Document (PRD)
 ├── web/                         # Frontend Next.js & gateway server /api/ai/*
 ├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v0.3.0 + Unreleased Sprint 3)
@@ -155,7 +152,6 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/perancangan/Class_Diagram_PahaMIn.md`: class diagram domain dan layanan beserta evaluasi normalisasi 1NF–3NF serta pemetaan implementasi login, RAG, Matriks, dan Setelan.
 - `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, Decision Table `BR-01`, PSPEC proses inti, dan peta navigasi situs aktual.
 - `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip transaksi SQL untuk uji `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS seluruh 6 tabel.
-- `docs/manajemen-proyek/PC/` dan `docs/manajemen-proyek/PMP/`: dokumen serta aset visual Project Charter dan Project Management Plan.
 - `docs/design-reference/design-brief.md`: keputusan dan spesifikasi desain sebelum implementasi UI.
 - `docs/panduan/UI_DESIGN_REFERENCE.md`: aturan implementasi desain Figma.
 - `docs/design-reference/figma-exports/`: ekspor 31 layar UI/UX Figma.
@@ -167,7 +163,7 @@ Endpoint pemeriksaan kesehatan tersedia di `http://127.0.0.1:8000/health`, serta
 - `docs/panduan/Panduan_Prompt_AI.md`: cara memilih dan menggunakan prompt peran AI.
 - `docs/panduan/.cursorrules`: satu-satunya sumber lengkap aturan coding dan arsitektur.
 - `AGENTS.md` dan `.cursorrules` di root: penunjuk agar coding agent/tool membaca aturan lengkap tersebut.
-- `docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.docx`: panduan persiapan anggota tim.
+- `docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md`: panduan persiapan dan pembagian peran anggota tim.
 
 ## Versioning & Quality Assurance
 

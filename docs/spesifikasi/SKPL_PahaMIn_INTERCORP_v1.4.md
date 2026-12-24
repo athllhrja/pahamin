@@ -19,7 +19,7 @@
 | 1.2 | 7 Oktober 2026 | Tim INTERCORP (Analis & Arsitek) | Seluruh keputusan KD diputuskan memakai rekomendasi bawaan; perangkat referensi (Lenovo IdeaPad Gaming 3 15ACH6, Ryzen 5 5600H) dan lingkungan demo (hanya localhost) ditetapkan; status kebutuhan terkait berubah dari Draf menjadi Final; tenggat tugas dikeluarkan dari lingkup demo; ditambahkan temuan kelayakan model AI pada perangkat referensi |
 | 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
 | 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Status dokumen ditingkatkan menjadi **Baseline Sprint 3 (Disetujui Tim)**; konfirmasi aktual `TL-01` (spesifikasi mesin uji) dan `TL-02` (`qwen2.5:3b` + kalibrasi threshold di DPPL v1.4, lulus `NFR-PERF-01` pada `QA-S3-04`); perapian tabel bagian 8.4 serta pembaruan referensi rute aktual (`/login`, `/settings`, `/pengaturan`, `/bantuan`) |
-| 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (QA & Documenter) | Perbaikan karakter encoding UTF-8 yang rusak (`→`, `≤`, `±`, `–`) agar seluruh tabel terbaca bersih; penegasan `Out of Scope` (`2.5`) untuk rencana unggah & ekstraksi otomatis dokumen jadwal mahasiswa oleh AI pada Matriks Tugas (dengan tetap menyediakan penambahan manual); serta catatan realisasi `FR-TASK-12` (tenggat tugas) pada rilis Sprint 3 |
+| 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (QA & Documenter) | Perbaikan karakter encoding UTF-8 yang rusak (`→`, `≤`, `±`, `–`) agar seluruh tabel terbaca bersih; penambahan `Out of Scope` (`2.5`) untuk rencana unggah & pembacaan AI dokumen jadwal mahasiswa pada Matriks Tugas serta penjelasan bahwa fitur *voice chat input* belum terimplementasi penuh/stabil; catatan realisasi `FR-TASK-12` pada Sprint 3; dan pembaruan referensi dokumen |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -119,6 +119,7 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
 
 - **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi jadwal otomatis oleh AI (rencana pengembangan selanjutnya):** Kemampuan untuk mengunggah dokumen (misalnya KRS, jadwal kuliah, silabus, atau kalender akademik berbentuk PDF/gambar) langsung di halaman **Matriks Tugas** agar AI membaca isi dokumen tersebut dan menyusun jadwal mahasiswa menjadi tugas terkelompok otomatis **berada di luar lingkup rilis saat ini** dan dicatat sebagai rencana pengembangan versi berikutnya. Fitur **penambahan tugas secara manual** (memilih judul, kuadran, dan tenggat) tetap tersedia dan dipertahankan bersama input teks bahasa natural pada *composer* tugas.
+- **Fitur *voice chat input* (input suara / dikte percakapan & *text-to-speech*):** Fitur tombol mikrofon pada kolom chat maupun tugas **belum terimplementasi dengan benar secara menyeluruh** (`web/lib/hooks/use-voice-input.ts` baru menggunakan eksperimen Web Speech API `SpeechRecognition` / `webkitSpeechRecognition` di sisi browser tanpa dukungan *speech-to-text* di server maupun *text-to-speech* respons materi, sehingga sangat bergantung pada browser/perangkat serta belum stabil di semua lingkungan demo). Oleh karena itu, dukungan penuh input suara dan *text-to-speech* ditempatkan pada **Di Luar Lingkup (`Out of Scope`)** rilis saat ini dengan tetap menjamin input & jawaban berbasis teks berfungsi penuh.
 - **Infrastruktur produksi skala penuh:** Deployment production multi-server, *load balancing*, Redis, *message queue*, dan monitoring production tingkat lanjut.
 - **Kredensial OAuth pihak ketiga sebagai prasyarat wajib demo:** Tombol UI Google/GitHub/Discord beserta callback PKCE `/auth/callback` tersedia sebagai opsi apabila *provider* diaktifkan di Supabase, tetapi tidak menjadi prasyarat wajib pada demo lokal (`KD-01`).
 - **Fitur di luar cakupan inti MVP:** Dashboard administrator di dalam produk (pengelolaan teknis dilakukan via dashboard Supabase), generator kuis AI, Google Gemini, dan mode *offline*.
@@ -543,7 +544,7 @@ Detail prioritas dan kriteria penerimaan di PRD tetap berlaku; bila berbeda deng
 ### 9.3 Referensi Proyek
 
 - [PRD dan kriteria penerimaan](project-requirements.md)
-- [Dokumen manajemen proyek](../manajemen-proyek/)
+- [Panduan Persiapan Tim Proyek](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) *(artefak Manajemen Proyek TIK PC & PMP disimpan terpisah pada cabang `manajemen-proyek-TIK`)*
 - [Design brief](../design-reference/design-brief.md)
 - [Panduan UI/UX Figma](../panduan/UI_DESIGN_REFERENCE.md)
 - [Ekspor layar Figma](../design-reference/figma-exports/)

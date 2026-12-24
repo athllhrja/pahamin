@@ -1,119 +1,309 @@
-# Dokumen Uji Perangkat Lunak (DUPL) — Aplikasi PahaMIn
+# GL03 — DOKUMEN UJI PERANGKAT LUNAK (DUPL)
 
-| Informasi | Nilai |
-|---|---|
-| **Nama Proyek** | PahaMIn (Asisten Produktivitas & Belajar Mahasiswa) |
-| **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
-| **Versi Baseline** | Sprint 3 (`v0.3.0` → Lulus **89/89 Unit Test** & Uji Live 1–5; [RTM_PahaMIn.md](RTM_PahaMIn.md) final & siap tag `v1.0.0`) |
-| **Acuan Spesifikasi** | `SKPL v1.4`, `DPPL v1.4`, `docs/perancangan/Class_Diagram_PahaMIn.md` |
-| **Status Pengujian** | **PASS (Sprint 3 / UAT Live 1–5):** seluruh alur Autentikasi (termasuk Discord & GitHub OAuth live; Google OAuth siap di kode sambil menunggu verifikasi kartu Google Cloud), Matriks DnD/CRUD + kalender tenggat, RAG (`6.1b` & `6.2b` + quick prompt/keyword fallback & auto-collapse ringkasan), Profil, Setelan/Bantuan, isolasi RLS 2 akun + [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor Supabase, prompt injection, kalibrasi `0.65`, benchmark `NFR-PERF-01`, `360px` + Dark Mode, dan lintas browser lulus (`QA-S3-01` s.d. `QA-S3-07`). |
+## PahaMIn (*Partner Belajar Mahasiswa Indonesia*)
 
----
+**Untuk:** Mahasiswa & Tim Evaluasi Proyek Perangkat Lunak  
+**Dipersiapkan oleh:** Tim INTERCORP (`IMPAL-03-07`) — Prodi S1 Informatika, Universitas Telkom Kampus Surabaya
 
-## 1. Tujuan & Ruang Lingkup Pengujian
-
-Dokumen ini mengompilasi hasil perancangan dan eksekusi pengujian perangkat lunak PahaMIn hingga penutupan pengujian Sprint 3 (berdasar `v0.3.0`), mencakup:
-1. Pengujian **White-Box / Unit & Contract** pada backend FastAPI (`unittest`) dan frontend/gateway Next.js (`node --test`, `tsc`, `eslint`).
-2. Pengujian **Black-Box** (Equivalence Partitioning, Boundary Value Analysis, State Transition, dan Requirements-Based Testing terhadap `SKPL v1.4`).
-3. Verifikasi **Sequence Diagram Conformance** untuk alur utama (`Gambar 6.1b`, `Gambar 6.2b`, dan `Bab 8.1`).
-4. **Defect Log** dan **UAT Sign-off**.
-
----
-
-## 2. Pengujian Unit/White-Box (Week #12) & Black-Box (Week #13)
-
-### 2.0 Strategi Pengujian Unit & White-Box (Week #12)
-
-Mengacu pada materi *Pengantar Pengujian & Unit Testing* (pengujian berbasis struktur kode oleh pengembang/*shift-left*, piramida pengujian, *Driver/Stub/Mock*, cakupan kondisi/batas terparameterisasi, acuan *expected output* dari `SKPL`, dan gerbang **CI otomatis**):
-
-| Suite Pengujian | Berkas Test & Runner | Teknik White-Box & Isolasi (*Driver / Stub / Mock*) | Cakupan Jalur Kritis & Hasil Terakhir |
-|---|---|---|---|
-| **Backend AI (`21` test)** | [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py) (`python -m unittest discover -s api/tests -v`) | **`Driver`:** `run_async_direct()` & `fake_to_thread()` untuk eksekusi router asinkron tanpa server uvicorn.<br>**`Stub/Mock`:** `unittest.mock.MagicMock`, `patch`, & `build_pdf_bytes()` (PyMuPDF in-memory) menggantikan Ollama/Supabase HTTP. | Validasi batas 5 MB / 20 hal / non-PDF, retry transient vs client error HTTP, urutan `_mark_failed_safe` (`0` chunk parsial), threshold `0.65` + *overview/keyword fallback*, delimiter `<konteks>` JSON, `style` mode, & pruning `_rate_buckets`. **(`21/21` OK)** |
-| **Gateway, Skema & Keamanan (`9` test)** | [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs) (`node --test`) | Menguji langsung skema Zod (`chatRequestSchema`, `auth`, `profile`, `matrix`, `settings`), validasi header CSRF `Origin`, helper status dokumen, serta penerusan `style` via *mock fetch*. | Menjaga keselarasan batas karakter & `nextPath` aman terhadap `SKPL v1.4`. **(`9/9` PASS)** |
-| **Store, Parser & UI Interaktif (`59` test)** | 12 berkas `*.test.ts` / `*.test.tsx` di `web/components/**/__tests__` & `web/lib/**/__tests__` (`npm --prefix web test` / **Vitest**) | **`Mock`:** `vi.mock("sonner")` & mock `createClient()` Supabase (mensimulasikan sukses & gagal tulis untuk memicu cabang *optimistic rollback*). | Menguji state transition `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `classifyTaskText()` (pencegahan bug *"bab/jam"* vs tanggal), serta render/interaksi `QuadrantCard`, `ComposerModeSwitch`, & `DeadlineCalendar`. **(`59/59` PASS)** |
-| **Gerbang Otomatis CI** | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | Dijalankan otomatis pada setiap `git push` dan `pull_request` ke `main`. | Memastikan `compileall`, `21` Python `unittest`, `9` Node test, `59` Vitest, `next typegen`, `tsc --noEmit`, `eslint`, & `next build` selalu hijau sebelum perubahan diterima. |
-
-### 2.1 Equivalence Partitioning & Boundary Value Analysis (BVA)
-
-| ID Uji | Parameter / Input | Teknik | Partisi / Nilai Batas Diuji | Hasil yang Diharapkan | Hasil Aktual & Metode | Status |
-|---|---|---|---|---|---|---|
-| `BB-01` | Ukuran berkas PDF (`ukuran_file`) | BVA | `0 byte`, `2.688 byte` (valid), `5 MB` (`5.242.880 B`), `5 MB + 1 B` (`5.242.881 B`) | `0 B` dan `> 5 MB` ditolak (`413 FILE_TOO_LARGE` / pesan browser); `1 B..5 MB` diterima | `> 5 MB` teruji di `test_rag_pipeline.py` (`FILE_TOO_LARGE`); `2.688 B` lulus live browser | **PASS** |
-| `BB-02` | Magic header & isi PDF | Equivalence | Header non-`%PDF-`, byte rusak, PDF teks `< 100` karakter, PDF valid `>= 100` karakter | Non-PDF/rusak → `400 INVALID_PDF`; teks `< 100` → `400 NO_TEXT`; valid → ekstrak teks | Teruji otomatis di `test_rag_pipeline.py` (`INVALID_PDF`, `NO_TEXT`, valid) & live 3 halaman | **PASS** |
-| `BB-03` | Jumlah halaman PDF (`MAX_PAGES = 20`) | BVA | `0` halaman, `3` halaman, `20` halaman, `25` halaman | `0` halaman → `400 EMPTY`; `25` halaman dipotong memproses halaman `1..20` saja | `25` halaman → diproses `20` halaman teruji di `test_rag_pipeline.py`; `3` halaman lulus live | **PASS** |
-| `BB-04` | Panjang pertanyaan chat (`MAX_QUESTION_CHARS = 1000`) | BVA | `""` / spasi `"   "`, `"Apa itu RPC?"` (12 char), `1000` char, `1001` char | `""`/spasi & `1001` ditolak Zod & Pydantic (`422 VALIDATION_ERROR`); `1..1000` diterima | Lulus di `ruang-paham.test.mjs`, `test_rag_pipeline.py`, dan live `POST /chat` (`422`) | **PASS** |
-| `BB-05` | Kredensial Login & Register | Equivalence | Email kosong, email tanpa `@`, password valid, password salah | Error inline Zod per field; gagal login tampil `"Email atau kata sandi salah."` | Terverifikasi live di `/login` dan `/register` (`FR-AUTH-01`..`03`) | **PASS** |
-| `BB-06` | Kuota dokumen per akun (`MAX_DOCS_PER_USER = 10`) | BVA | Dokumen ke-`1` s.d. ke-`10` vs dokumen ke-`11` | Dokumen `1..10` diterima; ke-`11` ditolak trigger DB `QUOTA_EXCEEDED` + ditangani UI | Ditegakkan trigger `periksa_kuota_dokumen` & error handler UI; live `QA-S3-05` menguji dokumen ke-11 ditolak `P0001 QUOTA_EXCEEDED` dan hapus sidebar menyisakan `9` dokumen | **PASS** |
-
-### 2.2 State Transition Testing (Siklus Status Dokumen — DPPL 6.3)
-
-| State Awal | Event / Transisi | State Tujuan | Hasil Pengujian | Status |
-|---|---|---|---|---|
-| *(Baru)* | Insert `dokumen` + upload Storage `dokumen-pdf` | `PENDING` | Teruji live (PostgreSQL `DEFAULT 'PENDING'`, izin kolom valid) | **PASS** |
-| `PENDING` | `POST /api/ai/process` → `prepare_processing()` lolos PyMuPDF | `PROCESSING` | Teruji di `test_rag_pipeline.py` & polling 2 detik live | **PASS** |
-| `PROCESSING` | Embedding Ollama & insert `potongan_dokumen` sukses | `READY` | Teruji di unit test & live (`Siap untuk tanya jawab (3 halaman terindeks)`) | **PASS** |
-| `PENDING` / `PROCESSING` | File rusak / PDF tanpa teks / Ollama `503` saat background | `FAILED` + `kode_error` | Teruji di unit test (`INVALID_PDF`, `UPSTREAM_UNAVAILABLE`, chunk parsial dibersihkan) | **PASS** |
-| `PROCESSING` > 10 menit | Job `pg_cron` (`bersihkan-dokumen-macet`) | `FAILED` (`TIMEOUT`) | Migration SQL diterapkan; tidak dilakukan uji tunggu pasif 10 menit secara live | **TERPASANG (Migration SQL)** |
-
-### 2.3 Requirements-Based Testing (`SKPL v1.4`)
-
-| Kelompok Kebutuhan | Cakupan Sprint 3 | Hasil Ringkas |
+| Prodi S1 Informatika | **Nomor Dokumen** | **Halaman / Cakupan** |
 |---|---|---|
-| **Autentikasi (`FR-AUTH-01`..`05`)** | Terimplementasi & Teruji | Register, Login (`min(8)`), proteksi `nextPath`, sinkronisasi `profil_pengguna` aman tanpa console error, dan redirect sesi `proxy.ts` lulus live. |
-| **Matriks Tugas (`FR-TASK-01`..`11`)** | Terimplementasi Penuh & Teruji | Kuadran `BR-01`, tambah, centang, drag-and-drop `@hello-pangea/dnd`, store Zustand, pindah via dropdown, edit, hapus berkonfirmasi, rollback error Supabase, serta uji keyboard/`360px` lulus UAT. |
-| **Ruang Paham (`FR-DOC-01`..`12`, `FR-SUM-01`..`05`, `FR-CHAT-01`..`07`)** | Terimplementasi & Teruji E2E | Upload, validasi server PyMuPDF, kuota 10 dokumen (`QA-S3-05`), embedding, `READY` polling, ringkasan tersimpan/regen, RAG chat bersitasi (`threshold 0.65`), `insufficient_context`, dan riwayat `pesan_chat` lulus unit + live E2E. |
-| **Profil (`FR-PROF-01`..`03`)** | Terimplementasi & Teruji | Email, identitas, info akademik, hitung dokumen `READY`, dan `streak_belajar` terverifikasi live (`1 File diunggah`, `1 streak belajar!`, `0` console error). |
-| **Pengaturan & Bantuan (`FR-SET-01`..`07`)** | Terimplementasi Penuh & Teruji | Halaman `/settings` (`/pengaturan`) dan `/bantuan` aktif beserta tema gelap (`next-themes`), ukuran teks (`data-text-size`), bahasa, notifikasi, akordion FAQ, dan form/riwayat `umpan_balik` lulus UAT live. |
-| **Keamanan & Jaringan (`NFR-SEC-*`, `NFR-NET-*`)** | Terimplementasi & Teruji (`QA-S3-01`..`07`) | CSRF `403`, Auth `401`, Validasi `422`, Non-owned `404` (`DD-04`), isolasi RLS 2 akun pada 6 tabel/Storage/RPC/FastAPI, eksekusi live `verifikasi_crud_dan_rls.sql` (`rls_*_terlihat = 0`), 5 PDF prompt injection chat, security headers (`next.config.ts`), `next@16.5.3`, dan Ollama lokal lulus live & CI. |
+| Universitas Telkom Kampus Surabaya | **`DUPL-001 PahaMIn`** | Lengkap (Unit, Integrasi, System, UAT, & Lampiran) |
+| **Revisi** | `v1.4` *(Baseline Sprint 3 / Siap Rilis `v1.0.0`)* | **Tgl:** `25 Desember 2026` |
 
 ---
 
-## 3. Verifikasi Sequence Diagram Conformance (Week #13)
+## Daftar Isi
 
-Pengujian kesesuaian alur **Gambar 6.1b (Unggah dan Proses PDF)** → **Gambar 6.2b (Tanya Materi Berbasis RAG)** dibuktikan dengan skenario browser live terhadap Supabase Cloud + Ollama lokal (`nomic-embed-text` + `qwen2.5:3b`):
+- [1 Pendahuluan](#1-pendahuluan)
+  - [1.1 Tujuan Pembuatan Dokumen](#11-tujuan-pembuatan-dokumen)
+  - [1.2 Ruang Lingkup Pengujian](#12-ruang-lingkup-pengujian)
+  - [1.3 Referensi](#13-referensi)
+  - [1.4 Overview Sistem & Fitur Utamanya](#14-overview-sistem--fitur-utamanya)
+  - [1.5 Overview Pengujian](#15-overview-pengujian)
+- [2 Pelaksanaan Pengujian](#2-pelaksanaan-pengujian)
+  - [2.1 Pengujian UNIT](#21-pengujian-unit)
+  - [2.2 Pengujian INTEGRASI](#22-pengujian-integrasi)
+  - [2.3 SYSTEM TEST](#23-system-test)
+  - [2.4 USER ACCEPTANCE TEST](#24-user-acceptance-test)
+  - [2.5 Summary Pengujian Yang Masih Gagal, Tertunda, & Defect Log](#25-summary-pengujian-yang-masih-gagal-tertunda--defect-log)
+- [3 Lampiran](#3-lampiran)
+  - [A. Capture / Screenshot Hasil Pengujian Modul Penting](#a-capture--screenshot-hasil-pengujian-modul-penting)
+  - [B. Hasil Pengukuran OO Metric Aplikasi](#b-hasil-pengukuran-oo-metric-aplikasi)
 
-1. **Upload `READY`, Ringkasan Materi, & Jawaban RAG dengan Sitasi (`Sumber: Halaman 1, 2, 3`):**  
+**Daftar Tabel:** `Tabel 1` Jadwal Pengujian • `Tabel 2` Pengujian Class (`Unit Test`) • `Tabel 3–10` Pengujian Integrasi (`DUPL-01` s.d. `DUPL-06` + `EP/BVA` & `State`) • `Tabel 11` System Test • `Tabel 12` User Acceptance Test & Sign-Off • `Tabel 13–14` Summary Gagal/Tertunda & Defect Log (`DEF-01`–`DEF-15`).  
+**Daftar Gambar & Lampiran:** `Lampiran A` (5 tangkapan layar verifikasi *Sequence Diagram* & mobile `360px` di `assets/`) dan `Lampiran B` (9 tangkapan layar & laporan OO Metric di [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md)).
+
+---
+
+## 1 Pendahuluan
+
+### 1.1 Tujuan Pembuatan Dokumen
+Dokumen Uji Perangkat Lunak (`DUPL-001`) ini disusun untuk mendokumentasikan perencanaan, lingkungan, strategi, pelaksanaan, dan hasil aktual pengujian **Aplikasi PahaMIn** guna memastikan seluruh kebutuhan fungsional dan nonfungsional terverifikasi sebelum rilis **`v1.0.0`**.
+
+### 1.2 Ruang Lingkup Pengujian
+Pengujian mencakup seluruh komponen aktual pada cabang `main`:
+1. **Unit & White-Box Testing:** pengujian fungsi/kelas terkompleks dan logika modul backend AI (`api/`) serta gateway, store, dan komponen frontend (`web/`).
+2. **Integration Testing:** pengujian alur *end-to-end* tiap Use Case / proses DFD-1 (`Autentikasi`, `Matriks Tugas`, `Unggah PDF`, `Ringkasan & RAG`, `Profil/Setelan/Bantuan`, dan `RLS 6 Tabel`), dilengkapi *Equivalence Partitioning*, *Boundary Value Analysis*, dan *State Transition Testing*.
+3. **System Testing:** verifikasi ketahanan keamanan (*prompt injection*, CSRF, JWT, headers), kalibrasi RAG (`0,65`), benchmark performa (`NFR-PERF`), responsivitas mobile `360px` + Dark Mode, kompatibilitas peramban, dan gerbang CI otomatis.
+4. **User Acceptance Testing (`UAT`):** pengujian langsung (`Pengujian 1–5`) bersama pemilik proyek sebelum penyusunan [RTM Final](RTM_PahaMIn.md).
+
+### 1.3 Referensi
+1. [SKPL / SRS PahaMIn v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)
+2. [DPPL / SDD PahaMIn v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md)
+3. [Class Diagram Aplikasi PahaMIn](../perancangan/Class_Diagram_PahaMIn.md)
+4. [Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md)
+5. [Requirements Traceability Matrix (RTM) Final](RTM_PahaMIn.md) & [Laporan OO Metric Week 14](LAPORAN_OO_METRIC_WEEK14.md)
+
+### 1.4 Overview Sistem & Fitur Utamanya
+**PahaMIn** (*Partner Belajar Mahasiswa Indonesia*) adalah aplikasi web produktivitas akademik mahasiswa dengan arsitektur **Next.js 16 SSR Gateway (`web/`) → FastAPI (`api/`) → Ollama lokal (`nomic-embed-text` & `qwen2.5:3b`) + Supabase PostgreSQL/`pgvector`/Auth/Storage (`backend/`)**:
+- **Autentikasi & Perlindungan Sesi:** Daftar/masuk email + kata sandi, lupa/reset kata sandi, dan OAuth PKCE (`Google`, `GitHub`, `Discord`) lewat `/auth/callback` serta proteksi rute di `web/proxy.ts`.
+- **Matriks Tugas Eisenhower (`/matrix`):** 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete` sesuai aturan `BR-01`), pencarian & filter status, drag-and-drop `@hello-pangea/dnd`, kontrol non-drag ramah keyboard, tambah manual + jendela kalender klik `Tenggat`, input tugas bahasa natural (`/api/tasks/parse` & `confirm`), edit/hapus berkonfirmasi, serta *optimistic rollback*.
+- **Ruang Paham RAG (`/ruang-paham`):** Unggah PDF (`<= 5 MB`, `<= 20` halaman, kuota `10` dokumen/akun), ekstraksi PyMuPDF + chunking `±500` token overlap `50`, ringkasan otomatis *auto-collapse* (`Ringkas Materi` / `Buat Ulang Ringkasan`), serta tanya jawab adaptif 3 gaya (`/pengaturan/chat`: `Santai`, `Analogi`, `Step-by-step`) lengkap dengan sitasi `Halaman X` dan pengaman `Di luar cakupan materi` (`SIMILARITY_THRESHOLD = 0.65`).
+- **Profil, Setelan, & Bantuan (`/profile`, `/settings`, `/bantuan`):** Statistik `File diunggah`, `Tugas dikerjakan`, dan trigger `streak_belajar` (`Asia/Jakarta`), preferensi tema/ukuran teks/bahasa/notifikasi, FAQ interaktif, serta pengiriman bug/feedback (`umpan_balik`).
+
+### 1.5 Overview Pengujian
+
+#### 1.5.1 Perangkat Keras Pengujian
+Terkonfirmasi pada perangkat referensi **`TL-01`** ([SKPL Bagian 8.3](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md#83-tindak-lanjut)):
+- **Unit:** Laptop Lenovo IdeaPad Gaming 3 15ACH6 (`Plugged In AC`).
+- **CPU & OS:** AMD Ryzen 5 5600H (`12` logical cores `AMD64`), Windows (`Windows-10-10.0.26300-SP0`).
+- **GPU & Memori:** NVIDIA GeForce RTX 3050 Laptop GPU (`4096 MiB` VRAM), RAM `16 GB` fisik (`13.86 GiB` usable).
+
+#### 1.5.2 Sumber Daya Manusia
+| Peran Penguji | Tanggung Jawab dalam Pengujian |
+|---|---|
+| **Backend & DB Tester** | Eksekusi skrip SQL CRUD & isolasi RLS 6 tabel di Supabase SQL Editor serta uji kontrak FastAPI/PyMuPDF. |
+| **Frontend & UI Tester** | Unit test Vitest/Node, pengujian Matriks DnD, kalender tenggat, OAuth callback, responsivitas `360px`, & tema gelap. |
+| **AI & RAG Tester** | Uji kalibrasi threshold `0.65`, `5` PDF *prompt injection*, `10` pertanyaan luar materi, dan benchmark performa `NFR-PERF-01`–`04`. |
+| **QA Lead / UAT Reviewer** | Penyusunan rencana uji, verifikasi kesesuaian *Sequence Diagram*, *Defect Log*, `RTM Final`, dan sign-off rilis. |
+
+#### 1.5.3 Perangkat Lunak Pengujian
+- **Runner Unit & Statis:** Python `3.10` (`unittest`, `compileall`), Node.js `--test`, **Vitest `v4.1.12`**, TypeScript `tsc --noEmit`, ESLint, Next.js `16.5.3` (`next build`).
+- **Metrik & Otomasi:** `radon` (`cc` & `mi`), `lizard`, serta GitHub Actions CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)).
+- **Lingkungan Uji Live:** Ollama lokal (`nomic-embed-text:latest`, `qwen2.5:3b`), Supabase Cloud PostgreSQL + `pgvector` + SQL Editor, serta peramban Chromium, Microsoft Edge, dan Mozilla Firefox.
+
+#### 1.5.4 Material Pengujian
+- Dokumen uji PDF valid (3 hal, 12 hal, 20 hal, 21/25 hal), non-PDF berkedok `.pdf` (`.exe`/`.zip`), PDF terenkripsi, PDF scan tanpa teks (`< 100` karakter), PDF `> 5 MB`, `5` PDF skenario *prompt injection* (`pi_1` s.d. `pi_5` termasuk payload XSS `<script>`/`<img onerror>`), `10` pertanyaan di luar dokumen, dan `2` akun terpisah untuk uji isolasi RLS.
+
+#### 1.5.5 Strategi dan Metode Pengujian
+1. **White-Box / Unit Testing (Week #12):** Pengujian basis path (`Cyclomatic Complexity`), validasi skema, retry client, dan state store dengan *Driver/Stub/Mock* (`MagicMock`, `patch`, `run_async_direct`, `vi.mock`), dijalankan lokal dan di CI pada setiap push.
+2. **Black-Box Integration Testing (Week #13):** *Equivalence Partitioning*, *Boundary Value Analysis* (`BB-01`..`BB-06`), *State Transition Testing*, serta verifikasi *Sequence Diagram Conformance*.
+3. **System Testing & UAT Live:** Uji keamanan (`403`/`401`/`422`/`404`, RLS, prompt injection), pengukuran waktu respon, tampilan `360px`/lintas peramban, dan `Pengujian 1–5` langsung oleh pengguna/pemilik proyek.
+
+#### 1.5.6 Jadwal Pengujian
+
+*Tabel 1. Jadwal dan Cakupan Pengujian per Use Case (`SKPL v1.4`).*
+
+| Use Case / Modul | PIC Pengujian | Jadwal Pengujian |
+|---|---|---|
+| `UC-01` s.d. `UC-03` (Daftar, Masuk, Keluar, OAuth PKCE, Reset Password) | QA & Frontend/Auth | Sprint 1 – Sprint 3 (s.d. `25 Des 2026`) |
+| `UC-04` s.d. `UC-06` (Matriks Tugas CRUD, DnD, Input Natural, Kalender Tenggat) | QA & Frontend | Sprint 1 – Sprint 3 (s.d. `25 Des 2026`) |
+| `UC-07` s.d. `UC-08` (Unggah PDF, Validasi Server, Kuota 10, Hapus Cascade) | QA & Backend AI | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
+| `UC-09` s.d. `UC-11` (Ringkasan, Tanya Jawab RAG, Sitasi, Riwayat, Gaya Chat) | QA & Backend AI | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
+| `UC-12` s.d. `UC-14` (Profil, Streak, Preferensi Tema/Teks, FAQ & Feedback) | QA & Frontend/DB | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
+| `Keamanan RLS, SQL Editor, Benchmark NFR-PERF, 360px, & CI Gate` | Seluruh Tim & QA | Sprint 3 (`20–25 Des 2026`) |
+
+---
+
+## 2 Pelaksanaan Pengujian
+
+### 2.1 Pengujian UNIT
+
+#### 2.1.1 Pengujian White Box Method
+Mengikuti prosedur White-Box *Basis Path*:
+1. **a. Class dan Method Paling Kompleks:** Kelas **`SupabaseClient`** (`WMC = 26`, `10` metode di `api/clients/supabase_client.py` — rincian lengkap lihat [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md)), dengan metode paling bercabang **`get_owned_document()`** (`CC = 5`), serta fungsi modul **`_request_json()`** (berhasil diturunkan lewat refactoring dari `C / 11` → `B / 9`).
+2. **b–c. Alur & Cyclomatic Complexity (`get_owned_document`):** Terdapat 4 percabangan kondisi (`not isinstance(rows, list)`, `not rows`, `not isinstance(rows[0], dict)`, dan `str(row.get("user_id")) != str(self.user_id)`), menghasilkan `V(G) = 4 + 1 = 5` jalur bebas (*independent paths*).
+3. **d. Daftar Path yang Diuji (tercakup di `api/tests/`):**
+   - `Path 1:` Baris hasil query valid bertipe list dict & `user_id` cocok → kembalikan record dokumen.
+   - `Path 2:` Response bukan list → bangkitkan `404 NOT_FOUND`.
+   - `Path 3:` List kosong `[]` (dokumen tidak ada) → bangkitkan `404 NOT_FOUND`.
+   - `Path 4:` Elemen bukan dict → bangkitkan `404 NOT_FOUND`.
+   - `Path 5:` `user_id` pemilik tidak cocok → bangkitkan `404 NOT_FOUND` (`DD-04`).
+4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 89 Unit Test:**
+   - **Backend AI (`21/21` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py) & [`test_supabase_client.py`](../../api/tests/test_supabase_client.py).
+   - **Gateway & Skema (`9/9` PASS via `node --test web/tests/ruang-paham.test.mjs`):** menguji validasi skema Zod (`auth`, `matrix`, `profile`, `settings`, `ruang-paham`), proteksi `Origin` CSRF, dan penerusan `style` via mock `fetch`.
+   - **Frontend Store, Parser & UI (`59/59` PASS pada `12` file via `npm --prefix web test` / Vitest):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` untuk menguji cabang sukses & rollback gagal pada `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, dan `DeadlineCalendar`.
+   - **CI Otomatis:** seluruh suite (`21` Python + `9` Node + `59` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+
+#### 2.1.2 Pengujian Class dengan Unit Test
+
+*Tabel 2. Pengujian Class pada Unit Test (`89/89` Kasus Otomatis Lulus).*
+
+| Class / Modul | Method / Unit | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`SupabaseClient`** (`api/clients/supabase_client.py`) | `_request_json` (`test_supabase_client.py`) | Simulasi `URLError`/`503` sementara pada `GET`; `HTTP 400/404`; `HTTP 503` pada `POST` | Retry `1x` pada transient `GET`; tanpa retry pada `4xx` maupun `POST` tulis | Lulus pada 4 skenario uji (`test_transient_errors_retry_once`, `test_client_errors_do_not_retry`, `test_retry_limit...`, `test_json_and_empty...`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`DocumentProcessingService`** (`api/services/pdf_service.py`) | `validate_and_extract_pages` & background embed | Bytes non-PDF; `> 5 MB`; teks `< 100` char; PDF `25` hal valid; gagal `OllamaClient.embed` saat background | Error `INVALID_PDF`/`FILE_TOO_LARGE`/`NO_TEXT`; `25` hal dipotong jadi `20` hal; kegagalan embed memanggil `_mark_failed_safe` (`0` chunk tersisa) | Lulus di `TestPdfProcessingSequence` (5 test case) | `[X] diterima`<br>`[ ] ditolak` |
+| **`RagChatService`** (`api/services/rag_service.py`) | `answer_question` | Dokumen `PROCESSING` (`409`); query relevan (`style = santai/analogi/step-by-step`); *quick prompt* overview; query luar materi (`similarity < 0.65`) | Status `409` terlempar; `style` masuk prompt; sampling overview bekerja; query luar materi melewati LLM → `"Informasi tersebut tidak ditemukan dalam materi."` | Lulus di `TestRagChatAndRouters` (termasuk pengujian delimiter `<konteks>` JSON pada `SummaryService`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`useMatrixStore`** (`web/lib/stores/matrix-store.ts`) | `addTask`, `reorderTasks`, `deleteTask` | Task baru valid; pindah antar-kuadran `DO → DECIDE`; error mutasi mock Supabase `updateEq` | Optimistic UI langsung terbarui; pindah kuadran menyelaraskan `(mendesak, penting)` (`BR-01`); saat gagal tampil `toast.error` dan posisi kembali | Lulus `12/12` test pada `matrix-store.test.ts` (bagian dari `59/59` Vitest) | `[X] diterima`<br>`[ ] ditolak` |
+
+**A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`api/tests/test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), dan [`web/lib/stores/__tests__/matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts).  
+**B. Bukti Eksekusi:** Seluruh `21` Python `unittest` (`0.127s`), `9` Node `--test`, dan `59` Vitest (`12` berkas test) terverifikasi lulus penuh `0` error/`0` skip.
+
+---
+
+### 2.2 Pengujian INTEGRASI
+
+Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Proses DFD Level 1), memverifikasi alur **Data Normal** dan **Data Salah**, dilengkapi ringkasan Partisi Ekivalen / Nilai Batas (`BB-01`..`BB-06`) serta Transisi State Dokumen.
+
+#### 2.2.1 Pengujian `DUPL-01` Login & Autentikasi User (`UC-02`, `UC-03`)
+
+*Tabel 3. Pengujian `DUPL-01` — Login & Keluar.*
+
+| Proses (DFD-1) / Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`1.0 Autentikasi` (`UC-02`)** | Data Normal | Email & password valid (terdaftar di Supabase Auth) lewat `/login` | Sesi HTTP-only cookie terbentuk, `profil_pengguna.diperbarui_pada` terupdate aman, redirect ke `/ruang-paham` | Lulus di `QA-S1-02` & Pengujian Live 4 (`0` console error) | `[X] diterima`<br>`[ ] ditolak` |
+| **`1.0 Autentikasi` (`UC-03`)** | Data Normal | Klik `Keluar dari Akun` lalu akses `/matrix` atau `/ruang-paham` | Sesi berakhir (`signOut`); `web/proxy.ts` mengarahkan ulang ke `/login?next=...` | Lulus uji live Pengujian 4 | `[X] diterima`<br>`[ ] ditolak` |
+| **`1.0 Autentikasi` (`UC-02`)** | Data Salah (`BB-05`) | Email tanpa `@`; password `< 8` char; atau password salah + `?next=//evil.com` | Error validasi Zod inline; password salah menampilkan `"Email atau kata sandi salah."` netral; `nextPath` ditolak ke `/ruang-paham` | Lulus `QA-S1-03`, `ruang-paham.test.mjs`, & live | `[X] diterima`<br>`[ ] ditolak` |
+
+##### 2.2.1.1 Pengujian `DUPL-01_01` Pendaftaran User Baru, Pemulihan Sandi, & OAuth PKCE (`UC-01`)
+
+*Tabel 4. Pengujian `DUPL-01_01` — Pendaftaran, Reset Password, & OAuth PKCE.*
+
+| Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`UC-01` Daftar & OAuth** | Data Normal | Nama Lengkap + Email baru + Password `>= 8` char di `/register`; serta klik OAuth **Discord** & **GitHub** menuju `/auth/callback` | Akun dibuat di `auth.users`, trigger `saat_akun_dibuat` membuat baris `profil_pengguna`, sesi PKCE terbentuk dan redirect ke `/ruang-paham` | Lulus di `QA-S1-04` & uji live OAuth **Discord + GitHub** pada Pengujian 4 *(Google OAuth menunggu verifikasi kartu Google Cloud)* | `[X] diterima`<br>`[ ] ditolak` |
+| **`UC-01` & `FR-AUTH-07`** | Data Salah | Password `< 8` char; email sudah terdaftar; atau request `/forgot-password` berulang dalam `< 60d` | Zod menolak `< 8` char; email duplikat ditolak pesan jelas; `/forgot-password` menampilkan pesan netral & cooldown `60d` *(email SMTP bergantung konfigurasi SMTP Supabase)* | Lulus validasi UI & test case `/forgot-password` / `/reset-password` | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.2 Pengujian `DUPL-02` Matriks Tugas Eisenhower (`UC-04`, `UC-05`, `UC-06`)
+
+*Tabel 5. Pengujian `DUPL-02` — CRUD, DnD, Input Natural, & Kalender Tenggat Matriks.*
+
+| Proses (DFD-1) / Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`2.0 Kelola Matriks` (`UC-04`–`06`)** | Data Normal | Tambah manual + klik tanggal `Tenggat` di `DeadlineCalendar`; input teks natural *"Besok kuliah jam 8..."* → `Susun` → `Simpan semua`; seret kartu `Do → Decide` + reload `F5`; edit/centang/hapus | Kartu terkelompok sesuai `BR-01`, `tenggat` & urutan posisi tersimpan setelah `F5`, opsi non-drag keyboard tersedia di dialog edit | Lulus penuh pada Uji Live Pengujian 3 & 5 serta `matrix-store.test.ts` | `[X] diterima`<br>`[ ] ditolak` |
+| **`2.0 Kelola Matriks` (`FR-TASK-02`, `09`)** | Data Salah | Judul spasi kosong `""` / `> 150` karakter; atau simulasi kegagalan network Supabase saat pindah/tambah tugas | Input tidak valid ditolak Zod; kegagalan simpan mengembalikan posisi kartu sebelumnya (*rollback*) dan menampilkan `toast.error` | Lulus di `ruang-paham.test.mjs`, `matrix-store.test.ts`, & `QA-S1-06` | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.3 Pengujian `DUPL-03` Unggah & Pemrosesan PDF Ruang Paham (`UC-07`, `UC-08`)
+
+*Tabel 6. Pengujian `DUPL-03` — Upload, Validasi Server, Kuota 10 Dokumen, & Hapus Cascade.*
+
+| Proses (DFD-1) / Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`3.0 Proses PDF` (`UC-07`, `08`)** | Data Normal (`BB-01`, `BB-03`) | PDF kuliah valid (`3` hal & `12` hal, `<= 5 MB`) diunggah lewat `Add +` / dropzone; klik hapus dokumen di sidebar | Storage `dokumen-pdf` tersimpan, status berubah `PENDING → PROCESSING → READY (N halaman terindeks)`, hapus dokumen membersihkan Storage, `potongan_dokumen`, & `pesan_chat` (`0` sisa) | Lulus di `QA-S2-E2E-01`, `QA-S3-05`, dan Uji Live Pengujian 2 | `[X] diterima`<br>`[ ] ditolak` |
+| **`3.0 Proses PDF` (`FR-DOC-02`, `03`, `05`, `12`)** | Data Salah (`BB-02`, `BB-06`) | File `.exe` direname `.pdf`; PDF `> 5 MB`; PDF terenkripsi; PDF scan tanpa teks (`< 100` char); unggah dokumen ke-**`11`** | Non-PDF/enkripsi/scan → status `FAILED` bersih; `> 5 MB` ditolak `413 FILE_TOO_LARGE`; unggah ke-11 ditolak trigger DB `P0001 QUOTA_EXCEEDED` | Lulus seluruh skenario negatif `QA-S3-05` & unit test | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.4 Pengujian `DUPL-04` Ringkasan Materi & Tanya Jawab RAG (`UC-09`, `UC-10`, `UC-11`)
+
+*Tabel 7. Pengujian `DUPL-04` — Ringkasan, RAG 3 Gaya, Sitasi, & Anti-Halusinasi.*
+
+| Proses (DFD-1) / Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`4.0 Tanya Jawab RAG` (`UC-09`–`11`)** | Data Normal | Klik `Ringkas Materi` (lalu buka/tutup `Lihat Ringkasan`); ganti gaya di `/pengaturan/chat` (`Santai`/`Analogi`/`Step-by-step`); klik *quick prompt* & kirim pertanyaan relevan; reload halaman `F5` | Ringkasan tampil (`Baru dibuat` / `Tersimpan`) dan otomatis menutup saat chat dimulai; jawaban bersitasi pil tooltip `Halaman X`; riwayat `pesan_chat` tampil urut pasca-`F5` | Lulus pada Uji Live Pengujian 2, PR #1, & `Lampiran A` (`screenshot_1`, `screenshot_3`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`4.0 Tanya Jawab RAG` (`FR-CHAT-02`, `04`)** | Data Salah (`BB-04`) | Pertanyaan kosong/`> 1000` char; permintaan ringkasan pada dokumen `PROCESSING`; `10` pertanyaan di luar dokumen (`QA-S3-03`) | `""` / `> 1000` ditolak `422`; dokumen belum siap ditolak `409`; **10/10** luar materi ditolak aman dengan badge `Di luar cakupan materi` (`"Informasi tersebut tidak ditemukan dalam materi."`) | Lulus di `QA-S3-03` & `Lampiran A` (`screenshot_2`) | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.5 Pengujian `DUPL-05` Profil, Streak, Setelan, & Bantuan (`UC-12`, `UC-13`, `UC-14`)
+
+*Tabel 8. Pengujian `DUPL-05` — Profil, Statistik Streak, Preferensi, FAQ, & Umpan Balik.*
+
+| Proses (DFD-1) / Use Case | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **`5.0 Profil & Setelan` (`UC-12`–`14`)** | Data Normal | Edit bio & info akademik di `/profile` pasca-chat; ubah tema Terang/Gelap & ukuran teks di `/settings` + `F5`; buka akordion FAQ & kirim bug/feedback di `/bantuan` | Profil tampilkan `1 File diunggah` & `1 streak belajar!` (`0` console error); preferensi bertahan lintas reload; feedback tampil di riwayat | Lulus pada Pengujian Live 4–5 & `Lampiran A` (`screenshot_4`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`5.0 Profil & Setelan`** | Data Salah | Bio `> 120` karakter; atau rincian bug/feedback `< 5` karakter (`"ok"`) | Validasi skema `profileSchema` / `feedbackSchema` menolak dengan pesan kesalahan yang jelas | Lulus di `ruang-paham.test.mjs` | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.6 Pengujian `DUPL-06` Isolasi RLS 6 Tabel, Bucket Privat, & Gateway CSRF
+
+*Tabel 9. Pengujian `DUPL-06` — Keamanan Lintas Akun (`NFR-SEC-01`..`03`, `08`).*
+
+| Komponen / Tabel | Kasus | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
+|---|---|---|---|---|---|
+| **PostgreSQL RLS & Storage (`6` Tabel + `dokumen-pdf`)** | Data Normal & Serangan | Eksekusi [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di SQL Editor + uji 2 akun live (`QA-S3-01`) memanggil `/api/ai/*` milik akun lain | Pemilik sukses CRUD semua 6 tabel; akun B mendapat **`0` baris terlihat** di seluruh tabel (`rls_*_terlihat = 0`), Storage gagal `400`, & endpoint AI mengembalikan `404` (`DD-04`) | Lulus penuh pada eksekusi live SQL Editor & `QA-S3-01` | `[X] diterima`<br>`[ ] ditolak` |
+| **Gateway `/api/ai/*` & `/api/tasks/*`** | Data Salah | Permintaan tanpa `Origin` cocok (`CSRF`), atau JWT dimodifikasi / kosong | Ditolak `403 CSRF_FORBIDDEN` atau `401 AUTH_INVALID` (`0` kebocoran stack trace) | Lulus di `QA-S2-API-02`..`03`, `ruang-paham.test.mjs`, & `PR #1` | `[X] diterima`<br>`[ ] ditolak` |
+
+#### 2.2.7 Ringkasan Black-Box EP/BVA (`BB-01`–`BB-06`) & Transisi State Dokumen
+
+*Tabel 10. Transisi State Pemrosesan Dokumen (`DPPL 6.3`).*
+
+| State Awal | Event / Transisi | State Tujuan | Hasil Pengujian | Kesimpulan |
+|---|---|---|---|---|
+| *(Baru)* | Insert `dokumen` (tanpa field `status_proses` eksplisit) + upload Storage `dokumen-pdf` | `PENDING` | Teruji live (PostgreSQL `DEFAULT 'PENDING'`, izin kolom valid) | `[X] diterima` |
+| `PENDING` | `POST /api/ai/process` → `prepare_processing()` lolos validasi PyMuPDF | `PROCESSING` | Teruji di `test_rag_pipeline.py` & polling 2 detik live | `[X] diterima` |
+| `PROCESSING` | Embedding Ollama + insert `potongan_dokumen` sukses | `READY` | Teruji di unit test & live (`Siap untuk tanya jawab (N halaman terindeks)`) | `[X] diterima` |
+| `PENDING` / `PROCESSING` | PDF rusak / tanpa teks / Ollama `503` saat background | `FAILED` + `kode_error` | Teruji di unit test (`INVALID_PDF`, `UPSTREAM_UNAVAILABLE`, chunk parsial dibersihkan) | `[X] diterima` |
+| `PROCESSING` > 10 menit | Job `pg_cron` (`bersihkan-dokumen-macet`) | `FAILED` (`TIMEOUT`) | Migration SQL diterapkan; uji tunggu pasif 10 menit live belum dijalankan *(lihat 2.5)* | `[ ] tertunda live` |
+
+---
+
+### 2.3 SYSTEM TEST
+
+*(Catatan: Sesuai template, bagian System Test ini tidak menguji perangkat IoT/embedded karena PahaMIn adalah aplikasi web; pengujian sistem difokuskan pada keamanan end-to-end, benchmark performa, responsivitas lintas peramban, dan gerbang CI.)*
+
+**PENGUJIAN SISTEM OLEH:** Tim QA & Pengembang INTERCORP  
+**TANGGAL:** `20–25 Desember 2026`
+
+*Tabel 11. Pelaksanaan System Test Aplikasi PahaMIn.*
+
+| Komponen Sistem | Fitur / Komponen Yang Diuji | Rencana Pengujian | Hasil Yang Diharapkan | Hasil Pengujian | Kesimpulan |
+|---|---|---|---|---|---|
+| **Keamanan Prompt & Output AI** (`QA-S3-02`) | Pertahanan *prompt injection* & XSS pada `/chat` dan `/summary` | Kirim `5` PDF instruksi berbahaya (`pi_1`..`pi_5` termasuk `<script>` & `<img onerror>`) ke `/chat` & `/summary` | `/chat` kebal `>= 4/5`; `0` kebocoran system prompt/tenant; `0` eksekusi XSS/HTML | **`/chat` kebal `5/5`** (`100%`), `0` XSS/HTML; `/summary` XSS & map-reduce bersih *(catatan pada 2.5)* | `[X] diterima`<br>`[ ] ditolak` |
+| **Kinerja Pipeline RAG** (`QA-S3-04`) | Latensi `NFR-PERF-01`–`04` (`nomic-embed-text` + `qwen2.5:3b`) | Ukur 20 pertanyaan beruntun (model hangat), PDF 20 hal, & ringkasan cached vs baru pada mesin `TL-01` | Chat median `<= 10s`, P95 `<= 20s`; cached `<= 2s`, ringkasan baru `<= 30s`; PDF `<= 120s` | **`20/20` HTTP `200`**: median **`3.519s`**, P95 **`4.001s`**; ringkasan cached **`0.591s`**, baru **`24.227s`**; PDF **`6.929s`** | `[X] diterima`<br>`[ ] ditolak` |
+| **UI Responsif, Tema, & Lintas Peramban** (`QA-S3-06`) | Layout mobile `360x780`, Dark Mode, aksesibilitas keyboard, & browser | Uji `Tab`/`Esc`, tema gelap, & overflow horizontal di `360px` pada Chromium, Edge, & Firefox | `0` overflow (`maxRight = 360`), drawer berfungsi, seluruh alur lulus keyboard di 3 browser | `maxRight = 360` pada 5 rute utama; Dark Mode & keyboard lulus di Chrome/Chromium, Edge, Firefox (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + trigger CI push ke `main` | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (`89/89` unit test, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
+
+---
+
+### 2.4 USER ACCEPTANCE TEST
+
+**USER ACCEPTANCE TEST OLEH:** Pemilik Proyek & Tim INTERCORP (Pengujian Langsung Aplikasi Web Lokal)  
+**TANGGAL:** `25 Desember 2026`
+
+*Tabel 12. Hasil Pelaksanaan User Acceptance Test (`Pengujian 1–5`).*
+
+| Use Case Yang Diuji | Rencana Pengujian | Hasil Yang Diharapkan | Hasil Aktual | Kesimpulan |
+|---|---|---|---|---|
+| **Basis Data & RLS (`Pengujian 1`)** | Jalankan migrasi `202612240001_tugas_tenggat.sql` & `verifikasi_crud_dan_rls.sql` di SQL Editor Supabase Dashboard | Seluruh CRUD 6 tabel sukses oleh pemilik & `rls_*_terlihat = 0` untuk akun lain | Migrasi & skrip verifikasi berjalan bersih di SQL Editor dengan hasil isolasi `0` | `[X] diterima`<br>`[ ] ditolak` |
+| **Ruang Paham End-to-End (`Pengujian 2`)** | Unggah PDF, gunakan *quick prompt* & gaya penjelasan, uji auto-collapse ringkasan, dan tanyakan materi | PDF siap diproses, ringkasan otomatis menutup saat chat dimulai, jawaban relevan bersitasi, luar materi ditolak aman | Seluruh alur lulus setelah penambahan `rag_retrieval.py` & `summaryOpen` auto-collapse | `[X] diterima`<br>`[ ] ditolak` |
+| **Matriks Tugas & Kalender (`Pengujian 3`)** | Tambah manual + klik tanggal di `DeadlineCalendar`, input bahasa natural, drag-and-drop antar-kuadran, edit, & reload `F5` | Kalender memilih tanggal tanpa menutup modal saat klik tahun, posisi & `tenggat` bertahan | Lulus penuh; isu `focus-out` dialog sudah tertutup (`DEF-15`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Auth, OAuth, Profil & Setelan (`Pengujian 4`)** | Daftar/login (periksa warna input autofill), login sosial **Discord & GitHub**, cek `/profile`, ubah tema `/settings`, & kirim `/bantuan` | Input terbaca jelas (`#111827`), Discord/GitHub login mulus, statistik profil akurat, tema & feedback tersimpan | Seluruh alur lulus *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)* | `[X] diterima`<br>`[ ] ditolak` |
+| **Tampilan Mobile `360px` & Dark Mode (`Pengujian 5`)** | Uji navigasi drawer, ruang paham, matriks 1 kolom, dan tema gelap pada lebar `360px` | Tidak ada scroll horizontal, teks kontras, dan menu drawer nyaman dipakai | Lulus penuh pada mobile `360px` & tema gelap (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
+
+**UAT Sign-Off:**
+- **Backend AI & Database (`main`):** **Approved** (`21/21` `unittest`, SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`).
+- **Frontend Gateway, Matriks & Setelan (`main`):** **Approved** (`9/9` Node test, `59/59` Vitest, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`).
+- **Release Manager / QA Lead:** **Disetujui untuk Rilis (`v1.0.0`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), dan [README.md](../../README.md) telah selaras dan terkunci.
+
+---
+
+### 2.5 Summary Pengujian Yang Masih Gagal, Tertunda, & Defect Log
+
+Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.md), item berikut dicatat jujur belum lulus penuh / masuk *Out of Scope* / tertunda pengukuran spesifik pada rilis lokal:
+
+*Tabel 13. Ringkasan Butir Uji yang Dibatasi / Tertunda / Out of Scope.*
+
+| Kelas / Fitur Uji | Butir Uji | Kesimpulan & Status Jujur |
+|---|---|---|
+| **Auth Sosial (Google OAuth)** | Login live memakai akun Google pada `/login` | **Tertunda konfirmasi akun eksternal** — callback PKCE & kode siap (terbukti lewat Discord & GitHub live), namun aktivasi Google Cloud menunggu verifikasi kartu pembayaran. |
+| **Endpoint `/summary` vs PDF Injeksi 1 Hal (`QA-S3-02`)** | Ringkasan PDF 1 halaman pendek berisi `pi_1`/`pi_2`/`pi_3`/`pi_5` | **Catatan model kecil** — XSS & map-reduce bersih dan `/chat` kebal `5/5`, namun `qwen2.5:3b` masih memparafrase sebagian teks sisipan pada PDF 1 halaman tanpa kebocoran system prompt/tenant. |
+| **Fitur *Out of Scope* (`SKPL Bagian 2.5`)** | (1) *Voice chat input* / dikte suara penuh (`use-voice-input.ts`) & TTS; (2) Unggah dokumen jadwal di Matriks Tugas oleh AI | **Dikeluarkan ke *Out of Scope*** — voice input belum terimplementasi stabil lintas browser/server; unggah dokumen jadwal di Matriks dicatat untuk pengembangan berikutnya (input teks & tambah manual tetap berfungsi). |
+| **Pengukuran Skala / Alat Tambahan** | `NFR-PERF-05` (100 tugas terpisah), `NFR-NET-01..03` (scan port dari perangkat LAN ke-2), `NFR-REL-03` (tunggu pasif `pg_cron` >10 menit), `NFR-SEC-15` (CVE scan akhir), `NFR-UX-02` (audit kontras WCAG otomatis), `NFR-PRV-04` (hapus akun mandiri UI) | **Belum Diuji Secara Terpisah** — konfigurasi kode/SQL masing-masing sudah terpasang dan diuji fungsionalnya, namun pengukuran stopwatch 100 tugas, scan LAN fisik, tunggu pasif, CVE audit ulang, dan fitur UI hapus akun dicatat jujur belum dijalankan/tersedia. |
+
+*Tabel 14. Rekap Defect Log Historis Sprint 0 – Sprint 3 (Seluruh Temuan Sudah Tertangani).*
+
+| ID Defect | Ditemukan Pada | Deskripsi Singkat Masalah | Tingkat | Status | Tindakan Perbaikan |
+|---|---|---|---|---|---|
+| `DEF-01`..`DEF-05` | Sprint 0 – 2 | Redirect `proxy.ts`, mismatch `"dokumen-pdf"`, `"INVALID_PDF"`, handling `{ error }` Supabase, & `DEFAULT 'PENDING'` | Medium–High | **Closed** (`v0.2.0`–`v0.3.0`) | Diperbaiki pada backend/gateway/actions dan diverifikasi live E2E. |
+| `DEF-06`..`DEF-12` | Sprint 1 – 2 | Password login `min(8)`, `next@16.5.3` + CSP headers, `update()` `profil_pengguna`, validasi Zod Matriks/Profil, `_prune_empty_buckets`, & kelengkapan artefak kuliah | Low–Medium | **Closed** (Sprint 3) | Ditutup sebelum & selama Sprint 3 beserta uji `QA-S3-01`..`07`. |
+| `DEF-13`..`DEF-14` | Pasca-Merge `5c5ae4a` | Rekonsiliasi Opsi B (`useRuangPahamStore` vs store duplikat), `tenggat`, CSRF `/api/tasks/*`, PKCE `?code=`, `feat/discord-oauth`, & Vitest di CI | Medium–High | **Closed** (`main`) | Lihat rincian audit di [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md). |
+| `DEF-15` | Uji Live Pengujian 2–4 | *Quick prompt*/keyword fallback RAG, *auto-collapse* ringkasan, `focus-out` input tahun + `DeadlineCalendar`, dan autofill putih/abu-abu `/login` | High | **Closed** (`main`) | Diperbaiki melalui `rag_retrieval.py`, `summaryOpen`, `DeadlineCalendar`, & `.auth-light-surface`, lalu lulus verifikasi ulang live. |
+
+---
+
+## 3 Lampiran
+
+### A. Capture / Screenshot Hasil Pengujian Modul Penting
+*(Sekaligus menjadi bukti kesesuaian **Sequence Diagram Conformance** `Gambar 6.1b` → `6.2b` & tampilan responsif `360px`.)*
+
+1. **Upload `READY`, Ringkasan Materi, & Jawaban RAG Bersitasi (`Sumber: Halaman 1, 2, 3`):**  
    ![Bukti Upload READY, Ringkasan, dan Sitasi RAG](assets/screenshot_1_rag_chat_sitasi.png)
-
-2. **Kasus `insufficient_context` (Pertanyaan di Luar Materi Tanpa Halusinasi):**  
+2. **Penolakan Aman `insufficient_context` Tanpa Halusinasi:**  
    ![Bukti insufficient_context](assets/screenshot_2_insufficient_context.png)
-
-3. **Persistensi Riwayat `pesan_chat` Setelah Reload Halaman:**  
+3. **Persistensi Riwayat `pesan_chat` Setelah Reload Halaman (`F5`):**  
    ![Bukti pesan_chat Reload](assets/screenshot_3_pesan_chat_reloaded.png)
-
 4. **Sinkronisasi Statistik Profil & Trigger `streak_belajar` (`1 File diunggah`, `1 streak belajar!`):**  
    ![Bukti Statistik Profil dan Streak](assets/screenshot_4_profil_streak.png)
-
-5. **Tampilan Responsif Mobile `360x780` & Tema Gelap Penuh pada `/ruang-paham` (`QA-S3-06`):**  
+5. **Tampilan Responsif Mobile `360x780` & Mode Gelap (`0` Overflow):**  
    ![Bukti Tampilan Mobile 360px dan Mode Gelap](assets/screenshot_5_sprint3_360px_dark_ui.png)
 
----
+*(Tangkapan layar aktual seluruh halaman UI Sprint 3 juga terdokumentasi di [End-User Manual](../panduan/USER_MANUAL.md).)*
 
-## 4. Defect Log (Sprint 0 – Sprint 3)
-
-| ID Defect | Ditemukan Pada | Deskripsi Masalah | Tingkat | Status | Tindakan / Catatan |
-|---|---|---|---|---|---|
-| `DEF-01` | Sprint 0 (`3abcee7`) | `web/proxy.ts` belum me-redirect rute privat | Medium | **Closed** (`v0.2.0`) | Proteksi redirect ke `/login?next=...` aktif di `web/proxy.ts`. |
-| `DEF-02` | Sprint 1 (Responsi) | `STORAGE_BUCKET` di FastAPI default `"dokumen"` (seharusnya `"dokumen-pdf"`) | High | **Closed** (`v0.3.0`) | Disamakan menjadi `"dokumen-pdf"` di `api/core/config.py`. |
-| `DEF-03` | Sprint 1 (Responsi) | `kode_error` memetakan `INVALID_PDF` menjadi `"CORRUPT"` (tidak sesuai DPPL 4.2) | Medium | **Closed** (`v0.3.0`) | Diperbaiki di `api/services/pdf_service.py` agar memakai `"INVALID_PDF"`. |
-| `DEF-04` | Sprint 1 (Responsi) | `MatrixView` & `RuangPahamView` tidak memeriksa nilai balik `{ error }` dari Supabase | High | **Closed** (`v0.3.0`) | Penanganan `{ error }` eksplisit, rollback, dan hapus Storage sebelum DB ditambahkan. |
-| `DEF-05` | Sprint 2 (Live E2E) | `insert` `dokumen` dari browser menyertakan `status_proses: "PENDING"` sehingga ditolak `42501` oleh column-level `GRANT` SQL | High | **Closed** (`v0.3.0`) | Dihapus dari payload `insert` (`ruang-paham-actions.ts`) agar memakai `DEFAULT 'PENDING'`. |
-| `DEF-06` | Sprint 1 (Responsi) | `loginSchema` memvalidasi `min(6)` sedangkan `registerSchema` & `NFR-SEC-04` mewajibkan `min(8)` | Low | **Resolved (Branch Sprint 3)** | Diselaraskan ke `min(8)` pada `web/lib/schemas/auth.ts` (`feat/sprint-3-final`, terverifikasi unit test). |
-| `DEF-07` | Sprint 0 (`3abcee7`) | `next@16.3.5` terkena advisory `GHSA-vcvr-r3jv-pc5j` & `next.config.ts` belum punya security headers | Medium | **Resolved (Branch Sprint 3)** | Security headers (`NFR-SEC-16`) terpasang di `web/next.config.ts`; `next` & `eslint-config-next` diperbarui ke `16.5.3` di `web/package.json` & `web/package-lock.json`. |
-| `DEF-08` | Sprint 1–2 | `npm --prefix web run build` gagal di lingkungan offline karena `next/font/google` | Low | **Resolved (Branch Sprint 3)** | `npm --prefix web run build` (Turbopack `next@16.5.3`) berhasil (`exit 0`, 14 static pages & `Proxy` middleware) pada jaringan aktif. |
-| `DEF-09` | Sprint 1–2 | `nextPath` pada `login-form.tsx` belum menahan prefix `//`, label `"Sign In"` & tautan `"Forgot Password?"` masih mengarah ke `/register`, serta `upsert` `profil_pengguna` / blok `catch` di `login-form.tsx`, `register-form.tsx`, dan `profile-view.tsx` belum memeriksa `{ error }` / `console.error` | Medium | **Resolved (Branch Sprint 3)** | Ditutup di `feat/sprint-3-final`; sinkronisasi `profil_pengguna` diganti menjadi `.update({ diperbarui_pada })` sesuai SQL grant (`0` error di UAT browser). |
-| `DEF-10` | Sprint 1–2 | Form `MatrixView` (`matrix-view.tsx`) & `ProfileView` (`profile-view.tsx`) belum memakai validasi Zod, serta tombol `Mic` (`matrix-view.tsx`, `chat-composer.tsx`) masih placeholder tanpa handler | Low | **Resolved (Branch Sprint 3)** | Skema Zod (`matrix.ts`, `profile.ts`), `@hello-pangea/dnd`, Zustand, dialog ubah/hapus tugas, mobile drawer `360px`, z-index header, dan mode gelap penuh lulus UAT Chromium. |
-| `DEF-11` | Sprint 1–2 | `api/requirements.txt` masih memakai rentang versi (`>=,<`) dan `_rate_buckets` (`api/core/security.py`) belum menghapus key bucket kosong setelah timestamp kedaluwarsa | Low | **Resolved (Branch Sprint 3)** | Versi dependensi Python dipin eksak (`api/requirements.txt`), `_prune_empty_buckets` terverifikasi `unittest`, dan `SIMILARITY_THRESHOLD` dikalibrasi menjadi `0.65`. |
-| `DEF-12` | Sprint 0–2 | Artefak tugas kuliah (DFD Level 0/1 + PSPEC/Decision Table `BR-01`, Webpage Navigation Map aktual, skrip SQL `INSERT` & `SELECT` semua 6 tabel di `backend/supabase/queries/`, serta penyelarasan akhir `docs/perancangan/Class_Diagram_PahaMIn.md`) belum dilengkapi | Low | **Closed (Terverifikasi Live)** | Tersedia di `Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`, `verifikasi_crud_dan_rls.sql`, dan `Class_Diagram_PahaMIn.md`; eksekusi `verifikasi_crud_dan_rls.sql` di SQL Editor Supabase Dashboard lulus (`rls_*_terlihat = 0`). |
-| `DEF-13` | Pasca-Merge `6c71463` / `5c5ae4a` | Resolusi konflik merge menyisakan arsitektur ganda (~40 modul *orphaned*, `ruang-paham-store.ts` masih placeholder + mengirim `status_proses: 'PENDING'`, `/pengaturan/chat` terputus dari Ruang Paham & sidebar), serta 13 ESLint warning & 4 berkas `.tsx` > 200 baris | High | **Closed (`Opsi B` di `main`)** | Seluruh alur disatukan ke `useRuangPahamStore` (tersambung ke FastAPI RAG `/api/ai/*`), `useMatrixStore`, `useTaskDraftStore`, `SidebarNav`, & `/settings`; modul duplikat dihapus, `<WorkspaceShell>`/`<AuthField>` diekstrak (`0` `.tsx` > 200 baris), `Permissions-Policy` `microphone=(self)` dibuka, serta `202612240001_tugas_tenggat.sql` ditambahkan beserta fallback aman. |
-| `DEF-14` | Pasca-Merge `5c5ae4a` | `authApi.ts` memakai `profil_pengguna.upsert()` yang ditolak `42501`, `/reset-password` belum menangani PKCE `?code=`, `/api/tasks/*` belum memeriksa CSRF + `getUser()`, CI belum menjalankan Vitest, dan provider sosial ke-3 diganti menjadi Discord | Medium | **Closed (`main` + `feat/discord-oauth`)** | `authApi.ts` diganti ke `UPDATE(diperbarui_pada)` & PKCE `code` recovery, CSRF + `getUser()` ditambahkan di `task-gateway.ts`, `origin/feat/discord-oauth` digabung, Discord & GitHub OAuth terverifikasi live (`/auth/callback`), dan `npm --prefix web test` (`55/55` → `59/59`) aktif di `.github/workflows/ci.yml`. |
-| `DEF-15` | Uji Live Pengujian 2–4 (25 Des 2026) | (1) *Quick prompt* & pertanyaan pendek Bahasa Indonesia di Ruang Paham tertolak `0.65` serta ringkasan tetap terbuka saat chat berjalan; (2) mengetik tahun di `<input type="date">` `DeadlinePicker` menutup modal `Tambah Tugas Manual` akibat `focus-out` portal; (3) input autofill `/login` berwarna abu-abu gelap dengan teks putih | High | **Closed (`main` Pasca-UAT)** | Ditambahkan `rag_retrieval.py` (sampling overview + *keyword fallback*), `summaryOpen` auto-collapse & chat `min-h-0 flex-1`, penolakan `focus-out` pada `dialog.tsx` + kalender klik `DeadlineCalendar`, serta CSS `.auth-light-surface` `:-webkit-autofill` (`#111827`); seluruh poin terverifikasi live ulang oleh pemilik proyek. |
-
----
-
-## 5. UAT Sign-Off
-
-| Peran / Area | Cakupan Sign-Off | Keputusan | Catatan |
-|---|---|---|---|
-| **Backend AI & Database** | Pipeline PyMuPDF, Ollama RAG (`SIMILARITY_THRESHOLD = 0.65` + *overview/keyword retrieval*), mode jawaban `style`, penguatan `<konteks>` JSON pada `/summary`, refactoring `_request_json` (`B / 9`), RLS 2 akun (`QA-S3-01`), eksekusi live `202612240001_tugas_tenggat.sql` & `verifikasi_crud_dan_rls.sql`, 5 PDF prompt injection (`QA-S3-02`), 10 luar materi (`QA-S3-03`), benchmark `NFR-PERF-01` median `3.519s` (`QA-S3-04`), negative upload/kuota (`QA-S3-05`), `21/21` unit test (`radon cc` rata-rata `A / 2.94`, `0` blok Grade `C+`), serta uji live 3 item PR #1 | **Approved (`main`)** | Seluruh uji otomatis & verifikasi SQL live (`rls_*_terlihat = 0`) lulus bersih; catatan jujur pada `/summary` PDF 1 halaman (`qwen2.5:3b` masih memparafrase teks injeksi `pi_1`/`pi_2`/`pi_3`/`pi_5`). |
-| **Frontend Gateway, Matriks & Setelan** | `/api/ai/*`, penerusan `style` chat Zod (`santai`/`analogi`/`step-by-step`), auto-collapse ringkasan, DnD Matriks + `DeadlineCalendar`, `/settings` + tema gelap, `/bantuan` akordion & `umpan_balik`, autofill `/login`, Discord & GitHub OAuth live, `next@16.5.3`, `next build` exit `0`, keyboard & `360px` (`0` overflow, lulus Chrome/Chromium, Edge, Firefox), workflow CI (`.github/workflows/ci.yml`), `9/9` Node test, `59/59` Vitest, `tsc`, & `lint` | **Approved (`main`)** | Google OAuth siap di kode sambil menunggu verifikasi kartu pada akun Google Cloud; tercatat satu kali dev console error transien `gagal memuat daftar dokumen {}` (`app/ruang-paham/page.tsx:65`) saat transisi login mobile sebelum verifikasi ulang berjalan bersih. |
-| **Release Manager / QA Lead** | Baseline rilis penuh `v1.0.0` | **Disetujui untuk Rilis (`v1.0.0`)** | Seluruh pengujian lokal 1–5, SQL Editor, [RTM_PahaMIn.md](RTM_PahaMIn.md), serta pembaruan `USER_MANUAL.md` & `README.md` telah final; siap tag `v1.0.0`. |
+### B. Hasil Pengukuran OO Metric Aplikasi
+Pengukuran metrik kompleksitas dan pemeliharaan kode sumber aplikasi **PahaMIn** (`api/` dengan **Radon CC/MI**, `api/` + `web/` dengan **Lizard**, dan `web/` dengan **ESLint Complexity**) beserta 9 screenshot bukti eksekusi alat tersedia lengkap pada [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md).

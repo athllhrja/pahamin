@@ -143,7 +143,7 @@ Ikuti langkah berikut untuk memulai sesi belajar pertama Anda:
 ![Jawaban RAG lengkap dengan sitasi halaman sumber](../qa/assets/screenshot_1_rag_chat_sitasi.png)
 
 - Klik pil **`Gaya: Santai`** di atas banner dokumen (atau buka **Konfigurasi → Chat** di sidebar) bila ingin mengganti gaya penjelasan sebelum bertanya.
-- Anda dapat langsung menekan tombol *quick prompt* (saat belum ada chat) atau mengetik pertanyaan di kolom **`Materi apa hari ini...`** (mendukung dikte suara melalui ikon mikrofon pada peramban yang mendukung Web Speech API).
+- Anda dapat langsung menekan tombol *quick prompt* (saat belum ada chat) atau mengetik pertanyaan di kolom **`Materi apa hari ini...`**. *(Catatan: tombol mikrofon dikte suara hanya bersifat eksperimental pada browser yang mendukung Web Speech API dan saat ini masuk kategori **Out of Scope** pengembangan penuh — gunakan input ketik teks sebagai jalur utama.)*
 - Setiap jawaban relevan dilengkapi pil sumber seperti **`Halaman 1`**, **`Halaman 2`** yang menampilkan cuplikan konteks ketika diarahkan kursor (*hover*), serta tombol salin dan buat ulang jawaban.
 
 ![Penolakan aman Di luar cakupan materi pada pertanyaan luar dokumen](../qa/assets/screenshot_2_insufficient_context.png)
@@ -178,7 +178,7 @@ Matriks Tugas membagi daftar pekerjaan akademik menjadi empat kuadran prioritas:
    - Ketik kata kunci pada kotak **`Cari tugas...`** untuk menyaring daftar tugas secara instan.
    - Pilih tab **`Semua`**, **`Aktif`**, atau **`Selesai`**; di sebelah kanannya tampil ringkasan **`X/Y selesai`**.
 2. **Menambah Tugas Lewat Bahasa Natural (`Susun`) atau `Tambah manual`:**
-   - **Bahasa Natural:** Ketik satu atau beberapa kegiatan pada kolom **`Ceritakan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan laporan`** di bagian bawah layar (atau klik ikon **`Input suara`** untuk dikte), lalu klik **`Susun`** untuk meninjau hasil pemilahan kuadran dan tenggat sebelum disimpan.
+   - **Bahasa Natural:** Ketik satu atau beberapa kegiatan pada kolom **`Ceritakan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan laporan`** di bagian bawah layar *(ikon mikrofon bersifat eksperimental dan masuk Out of Scope penuh rilis ini; gunakan ketik teks sebagai jalur utama)*, lalu klik **`Susun`** untuk meninjau hasil pemilahan kuadran dan tenggat sebelum disimpan.
    - **Tambah Manual & Kalender Klik Tenggat:**
 
    ![Modal Tambah Tugas Manual dengan Jendela Kalender Klik Tenggat](assets/matrix-kalender-tenggat.png)

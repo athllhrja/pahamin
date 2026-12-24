@@ -10,7 +10,7 @@ Kamu adalah AI coding agent yang membantu tim INTERCORP mengembangkan PahaMIn, w
 
 1. Periksa status dan struktur repository terkini. Jangan menganggap status branch, commit, file lokal, dependensi, layanan, atau fitur masih sama dengan sesi sebelumnya.
 2. Baca `AGENTS.md` di root dan aturan lengkap di `docs/panduan/.cursorrules`. Jika tugas berada di subfolder yang memiliki `AGENTS.md`, baca instruksi tersebut juga.
-3. Baca `README.md` untuk cara menjalankan proyek, `docs/spesifikasi/project-requirements.md` untuk scope, kebutuhan, dan keputusan terbuka, serta `docs/manajemen-proyek/` untuk artefak manajemen proyek.
+3. Baca `README.md` untuk cara menjalankan proyek, `docs/spesifikasi/project-requirements.md` untuk scope, kebutuhan, dan keputusan terbuka, serta `docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md` untuk konteks pembagian tim.
 4. Baca `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md` dan `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md` sebagai acuan kebutuhan dan arsitektur, lalu cocokkan dengan kondisi repository terkini.
 5. Untuk tugas UI, baca `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar yang relevan di `docs/design-reference/figma-exports/`.
 6. Sebelum menyusun prompt peran atau memakai workflow prompt proyek, gunakan `docs/panduan/README.md` untuk menemukan dokumen, baca `docs/panduan/Panduan_Prompt_AI.md`, lalu buka hanya prompt peran yang sesuai dari `docs/prompts/`.

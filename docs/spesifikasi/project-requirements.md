@@ -7,7 +7,7 @@
 | Status dokumen | Rancangan lengkap untuk review tim |
 | Versi | 2.0 (Arsip Awal — Tersinkron ke SKPL/DPPL v1.4) |
 | Terakhir diperbarui | 28 September 2026 *(Catatan Penyelarasan: 25 Desember 2026)* |
-| Sumber utama | Keputusan scope terbaru, dokumen manajemen proyek (`docs/manajemen-proyek/`), dan `docs/panduan/UI_DESIGN_REFERENCE.md` beserta ekspor layar Figma |
+| Sumber utama | Keputusan scope terbaru, [Panduan Persiapan Tim](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md), serta `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar Figma *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)* |
 
 > [!NOTE]
 > Dokumen ini merupakan **Product Requirements Document (PRD) awal** saat perumusan produk (28 September 2026). Seluruh keputusan terbuka (`KD-01`–`KD-15`), penamaan tabel aktual (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), serta penetapan model AI aktual (**`qwen2.5:3b`** + **`nomic-embed-text`**, menggantikan usulan awal `qwen 3.6`) telah difinalkan dalam [SKPL v1.4](SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md).
@@ -76,6 +76,7 @@ Developer yang mengelola infrastruktur melalui dashboard Supabase dan lingkungan
 ### 4.2 Di Luar Scope MVP
 
 - **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi otomatis oleh AI (rencana pengembangan selanjutnya):** Fitur agar mahasiswa dapat mengunggah dokumen jadwal/kalender akademik di Matriks Tugas dan AI membaca isi dokumen tersebut secara otomatis direncanakan untuk pengembangan berikutnya; **penambahan tugas secara manual** tetap dipertahankan tersedia pada rilis saat ini.
+- **Fitur *voice chat input* / dikte suara penuh & *text-to-speech*:** Belum terimplementasi dengan benar secara penuh/lintas browser (baru berupa *hook* eksperimental browser `use-voice-input.ts` berbasis Web Speech API tanpa *speech-to-text* server maupun TTS), sehingga ditetapkan di luar scope rilis ini sementara input teks penuh tetap aktif (`SKPL Bagian 2.5`).
 - Kuis dan penilaian otomatis.
 - Mode offline.
 - Model AI atau layanan generasi berbayar.
@@ -180,7 +181,7 @@ Ekspor UI memperlihatkan pengaturan tema, ukuran teks, bahasa, notifikasi pengin
 |---|---|---|
 | FR-ACC-01 | Must | Navigasi dan tindakan utama dapat digunakan dengan keyboard, memiliki label yang dapat dibaca teknologi bantu, dan menunjukkan fokus yang terlihat. |
 | FR-ACC-02 | Must | Antarmuka dapat dibaca pada layar kecil dan tidak bergantung pada drag-and-drop saja untuk memindahkan tugas. |
-| FR-ACC-03 | Must | Sediakan voice input pada input yang sesuai dan text-to-speech untuk respons materi, mengikuti kontrol pada desain. Jika browser tidak mendukung fitur, tampilkan keadaan fallback tanpa memblokir input/output teks. |
+| FR-ACC-03 | Should *(Out of Scope penuh di v1.4)* | Sediakan tombol/fallback voice input pada desain; implementasi saat ini baru sebatas eksperimen browser (`SpeechRecognition`) dan belum mendukung STT server maupun text-to-speech penuh sehingga dipindahkan ke **Di Luar Scope (`SKPL Bagian 2.5`)** tanpa menghalangi input/output teks. |
 
 ## 7. Aturan Bisnis dan Batas Sistem
 

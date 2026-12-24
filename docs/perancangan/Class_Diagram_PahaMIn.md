@@ -1,39 +1,6 @@
-# LAPORAN TUGAS KELOMPOK
+# Class Diagram Aplikasi PahaMIn
 
-# ANALISIS DAN PERANCANGAN PERANGKAT LUNAK
-
-# CLASS DIAGRAM APLIKASI PAHAMIN
-
-Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode
-
-## Disusun oleh Kelompok INTERCORP
-
-1. Andi Athallah Radja Maliq Muhammad — 103072400034
-2. Krisna Putra Wicaksana — 103072400079
-3. Calvin Immanuel Lado — 103072400158
-4. Hierelda Talahatu — 103072400028
-
-# PROGRAM STUDI S1 INFORMATIKA
-
-# DIREKTORAT KAMPUS SURABAYA
-
-# UNIVERSITAS TELKOM
-
-**2026**
-
-# DAFTAR ISI
-
-1. [Tujuan dan ruang lingkup](#1-tujuan-dan-ruang-lingkup)
-2. [Entitas dan tanggung jawab kelas](#2-entitas-dan-tanggung-jawab-kelas)
-3. [Class diagram domain](#3-class-diagram-domain)
-4. [Class diagram layanan](#4-class-diagram-layanan)
-5. [Evaluasi kelengkapan class diagram](#5-evaluasi-kelengkapan-class-diagram)
-6. [Evaluasi kenormalan model data](#6-evaluasi-kenormalan-model-data)
-7. [Kerangka kode implementasi](#7-kerangka-kode-implementasi)
-8. [Implementasi dan integrasi alur login (IMK – kode – database)](#8-implementasi-dan-integrasi-alur-login-imk--kode--database)
-9. [Sumber acuan](#9-sumber-acuan)
-
----
+Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (berdasarkan baseline `SKPL`/`DPPL v1.4` hingga Sprint 3).
 
 # 1. Tujuan dan ruang lingkup
 
