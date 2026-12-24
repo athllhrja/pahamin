@@ -83,7 +83,7 @@ export function ChatMessageList({
 
   return (
     <TooltipProvider>
-      <div className="z-10 mb-4 flex w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-2 py-4">
+      <div className="z-10 mb-3 flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-2 py-3">
         {hasOlderMessages && (
           <div
             ref={topSentinelRef}

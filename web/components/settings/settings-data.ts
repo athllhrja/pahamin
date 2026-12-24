@@ -76,7 +76,7 @@ export const STATIC_FAQS: FaqItem[] = [
     id: "citations",
     question: "Mengapa asisten menjawab 'Informasi tersebut tidak ditemukan dalam materi.'?",
     answer:
-      "Ruang Paham menjaga akurasi akademik (grounding). Bila pertanyaan Anda berada di luar isi dokumen atau tingkat kecocokan semantik berada di bawah ambang 0,5, asisten menolak mengarang jawaban.",
+      "Ruang Paham menjaga akurasi akademik (grounding). Bila pertanyaan Anda berada di luar isi dokumen atau tingkat kecocokan semantik berada di bawah ambang 0,65, asisten menolak mengarang jawaban.",
   },
   {
     id: "eisenhower",

@@ -15,6 +15,7 @@ import {
   type DocumentStatus,
   type SummaryData,
 } from "@/lib/ai/client";
+import { cn } from "@/lib/utils";
 
 interface DocumentStatusBannerProps {
   title: string;
@@ -23,8 +24,11 @@ interface DocumentStatusBannerProps {
   errorCode?: string | null;
   summary?: SummaryData | null;
   summarizing: boolean;
+  summaryOpen?: boolean;
+  compactMode?: boolean;
   onRetryProcess: () => void;
   onSummarize: (regenerate: boolean) => void;
+  onToggleSummary?: () => void;
 }
 
 export function DocumentStatusBanner({
@@ -34,10 +38,16 @@ export function DocumentStatusBanner({
   errorCode,
   summary,
   summarizing,
+  summaryOpen: controlledSummaryOpen,
+  compactMode = false,
   onRetryProcess,
   onSummarize,
+  onToggleSummary,
 }: DocumentStatusBannerProps) {
-  const [summaryOpen, setSummaryOpen] = useState(true);
+  const [localSummaryOpen, setLocalSummaryOpen] = useState(true);
+  const summaryOpen = controlledSummaryOpen ?? localSummaryOpen;
+  const handleToggleSummary =
+    onToggleSummary ?? (() => setLocalSummaryOpen((prev) => !prev));
 
   return (
     <div className="z-10 mt-3 flex w-full max-w-3xl flex-col gap-2">
@@ -113,14 +123,20 @@ export function DocumentStatusBanner({
               {summary && (
                 <button
                   type="button"
-                  onClick={() => setSummaryOpen((prev) => !prev)}
+                  onClick={handleToggleSummary}
                   aria-label="Toggle ringkasan"
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#6b7280] hover:bg-[#f3f4f6]"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-[#e5e7eb] px-2.5 py-1 text-xs font-medium text-[#4b5563] transition hover:bg-[#f3f4f6] dark:border-border dark:text-muted-foreground dark:hover:bg-accent"
                 >
                   {summaryOpen ? (
-                    <ChevronUp className="h-4 w-4" />
+                    <>
+                      <ChevronUp className="h-3.5 w-3.5" />
+                      <span>Tutup</span>
+                    </>
                   ) : (
-                    <ChevronDown className="h-4 w-4" />
+                    <>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                      <span>Lihat Ringkasan</span>
+                    </>
                   )}
                 </button>
               )}
@@ -130,7 +146,12 @@ export function DocumentStatusBanner({
       </div>
 
       {status === "READY" && summary && summaryOpen && (
-        <div className="rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card">
+        <div
+          className={cn(
+            "rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card",
+            compactMode && "max-h-48 overflow-y-auto"
+          )}
+        >
           <div className="mb-1.5 flex items-center justify-between">
             <span className="font-semibold text-[#1e40af] dark:text-primary">
               Ringkasan Materi

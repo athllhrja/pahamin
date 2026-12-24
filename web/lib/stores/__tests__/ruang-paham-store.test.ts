@@ -61,6 +61,7 @@ function resetStore() {
     selectedFile: null,
     loading: false,
     uploadingFile: false,
+    summaryOpen: true,
     loadingMessages: false,
     loadingMoreDocs: false,
     loadingOlderMessages: false,
@@ -246,5 +247,20 @@ describe("useRuangPahamStore", () => {
     expect(state.messages).toHaveLength(2);
     expect(state.messages[1]?.id).not.toBe("m-2");
     expect(mockToastSuccess).toHaveBeenCalledWith("Jawaban diperbarui.");
+  });
+
+  it("menutup ringkasan otomatis saat chat dimulai dan dapat dibuka kembali manual", async () => {
+    await useRuangPahamStore.getState().hydrate(
+      [{ id: "doc-1", title: "Kalkulus.pdf", status: "READY" }],
+      false,
+      []
+    );
+    expect(useRuangPahamStore.getState().summaryOpen).toBe(true);
+
+    await useRuangPahamStore.getState().sendMessage("user-1", "Apa itu integral?");
+    expect(useRuangPahamStore.getState().summaryOpen).toBe(false);
+
+    useRuangPahamStore.getState().toggleSummaryOpen();
+    expect(useRuangPahamStore.getState().summaryOpen).toBe(true);
   });
 });

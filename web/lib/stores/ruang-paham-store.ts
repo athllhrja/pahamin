@@ -69,6 +69,7 @@ interface RuangPahamState {
   loading: boolean;
   uploadingFile: boolean;
   summarizing: boolean;
+  summaryOpen: boolean;
   loadingMessages: boolean;
   loadingMoreDocs: boolean;
   loadingOlderMessages: boolean;
@@ -87,6 +88,7 @@ interface RuangPahamState {
   refreshProcessingDocuments: () => Promise<void>;
   retryProcessDocument: (docId: string) => Promise<boolean>;
   summarizeDocument: (docId: string, regenerate: boolean) => Promise<void>;
+  toggleSummaryOpen: () => void;
   startNewSession: () => void;
   setInputText: (value: string) => void;
   selectFile: (file: File | null) => void;
@@ -244,6 +246,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       loading: false,
       uploadingFile: false,
       summarizing: false,
+      summaryOpen: true,
       loadingMessages: false,
       loadingMoreDocs: false,
       loadingOlderMessages: false,
@@ -259,6 +262,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             documents: initialDocuments,
             activeDocId: firstDocId,
             messages: initialMessages,
+            summaryOpen: initialMessages.length === 0,
             hasMoreDocuments: hasMore,
             hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
             loadingMessages: false,
@@ -269,6 +273,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           documents: initialDocuments,
           activeDocId: firstDocId,
           messages: [],
+          summaryOpen: true,
           hasMoreDocuments: hasMore,
           hasOlderMessages: false,
         });
@@ -327,7 +332,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           hasOlderMessages: false,
         });
         if (!hasSupabaseConfig()) {
-          set({ messages: [], loadingMessages: false });
+          set({ messages: [], summaryOpen: true, loadingMessages: false });
           return;
         }
 
@@ -354,6 +359,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           const rows = (data ?? []) as Array<Record<string, unknown>>;
           set({
             messages: mapMessageRows(rows),
+            summaryOpen: rows.length === 0,
             hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
             loadingMessages: false,
           });
@@ -480,6 +486,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             documents: state.documents.map((doc) =>
               doc.id === docId ? { ...doc, summary } : doc
             ),
+            summaryOpen: true,
           }));
           toast.success(
             summary.cached ? "Ringkasan dimuat." : "Ringkasan berhasil dibuat."
@@ -496,11 +503,16 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         }
       },
 
+      toggleSummaryOpen: () => {
+        set((state) => ({ summaryOpen: !state.summaryOpen }));
+      },
+
       startNewSession: () => {
         set({
           activeDocId: null,
           messages: [],
           selectedFile: null,
+          summaryOpen: true,
           loading: false,
           uploadingFile: false,
           hasOlderMessages: false,
@@ -710,6 +722,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               messages: [...state.messages, userBubble],
               inputText: overrideText ? state.inputText : "",
               selectedFile: null,
+              summaryOpen: false,
             }));
 
             try {
@@ -766,6 +779,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             messages: [...state.messages, userBubble, assistantBubble],
             inputText: overrideText ? state.inputText : "",
             selectedFile: null,
+            summaryOpen: false,
             loading: false,
             uploadingFile: false,
           }));
@@ -884,6 +898,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               documents: remaining,
               activeDocId: wasActive ? null : state.activeDocId,
               messages: wasActive ? [] : state.messages,
+              summaryOpen: wasActive ? true : state.summaryOpen,
             };
           });
           toast.success(`Dokumen "${doc.title}" berhasil dihapus.`);

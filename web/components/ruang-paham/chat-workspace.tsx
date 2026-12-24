@@ -11,6 +11,7 @@ import { TaskReviewCard } from "@/components/ruang-paham/task-review-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
+import { cn } from "@/lib/utils";
 
 const ChatMessageList = dynamic(
   () => import("@/components/ruang-paham/chat-message-list").then((m) => m.ChatMessageList),
@@ -57,10 +58,13 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
       showQuickPrompts={!isTaskMode && !isChatMode}
       disabled={chat.loading}
       summarizing={chat.summarizing}
+      summaryOpen={chat.summaryOpen}
+      compactMode={isChatMode}
       onRetryProcess={() => activeDoc && void chat.retryProcessDocument(activeDoc.id)}
       onSummarize={(regenerate) =>
         activeDoc && void chat.summarizeDocument(activeDoc.id, regenerate)
       }
+      onToggleSummary={chat.toggleSummaryOpen}
       onSelectPrompt={(prompt) => void chat.sendMessage(userId, prompt)}
     />
   );
@@ -104,7 +108,10 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
         const file = event.dataTransfer.files?.[0];
         if (file) chat.selectFile(file);
       }}
-      className="relative flex flex-1 flex-col items-center overflow-y-auto px-4 py-6 sm:px-6"
+      className={cn(
+        "relative flex flex-1 flex-col items-center px-4 sm:px-6",
+        isChatMode ? "overflow-hidden py-3 sm:py-4" : "overflow-y-auto py-6"
+      )}
     >
       {!isTaskMode && dragActive && (
         <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs dark:bg-card/90">

@@ -58,7 +58,7 @@ export function PasswordInput({
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="min-w-0 flex-1 bg-transparent pr-2 text-[14px] text-[#374151] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-w-0 flex-1 bg-transparent pr-2 text-[14px] text-[#111827] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="button"

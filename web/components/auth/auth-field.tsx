@@ -59,7 +59,7 @@ export function AuthField({
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
-          className="w-full bg-transparent text-[14px] text-[#374151] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full bg-transparent text-[14px] text-[#111827] placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
       </div>
       {error && (

@@ -29,8 +29,11 @@ interface ActiveDocumentBarProps {
   showQuickPrompts: boolean;
   disabled: boolean;
   summarizing: boolean;
+  summaryOpen?: boolean;
+  compactMode?: boolean;
   onRetryProcess: () => void;
   onSummarize: (regenerate: boolean) => void;
+  onToggleSummary?: () => void;
   onSelectPrompt: (prompt: string) => void;
 }
 
@@ -40,8 +43,11 @@ export function ActiveDocumentBar({
   showQuickPrompts,
   disabled,
   summarizing,
+  summaryOpen,
+  compactMode = false,
   onRetryProcess,
   onSummarize,
+  onToggleSummary,
   onSelectPrompt,
 }: ActiveDocumentBarProps) {
   const statusUpper = document?.status.toUpperCase();
@@ -75,8 +81,11 @@ export function ActiveDocumentBar({
           errorCode={document.errorCode}
           summary={document.summary}
           summarizing={summarizing}
+          summaryOpen={summaryOpen}
+          compactMode={compactMode}
           onRetryProcess={onRetryProcess}
           onSummarize={onSummarize}
+          onToggleSummary={onToggleSummary}
         />
       )}
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Calendar } from "lucide-react";
+import { DeadlineCalendar } from "@/components/tasks/deadline-calendar";
 import {
   Popover,
   PopoverContent,
@@ -34,7 +35,15 @@ export function DeadlinePicker({
   disabled = false,
 }: DeadlinePickerProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const badge = formatDeadlineBadge(value);
+
+  const closeAndRestoreFocus = () => {
+    setOpen(false);
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  };
 
   return (
     <Popover
@@ -44,6 +53,7 @@ export function DeadlinePicker({
       }}
     >
       <PopoverTrigger
+        ref={triggerRef}
         disabled={disabled}
         aria-label={ariaLabel}
         className={cn(
@@ -57,29 +67,22 @@ export function DeadlinePicker({
         <span>{badge ? badge.label : "Tenggat"}</span>
       </PopoverTrigger>
 
-      <PopoverContent className="flex w-52 flex-col gap-2 p-3" align="end">
-        <input
-          type="date"
-          aria-label={ariaLabel}
-          value={value ?? ""}
-          onChange={(event) => {
-            onChange(event.target.value || null);
-            setOpen(false);
+      <PopoverContent
+        className="w-auto p-3"
+        align="start"
+        collisionPadding={12}
+      >
+        <DeadlineCalendar
+          value={value}
+          onSelect={(nextDate) => {
+            onChange(nextDate);
+            closeAndRestoreFocus();
           }}
-          className="w-full cursor-pointer rounded-lg border border-[#d1d5db] bg-[#f9fafb] px-2.5 py-1.5 text-xs text-[#111827] outline-none focus:border-[#2563eb] focus:bg-white"
+          onClear={() => {
+            onChange(null);
+            closeAndRestoreFocus();
+          }}
         />
-        {value && (
-          <button
-            type="button"
-            onClick={() => {
-              onChange(null);
-              setOpen(false);
-            }}
-            className="w-full cursor-pointer rounded-lg px-2 py-1.5 text-center text-xs font-medium text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
-          >
-            Hapus tanggal
-          </button>
-        )}
       </PopoverContent>
     </Popover>
   );

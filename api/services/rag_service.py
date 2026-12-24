@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import json
+import logging
 from typing import Any
 from uuid import UUID
 from pydantic import ValidationError
@@ -15,6 +16,13 @@ from core.config import (
 from core.errors import AppError
 from schemas import ChatResponse, ExplanationMode, SourceItem, SummaryPayload, SummaryResponse
 from services.pdf_service import estimate_token_count
+from services.rag_retrieval import (
+    is_overview_query,
+    sample_representative_chunks,
+    select_keyword_fallback_chunks,
+)
+
+logger = logging.getLogger("pahamin.api")
 
 CHAT_SYSTEM_PROMPT: str = (
     "Kamu adalah asisten belajar PahaMIn. Jawab HANYA berdasarkan teks di dalam "
@@ -151,11 +159,24 @@ class RagChatService:
         self.supabase: SupabaseClient = supabase
         self.ollama: OllamaClient = ollama
 
-    def answer_question(
-        self, document_id: UUID, question: str, style: ExplanationMode = "santai"
-    ) -> ChatResponse:
-        doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
-        _require_ready_document(doc_row)
+    def _list_valid_chunks(self, document_id: UUID) -> list[dict[str, Any]]:
+        raw_chunks: Any = self.supabase.list_document_chunks(document_id)
+        if not isinstance(raw_chunks, list):
+            return []
+        return [chunk for chunk in raw_chunks if isinstance(chunk, dict)]
+
+    def _select_relevant_chunks(
+        self, document_id: UUID, question: str
+    ) -> tuple[list[dict[str, Any]], bool]:
+        if is_overview_query(question):
+            chunks: list[dict[str, Any]] = self._list_valid_chunks(document_id)
+            sampled: list[dict[str, Any]] = sample_representative_chunks(chunks, TOP_K)
+            logger.info(
+                "rag_retrieval document_id=%s mode=overview chunks=%d",
+                document_id,
+                len(sampled),
+            )
+            return sampled, True
 
         query_embedding: list[float] = self.ollama.embed([question], is_query=True)[0]
         candidates: list[dict[str, Any]] = self.supabase.search_similar_chunks(
@@ -163,9 +184,45 @@ class RagChatService:
             query_embedding=query_embedding,
             limit=TOP_K,
         )
+        top_similarity: float = max(
+            (float(c.get("similarity", 0.0)) for c in candidates if isinstance(c, dict)),
+            default=0.0,
+        )
         relevant: list[dict[str, Any]] = [
             c for c in candidates if float(c.get("similarity", 0.0)) >= SIMILARITY_THRESHOLD
         ]
+        if relevant:
+            logger.info(
+                "rag_retrieval document_id=%s mode=vector chunks=%d top_sim=%.4f",
+                document_id,
+                len(relevant),
+                top_similarity,
+            )
+            return relevant, False
+
+        chunks = self._list_valid_chunks(document_id)
+        keyword_matches: list[dict[str, Any]] = select_keyword_fallback_chunks(
+            question=question,
+            chunks=chunks,
+            candidates=candidates,
+            limit=TOP_K,
+        )
+        logger.info(
+            "rag_retrieval document_id=%s mode=%s chunks=%d top_sim=%.4f",
+            document_id,
+            "keyword" if keyword_matches else "none",
+            len(keyword_matches),
+            top_similarity,
+        )
+        return keyword_matches, False
+
+    def answer_question(
+        self, document_id: UUID, question: str, style: ExplanationMode = "santai"
+    ) -> ChatResponse:
+        doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
+        _require_ready_document(doc_row)
+
+        relevant, is_overview = self._select_relevant_chunks(document_id, question)
         if not relevant:
             self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
             return ChatResponse(
@@ -177,7 +234,15 @@ class RagChatService:
         context_blocks: str = "\n".join(
             f"[Halaman {c.get('halaman')}]\n{c.get('isi', '')}" for c in relevant
         )
-        user_prompt: str = f"<konteks>\n{context_blocks}\n</konteks>\n\nPertanyaan: {question}"
+        if is_overview:
+            user_prompt: str = (
+                f"<konteks>\n{context_blocks}\n</konteks>\n\n"
+                "Berdasarkan potongan materi dokumen di atas, jawab permintaan belajar "
+                f"berikut secara akurat dalam bahasa Indonesia dengan menyertakan nomor halaman: {question}"
+            )
+        else:
+            user_prompt = f"<konteks>\n{context_blocks}\n</konteks>\n\nPertanyaan: {question}"
+
         answer: str = self.ollama.generate(
             system_prompt=f"{CHAT_SYSTEM_PROMPT} {EXPLANATION_STYLE_PROMPTS[style]}",
             user_prompt=user_prompt,
