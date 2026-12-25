@@ -1,35 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Bell } from "lucide-react";
-
-interface NotificationItem {
-  id: string;
-  icon: string;
-  title: string;
-  desc: string;
-  time: string;
-  read: boolean;
-}
-
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "welcome",
-    icon: "👋",
-    title: "Selamat datang di PahaMIn!",
-    desc: "Mulai unggah materi PDF dan kelola prioritas tugasmu.",
-    time: "Baru saja",
-    read: false,
-  },
-  {
-    id: "streak",
-    icon: "🔥",
-    title: "Pertahankan ritme belajarmu",
-    desc: "Tanya materi di Ruang Paham hari ini untuk menjaga streak.",
-    time: "1 jam lalu",
-    read: true,
-  },
-];
+import {
+  INITIAL_NOTIFICATIONS,
+  isNotificationRead,
+  useNotificationStore,
+} from "@/lib/stores/notification-store";
+import { cn } from "@/lib/utils";
 
 interface HeaderNotificationsProps {
   open: boolean;
@@ -40,9 +17,13 @@ export function HeaderNotifications({
   open,
   onToggle,
 }: HeaderNotificationsProps) {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS
-  );
+  const readIds = useNotificationStore((state) => state.readIds);
+  const markAllRead = useNotificationStore((state) => state.markAllRead);
+
+  const notifications = INITIAL_NOTIFICATIONS.map((item) => ({
+    ...item,
+    read: isNotificationRead(item, readIds),
+  }));
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
@@ -51,7 +32,7 @@ export function HeaderNotifications({
         type="button"
         aria-label="Notifikasi"
         onClick={onToggle}
-        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827]"
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
@@ -60,19 +41,15 @@ export function HeaderNotifications({
       </button>
 
       {open && (
-        <div className="ui-pop absolute top-11 right-0 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg">
+        <div className="ui-pop absolute top-11 right-0 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg dark:border-border dark:bg-card">
           <div className="mb-2 flex items-center justify-between px-2">
-            <span className="text-sm font-semibold text-[#111827]">
+            <span className="text-sm font-semibold text-[#111827] dark:text-foreground">
               Notifikasi
             </span>
             {unreadCount > 0 && (
               <button
                 type="button"
-                onClick={() =>
-                  setNotifications((prev) =>
-                    prev.map((item) => ({ ...item, read: true }))
-                  )
-                }
+                onClick={markAllRead}
                 className="cursor-pointer text-xs font-medium text-[#2563eb] hover:underline"
               >
                 Tandai semua dibaca
@@ -83,15 +60,22 @@ export function HeaderNotifications({
             {notifications.map((item) => (
               <div
                 key={item.id}
-                className={`flex items-start gap-3 rounded-xl p-2.5 text-xs ${item.read ? "bg-white" : "bg-[#eff6ff]/70"}`}
+                className={cn(
+                  "flex items-start gap-3 rounded-xl p-2.5 text-xs",
+                  item.read
+                    ? "bg-white dark:bg-card"
+                    : "bg-[#eff6ff]/70 dark:bg-accent/50"
+                )}
               >
                 <span className="text-base">{item.icon}</span>
                 <div className="flex flex-1 flex-col">
-                  <span className="font-semibold text-[#111827]">
+                  <span className="font-semibold text-[#111827] dark:text-foreground">
                     {item.title}
                   </span>
-                  <span className="mt-0.5 text-[#6b7280]">{item.desc}</span>
-                  <span className="mt-1 text-[11px] text-[#9ca3af]">
+                  <span className="mt-0.5 text-[#6b7280] dark:text-muted-foreground">
+                    {item.desc}
+                  </span>
+                  <span className="mt-1 text-[11px] text-[#9ca3af] dark:text-muted-foreground">
                     {item.time}
                   </span>
                 </div>

@@ -1,10 +1,7 @@
 import { create } from "zustand";
-import {
-  createJSONStorage,
-  persist,
-  type StateStorage,
-} from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { toast } from "sonner";
+import { safeLocalStorage } from "@/lib/stores/safe-storage";
 import {
   AiApiError,
   mapDocumentErrorCode,
@@ -103,23 +100,6 @@ interface RuangPahamState {
   regenerateLastResponse: (userId: string) => Promise<void>;
   deleteDocument: (userId: string, doc: DocumentItem) => Promise<void>;
 }
-
-const safeLocalStorage: StateStorage = {
-  getItem: (name) =>
-    typeof globalThis.localStorage === "undefined"
-      ? null
-      : globalThis.localStorage.getItem(name),
-  setItem: (name, value) => {
-    if (typeof globalThis.localStorage !== "undefined") {
-      globalThis.localStorage.setItem(name, value);
-    }
-  },
-  removeItem: (name) => {
-    if (typeof globalThis.localStorage !== "undefined") {
-      globalThis.localStorage.removeItem(name);
-    }
-  },
-};
 
 function hasSupabaseConfig(): boolean {
   return Boolean(
