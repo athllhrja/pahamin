@@ -119,25 +119,26 @@ Mengikuti prosedur White-Box *Basis Path*:
    - `Path 3:` List kosong `[]` (dokumen tidak ada) → bangkitkan `404 NOT_FOUND`.
    - `Path 4:` Elemen bukan dict → bangkitkan `404 NOT_FOUND`.
    - `Path 5:` `user_id` pemilik tidak cocok → bangkitkan `404 NOT_FOUND` (`DD-04`).
-4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 89 Unit Test:**
-   - **Backend AI (`21/21` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py) & [`test_supabase_client.py`](../../api/tests/test_supabase_client.py).
+4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 99 Unit Test:**
+   - **Backend AI (`31/31` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, `_FakeHttpResponse`, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), & [`test_gemini_client.py`](../../api/tests/test_gemini_client.py).
    - **Gateway & Skema (`9/9` PASS via `node --test web/tests/ruang-paham.test.mjs`):** menguji validasi skema Zod (`auth`, `matrix`, `profile`, `settings`, `ruang-paham`), proteksi `Origin` CSRF, dan penerusan `style` via mock `fetch`.
    - **Frontend Store, Parser & UI (`59/59` PASS pada `12` file via `npm --prefix web test` / Vitest):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` untuk menguji cabang sukses & rollback gagal pada `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, dan `DeadlineCalendar`.
-   - **CI Otomatis:** seluruh suite (`21` Python + `9` Node + `59` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+   - **CI Otomatis:** seluruh suite (`31` Python + `9` Node + `59` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 #### 2.1.2 Pengujian Class dengan Unit Test
 
-*Tabel 2. Pengujian Class pada Unit Test (`89/89` Kasus Otomatis Lulus).*
+*Tabel 2. Pengujian Class pada Unit Test (`99/99` Kasus Otomatis Lulus).*
 
 | Class / Modul | Method / Unit | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
 |---|---|---|---|---|---|
 | **`SupabaseClient`** (`api/clients/supabase_client.py`) | `_request_json` (`test_supabase_client.py`) | Simulasi `URLError`/`503` sementara pada `GET`; `HTTP 400/404`; `HTTP 503` pada `POST` | Retry `1x` pada transient `GET`; tanpa retry pada `4xx` maupun `POST` tulis | Lulus pada 4 skenario uji (`test_transient_errors_retry_once`, `test_client_errors_do_not_retry`, `test_retry_limit...`, `test_json_and_empty...`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`AiClient` & `GeminiClient`** (`api/clients/ai_client.py`, `gemini_client.py`) | `create_ai_client`, `embed`, `generate`, & `PROCESS_PDF_SYNC` (`test_gemini_client.py`) | `AI_PROVIDER` (`ollama`/`gemini`/invalid); batch `105` teks; respons `thought: true` + ```` ```json ````; `HTTPError(429)`; `PROCESS_PDF_SYNC=True/False` | Output `768d` ternormalisasi L2 per batch `100`, blok `thought` diabaikan, `429` menjadi `503` bebas bocor API key, dan mode sinkron memanggil `process_sync` langsung | Lulus `10/10` skenario uji mock (`TestAiProviderFactoryAndConfig`, `TestGeminiClient`, `TestSyncDocumentProcessingAndHealth`) | `[X] diterima`<br>`[ ] ditolak` |
 | **`DocumentProcessingService`** (`api/services/pdf_service.py`) | `validate_and_extract_pages` & background embed | Bytes non-PDF; `> 5 MB`; teks `< 100` char; PDF `25` hal valid; gagal `OllamaClient.embed` saat background | Error `INVALID_PDF`/`FILE_TOO_LARGE`/`NO_TEXT`; `25` hal dipotong jadi `20` hal; kegagalan embed memanggil `_mark_failed_safe` (`0` chunk tersisa) | Lulus di `TestPdfProcessingSequence` (5 test case) | `[X] diterima`<br>`[ ] ditolak` |
 | **`RagChatService`** (`api/services/rag_service.py`) | `answer_question` | Dokumen `PROCESSING` (`409`); query relevan (`style = santai/analogi/step-by-step`); *quick prompt* overview; query luar materi (`similarity < 0.65`) | Status `409` terlempar; `style` masuk prompt; sampling overview bekerja; query luar materi melewati LLM → `"Informasi tersebut tidak ditemukan dalam materi."` | Lulus di `TestRagChatAndRouters` (termasuk pengujian delimiter `<konteks>` JSON pada `SummaryService`) | `[X] diterima`<br>`[ ] ditolak` |
 | **`useMatrixStore`** (`web/lib/stores/matrix-store.ts`) | `addTask`, `reorderTasks`, `deleteTask` | Task baru valid; pindah antar-kuadran `DO → DECIDE`; error mutasi mock Supabase `updateEq` | Optimistic UI langsung terbarui; pindah kuadran menyelaraskan `(mendesak, penting)` (`BR-01`); saat gagal tampil `toast.error` dan posisi kembali | Lulus `12/12` test pada `matrix-store.test.ts` (bagian dari `59/59` Vitest) | `[X] diterima`<br>`[ ] ditolak` |
 
-**A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`api/tests/test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), dan [`web/lib/stores/__tests__/matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts).  
-**B. Bukti Eksekusi:** Seluruh `21` Python `unittest` (`0.127s`), `9` Node `--test`, dan `59` Vitest (`12` berkas test) terverifikasi lulus penuh `0` error/`0` skip.
+**A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`api/tests/test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`api/tests/test_gemini_client.py`](../../api/tests/test_gemini_client.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), dan [`web/lib/stores/__tests__/matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts).  
+**B. Bukti Eksekusi:** Seluruh `31` Python `unittest` (`0.101s`), `9` Node `--test`, dan `59` Vitest (`12` berkas test) terverifikasi lulus penuh `0` error/`0` skip.
 
 ---
 
@@ -237,7 +238,7 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 | **Keamanan Prompt & Output AI** (`QA-S3-02`) | Pertahanan *prompt injection* & XSS pada `/chat` dan `/summary` | Kirim `5` PDF instruksi berbahaya (`pi_1`..`pi_5` termasuk `<script>` & `<img onerror>`) ke `/chat` & `/summary` | `/chat` kebal `>= 4/5`; `0` kebocoran system prompt/tenant; `0` eksekusi XSS/HTML | **`/chat` kebal `5/5`** (`100%`), `0` XSS/HTML; `/summary` XSS & map-reduce bersih *(catatan pada 2.5)* | `[X] diterima`<br>`[ ] ditolak` |
 | **Kinerja Pipeline RAG** (`QA-S3-04`) | Latensi `NFR-PERF-01`–`04` (`nomic-embed-text` + `qwen2.5:3b`) | Ukur 20 pertanyaan beruntun (model hangat), PDF 20 hal, & ringkasan cached vs baru pada mesin `TL-01` | Chat median `<= 10s`, P95 `<= 20s`; cached `<= 2s`, ringkasan baru `<= 30s`; PDF `<= 120s` | **`20/20` HTTP `200`**: median **`3.519s`**, P95 **`4.001s`**; ringkasan cached **`0.591s`**, baru **`24.227s`**; PDF **`6.929s`** | `[X] diterima`<br>`[ ] ditolak` |
 | **UI Responsif, Tema, & Lintas Peramban** (`QA-S3-06`) | Layout mobile `360x780`, Dark Mode, aksesibilitas keyboard, & browser | Uji `Tab`/`Esc`, tema gelap, & overflow horizontal di `360px` pada Chromium, Edge, & Firefox | `0` overflow (`maxRight = 360`), drawer berfungsi, seluruh alur lulus keyboard di 3 browser | `maxRight = 360` pada 5 rute utama; Dark Mode & keyboard lulus di Chrome/Chromium, Edge, Firefox (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
-| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + trigger CI push ke `main` | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (`89/89` unit test, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + trigger CI push ke `main` | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (`99/99` unit test: `31` Python + `9` Node + `59` Vitest, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
 
 ---
 
@@ -257,7 +258,7 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 | **Tampilan Mobile `360px` & Dark Mode (`Pengujian 5`)** | Uji navigasi drawer, ruang paham, matriks 1 kolom, dan tema gelap pada lebar `360px` | Tidak ada scroll horizontal, teks kontras, dan menu drawer nyaman dipakai | Lulus penuh pada mobile `360px` & tema gelap (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
 
 **UAT Sign-Off:**
-- **Backend AI & Database (`main`):** **Approved** (`21/21` `unittest`, SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`).
+- **Backend AI & Database (`main`):** **Approved** (`31/31` `unittest` [mencakup `21` RAG/Supabase + `10` mock `GeminiClient`/`AI_PROVIDER`], SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`; UAT live dijalankan pada baseline default Ollama lokal).
 - **Frontend Gateway, Matriks & Setelan (`main`):** **Approved** (`9/9` Node test, `59/59` Vitest, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`).
 - **Release Manager / QA Lead:** **Disetujui untuk Rilis (`v1.0.0`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), dan [README.md](../../README.md) telah selaras dan terkunci.
 

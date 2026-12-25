@@ -17,8 +17,8 @@ Telkom University Surabaya
 | Nama Sistem | PahaMIn |
 | Tim | INTERCORP |
 | Versi | 1.4 |
-| Status | Baseline Sprint 3 (Disetujui Tim) |
-| Tanggal | 22 Desember 2026 |
+| Status | Baseline Sprint 3 & Sinkronisasi IEEE 1016 (Disetujui Tim) |
+| Tanggal | 25 Desember 2026 |
 | Tahun | 2026 |
 
 ### Riwayat Revisi
@@ -30,6 +30,7 @@ Telkom University Surabaya
 | 1.2 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian B: duplikasi dengan SKPL v1.2 dihapus (lingkup, aturan Eisenhower, batasan, angka batas unggahan, kewajiban autentikasi); DPPL merujuk SKPL lewat ID dan hanya memuat mekanisme; parameter batas dipusatkan pada konfigurasi; model generasi dikosongkan menunggu SKPL TL-02 | Bagian A dianggap disetujui |
 | 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Revisi bagian C: keputusan desain DD-01 s.d. DD-05 diputuskan; ERD dan kamus data diselaraskan dengan SKPL v1.2; RLS dan kebijakan Storage dilengkapi; sequence diagram UML ditambahkan; Bab 8 (Jaringan) diperluas; kontrol keamanan tambahan (7.6); konvensi penamaan; traceability disusun ulang berbasis ID | Menunggu ACC tim |
 | 1.4 | 22 Desember 2026 | Tim INTERCORP (Sprint 3 / QA, Backend & Arsitek) | Baseline pasca-UAT & integrasi PR #1 (`feat/backend-finalization`): menetapkan `qwen2.5:3b` (`TL-02`), kalibrasi `SIMILARITY_THRESHOLD = 0,65` (`6.4.8`), peta halaman & struktur komponen aktual (`/login`, `/register`, `/matrix`, `/ruang-paham`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`, `web/proxy.ts`), penambahan parameter `style` (`santai`/`analogi`/`step-by-step`) pada `/chat` & `6.4.5`, penguatan JSON-escaped `<konteks>` pada ringkasan `6.4.7`, serta rujukan `SKPL v1.4` | **Disetujui Tim (Baseline Sprint 3 + PR #1)** |
+| 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (Arsitek & QA) | Sinkronisasi IEEE 1016 & codebase mutakhir: memasukkan desain **`FR-TASK-12` (`tenggat`)** pada ERD (`4.1`), kamus data (`4.2`), komponen `DeadlinePicker`/`DeadlineCalendar` (`9.3`), dan traceability (`11.1`, `11.4`); menyelaraskan struktur modul `api/` (`2.4`, `2.5`) dan `web/` (`9.2`, `9.3`); menambah route handler `/api/tasks/*` (`5.8`) serta pemulihan sandi `/forgot-password` (`7.1`); memformat ADR (`1.6`: `DD-01` s.d. `DD-07`) termasuk adaptor opsional `AiClient`/`GeminiClient` & `PROCESS_PDF_SYNC`; menambah topologi cloud + strategi deployment, rollback, & backup/recovery (`3.3`); dan memetakan eksplisit **55 `FR-*` & 42 `NFR-*`** (`11.1`–`11.2`) | **Sinkron dengan SKPL v1.4, RTM Final, & kode `main`** |
 
 > **Sumber kebenaran.** Kebutuhan, aturan bisnis, angka batas, dan pengecualian lingkup ada di SKPL v1.4 ([`SKPL_PahaMIn_INTERCORP_v1.4.md`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)). DPPL hanya memuat rancangan (mekanisme) untuk memenuhinya dan merujuk SKPL dengan ID (misalnya FR-DOC-03, NFR-SEC-07, BAT-01). Traceability (Bab 11) memetakan setiap ID SKPL ke bagian DPPL.
 
@@ -72,12 +73,11 @@ Lingkup produk, aturan bisnis, dan pengecualian lingkup didefinisikan pada SKPL 
 | Database | Supabase PostgreSQL | Penyimpanan data aplikasi |
 | Vector DB | pgvector | Penyimpanan dan pencarian embedding |
 | Penyimpanan | Supabase Storage | Penyimpanan PDF |
-| Backend AI | FastAPI / Python | Pemrosesan PDF dan RAG |
-| Validasi backend | Pydantic | Validasi schema request dan response FastAPI |
-| Parser PDF | PyMuPDF | Ekstraksi teks PDF |
-| AI Lokal | Ollama | Menjalankan model embedding dan generasi |
-| Model embedding | `nomic-embed-text:latest` (768 dimensi) | Embedding chunk dan pertanyaan |
-| Model generasi | **`qwen2.5:3b`** (`1.9 GB`, Ollama lokal, muat pada VRAM 4 GB; dikonfirmasi lewat SKPL `TL-02`) | Ringkasan dan jawaban chat |
+| Backend AI | FastAPI / Python (`uvicorn`, PyMuPDF `1.28.2`, Pydantic) | Pemrosesan PDF dan orkestrasi RAG |
+| Validasi backend | Pydantic (`StrictModel`, `extra="forbid"`) | Validasi schema request dan response FastAPI |
+| Parser PDF | PyMuPDF (`fitz`) | Ekstraksi teks PDF |
+| AI Lokal *(default `v1.0.0`)* | Ollama (`nomic-embed-text:latest` `768d`, `qwen2.5:3b` `1.9 GB`) | Pembuatan embedding, ringkasan, dan jawaban chat lokal |
+| AI Cloud *(opsional pasca-`v1.0.0`)* | Google Gemini API via `AiClient` (`AI_PROVIDER=gemini`: `gemini-embedding-001` `768d` ternormalisasi + `gemini-2.5-flash`) | Alternatif hosting 24/7 tanpa GPU lokal dengan skema `vector(768)` tetap |
 
 **Catatan model.** Nama dan tag model identik dengan keluaran `ollama list` pada mesin uji (`qwen2.5:3b` dan `nomic-embed-text:latest`). `qwen3.6` yang tersedia di Ollama berukuran 27B dan 35B sehingga tidak layak pada perangkat referensi (SKPL ASM-04, TL-02). Pada uji kalibrasi korpus Bahasa Indonesia (`6.4.8` / `QA-S3-03`), `nomic-embed-text` mencapai rentang kosinus `0,7147–0,8208` untuk pertanyaan *in-domain* vs `0,5708–0,6398` untuk *out-of-domain*, dengan akurasi penolakan `10/10` setelah threshold dikalibrasi menjadi `0,65`.
 
@@ -102,6 +102,9 @@ Angka batas dari SKPL dipusatkan pada satu modul konfigurasi backend (`core/conf
 | `MAX_DOCS_PER_USER` | 10 | FR-DOC-12 | Kebijakan RLS INSERT pada `dokumen` (satu-satunya titik penegakan; angka pada kebijakan harus sama dan diubah bersamaan) dan pengecekan awal di UI |
 | `MAX_QUESTION_CHARS` | 1000 | FR-CHAT-02 | Skema Pydantic `/chat` dan Zod di route handler |
 | `RATE_LIMIT_CHAT_PER_MIN` / `RATE_LIMIT_PROCESS_PER_MIN` | 20 / 5 | NFR-SEC-06 | Pembatas laju FastAPI (7.6) |
+| `SIMILARITY_THRESHOLD` | 0.65 | Kalibrasi `6.4.8` | Penyaringan potongan relevan RAG |
+| `AI_PROVIDER` | `ollama` *(opsional `gemini`)* | `BAT-05` / `DD-07` | Factory `create_ai_client()` memilih runtime AI |
+| `PROCESS_PDF_SYNC` | `false` *(opsional `true`)* | `DD-05` / `DD-07` | Menjalankan pemrosesan PDF sinkron pada platform *serverless* |
 
 ### 1.5 Konvensi Penamaan
 
@@ -115,17 +118,19 @@ Angka batas dari SKPL dipusatkan pada satu modul konfigurasi backend (`core/conf
 
 Dalam teks DPPL, identitas dokumen pada tingkat API ditulis `document_id`, pada tingkat database `dokumen_id`. SKPL memakai istilah domain (misalnya `Tugas.selesai` pada model domain); pemetaannya ke kolom ada pada kamus data (4.2).
 
-### 1.6 Keputusan Desain (DD-01 s.d. DD-05)
+### 1.6 Keputusan Desain dan Architecture Decision Records (ADR)
 
-Pertanyaan DD berasal dari SKPL 8.4. Seluruhnya diputuskan pada versi ini dan menunggu ACC tim.
+Pertanyaan `DD-01` s.d. `DD-05` berasal dari SKPL `8.4`, dilengkapi `DD-06` dan `DD-07` sebagai *Architecture Decision Records (ADR)* formal agar setiap trade-off arsitektur terdokumentasi beserta alasan penolakan alternatifnya.
 
-| ID | Keputusan | Alasan | Bagian |
+| ID | Konteks & Keputusan Arsitektur | Alternatif yang Ditolak & Alasan/Konsekuensi | Bagian DPPL |
 |---|---|---|---|
-| DD-01 | Browser **tidak** memanggil FastAPI langsung. Permintaan AI melalui route handler Next.js (sisi server) yang meneruskan JWT ke FastAPI. CRUD tugas, profil, metadata dokumen, dan unggah file tetap langsung dari klien ke Supabase dengan sesi pengguna. | Satu titik masuk AI, tidak perlu CORS untuk browser, FastAPI tidak perlu dijangkau browser, dan validasi/penelusuran terpusat | 5.5, 5.8, 8.3 |
-| DD-02 | FastAPI memakai **JWT pengguna** untuk semua akses ke Supabase, sehingga RLS selalu berlaku. FastAPI **tidak memakai** service role key. Pembersihan dokumen macet dilakukan di sisi database (`pg_cron`). | Tidak ada jalur yang melewati RLS; pengecekan kepemilikan manual menjadi lapisan tambahan, bukan satu-satunya pertahanan | 4.6, 6.5, 7.1, 7.5 |
-| DD-03 | **Metadata dulu, file kemudian, validasi isi terakhir.** Klien menyisipkan baris `dokumen` (kuota ditegakkan RLS), mengunggah ke bucket (ukuran dan tipe dibatasi bucket), lalu FastAPI memeriksa isi file. File yang gagal pemeriksaan isi dihapus dari Storage. | Kuota diperiksa sebelum file memakai penyimpanan; Storage tidak dapat memeriksa isi file sehingga pemeriksaan isi tetap di FastAPI | 6.1, 7.3 |
-| DD-04 | Dokumen yang tidak ada dan dokumen milik orang lain **sama-sama** menghasilkan `404 NOT_FOUND`. | Tidak membocorkan keberadaan dokumen pengguna lain | 5.7, 7.1 |
-| DD-05 | Pemrosesan PDF **asinkron** (202 segera, `BackgroundTasks`), frontend memantau `dokumen.status_proses` lewat Supabase dengan polling. | Pemrosesan dapat melebihi batas waktu permintaan HTTP; status sudah tersedia lewat RLS tanpa endpoint tambahan | 6.5 |
+| **DD-01** *(Accepted)* | Browser **tidak** memanggil FastAPI langsung. Seluruh permintaan AI dan parsing tugas melewati route handler Next.js sisi server (`/api/ai/*`, `/api/tasks/*`) yang meneruskan JWT & `X-Request-ID`. CRUD tugas, profil, metadata dokumen, dan unggah file tetap langsung ke Supabase dengan sesi pengguna. | *Alternatif ditolak:* Browser memanggil FastAPI langsung. *Alasan:* Mencegah eksposur `FASTAPI_URL`/provider AI di bundle browser, meniadakan CORS lintas origin (`NFR-NET-06`), dan memusatkan validasi Zod + header CSRF. *Konsekuensi:* Route handler menjadi gerbang tipis dengan timeout `65s`. | 5.5, 5.8, 8.3 |
+| **DD-02** *(Accepted)* | FastAPI memakai **JWT pengguna** untuk seluruh akses ke Supabase sehingga RLS selalu aktif; aplikasi **tidak memakai** `SUPABASE_SERVICE_ROLE_KEY`. Pembersihan dokumen macet dijalankan `pg_cron` di dalam database. | *Alternatif ditolak:* Pemakaian service role key di FastAPI dengan filter `WHERE user_id` manual. *Alasan:* Menghilangkan risiko bypass RLS apabila terjadi bug aplikasi (`NFR-SEC-01`). *Konsekuensi:* Status dan error tetap dikawal *CHECK constraint* serta column-level `GRANT`. | 4.6, 6.5, 7.1, 7.5 |
+| **DD-03** *(Accepted)* | **Metadata dulu (`dokumen` + cek kuota RLS), unggah file ke Storage, lalu validasi isi di FastAPI (`%PDF-`, PyMuPDF).** File gagal validasi langsung dihapus dari Storage. | *Alternatif ditolak:* Unggah multipart ke FastAPI atau simpan file sebelum cek kuota. *Alasan:* Kuota `10` dokumen ditegakkan sebelum konsumsi storage, dan pemeriksaan biner wajib dilakukan server karena MIME browser dapat dipalsukan (`NFR-SEC-07`). | 6.1, 7.3 |
+| **DD-04** *(Accepted)* | Dokumen tidak ada dan dokumen milik akun lain mengembalikan **`404 NOT_FOUND`** yang identik. | *Alternatif ditolak:* Mengembalikan `403 Forbidden` saat UUID dimiliki user lain. *Alasan:* Mencegah enumerasi ID dokumen milik pengguna lain (`NFR-SEC-03`). | 5.7, 7.1 |
+| **DD-05** *(Accepted)* | Pemrosesan PDF dijalankan secara **asinkron** (`202 Accepted` + `BackgroundTasks` secara default) dan frontend melakukan polling `dokumen.status_proses` per 2 detik melalui Supabase. | *Alternatif ditolak:* HTTP blok sinkron default saat unggah atau endpoint polling kustom baru. *Alasan:* Menghindari timeout HTTP gateway pada PDF besar dan memanfaatkan RLS yang sudah tersedia (`FR-DOC-06`). *Opsi:* Lihat `DD-07` (`PROCESS_PDF_SYNC`) untuk lingkungan serverless. | 6.5 |
+| **DD-06** *(Accepted)* | State frontend dipisah ke store Zustand per domain (`useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`) dengan sesi SSR HTTP-only cookie (`@supabase/ssr` + `web/proxy.ts`). | *Alternatif ditolak:* Redux monolitik atau penyimpanan token sesi di `localStorage`. *Alasan:* Mendukung *optimistic rollback* cepat (`NFR-PERF-05`, `FR-TASK-09`) dan memenuhi `NFR-SEC-05` bebas akses skrip halaman atas token sesi. | 7.1, 9.3, 9.7 |
+| **DD-07** *(Accepted)* | Abstraksi **`AiClient` Protocol** (`AI_PROVIDER=ollama` default lokal `v1.0.0` vs `AI_PROVIDER=gemini` opsional pasca-`v1.0.0`) disertai flag `PROCESS_PDF_SYNC`. | *Alternatif ditolak:* Hardcode hanya Ollama atau mengganti dimensi `pgvector` ke 3072. *Alasan:* `GeminiClient` memangkas output `gemini-embedding-001` ke **`768` dimensi** + normalisasi L2 melalui `urllib.request` tanpa dependensi `pip` baru sehingga skema `vector(768)` tetap utuh. *Konsekuensi:* Mode cloud bersifat opt-in untuk hosting 24/7 dan mengirim chunk ke Google Gemini API, sedangkan rilis lokal `v1.0.0` tetap menjaga `NFR-PRV-01` penuh dengan Ollama. | 1.3, 2.4, 2.5, 3.3 |
 
 ---
 
@@ -166,136 +171,145 @@ flowchart LR
 
 Input yang berasal dari browser dianggap tidak terpercaya. FastAPI wajib memvalidasi JWT, `document_id`, kepemilikan dokumen, schema request, dan file PDF sebelum menjalankan proses AI. Secret server tidak boleh dikirim ke browser.
 
-### 2.4 Struktur Modul Backend FastAPI
+### 2.4 Struktur Modul Backend FastAPI (`api/`)
 
-Backend dibagi menjadi lapisan dengan tanggung jawab tunggal agar validasi, logika, akses data, dan integrasi eksternal tidak bercampur.
+Backend aktual berada pada direktori [`api/`](../../api/) dan dibagi menjadi lapisan dengan tanggung jawab tunggal agar validasi, logika domain RAG, akses Supabase, dan adaptasi provider AI tidak bercampur:
 
 ```text
-backend/
-└── app/
-    ├── main.py                      # inisialisasi app, CORS, exception handler, warm-up
-    ├── core/
-    │   ├── config.py                # pembacaan environment variable
-    │   ├── security.py              # verifikasi JWT, dependency get_current_user
-    │   └── errors.py                # kelas error domain + format respons error
-    ├── routers/                     # lapisan HTTP, tipis: validasi, panggil service
-    │   ├── health.py
-    │   ├── documents.py             # /documents/process, /documents/{id}/summary
-    │   └── chat.py                  # /chat
-    ├── schemas/                     # model Pydantic request/response
-    ├── services/                    # logika bisnis
-    │   ├── document_processing_service.py
-    │   ├── summary_service.py
-    │   └── rag_chat_service.py
-    ├── repositories/                # akses data ke Supabase/PostgreSQL
-    │   ├── document_repository.py
-    │   ├── chunk_repository.py
-    │   └── chat_repository.py
-    └── clients/                     # adaptor layanan eksternal
-        ├── ollama_client.py
-        └── supabase_client.py
+api/
+├── main.py                      # Inisialisasi FastAPI, exception handler, warm-up AiClient, CORS off
+├── schemas.py                   # StrictModel (extra="forbid") request/response Pydantic
+├── core/
+│   ├── config.py                # Pembacaan env, AI_PROVIDER, PROCESS_PDF_SYNC, validate_runtime_config()
+│   ├── security.py              # extract_bearer_token, get_current_user, enforce_rate_limit, _prune_empty_buckets
+│   └── errors.py                # AppError, X-Request-ID, register_exception_handlers()
+├── routers/                     # Lapisan HTTP tipis: auth dependency + delegasi ke service
+│   ├── health.py                # GET /health
+│   ├── documents.py             # POST /documents/process, POST /documents/{document_id}/summary
+│   └── chat.py                  # POST /chat
+├── services/                    # Logika domain & pipeline RAG
+│   ├── pdf_service.py           # DocumentProcessingService, validate_and_extract_pages, split_pages_into_chunks
+│   ├── rag_retrieval.py         # sample_representative_chunks, select_keyword_fallback_chunks
+│   └── rag_service.py           # SummaryService, RagChatService, anti-prompt-injection <konteks>
+├── clients/                     # Adaptor layanan eksternal & factory provider AI
+│   ├── ai_client.py             # Protocol AiClient & factory create_ai_client()
+│   ├── ollama_client.py         # OllamaClient (default lokal v1.0.0: nomic-embed-text + qwen2.5:3b)
+│   ├── gemini_client.py         # GeminiClient (opsional cloud 768d: gemini-embedding-001 + gemini-2.5-flash)
+│   └── supabase_client.py       # SupabaseClient (REST PostgREST/RPC/Storage via JWT pengguna) + verify_supabase_token
+└── tests/                       # Unit test otomatis backend (31/31 unittest)
+    ├── test_rag_pipeline.py
+    ├── test_supabase_client.py
+    └── test_gemini_client.py
 ```
 
-Aturan ketergantungan: `router → service → repository / client`. Router tidak boleh mengakses database atau Ollama langsung, dan service tidak mengetahui detail HTTP.
+Aturan ketergantungan: `routers → services → clients` (`SupabaseClient` & `AiClient`). Router tidak boleh mengakses Supabase atau provider LLM langsung, dan service tetap terlepas dari detail HTTP maupun implementasi konkret Ollama/Gemini.
 
 ### 2.5 Component dan Class Diagram Layanan
 
 ```mermaid
 flowchart LR
-    subgraph HTTP[Lapisan HTTP]
+    subgraph HTTP["Lapisan HTTP (api/routers)"]
+        R0[health router]
         R1[documents router]
         R2[chat router]
-        SEC["security: verifikasi JWT"]
+        SEC["core/security: JWT & rate limit"]
     end
-    subgraph SVC[Lapisan Service]
+    subgraph SVC["Lapisan Service (api/services)"]
         DPS[DocumentProcessingService]
         SUM[SummaryService]
         RAG[RagChatService]
+        RET[rag_retrieval helpers]
     end
-    subgraph DATA[Repository dan Client]
-        REPO["Document / Chunk / Chat Repository"]
-        OC[OllamaClient]
-        SC["Supabase Client + Storage"]
+    subgraph DATA["Adaptor & Eksternal (api/clients)"]
+        AIF["AiClient Protocol\n(OllamaClient / GeminiClient)"]
+        SC["SupabaseClient + Storage"]
         PDF[PyMuPDF]
     end
+    R0 --> AIF
     R1 --> SEC
     R2 --> SEC
     R1 --> DPS
     R1 --> SUM
     R2 --> RAG
+    RAG --> RET
     DPS --> PDF
-    DPS --> OC
-    DPS --> REPO
+    DPS --> AIF
     DPS --> SC
-    SUM --> OC
-    SUM --> REPO
-    RAG --> OC
-    RAG --> REPO
+    SUM --> AIF
+    SUM --> SC
+    RAG --> AIF
+    RAG --> SC
 ```
 
-*Gambar 2.2 Component Diagram Backend*
+*Gambar 2.2 Component Diagram Backend Aktual (`api/`)*
 
 ```mermaid
 classDiagram
-    class DocumentProcessingService {
-        +process(user_id, document_id) None
-        -extract_pages(pdf_bytes) List~PageText~
-        -split_into_chunks(pages) List~Chunk~
-        -embed_and_store(document_id, chunks) None
-    }
-    class SummaryService {
-        +get_summary(user_id, document_id, regenerate) SummaryResult
-    }
-    class RagChatService {
-        +answer(user_id, document_id, question) ChatAnswer
-        -retrieve(document_id, question_embedding) List~Chunk~
-        -build_prompt(chunks, question) Prompt
-        -save_conversation(userMsg, assistantMsg) None
+    class AiClient {
+        <<protocol>>
+        +is_healthy() bool
+        +warm_up() None
+        +embed(texts, is_query) list~list~float~~
+        +generate(system_prompt, user_prompt, json_format) str
     }
     class OllamaClient {
-        +embed(texts, isQuery) List~Vector~
-        +generate(prompt, options) String
-        +generate_json(prompt, schema) Dict
+        +is_healthy() bool
+        +warm_up() None
+        +embed(texts, is_query) list~list~float~~
+        +generate(system_prompt, user_prompt, json_format) str
     }
-    class DocumentRepository {
-        +get_owned(user_id, document_id) Document
-        +update_status(document_id, status, error_code)
+    class GeminiClient {
+        +is_healthy() bool
+        +warm_up() None
+        +embed(texts, is_query) list~list~float~~
+        +generate(system_prompt, user_prompt, json_format) str
     }
-    class ChunkRepository {
-        +insert_many(document_id, chunks)
-        +search(document_id, embedding, limit) List~Chunk~
+    class DocumentProcessingService {
+        +prepare_processing(document_id) tuple
+        +process_sync(document_id, pages, request_id) None
+        +process_in_background(document_id, pages, request_id) None
+        +run_processing(document_id, pages, request_id) None
     }
-    class ChatRepository {
-        +insert(message)
-        +list(document_id)
+    class SummaryService {
+        +get_summary(document_id, regenerate) SummaryResponse
     }
-    DocumentProcessingService ..> OllamaClient
-    DocumentProcessingService ..> DocumentRepository
-    DocumentProcessingService ..> ChunkRepository
-    SummaryService ..> OllamaClient
-    SummaryService ..> DocumentRepository
-    SummaryService ..> ChunkRepository
-    RagChatService ..> OllamaClient
-    RagChatService ..> DocumentRepository
-    RagChatService ..> ChunkRepository
-    RagChatService ..> ChatRepository
+    class RagChatService {
+        +answer_question(document_id, question, style) ChatResponse
+    }
+    class SupabaseClient {
+        +get_owned_document(document_id) dict
+        +download_pdf_bytes(storage_path) bytes
+        +update_document(document_id, fields) None
+        +replace_document_chunks(document_id, rows) None
+        +list_document_chunks(document_id) list
+        +search_similar_chunks(document_id, embedding, limit) list
+        +insert_chat_messages(rows) None
+    }
+    AiClient <|.. OllamaClient
+    AiClient <|.. GeminiClient
+    DocumentProcessingService ..> AiClient
+    DocumentProcessingService ..> SupabaseClient
+    SummaryService ..> AiClient
+    SummaryService ..> SupabaseClient
+    RagChatService ..> AiClient
+    RagChatService ..> SupabaseClient
 ```
 
-*Gambar 2.3 Class Diagram Layanan Backend*
+*Gambar 2.3 Class Diagram Layanan Backend Aktual (`api/`)*
 
-Class diagram ini merealisasikan layanan konseptual pada SKPL (`DocumentProcessingService`, `RagChatService`, `OllamaClient`). `SummaryService` dipisahkan dari `DocumentProcessingService` karena ringkasan dibuat sesuai permintaan, sedangkan pemrosesan terjadi satu kali saat unggah.
+Class diagram ini merealisasikan layanan aktual backend AI dan memetakan seluruh kelas secara konsisten terhadap [Class_Diagram_PahaMIn.md](Class_Diagram_PahaMIn.md). `SummaryService` dipisahkan dari `DocumentProcessingService` karena ringkasan dibuat sesuai permintaan (*on-demand* dengan caching `dokumen.ringkasan`), sedangkan abstraksi `AiClient` memisahkan logika RAG dari pemilihan runtime lokal (`OllamaClient`) maupun cloud opsional (`GeminiClient`).
 
 ---
 
 ## 3. Perancangan Deployment
 
-### 3.1 Topologi Deployment Lokal
+### 3.1 Topologi Deployment Lokal (`v1.0.0`) & Opsi Cloud 24/7
 
-Lingkungan operasi mengikuti SKPL ASM-05 dan KD-13: demo hanya melalui localhost dan bukan deployment production. Browser, Next.js, FastAPI, dan Ollama berjalan pada laptop pengembang yang sama (perangkat referensi, SKPL ASM-04), sedangkan Supabase digunakan sebagai layanan cloud.
+Lingkungan demo lokal mengikuti SKPL ASM-05 dan KD-13: Browser, Next.js, FastAPI, dan Ollama berjalan pada laptop pengembang yang sama (perangkat referensi, SKPL ASM-04), sedangkan Supabase digunakan sebagai layanan cloud. Selain itu, pasca-`v1.0.0` tersedia opsi topologi cloud gratis 24/7 (`DD-07`) menggunakan **Vercel (`web/`)**, **Render Free (`api/`)**, dan **Google Gemini API (`AI_PROVIDER=gemini`)**.
 
 ```mermaid
 flowchart LR
-    subgraph L[Laptop Pengembang]
+    subgraph L[Laptop Pengembang Lokal v1.0.0]
         B[Browser] -- HTTP localhost --> N["Next.js :3000"]
         N -- HTTP localhost --> F["FastAPI :8000"]
         F -- "localhost only" --> O["Ollama :11434"]
@@ -312,16 +326,42 @@ flowchart LR
     F -- HTTPS --> DB
 ```
 
-*Gambar 3.1 Deployment Diagram PahaMIn*
+*Gambar 3.1 Deployment Diagram PahaMIn (Topologi Demo Lokal `v1.0.0`)*
+
+```mermaid
+flowchart LR
+    BU[Browser Pengguna] -- HTTPS --> VC["Vercel Hobby (web/)"]
+    VC -- "HTTPS + Bearer JWT + X-Request-ID" --> RD["Render Free (api/ Docker/uvicorn)"]
+    RD -- "HTTPS + x-goog-api-key" --> GM["Google Gemini API (768d + 2.5 Flash)"]
+    BU -- HTTPS --> SB["Supabase Cloud (Auth, PostgreSQL+pgvector, Storage)"]
+    RD -- "HTTPS + JWT" --> SB
+```
+
+*Gambar 3.2 Topologi Hosting Cloud Opsional 24/7 (`AI_PROVIDER=gemini`)*
 
 ### 3.2 Port dan Jalur Komunikasi
 
-| Komponen | Port/Protokol | Akses |
-|---|---|---|
-| Next.js | 3000 / HTTP localhost | Browser lokal |
-| FastAPI | 8000 / HTTP localhost | Next.js lokal |
-| Ollama | 11434 / localhost | FastAPI saja |
-| Supabase | 443 / HTTPS | Next.js dan FastAPI |
+| Komponen | Mode Lokal `v1.0.0` | Mode Cloud Opsional (`DD-07`) | Akses |
+|---|---|---|---|
+| Next.js (`web/`) | `127.0.0.1:3000` (HTTP loopback) | `443 / HTTPS` (Vercel) | Browser |
+| FastAPI (`api/`) | `127.0.0.1:8000` (HTTP loopback) | `443 / HTTPS` (`PORT` internal Render) | Route handler Next.js (`DD-01`) |
+| Engine AI | `127.0.0.1:11434` (`Ollama`) | `443 / HTTPS` (`generativelanguage.googleapis.com`) | Backend FastAPI saja |
+| Supabase | `443 / HTTPS` | `443 / HTTPS` | Next.js & FastAPI |
+
+### 3.3 Strategi Deployment, Rollback, & Backup/Recovery
+
+1. **Prosedur Deployment Berurutan:**
+   - Jalankan keenam migrasi SQL di `backend/supabase/migrations/` secara berurutan pada Supabase SQL Editor, lalu verifikasi isolasi dengan [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql).
+   - Validasi seluruh unit test & build (`api/.venv` `unittest` + `npm --prefix web test` + `tsc` + `lint` + `next build`), lalu deploy `api/` terlebih dahulu dan pastikan `/health` mengembalikan `{"status":"ok","ollama":"up"}`.
+   - Deploy `web/` dengan `FASTAPI_URL` mengarah ke backend `api/` yang sehat (tanpa `/` di akhir), lalu daftarkan URL callback `/auth/callback` di Supabase **Authentication → URL Configuration → Redirect URLs**.
+2. **Strategi Rollback:**
+   - **Aplikasi (`web/` & `api/`):** rollback kode melalui tag Git `v1.0.0` (lokal), fitur *Instant Rollback* Vercel untuk frontend, dan *Rollback to Previous Deploy* di dashboard Render untuk backend `api/`.
+   - **Konfigurasi AI:** perpindahan kembali dari cloud (`AI_PROVIDER=gemini`) ke lokal (`AI_PROVIDER=ollama`) cukup mengubah variabel lingkungan tanpa mengubah kode maupun skema SQL (catatan: dokumen yang diindeks di provider berbeda diunggah ulang agar embedding seragam).
+   - **Database:** setiap skema di `backend/supabase/migrations/` dirancang aditif/idempoten (mis. `add column if not exists tenggat date`) dan ditinjau di staging/uji SQL Editor sebelum diterapkan ke database produksi.
+3. **Prosedur Backup & Recovery:**
+   - **Skema & Fungsi Database:** seluruh DDL tabel, kebijakan RLS, trigger, fungsi RPC `cari_potongan`, dan job `pg_cron` tersimpan terversi di Git (`backend/supabase/migrations/`), memungkinkan rekonstruksi ulang skema kapan saja.
+   - **Data & Storage:** pemulihan data mengandalkan backup otomatis/snapshot proyek Supabase serta ekspor berkala via Supabase CLI/`pg_dump`.
+   - **Pemulihan Dokumen Macet (`NFR-REL-03`):** ekstensi `pg_cron` menandai dokumen `PROCESSING > 10 menit` menjadi `FAILED (TIMEOUT)` sehingga pengguna dapat memulihkannya langsung dengan tombol **Coba lagi** (`retryProcessDocument`).
 
 ---
 
@@ -358,6 +398,7 @@ erDiagram
         varchar judul
         boolean mendesak
         boolean penting
+        date tenggat
         boolean selesai
         int posisi
         timestamptz dibuat_pada
@@ -404,16 +445,16 @@ erDiagram
     }
 ```
 
-*Gambar 4.1 Entity Relationship Diagram PahaMIn (v1.3)*
+*Gambar 4.1 Entity Relationship Diagram PahaMIn (v1.4 — Sprint 3)*
 
-Perubahan terhadap v1.0: kolom `kode_error`, `ringkasan`, `ringkasan_dibuat_pada`, `diproses_pada`, `dibuat_pada` pada `dokumen`; `preferensi` pada `profil_pengguna`; `sumber` pada `pesan_chat` (agar sumber jawaban tetap tampil saat riwayat dibuka, FR-CHAT-06 dan 07); timestamp pada `tugas`; dan tabel baru `umpan_balik`. Tipe `vector` berdimensi 768 (4.5).
+Perubahan terhadap v1.0–v1.3: kolom `kode_error`, `ringkasan`, `ringkasan_dibuat_pada`, `diproses_pada`, `dibuat_pada` pada `dokumen`; `preferensi` pada `profil_pengguna`; `sumber` pada `pesan_chat` (agar sumber jawaban tetap tampil saat riwayat dibuka, FR-CHAT-06 dan 07); kolom opsional **`tenggat` (`date`)** pada `tugas` (FR-TASK-12, migrasi `202612240001_tugas_tenggat.sql`) beserta timestamp `tugas`; dan tabel `umpan_balik`. Tipe `vector` berdimensi 768 (4.5).
 
 ### 4.2 Deskripsi Tabel dan Kamus Data
 
 | Tabel | Fungsi | Kebutuhan SKPL |
 |---|---|---|
 | `profil_pengguna` | Data tambahan profil: streak dan preferensi | FR-PROF-02, FR-SET-02 s.d. 05 |
-| `tugas` | Tugas Matriks Eisenhower | FR-TASK-01 s.d. 11 |
+| `tugas` | Tugas Matriks Eisenhower beserta tenggat opsional | FR-TASK-01 s.d. 12 |
 | `dokumen` | Metadata PDF, status proses, dan ringkasan | FR-DOC-01 s.d. 12, FR-SUM-04 |
 | `potongan_dokumen` | Chunk teks, halaman, dan embedding untuk RAG | FR-DOC-07, 08, FR-CHAT-03 |
 | `pesan_chat` | Pertanyaan pengguna dan jawaban asisten per dokumen | FR-CHAT-05, 06, 07 |
@@ -440,6 +481,7 @@ Semua kolom `user_id` dan `dokumen_id` berelasi `ON DELETE CASCADE` ke induknya 
 | `judul` | varchar(150) | NOT NULL, CHECK panjang setelah `btrim` antara 1 dan 150 | FR-TASK-02 |
 | `mendesak` | boolean | NOT NULL | Atribut BR-01 |
 | `penting` | boolean | NOT NULL | Atribut BR-01 |
+| `tenggat` | date | NULL (`grant update (tenggat)`) | Tanggal tenggat opsional format `YYYY-MM-DD` (FR-TASK-12, migrasi `202612240001_tugas_tenggat.sql`) |
 | `selesai` | boolean | NOT NULL, bawaan `false` | FR-TASK-05 |
 | `posisi` | int | NOT NULL, bawaan 0 | Urutan kartu di dalam kuadran |
 | `dibuat_pada`, `diperbarui_pada` | timestamptz | NOT NULL, bawaan `now()` | `diperbarui_pada` oleh trigger |
@@ -739,7 +781,7 @@ CRUD umum untuk tugas dan profil dapat dilakukan melalui Supabase. FastAPI difok
 
 ### 5.6 Spesifikasi Endpoint
 
-**`POST /documents/process`**: memulai pemrosesan PDF secara asinkron.
+**`POST /documents/process`**: memulai pemrosesan PDF secara asinkron (`BackgroundTasks` saat `PROCESS_PDF_SYNC=false`) atau sinkron langsung sebelum mengembalikan respons apabila `PROCESS_PDF_SYNC=true` (`DD-07`).
 
 ```json
 // Request
@@ -822,16 +864,17 @@ Aturan penanganan:
 
 ### 5.8 Route Handler Next.js (DD-01)
 
-| Route Next.js (server) | Diteruskan ke | Keterangan |
+| Route Next.js (server) | Tujuan Backend / Fallback | Keterangan |
 |---|---|---|
-| `POST /api/ai/process` | `POST /documents/process` | Memulai pemrosesan; mengembalikan 202 |
-| `POST /api/ai/summary/[document_id]` | `POST /documents/{document_id}/summary` | Ringkasan |
-| `POST /api/ai/chat` | `POST /chat` | Tanya jawab |
-| `POST /api/ai/chat/stream` (opsional) | `POST /chat/stream` | Streaming SSE (6.6) |
+| `POST /api/ai/process` | `POST /documents/process` | Memulai pemrosesan PDF; mengembalikan 202 |
+| `POST /api/ai/summary/[document_id]` | `POST /documents/{document_id}/summary` | Mengambil atau membuat ulang ringkasan |
+| `POST /api/ai/chat` | `POST /chat` | Tanya jawab materi berbasis RAG |
+| `POST /api/tasks/parse` | `/tasks/parse` + fallback deterministik lokal | Memilah input tugas bahasa natural + klasifikasi awal kuadran/tenggat (`web/lib/tasks/parse-tasks.ts`) |
+| `POST /api/tasks/confirm` | `/tasks/confirm` + fallback simpan lokal tervalidasi | Mengonfirmasi daftar draf tugas ke `public.tugas` (`web/lib/tasks/confirm-tasks.ts`) |
 
-Tanggung jawab route handler: membaca sesi dari cookie (Supabase SSR) dan menolak 401 bila tidak ada; memvalidasi body dengan Zod (batas sama dengan Pydantic: UUID dan `MAX_QUESTION_CHARS`); membuat `X-Request-ID` (UUID) dan meneruskannya; meneruskan `Authorization: Bearer <access_token>`; memakai timeout 65 detik (generasi 60 detik + margin); meneruskan respons dan error standar (5.7) apa adanya; mengirim `Cache-Control: no-store`. Route handler **tidak** memuat logika AI, tidak menyimpan data, dan tidak mencatat isi body.
+Tanggung jawab route handler `/api/ai/*` dan `/api/tasks/*`: membaca sesi dari cookie (`supabase.auth.getUser()` via Supabase SSR) dan menolak `401` bila tidak ada; memvalidasi body dengan Zod (`chatRequestSchema`, `parseRequestSchema`, `confirmTasksRequestSchema`); membuat `X-Request-ID` (UUID) dan meneruskannya ke backend bersama `Authorization: Bearer <access_token>`; menerapkan timeout terkontrol (`65` detik di `/api/ai/*`, `PARSE_TIMEOUT_MS` / `CONFIRM_TIMEOUT_MS` di `/api/tasks/*` + fallback lokal bila endpoint parsing belum aktif); serta mengirim `Cache-Control: no-store`. Route handler **tidak** memuat logika inferensi LLM dan tidak mencatat isi dokumen/body sensitif.
 
-**Perlindungan CSRF.** Karena route handler memakai sesi berbasis cookie, setiap permintaan harus memenuhi semuanya: cookie sesi bertanda `SameSite=Lax`; header `Origin` sama dengan origin aplikasi (`http://localhost:3000`); dan `Content-Type: application/json` (tipe yang memicu preflight pada permintaan lintas origin). Permintaan yang gagal memenuhi salah satunya ditolak dengan 403.
+**Perlindungan CSRF.** Karena route handler memakai sesi berbasis cookie, setiap permintaan harus memenuhi seluruh pemeriksaan pada [csrf.ts](../../web/lib/ai/csrf.ts): cookie sesi bertanda `SameSite=Lax`; header `Origin` sama dengan origin aplikasi (mendukung `localhost`/`127.0.0.1` pada mode lokal maupun origin HTTPS domain produksi); dan `Content-Type: application/json`. Permintaan yang gagal ditolak dengan `403`.
 
 ---
 
@@ -1137,10 +1180,10 @@ Target 10 detik berlaku untuk **chat dan ringkasan**, bukan untuk pemrosesan PDF
 Kewajiban dinyatakan pada NFR-SEC-01 sampai 05 dan FR-AUTH (SKPL). Mekanisme:
 
 - **Akun dan sesi:** email/password melalui Supabase Auth (KD-01); sesi di Next.js dikelola Supabase SSR berbasis cookie (NFR-SEC-05).
-- **Verifikasi JWT di FastAPI** (dependency `get_current_user` pada `core/security.py`): algoritma ditetapkan eksplisit dari konfigurasi, token dengan algoritma lain atau `none` ditolak. Tanda tangan diverifikasi dengan JWKS proyek bila proyek memakai signing key asimetrik, atau dengan JWT secret bila proyek masih memakai HS256 (jenis yang dipakai dicek di dashboard dan dicatat saat implementasi). Klaim yang diperiksa: `exp`, `aud` (`authenticated`), `iss` (URL Auth proyek), dan `sub` sebagai identitas pengguna. Alternatif yang lebih sederhana tetapi menambah satu round trip per permintaan adalah memvalidasi token dengan memanggil endpoint pengguna Supabase.
-- **Otorisasi kepemilikan:** setiap service memanggil `DocumentRepository.get_owned(user_id, document_id)` sebelum bekerja. Hasil kosong (dokumen tidak ada atau bukan milik) menghasilkan `404 NOT_FOUND` yang identik (DD-04, 5.7). Karena akses ke Supabase memakai JWT pengguna (DD-02), RLS menjadi lapisan kedua dengan hasil yang sama.
-- **Kata sandi dan sesi:** panjang minimal 8 karakter diatur pada konfigurasi Supabase Auth dan divalidasi dengan Zod di form (NFR-SEC-04). Masa berlaku token akses ≤ 1 jam (pengaturan JWT expiry Supabase, bawaan 3600 detik) dengan penyegaran otomatis oleh Supabase SSR. Keluar memanggil `signOut` dan menghapus cookie sesi (FR-AUTH-04, NFR-SEC-05). Pesan login gagal dibuat netral (FR-AUTH-03). Kata sandi tidak pernah dicatat pada log.
-- Login pihak ketiga bersifat opsional melalui Supabase Auth (`google`, `github`, dan `discord`) lewat callback PKCE `/auth/callback` (`exchangeCodeForSession` dengan pengalihan aman `resolveSafeRedirectPath`). Apabila penyedia belum diaktifkan di Dashboard Supabase, antarmuka menampilkan umpan balik error yang aman. Verifikasi email dan pemulihan kata sandi (FR-AUTH-06, 07; prioritas Could) belum diaktifkan pada antarmuka demo.
+- **Verifikasi JWT di FastAPI** (dependency `get_current_user` pada `core/security.py` & `verify_supabase_token` pada `clients/supabase_client.py`): setiap token `Bearer` dari header diverifikasi langsung melalui endpoint Supabase Auth (`GET /auth/v1/user`) sehingga tanda tangan, masa berlaku, dan pencabutan sesi selalu tervalidasi oleh Supabase tanpa menyimpan `JWT_SECRET` secara manual di backend AI. Alternatif pemrosesan JWKS lokal dicatat sebagai optimasi opsional di masa depan bila beban `auth/v1/user` meningkat.
+- **Otorisasi kepemilikan:** setiap service memanggil `SupabaseClient.get_owned_document(document_id)` sebelum bekerja. Hasil kosong (dokumen tidak ada atau bukan milik) menghasilkan `404 NOT_FOUND` yang identik (DD-04, 5.7). Karena akses ke Supabase memakai JWT pengguna (DD-02), RLS menjadi lapisan kedua dengan hasil yang sama.
+- **Kata sandi dan sesi:** panjang minimal 8 karakter diatur pada konfigurasi Supabase Auth dan divalidasi dengan Zod di form (`min(8)`, NFR-SEC-04). Masa berlaku token akses ≤ 1 jam (pengaturan JWT expiry Supabase, bawaan 3600 detik) dengan penyegaran otomatis oleh Supabase SSR. Keluar memanggil `signOut` dan menghapus cookie sesi (FR-AUTH-04, NFR-SEC-05). Pesan login gagal dibuat netral (`"Email atau kata sandi salah."`, FR-AUTH-03). Kata sandi tidak pernah dicatat pada log.
+- **OAuth PKCE & Pemulihan Akun:** Login pihak ketiga tersedia melalui Supabase Auth (`google`, `github`, dan `discord`) lewat callback PKCE `/auth/callback` (`exchangeCodeForSession` dengan pengalihan aman `resolveSafeRedirectPath`). Alur lupa/atur ulang kata sandi (`FR-AUTH-07`) sudah diimplementasikan pada antarmuka (`/forgot-password` & `/reset-password`), dengan pengiriman email pemulihan bergantung pada konfigurasi SMTP proyek Supabase, sedangkan verifikasi email pendaftaran (`FR-AUTH-06`) dinonaktifkan sesuai keputusan `KD-01`.
 
 ### 7.2 Threat Model Ringkas
 
@@ -1238,7 +1281,7 @@ Browser adalah satu-satunya pihak di Zona 0 dan tidak pernah berhubungan dengan 
 | Komponen | Bind | Cara menjalankan | Catatan |
 |---|---|---|---|
 | Next.js | `127.0.0.1:3000` | `next dev -H 127.0.0.1 -p 3000` (atau `next start -H 127.0.0.1`) | Bawaan Next.js dapat membuka semua antarmuka jaringan; wajib diberi hostname eksplisit |
-| FastAPI | `127.0.0.1:8000` | `uvicorn app.main:app --host 127.0.0.1 --port 8000` | Jangan memakai `--host 0.0.0.0` |
+| FastAPI | `127.0.0.1:8000` | `uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000` | Jangan memakai `--host 0.0.0.0` pada mode lokal (`KD-13`); untuk deployment cloud gunakan `--host 0.0.0.0 --port $PORT --workers 1` |
 | Ollama | `127.0.0.1:11434` | Bawaan Ollama; pastikan `OLLAMA_HOST` tidak diubah ke `0.0.0.0` | Ollama tidak memiliki autentikasi |
 | Supabase | 443 / HTTPS | Layanan cloud | |
 
@@ -1267,7 +1310,7 @@ Browser adalah satu-satunya pihak di Zona 0 dan tidak pernah berhubungan dengan 
 
 ### 8.4 TLS/HTTPS (NFR-NET-05)
 
-- Seluruh komunikasi ke Supabase memakai HTTPS. Aplikasi menolak start bila `SUPABASE_URL` tidak berawalan `https://`.
+- Seluruh komunikasi ke layanan cloud eksternal wajib memakai HTTPS: `validate_runtime_config()` ([config.py](../../api/core/config.py)) menolak start FastAPI apabila `SUPABASE_URL` tidak berawalan `https://` atau (ketika `AI_PROVIDER=gemini`) `GEMINI_API_URL` tidak berawalan `https://`.
 - Klien HTTP backend memakai verifikasi sertifikat bawaan; tidak ada `verify=False`.
 - Versi TLS minimum diterapkan oleh layanan Supabase; diverifikasi dengan inspeksi koneksi (alat pengembang browser atau `openssl s_client`) bahwa negosiasi memakai TLS 1.2 atau lebih baru.
 - HTTP tanpa TLS hanya dipakai pada loopback (Browser–Next.js, Next.js–FastAPI, FastAPI–Ollama) karena tidak melewati jaringan.
@@ -1293,16 +1336,16 @@ Browser adalah satu-satunya pihak di Zona 0 dan tidak pernah berhubungan dengan 
 
 Desain visual UI/UX sudah tersedia di Figma dan menjadi sumber kebenaran tampilan. DPPL tidak mendefinisikan ulang visual; bab ini hanya merancang struktur halaman, komponen, perilaku responsif, aksesibilitas, dan penanganan status yang direalisasikan oleh implementasi.
 
-### 9.2 Peta Halaman (Diselaraskan dengan Implementasi Sprint 3)
+### 9.2 Peta Halaman (Diselaraskan dengan Implementasi Aktual `web/app/`)
 
 | Rute Aktual | Halaman | Akses | Use case |
 |---|---|---|---|
 | `/` | Landing / Pengarahan awal | Publik | — |
-| `/login`, `/register`, `/auth/callback` | Autentikasi & callback PKCE OAuth (`google`, `github`, `discord`) | Publik | UC-01, UC-02, UC-03 |
-| `/matrix` | Matriks Tugas Eisenhower (DnD + kontrol non-drag; draf awal `/tugas`) | Login | UC-04, UC-05, UC-06 |
-| `/ruang-paham` | Workspace dokumen PDF, ringkasan, dan tanya jawab RAG (`UC-07`–`UC-11`) | Login, pemilik dokumen | UC-07 s.d. UC-11 |
-| `/profile` | Profil pengguna dan statistik belajar (draf awal `/profil`) | Login | UC-12 |
-| `/settings`, `/pengaturan`, `/bantuan` | Setelan preferensi, FAQ akordion, dan form `umpan_balik` | Login | UC-13, UC-14 |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback` | Autentikasi, pemulihan akun (`FR-AUTH-07`), & callback PKCE OAuth (`google`, `github`, `discord`) | Publik | UC-01, UC-02, UC-03 |
+| `/matrix` *(alias `/tugas`)* | Matriks Tugas Eisenhower (DnD, kontrol non-drag, input bahasa natural, & kalender klik `tenggat`) | Login | UC-04, UC-05, UC-06 |
+| `/ruang-paham` | Workspace dokumen PDF, ringkasan *auto-collapse*, composer `Chat \| Tugas`, & tanya jawab RAG | Login, pemilik dokumen | UC-07 s.d. UC-11 |
+| `/profile` *(alias `/profil`)* | Profil pengguna dan statistik belajar (`streak_belajar`, dokumen `READY`, tugas selesai) | Login | UC-12 |
+| `/pengaturan/chat`, `/settings` *(alias `/pengaturan`)*, `/bantuan` | Gaya penjelasan chat AI, preferensi tema/teks/bahasa/notifikasi, FAQ akordion, & form `umpan_balik` | Login | UC-13, UC-14 |
 
 Halaman berstatus "Login" dilindungi fungsi proxy Next.js berbasis Supabase SSR (`web/proxy.ts`); pengguna tanpa sesi diarahkan ke `/login`. Proteksi ini hanya kenyamanan navigasi, bukan kontrol keamanan, karena otorisasi sebenarnya ada di RLS dan FastAPI.
 
@@ -1310,29 +1353,34 @@ Halaman berstatus "Login" dilindungi fungsi proxy Next.js berbasis Supabase SSR 
 
 ```text
 web/
-├── app/                         # Rute App Router + gateway API (/api/ai/*)
+├── app/                         # Rute App Router + Route Handlers (/api/ai/*, /api/tasks/*, /auth/callback)
 ├── components/
-│   ├── ui/                      # Komponen dasar shadcn/ui
-│   ├── auth/                    # LoginForm, RegisterForm, SocialAuthButtons, AuthShellBackdrop
-│   ├── layout/                  # AppHeader, AppSidebar, SidebarDocumentList
-│   ├── matrix/                  # MatrixView, QuadrantCard, TaskComposerBar, Edit/Delete dialogs
+│   ├── ui/                      # Komponen dasar shadcn/ui (@base-ui/react) & ikon dokumen
+│   ├── auth/                    # LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm, SocialAuthButtons, AuthField
+│   ├── layout/                  # WorkspaceShell, AppHeader, AppSidebar, SidebarNav, SidebarDocuments, HeaderNotifications
+│   ├── matrix/                  # MatrixView, QuadrantCard, TaskCard, MatrixComposer, ManualTaskForm, EditTaskPopover, DeleteTaskDialog
+│   ├── tasks/                   # DeadlinePicker, DeadlineCalendar, calendar-grid, QuadrantPicker (`FR-TASK-08`, `FR-TASK-12`)
 │   ├── profile/                 # ProfileView, ProfileStatsCard
 │   ├── providers/               # AppPreferencesProvider (tema & ukuran teks)
-│   ├── ruang-paham/             # RuangPahamView, ChatWorkspace, ChatComposer, DocumentStatusBanner, ChatMessageList
-│   └── settings/                # SettingsView, HelpView, OptionGroupPanel, FeedbackHistoryPanel
-├── stores/                      # Zustand stores (useMatrixStore, useUiStore)
-├── types/                       # Tipe domain bersama (domain.ts)
+│   ├── ruang-paham/             # RuangPahamView, ChatWorkspace, ChatComposer, DocumentStatusBanner, ChatMessageList, TaskReviewCard
+│   ├── pengaturan/              # ChatSettingsView, StyleOptionCard (`/pengaturan/chat`)
+│   └── settings/                # SettingsView, HelpView, PreferencePanels, FeedbackHistoryPanel
+├── types/                       # Tipe domain bersama (`domain.ts`)
 └── lib/
-    ├── supabase/                # Klien browser dan server (SSR)
-    ├── ai/                      # Server gateway FastAPI, CSRF, dan hook Ruang Paham
-    ├── matrix/ & profile/       # Mutasi Supabase & tindakan profil
-    └── schemas/                 # Skema Zod (auth, matrix, profile, ruang-paham, settings)
+    ├── stores/                  # Zustand stores (`matrix-store.ts`, `ruang-paham-store.ts`, `task-draft-store.ts`)
+    ├── supabase/                # Klien browser, SSR server (`server.ts`), & query `fetch-tasks.ts`
+    ├── ai/                      # Server gateway (`gateway.ts`, `csrf.ts`, `client.ts`, `ruang-paham-actions.ts`)
+    ├── tasks/                   # Natural language task parser & gateway (`parse-tasks.ts`, `confirm-tasks.ts`, `task-gateway.ts`)
+    ├── hooks/                   # `use-matrix-realtime.ts`, `use-voice-input.ts` (eksperimental)
+    ├── profile/ & authApi.ts    # Mutasi profil & tindakan akun
+    └── schemas/                 # Skema Zod (`auth.ts`, `matrix.ts`, `profile.ts`, `ruang-paham.ts`, `settings.ts`)
 ```
 
-### 9.4 Responsivitas dan Pemindahan Tugas (NFR-UX-03, FR-TASK-08)
+### 9.4 Responsivitas dan Pemindahan Tugas (NFR-UX-03, FR-TASK-08, FR-TASK-12)
 
-- Layar ≥ 768 px: matriks 2×2. Layar < 768 px: keempat kuadran disusun vertikal.
-- Pemindahan tugas tersedia dalam dua cara. Pertama, drag-and-drop (dengan dukungan sensor keyboard). Kedua, menu **"Pindahkan ke…"** pada setiap kartu yang berisi empat kuadran tujuan. Menu ini wajib ada di semua ukuran layar, sehingga pengguna sentuh dan keyboard tidak bergantung pada drag-and-drop.
+- Layar ≥ 768 px: matriks 2×2 dengan *internal scroll* per kuadran (`QuadrantCard`). Layar < 768 px: keempat kuadran disusun vertikal.
+- Pemindahan tugas tersedia dalam dua cara. Pertama, drag-and-drop (`@hello-pangea/dnd` dengan dukungan sensor keyboard). Kedua, kontrol non-drag (`QuadrantPicker`) pada dialog edit & review tugas di semua ukuran layar.
+- Penetapan tenggat tugas (`FR-TASK-12`) tersedia melalui `DeadlinePicker` dan kalender klik `DeadlineCalendar` (dengan pintasan `Hari ini`, `Besok`, `+7 Hari` serta penanganan dialog aman tanpa *focus-out* saat memilih tahun).
 - Memindahkan ke kuadran lain memanggil satu operasi yang menyelaraskan `mendesak` dan `penting` sesuai 4.3.
 
 ### 9.5 Aksesibilitas (NFR-UX-01, 02, 04)
@@ -1378,109 +1426,113 @@ Batasan produk (BAT), asumsi (ASM), dan pengecualian lingkup didefinisikan pada 
 | Batasan/asumsi SKPL | Implikasi pada rancangan |
 |---|---|
 | BAT-01 s.d. BAT-04 | Dibaca dari konfigurasi pusat (1.4); bucket Storage disetel sama dengan `MAX_UPLOAD_BYTES` |
-| BAT-05 (AI lokal) | Satu-satunya jalur ke Ollama adalah FastAPI; tidak ada SDK atau panggilan ke layanan AI pihak ketiga |
+| BAT-05 (AI lokal default / cloud opsional) | Satu-satunya jalur AI adalah FastAPI melalui abstraksi `AiClient`; mode default `v1.0.0` memakai Ollama lokal tanpa pihak ketiga, sedangkan mode cloud opt-in `AI_PROVIDER=gemini` (`DD-07`) menggunakan `GEMINI_API_KEY` hanya di backend FastAPI |
 | BAT-06 (Supabase + RLS) | Semua tabel data pengguna dan bucket memakai kebijakan berbasis pemilik |
 | BAT-07 (tanpa offline) | Tidak ada service worker atau cache offline |
-| ASM-05 dan KD-13 (hanya localhost) | Seluruh layanan di-bind ke `127.0.0.1`: Uvicorn, Ollama, dan server Next.js (jalankan dengan hostname `127.0.0.1`, karena bawaannya dapat membuka semua antarmuka jaringan). Detail pada bagian jaringan. |
-| Pengecualian lingkup (SKPL 2.5) | Tidak ada rancangan untuk production, multi-server, antrean pesan, atau dashboard admin |
+| ASM-05 dan KD-13 (lokal vs cloud opsional) | Pada mode demo lokal `v1.0.0`, seluruh layanan di-bind ke `127.0.0.1`. Apabila dihosting 24/7 sesuai Bagian 3.1/3.2, `web/` berjalan di Vercel HTTPS dan `api/` di Render HTTPS |
+| Pengecualian lingkup (SKPL 2.5) | Tidak ada rancangan untuk klaster multi-server, Redis/message queue, unggah jadwal AI di Matriks, voice input penuh, maupun dashboard admin |
 
 ---
 
 ## 11. Traceability SKPL-DPPL
 
-Pemetaan setiap ID SKPL v1.4 ke bagian DPPL v1.4 yang merealisasikannya.
+Pemetaan eksplisit seluruh **55 `FR-*`**, **42 `NFR-*`**, dan **14 `UC-*`** dari [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) ke bagian perancangan DPPL v1.4.
 
-### 11.1 Kebutuhan Fungsional
-
-| ID SKPL | Realisasi pada DPPL |
-|---|---|
-| FR-AUTH-01, 02, 03, 04, 05 | 7.1 (Supabase Auth, SSR, JWT), 9.2 (proteksi halaman) |
-| FR-AUTH-06, 07 | Tidak dirancang pada versi demo (Could); fitur bawaan Supabase Auth, lihat 7.1 |
-| FR-TASK-01, 02 | 4.2 (`tugas`, CHECK `judul`), 9.3 |
-| FR-TASK-03, 04 | 4.3 (BR-01 diturunkan), 4.2 |
-| FR-TASK-05, 06, 07 | 4.2, 4.3 (`QUADRANT_TARGET`, satu `UPDATE`), 4.6 (RLS `tugas`) |
-| FR-TASK-08 | 9.4 (menu "Pindahkan ke…") |
-| FR-TASK-09 | 9.7 (rollback optimistik) |
-| FR-TASK-10, 11 | 4.6 (kebijakan UPDATE dan DELETE `tugas`), 9.3 |
-| FR-TASK-12 | Ditunda (SKPL KD-02); tidak dirancang |
-| FR-DOC-01, 02, 03 | 6.1 dan 6.1b, 7.3, 4.6 (bucket) |
-| FR-DOC-04, 05 | 6.4.1, 7.3, 4.2 (`kode_error`) |
-| FR-DOC-06 | 6.5 (status dan polling), 9.6 |
-| FR-DOC-07, 08 | 6.4.2, 6.4.3, 4.2 (`potongan_dokumen`), 4.5 |
-| FR-DOC-09 | 4.2 (`dokumen`), 9.2 |
-| FR-DOC-10, 11 | 4.7 (urutan hapus), 6.5 (FAILED → PROCESSING) |
-| FR-DOC-12 | 4.6 (kebijakan `dokumen_insert`), 1.4 |
-| FR-SUM-01, 02, 03 | 5.6 (`/summary`), 6.4.7 |
-| FR-SUM-04, 05 | 4.2 (`dokumen.ringkasan`), 4.7, 5.6 (`regenerate`) |
-| FR-CHAT-01, 02 | 5.6 (`/chat`), 6.2 dan 6.2b, 1.4 (`MAX_QUESTION_CHARS`) |
-| FR-CHAT-03 | 6.4.4 (`cari_potongan`, `TOP_K`) |
-| FR-CHAT-04 | 6.3, 6.4.4, 6.4.5 |
-| FR-CHAT-05, 06 | 4.2 (`pesan_chat`), 4.4, 6.2b |
-| FR-CHAT-07 | 4.2 (`pesan_chat.sumber`), 5.6 (`sources`) |
-| FR-PROF-01, 02, 03 | 4.2 (`profil_pengguna`), 4.7 (streak), 4.6 |
-| FR-SET-01 | 9.2, 9.8 |
-| FR-SET-02, 03, 04, 05 | 4.2 (`profil_pengguna.preferensi`), 9.8 |
-| FR-SET-06, 07 | 9.8, 4.2 (`umpan_balik`), 4.6 |
-| FR-UI-01 | 9.6 |
-| FR-UI-02 | 5.7, 9.7 |
-
-### 11.2 Kebutuhan Nonfungsional
+### 11.1 Kebutuhan Fungsional (`55/55` `FR-*` Eksplisit)
 
 | ID SKPL | Realisasi pada DPPL |
 |---|---|
-| NFR-PERF-01, 02, 03 | 6.4.6, 6.6 |
-| NFR-PERF-04 | 6.5, 6.6 |
-| NFR-PERF-05 | 9.6, 9.7 |
-| NFR-SEC-01 | 4.6, 6.4.4, 7.1 |
-| NFR-SEC-02 | 7.1 (verifikasi JWT), 5.5 |
-| NFR-SEC-03 | 7.1, 5.7 (DD-04), 4.6 |
-| NFR-SEC-04, 05 | 7.1 |
-| NFR-SEC-06 | 7.6 (pembatas laju), 1.4 |
-| NFR-SEC-07 | 7.3, 6.1b, 4.6 (bucket) |
-| NFR-SEC-08 | 4.6 (bucket dan kebijakan Storage), 7.3 |
-| NFR-SEC-09 | 7.4, 7.5, 8.2 (`NEXT_PUBLIC_`) |
-| NFR-SEC-10 | 7.6, 5.8 |
-| NFR-SEC-11 | 6.4.5, 7.2, 7.6 |
-| NFR-SEC-12 | 7.6, 9.6 |
-| NFR-SEC-13 | 7.6 (logging), 5.7 |
-| NFR-SEC-14 | 5.7, 7.6 |
-| NFR-SEC-15 | 7.6 |
-| NFR-SEC-16 | 7.6 |
-| NFR-NET-01, 02, 03, 04 | 8.1, 8.2, 3.2 |
-| NFR-NET-05 | 8.4 |
-| NFR-NET-06 | 8.3 |
-| NFR-NET-07 | 8.5, 6.6 |
-| NFR-NET-08, 09 | 8.5, 9.6 |
-| NFR-UX-01, 02, 04 | 9.5 |
-| NFR-UX-03 | 9.4 |
-| NFR-UX-05 | Tidak ada rancangan khusus; diverifikasi pada uji demo di browser yang ditetapkan |
-| NFR-REL-01 | 5.7, 9.7 |
-| NFR-REL-02 | 6.5, 4.2 (CHECK), 7.3 |
-| NFR-REL-03 | 6.5 (`pg_cron`) |
-| NFR-PRV-01 | 2.3, Bab 10 (BAT-05), 8.1 |
-| NFR-PRV-02 | 6.4.5, 7.6 |
-| NFR-PRV-03 | 4.1, 4.2 (email hanya di `auth.users`) |
-| NFR-PRV-04 | 4.2 (FK cascade), 4.7 |
+| `FR-AUTH-01`, `FR-AUTH-02`, `FR-AUTH-03`, `FR-AUTH-04`, `FR-AUTH-05` | `7.1` (Supabase Auth, SSR, JWT, OAuth PKCE `/auth/callback`), `9.2` (`web/proxy.ts` proteksi halaman), `9.3` |
+| `FR-AUTH-06` | `7.1`, `KD-01` (fitur bawaan Supabase Auth; verifikasi email dimatikan pada demo lokal per `KD-01`) |
+| `FR-AUTH-07` | `7.1`, `9.2`, `9.3` (`ForgotPasswordForm` & `ResetPasswordForm` pada `/forgot-password` & `/reset-password`; pengiriman email bergantung SMTP Supabase) |
+| `FR-TASK-01`, `FR-TASK-02` | `4.2` (`tugas`, CHECK `judul` ≤ 150), `5.8` (`/api/tasks/parse` & `/confirm`), `9.3` (`MatrixComposer`, `ManualTaskForm`) |
+| `FR-TASK-03`, `FR-TASK-04` | `4.2` (`tugas`), `4.3` (`BR-01` diturunkan), `9.4` (`QuadrantCard`) |
+| `FR-TASK-05`, `FR-TASK-06`, `FR-TASK-07` | `4.2`, `4.3` (`QUADRANT_TARGET`, satu `UPDATE`), `4.6` (RLS `tugas`), `9.3` (`TaskCard`) |
+| `FR-TASK-08` | `9.4` (`QuadrantPicker` non-drag di semua ukuran layar) |
+| `FR-TASK-09` | `9.7` (optimistic update & rollback di `useMatrixStore`) |
+| `FR-TASK-10`, `FR-TASK-11` | `4.6` (kebijakan `UPDATE` dan `DELETE` `tugas`), `9.3` (`EditTaskPopover`, `DeleteTaskDialog`) |
+| `FR-TASK-12` | `4.1` & `4.2` (`tugas.tenggat` date, migrasi `202612240001_tugas_tenggat.sql`), `9.3` (`DeadlinePicker`, `DeadlineCalendar`), `9.4` |
+| `FR-DOC-01`, `FR-DOC-02`, `FR-DOC-03` | `6.1` (`Sequence`), `7.3` (`validate_and_extract_pages` `%PDF-` + 5 MB), `4.6` (bucket privat) |
+| `FR-DOC-04`, `FR-DOC-05` | `6.4.1` (`MAX_PAGES = 20`), `7.3`, `4.2` (`dokumen.kode_error` & banner halaman) |
+| `FR-DOC-06` | `6.5` (status `PENDING`/`PROCESSING`/`READY`/`FAILED` & polling 2 detik), `9.6` |
+| `FR-DOC-07`, `FR-DOC-08` | `6.4.2` (chunking ±500 token overlap 50), `6.4.3` (`AiClient.embed` `768d`), `4.2` (`potongan_dokumen`), `4.5` |
+| `FR-DOC-09` | `4.2` (`dokumen`), `9.2`, `9.3` (`SidebarDocuments`) |
+| `FR-DOC-10`, `FR-DOC-11` | `4.7` (urutan hapus Storage sebelum DB + cascade), `6.5` (`FAILED → PROCESSING` / `Coba lagi`) |
+| `FR-DOC-12` | `4.6` (kebijakan `dokumen_insert` max 10 dokumen), `1.4` (`MAX_DOCS_PER_USER`) |
+| `FR-SUM-01`, `FR-SUM-02`, `FR-SUM-03` | `5.6` (`/documents/{document_id}/summary`, `409 DOCUMENT_NOT_READY`), `6.4.7` (`SummaryService`) |
+| `FR-SUM-04`, `FR-SUM-05` | `4.2` (`dokumen.ringkasan`), `4.7` (cache & `regenerate=true`), `5.6` |
+| `FR-CHAT-01`, `FR-CHAT-02` | `5.6` (`/chat`), `5.8` (`/api/ai/chat`), `6.2`, `1.4` (`MAX_QUESTION_CHARS = 1000`) |
+| `FR-CHAT-03` | `6.4.4` (`cari_potongan`, `TOP_K = 5`, plus `rag_retrieval` fallback) |
+| `FR-CHAT-04` | `6.3`, `6.4.4` (`SIMILARITY_THRESHOLD = 0.65`), `6.4.5`, `6.4.8` |
+| `FR-CHAT-05`, `FR-CHAT-06` | `4.2` (`pesan_chat`), `4.4`, `6.2` |
+| `FR-CHAT-07` | `4.2` (`pesan_chat.sumber`), `5.6` (`sources[]`), `9.6` |
+| `FR-PROF-01`, `FR-PROF-02`, `FR-PROF-03` | `4.2` (`profil_pengguna`), `4.7` (`hitung_streak_belajar` Asia/Jakarta), `4.6` (RLS pemilik) |
+| `FR-SET-01` | `9.2`, `9.3` (`SettingsView`, `HelpView`, `ChatSettingsView`), `9.8` |
+| `FR-SET-02`, `FR-SET-03`, `FR-SET-04`, `FR-SET-05` | `4.2` (`profil_pengguna.preferensi`), `9.3` (`AppPreferencesProvider`, `PreferencePanels`), `9.8` |
+| `FR-SET-06`, `FR-SET-07` | `9.8`, `4.2` (`umpan_balik`), `4.6`, `9.3` (`HelpView`, `FeedbackHistoryPanel`) |
+| `FR-UI-01` | `9.6` (state loading, kosong, sukses, error di alur utama) |
+| `FR-UI-02` | `5.7` (format error aman terpusat), `9.6`, `9.7` (`mapDocumentErrorCode`) |
+
+### 11.2 Kebutuhan Nonfungsional (`42/42` `NFR-*` Eksplisit)
+
+| ID SKPL | Realisasi pada DPPL |
+|---|---|
+| `NFR-PERF-01`, `NFR-PERF-02`, `NFR-PERF-03` | `6.4.6`, `6.6` (`warm_up()`, `OLLAMA_KEEP_ALIVE`, cache ringkasan, benchmark `QA-S3-04`) |
+| `NFR-PERF-04` | `6.5` (`BackgroundTasks` / `PROCESS_PDF_SYNC`), `6.6` (batch embedding) |
+| `NFR-PERF-05` | `9.4` (internal scroll kuadran), `9.6`, `9.7` (`useMatrixStore` optimistic update) |
+| `NFR-SEC-01` | `4.6` (RLS 6 tabel + `sesi_aktif()`), `6.4.4` (`SECURITY INVOKER`), `7.1` |
+| `NFR-SEC-02` | `7.1` (`verify_supabase_token()` & `get_current_user()`), `5.5` |
+| `NFR-SEC-03` | `7.1`, `5.7` (`404 NOT_FOUND` identik per `DD-04`), `4.6` |
+| `NFR-SEC-04`, `NFR-SEC-05` | `7.1` (`min(8)`, HTTP-only cookies `@supabase/ssr`, `DD-06`) |
+| `NFR-SEC-06` | `7.6` (sliding-window rate limit + `_prune_empty_buckets()`), `1.4` |
+| `NFR-SEC-07` | `7.3`, `6.1` (`%PDF-`, `<= 5 MB`, PyMuPDF), `4.6` (bucket Storage) |
+| `NFR-SEC-08` | `4.6` (bucket privat `dokumen-pdf` & policy per folder `auth.uid()`), `7.3` |
+| `NFR-SEC-09` | `7.4`, `7.5`, `8.2` (tanpa `SERVICE_ROLE_KEY` maupun `GEMINI_API_KEY` di `NEXT_PUBLIC_`) |
+| `NFR-SEC-10` | `7.6` (Pydantic `StrictModel extra="forbid"` + Zod), `5.8` |
+| `NFR-SEC-11` | `6.4.5` (`<konteks>` delimiter + JSON escape ringkasan), `7.2`, `7.6` |
+| `NFR-SEC-12` | `7.6`, `9.6` (`react-markdown` tersanitasi tanpa HTML mentah) |
+| `NFR-SEC-13` | `7.6` (`X-Request-ID` & logging bebas PII), `5.7` |
+| `NFR-SEC-14` | `5.7`, `7.6` (exception handler bebas stack trace/path) |
+| `NFR-SEC-15` | `7.6` (`npm audit` `0` CVE, pinned `api/requirements.txt`, `pip-audit`) |
+| `NFR-SEC-16` | `7.6` (`web/next.config.ts`: CSP, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy`) |
+| `NFR-NET-01`, `NFR-NET-02`, `NFR-NET-03` | `3.1`, `3.2`, `8.1`, `8.2` (bind `127.0.0.1` pada mode demo lokal `v1.0.0`) |
+| `NFR-NET-04` | `1.6` (`DD-01`), `5.8`, `8.1` (browser tidak pernah mengakses Ollama/Gemini/FastAPI langsung) |
+| `NFR-NET-05` | `8.4` (`validate_runtime_config()` wajib `https://` ke Supabase & Gemini) |
+| `NFR-NET-06` | `8.3` (tanpa CORS wildcard pada FastAPI) |
+| `NFR-NET-07` | `8.5`, `6.6` (timeout `30s` embed, `60s` generate, `10s` DB, `65s` gateway) |
+| `NFR-NET-08`, `NFR-NET-09` | `8.5`, `9.6` (degradasi `/health` & isolasi Matriks saat AI/DB bermasalah) |
+| `NFR-UX-01` | `9.4` (sensor keyboard & `QuadrantPicker`), `9.5` (navigasi keyboard & focus ring) |
+| `NFR-UX-02` | `9.5` (kontras WCAG & perbaikan autofill `/login`) |
+| `NFR-UX-03` | `9.4` (grid responsif `>=768px` vs vertikal `<768px` / `360px`) |
+| `NFR-UX-04` | `9.5` (ikon + teks status non-warna + `line-through`) |
+| `NFR-UX-05` | `9.1`, `9.5` (pengujian lintas peramban Chrome, Edge, Firefox `QA-S3-06`) |
+| `NFR-REL-01` | `5.7`, `9.7` (error terkontrol & rollback optimistik tanpa crash) |
+| `NFR-REL-02` | `6.5`, `4.2` (`CHECK`), `7.3` (zero chunk yatim / zero false `READY`) |
+| `NFR-REL-03` | `3.3`, `6.5` (job `pg_cron` `bersihkan-dokumen-macet` > 10 menit → `TIMEOUT`) |
+| `NFR-PRV-01` | `1.6` (`DD-07`), `2.3`, `8.1`, `Bab 10 BAT-05` (mode lokal `v1.0.0` Ollama bebas LLM eksternal; cloud Gemini opsional tercatat transparan) |
+| `NFR-PRV-02` | `6.4.5`, `7.6` (isolasi instruksi `<konteks>` & RLS) |
+| `NFR-PRV-03` | `4.1`, `4.2` (email hanya di `auth.users`, 6 tabel bebas PII berlebih) |
+| `NFR-PRV-04` | `4.2` (FK `ON DELETE CASCADE`), `4.7` (urutan hapus dokumen Storage + DB) |
 
 ### 11.3 Use Case
 
 | Use case SKPL | Realisasi pada DPPL |
 |---|---|
-| UC-01, UC-02, UC-03 Daftar, Masuk, Keluar | 7.1, 9.2 |
-| UC-04, UC-05, UC-06 Tugas | 4.2, 4.3, 4.6, 9.4, 9.7 |
-| UC-07 Unggah dan proses PDF | 6.1, 6.1b, 6.4, 6.5, 7.3 |
-| UC-08 Lihat dan hapus dokumen | 4.7, 9.2 |
+| UC-01, UC-02, UC-03 Daftar, Masuk, Keluar | 7.1, 9.2, 9.3 |
+| UC-04, UC-05, UC-06 Tugas (termasuk `Tenggat`) | 4.2, 4.3, 4.6, 5.8, 9.3, 9.4, 9.7 |
+| UC-07 Unggah dan proses PDF | 6.1, 6.4, 6.5, 7.3 |
+| UC-08 Lihat dan hapus dokumen | 4.7, 9.2, 9.3 |
 | UC-09 Baca ringkasan | 5.6, 6.4.7 |
-| UC-10 Tanya jawab | 6.2, 6.2b, 6.4 |
+| UC-10 Tanya jawab | 6.2, 6.4 |
 | UC-11 Riwayat chat | 4.4, 4.2 (`pesan_chat`) |
-| UC-12 Profil dan statistik | 4.2, 4.7 |
-| UC-13 Atur preferensi | 4.2, 9.8 |
+| UC-12 Profil dan statistik | 4.2, 4.7, 9.3 |
+| UC-13 Atur preferensi & gaya chat | 4.2, 9.2, 9.8 |
 | UC-14 Bantuan dan feedback | 4.2 (`umpan_balik`), 9.8 |
 
-### 11.4 Kebutuhan Tanpa Rancangan pada Versi Ini
+### 11.4 Status Kelengkapan Pemetaan SKPL–DPPL
 
-FR-AUTH-06 dan FR-AUTH-07 (Could, fitur bawaan Supabase), FR-TASK-12 (ditunda), dan NFR-UX-05 (diverifikasi melalui UAT lintas browser `QA-S3-06`). Selain itu, tidak ada ID SKPL v1.4 yang tidak terpetakan.
+Seluruh **55 `FR-*`**, **42 `NFR-*`**, dan **14 `UC-*`** pada `SKPL v1.4` telah terpetakan ke elemen rancangan DPPL v1.4 (termasuk **`FR-TASK-12`** yang sebelumnya berstatus ditunda dan kini dirancang penuh pada `4.1`, `4.2`, `9.3`, & `9.4`). Hanya dua butir yang bergantung pada konfigurasi/lingkungan eksternal: `FR-AUTH-06` (sengaja dinonaktifkan per keputusan `KD-01` di konfigurasi Supabase Auth) dan `NFR-UX-05` (dukungan peramban yang diverifikasi melalui pengujian `QA-S3-06`).
 
 ## 12. Catatan Implementasi
 
-DPPL `v1.4` merupakan baseline rancangan teknis pasca-implementasi dan verifikasi UAT Sprint 3 untuk aplikasi PahaMIn (`TL-01` mesin uji terkonfirmasi, model `qwen2.5:3b` `TL-02`, threshold kalibrasi `0,65`, serta pemetaan rute aktual `web/app/` dan `web/proxy.ts`). Detail pemodelan prosedural (DFD, PSPEC, Decision Table `BR-01`) dilengkapi pada `Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`, dan kueri verifikasi SQL 6 tabel disimpan di `backend/supabase/queries/verifikasi_crud_dan_rls.sql`.
+DPPL `v1.4` telah diselaraskan penuh dengan kode aktual pada cabang `main`: arsitektur frontend `web/` (`App Router`, `web/proxy.ts`, route handler `/api/ai/*` & `/api/tasks/*`, store Zustand per domain, komponen `DeadlinePicker`/`DeadlineCalendar` `tenggat`, serta halaman `/forgot-password`, `/reset-password`, dan `/pengaturan/chat`), arsitektur backend `api/` (`AiClient` factory untuk default Ollama `qwen2.5:3b` + `nomic-embed-text` maupun opsi cloud 24/7 `GeminiClient` `768d` + `PROCESS_PDF_SYNC`), serta 6 migrasi SQL + kueri verifikasi [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql). Detail pemodelan prosedural (DFD, PSPEC, Decision Table `BR-01`, Navigasi Web) terdokumentasi di [Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md](Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) dan model kelas di [Class_Diagram_PahaMIn.md](Class_Diagram_PahaMIn.md).

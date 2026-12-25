@@ -11,11 +11,11 @@
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/Ollama-qwen2.5%3A3b%20%2B%20nomic--embed--text-111111?style=flat-square" alt="Ollama Lokal">
   <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%206%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-89%2F89%20PASS-16a34a?style=flat-square" alt="89/89 Unit Tests Pass">
+  <img src="https://img.shields.io/badge/Unit%20Tests-99%2F99%20PASS-16a34a?style=flat-square" alt="99/99 Unit Tests Pass">
 </p>
 
 <p align="center">
-  <strong>Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 89/89 Unit Test &middot; Isolasi RLS 6 Tabel &middot; 100% AI Lokal</strong><br>
+  <strong>Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 99/99 Unit Test &middot; Isolasi RLS 6 Tabel &middot; AI Lokal (Cloud Opsional)</strong><br>
   <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat-quick-start">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
 </p>
 
@@ -254,7 +254,7 @@ pahamin/
 | **Panduan Pengguna & Tim** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md) · [Panduan Tim](docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) | Panduan pengguna akhir bergambar, setup lokal/Docker, perencanaan konstruksi, SCM, pemrograman defensif, & standar kode (`docs/panduan/.cursorrules`). |
 | **Spesifikasi Kebutuhan** | [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) · [PRD](docs/spesifikasi/project-requirements.md) | Kebutuhan fungsional/nonfungsional, aturan bisnis `BR-01..04`, use case, keputusan `KD-01..15`, serta *Out of Scope* (`2.5`). |
 | **Perancangan Sistem** | [DPPL v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur SSR/API, ERD & RLS 6 tabel, Sequence Diagram, Class Diagram & normalisasi 1NF–3NF, DFD Level 0/1, PSPEC, Decision Table, & 31 acuan Figma. |
-| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric Week 14](docs/qa/LAPORAN_OO_METRIC_WEEK14.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan `41 FR` & `35 NFR`, eksekusi uji Unit (`89/89`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
+| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric Week 14](docs/qa/LAPORAN_OO_METRIC_WEEK14.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **55 `FR` & 42 `NFR`**, eksekusi uji Unit (`99/99`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
 
 ---
 

@@ -123,10 +123,10 @@ Diimplementasikan di [`resolveQuadrantFromFlags` & `getTaskQuadrant`](../../web/
 - **Structured English:**
   1. Ambil dokumen via `get_owned_document(document_id)`; `IF` tidak ada / bukan milik user `THEN RAISE AppError(404, "NOT_FOUND")`.
   2. `IF` `status_proses != "READY"` `THEN RAISE AppError(409, "DOCUMENT_NOT_READY")`.
-  3. Hitung vektor query `768d` lewat `OllamaClient.embed([question], is_query=True)`.
+  3. Hitung vektor query `768d` lewat `AiClient.embed([question], is_query=True)` (`OllamaClient` default / `GeminiClient` opsional).
   4. Panggil RPC `cari_potongan` (`limit = 5`); saring potongan dengan `similarity >= 0.65` (`SIMILARITY_THRESHOLD`).
   5. `IF` hasil relevan kosong `THEN` simpan pesan + jawaban baku `"Informasi tersebut tidak ditemukan dalam materi."` ke `pesan_chat` dan `RETURN status="insufficient_context"`.
-  6. Bungkus potongan relevan dalam delimiter `<konteks>...</konteks>` (pertahanan *prompt injection*), lalu panggil `OllamaClient.generate(...)`.
+  6. Bungkus potongan relevan dalam delimiter `<konteks>...</konteks>` (pertahanan *prompt injection*), lalu panggil `AiClient.generate(...)`.
   7. `IF` keluaran model mengandung kalimat penolakan baku `THEN` simpan sebagai `insufficient_context` tanpa sitasi; `ELSE` simpan jawaban bersama daftar `SourceItem(potongan_id, halaman)` dan `RETURN status="success"`.
 
 ### 2.4 PSPEC 2.0 — `moveTaskInList(tasks, taskId, targetQuadrant, targetIndex)` ([matrix.ts](../../web/lib/schemas/matrix.ts))

@@ -20,6 +20,7 @@
 | 1.3 | 7 Oktober 2026 | Tim INTERCORP (Arsitek Sistem) | Keputusan desain DD-01 s.d. DD-05 dicatat sebagai diputuskan pada DPPL v1.3; NFR-SEC-03 menjadi Final |
 | 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Status dokumen ditingkatkan menjadi **Baseline Sprint 3 (Disetujui Tim)**; konfirmasi aktual `TL-01` (spesifikasi mesin uji) dan `TL-02` (`qwen2.5:3b` + kalibrasi threshold di DPPL v1.4, lulus `NFR-PERF-01` pada `QA-S3-04`); perapian tabel bagian 8.4 serta pembaruan referensi rute aktual (`/login`, `/settings`, `/pengaturan`, `/bantuan`) |
 | 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (QA & Documenter) | Perbaikan karakter encoding UTF-8 yang rusak (`→`, `≤`, `±`, `–`) agar seluruh tabel terbaca bersih; penambahan `Out of Scope` (`2.5`) untuk rencana unggah & pembacaan AI dokumen jadwal mahasiswa pada Matriks Tugas serta penjelasan bahwa fitur *voice chat input* belum terimplementasi penuh/stabil; catatan realisasi `FR-TASK-12` pada Sprint 3; dan pembaruan referensi dokumen |
+| 1.4 (Sinkronisasi Final) | 25 Desember 2026 | Tim INTERCORP (SRS & QA) | Mengunci baseline **55 `FR-*`**, **42 `NFR-*`**, dan **14 `UC-*`** agar identik dengan `RTM Final`; menambah spesifikasi **Antarmuka Eksternal (`2.2`)**; memfinalkan status kebutuhan yang telah diputuskan via `KD-01..15` dan Sprint 3 (`FR-TASK-02/05`, `FR-CHAT-02`, `NFR-*` dari `Draf` → `Final`); memperjelas pemisahan SRS vs SDD pada `8.4` agar detail implementasi merujuk penuh ke DPPL `1.6`; serta mencatat opsi runtime `AI_PROVIDER=gemini` (`[Unreleased]` pasca-`v1.0.0`) tanpa mengubah default lokal `v1.0.0` |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -81,16 +82,23 @@ UI/UX sudah tersedia di Figma. Implementasi mengikuti desain tersebut; dokumen i
 | **Mahasiswa** | Satu-satunya aktor pengguna sistem: mengelola tugas, PDF, percakapan, dan profil miliknya. |
 | Administrator teknis (anggota tim) | Pemangku kepentingan di luar produk: mengelola infrastruktur lewat dashboard layanan dan lingkungan pengembangan. Tidak ada antarmuka administrator di dalam produk. |
 
-### 2.2 Sistem Eksternal
+### 2.2 Sistem Eksternal & Antarmuka Eksternal
 
-Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
+Layanan eksternal adalah **komponen/ketergantungan sistem**, bukan aktor pengguna. Sesuai pemisahan **SRS (SKPL)** dan **SDD (DPPL)**, subbagian ini hanya mendefinisikan batas integrasi dan antarmuka eksternal pada level kebutuhan:
 
 | Layanan | Kebutuhan terhadap layanan |
 |---|---|
-| Supabase Auth | Identitas, sesi, dan token pengguna |
-| Supabase PostgreSQL + pgvector | Penyimpanan data aplikasi dan pencarian kemiripan vektor, dengan RLS |
-| Supabase Storage | Penyimpanan file PDF milik pengguna |
-| Ollama (lokal) | Pembuatan representasi vektor, ringkasan, dan jawaban |
+| Supabase Auth | Identitas, sesi terautentikasi, pemulihan akun, dan OAuth opsional |
+| Supabase PostgreSQL + pgvector | Penyimpanan data aplikasi 6 tabel dan pencarian kemiripan vektor (`768` dimensi) dengan pembatasan akses per pemilik |
+| Supabase Storage | Penyimpanan berkas PDF privat milik pengguna (maksimal 5 MB per berkas) |
+| Ollama *(default rilis lokal `v1.0.0`)* | Pembuatan representasi vektor, ringkasan, dan jawaban secara lokal pada perangkat |
+| Google Gemini API *(opsional pasca-`v1.0.0`)* | Alternatif provider LLM & embedding cloud (`768` dimensi) via konfigurasi server `AI_PROVIDER=gemini` bila dijalankan 24/7 di cloud |
+
+#### Spesifikasi Antarmuka Eksternal (Ringkasan IEEE 830)
+1. **Antarmuka Pengguna (*User Interface*):** Aplikasi web responsif (tata letak 2×2 pada layar ≥ 768 px, vertikal 1 kolom pada layar < 768 px / 360 px) mengacu pada ekspor Figma dan [UI_DESIGN_REFERENCE.md](../panduan/UI_DESIGN_REFERENCE.md). Kontrol aksesibilitas wajib mendukung keyboard, kontras teks yang memadai, serta indikator status non-warna.
+2. **Antarmuka Perangkat Keras (*Hardware Interface*):** Untuk demo lokal `v1.0.0`, sistem bergantung pada mesin referensi minimal setara `ASM-04` (CPU x64, RAM ≥ 8–16 GB, opsional GPU 4 GB VRAM untuk inferensi lokal). Untuk mode cloud opsional pasca-`v1.0.0`, pemrosesan AI tidak mensyaratkan GPU lokal pada sisi klien.
+3. **Antarmuka Perangkat Lunak (*Software Interface*):** Sistem berkomunikasi dengan Supabase (autentikasi, basis data relasional + `pgvector`, penyimpanan objek privat) dan engine AI (Ollama lokal secara default; atau Google Gemini API secara opsional via adaptor server). Rincian kontrak payload, endpoint, serta modul internal didefinisikan di [DPPL Bab 2, 4, dan 5](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md).
+4. **Antarmuka Komunikasi (*Communications Interface*):** Akses ke layanan cloud eksternal (Supabase dan opsi Gemini API) wajib terenkripsi HTTPS (`TLS >= 1.2`). Komunikasi lokal antarproses demo berjalan di atas antarmuka *loopback* `127.0.0.1` (`KD-13`).
 
 ### 2.3 Batasan
 
@@ -100,7 +108,7 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 | BAT-02 | Sistem memproses maksimal 20 halaman pertama setiap PDF. |
 | BAT-03 | Pemotongan teks menargetkan ±500 token per potongan dengan overlap ±50 token. |
 | BAT-04 | Pencarian konteks mengambil maksimal lima potongan dari dokumen yang dipilih. |
-| BAT-05 | Pemrosesan AI (vektor, ringkasan, jawaban) berjalan pada Ollama lokal, bukan layanan AI pihak ketiga. |
+| BAT-05 | Pada baseline default rilis lokal (`v1.0.0`), seluruh pemrosesan AI berjalan pada Ollama lokal tanpa mengirim data ke LLM pihak ketiga (`NFR-PRV-01`). Opsi cloud `AI_PROVIDER=gemini` (`[Unreleased]` pasca-`v1.0.0`) bersifat opt-in untuk deployment 24/7 dan secara eksplisit mengirim potongan teks ke Google Gemini API lewat backend. |
 | BAT-06 | Data aplikasi, autentikasi, dan file berada pada Supabase; pembatasan akses data memakai RLS. |
 | BAT-07 | Sistem tidak mendukung mode offline. |
 
@@ -108,21 +116,21 @@ Layanan berikut adalah **komponen/ketergantungan**, bukan aktor.
 
 | ID | Asumsi |
 |---|---|
-| ASM-01 | Pada perangkat demo, Ollama berjalan dan model yang dibutuhkan sudah terpasang. |
-| ASM-02 | Perangkat demo memiliki koneksi internet ke Supabase. |
+| ASM-01 | Pada perangkat demo lokal, Ollama berjalan dan model yang dibutuhkan sudah terpasang (kecuali jika opsi cloud `AI_PROVIDER=gemini` diaktifkan secara eksplisit pada deployment cloud). |
+| ASM-02 | Perangkat demo memiliki koneksi internet ke Supabase (dan Google Gemini API bila mode cloud diaktifkan). |
 | ASM-03 | Desain Figma tersedia dan menjadi acuan tampilan. |
-| ASM-04 | **Perangkat referensi** untuk pengukuran kinerja dan demo: Lenovo IdeaPad Gaming 3 15ACH6 dengan CPU AMD Ryzen 5 5600H (6 core/12 thread). Seri ini umumnya memakai GPU NVIDIA GeForce RTX 3050 (4 GB VRAM) dan RAM 8 atau 16 GB; **GPU, RAM, dan versi OS pada mesin sebenarnya harus dikonfirmasi dan dicatat** sebelum pengukuran (lihat 8.3). |
-| ASM-05 | Demo dijalankan hanya pada mesin pengembang melalui localhost (KD-13). |
+| ASM-04 | **Perangkat referensi** untuk pengukuran kinerja dan demo: Lenovo IdeaPad Gaming 3 15ACH6 dengan CPU AMD Ryzen 5 5600H (6 core/12 thread). Seri ini umumnya memakai GPU NVIDIA GeForce RTX 3050 (4 GB VRAM) dan RAM 8 atau 16 GB; **GPU, RAM, dan versi OS pada mesin sebenarnya telah dikonfirmasi** pada 8.3 (`TL-01`). |
+| ASM-05 | Demo lokal dijalankan melalui localhost (KD-13), sedangkan opsi hosting cloud 24/7 didokumentasikan terpisah pada DPPL & Runbook. |
 
 ### 2.5 Di Luar Lingkup (Out of Scope)
 
-Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
+Hal-hal berikut berada di luar lingkup implementasi inti rilis saat ini:
 
-- **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi jadwal otomatis oleh AI (rencana pengembangan selanjutnya):** Kemampuan untuk mengunggah dokumen (misalnya KRS, jadwal kuliah, silabus, atau kalender akademik berbentuk PDF/gambar) langsung di halaman **Matriks Tugas** agar AI membaca isi dokumen tersebut dan menyusun jadwal mahasiswa menjadi tugas terkelompok otomatis **berada di luar lingkup rilis saat ini** dan dicatat sebagai rencana pengembangan versi berikutnya. Fitur **penambahan tugas secara manual** (memilih judul, kuadran, dan tenggat) tetap tersedia dan dipertahankan bersama input teks bahasa natural pada *composer* tugas.
+- **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi jadwal otomatis oleh AI (rencana pengembangan selanjutnya):** Kemampuan untuk mengunggah dokumen (misalnya KRS, jadwal kuliah, silabus, atau kalender akademik berbentuk PDF/gambar) langsung di halaman **Matriks Tugas** agar AI membaca isi dokumen tersebut dan menyusun jadwal mahasiswa menjadi tugas terkelompok otomatis **berada di luar lingkup rilis saat ini** dan dicatat sebagai rencana pengembangan versi berikutnya. Fitur **penambahan tugas secara manual** (memilih judul, kuadran, dan kalender klik tenggat) tetap tersedia dan dipertahankan bersama input teks bahasa natural pada *composer* tugas.
 - **Fitur *voice chat input* (input suara / dikte percakapan & *text-to-speech*):** Fitur tombol mikrofon pada kolom chat maupun tugas **belum terimplementasi dengan benar secara menyeluruh** (`web/lib/hooks/use-voice-input.ts` baru menggunakan eksperimen Web Speech API `SpeechRecognition` / `webkitSpeechRecognition` di sisi browser tanpa dukungan *speech-to-text* di server maupun *text-to-speech* respons materi, sehingga sangat bergantung pada browser/perangkat serta belum stabil di semua lingkungan demo). Oleh karena itu, dukungan penuh input suara dan *text-to-speech* ditempatkan pada **Di Luar Lingkup (`Out of Scope`)** rilis saat ini dengan tetap menjamin input & jawaban berbasis teks berfungsi penuh.
-- **Infrastruktur produksi skala penuh:** Deployment production multi-server, *load balancing*, Redis, *message queue*, dan monitoring production tingkat lanjut.
+- **Infrastruktur produksi skala penuh:** Klaster multi-region dengan *load balancer* terkelola, Redis, *message queue* eksternal, dan *observability* enterprise.
 - **Kredensial OAuth pihak ketiga sebagai prasyarat wajib demo:** Tombol UI Google/GitHub/Discord beserta callback PKCE `/auth/callback` tersedia sebagai opsi apabila *provider* diaktifkan di Supabase, tetapi tidak menjadi prasyarat wajib pada demo lokal (`KD-01`).
-- **Fitur di luar cakupan inti MVP:** Dashboard administrator di dalam produk (pengelolaan teknis dilakukan via dashboard Supabase), generator kuis AI, Google Gemini, dan mode *offline*.
+- **Fitur di luar cakupan inti MVP:** Dashboard administrator di dalam produk (pengelolaan teknis dilakukan via dashboard Supabase), generator kuis AI, mode *offline*, serta penggunaan layanan LLM cloud secara default pada rilis lokal `v1.0.0` (dukungan opsional `AI_PROVIDER=gemini` tersedia pasca-`v1.0.0` untuk deployment cloud 24/7).
 
 ---
 
@@ -156,10 +164,10 @@ Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
 | ID | Kebutuhan | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
 | FR-TASK-01 | Pengguna dapat membuat tugas dengan judul, urgensi (ya/tidak), dan kepentingan (ya/tidak). | Must | Final | U |
-| FR-TASK-02 | Judul tugas wajib diisi, tidak boleh hanya spasi, dan maksimal 150 karakter; pelanggaran ditolak dengan pesan. | Must | Draf (angka usulan) | U |
+| FR-TASK-02 | Judul tugas wajib diisi, tidak boleh hanya spasi, dan maksimal 150 karakter; pelanggaran ditolak dengan pesan. | Must | Final *(angka dikunci Sprint 3)* | U |
 | FR-TASK-03 | Sistem menempatkan tugas ke kuadran sesuai BR-01. | Must | Final | U |
 | FR-TASK-04 | Pengguna melihat seluruh tugas miliknya, dikelompokkan per kuadran. | Must | Final | U |
-| FR-TASK-05 | Pengguna dapat menandai tugas selesai; tugas selesai tetap terlihat dengan penanda yang tidak hanya berupa warna. | Must | Draf (usulan tampilan) | U |
+| FR-TASK-05 | Pengguna dapat menandai tugas selesai; tugas selesai tetap terlihat dengan penanda yang tidak hanya berupa warna. | Must | Final *(penanda non-warna dikunci Sprint 3)* | U |
 | FR-TASK-06 | Pengguna dapat memindahkan tugas ke kuadran lain; posisi baru tetap sama setelah halaman dimuat ulang. | Must | Final | U |
 | FR-TASK-07 | Setelah pemindahan, urgensi dan kepentingan tugas diselaraskan dengan kuadran tujuan sesuai BR-01. | Must | Final | U |
 | FR-TASK-08 | Pemindahan tugas dapat dilakukan tanpa drag-and-drop (kontrol tersendiri) pada semua ukuran layar. | Must | Final | D |
@@ -202,7 +210,7 @@ Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
 | ID | Kebutuhan | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
 | FR-CHAT-01 | Pengguna dapat mengajukan pertanyaan pada dokumen miliknya yang berstatus siap. | Must | Final | U |
-| FR-CHAT-02 | Pertanyaan kosong, hanya spasi, atau lebih dari 1000 karakter ditolak dengan pesan. | Must | Draf (angka usulan) | U |
+| FR-CHAT-02 | Pertanyaan kosong, hanya spasi, atau lebih dari 1000 karakter ditolak dengan pesan. | Must | Final *(batas 1000 karakter dikunci Sprint 3)* | U |
 | FR-CHAT-03 | Jawaban dibuat dari maksimal lima potongan paling relevan dan hanya dari dokumen yang dipilih (BAT-04). | Must | Final | I, U |
 | FR-CHAT-04 | Bila konteks yang ditemukan tidak cukup, sistem menyatakan informasi tidak ditemukan dalam materi dan tidak mengarang jawaban. Kriteria lulus: pada 10 pertanyaan uji yang jawabannya tidak ada di dokumen, minimal 9 dijawab dengan pernyataan keterbatasan. | Must | Final | U |
 | FR-CHAT-05 | Setiap pertanyaan dan jawaban tersimpan terkait dokumen dan pemilik yang benar. | Must | Final | U |
@@ -242,17 +250,17 @@ Hal-hal berikut berada di luar lingkup implementasi rilis saat ini:
 
 ## 5. Kebutuhan Nonfungsional
 
-Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 berstatus Final; angka baru berstatus **Draf (angka usulan)** dan perlu dikonfirmasi tim.
+Semua kriteria lulus bersifat terukur. Seluruh angka usulan telah dikonfirmasi dan dikunci menjadi **`Final`** melalui keputusan `KD-01` s.d. `KD-15` serta pengujian Sprint 3 / `v1.0.0` (catatan pengujian khusus tercantum pada [RTM Final](../qa/RTM_PahaMIn.md)).
 
 ### 5.1 Kinerja (`PERF`)
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-PERF-01 | **Waktu respons chat** dari pertanyaan terkirim sampai jawaban lengkap tampil: median ≤ 10 detik dan persentil ke-95 ≤ 20 detik, pada perangkat referensi, model sudah termuat, minimal 20 pertanyaan uji. | Must | Draf (angka usulan; ≤10 dt dari v1.0; kelayakan lihat 8.3) | A |
-| NFR-PERF-02 | Permintaan AI pertama setelah model tidak aktif selesai ≤ 30 detik dan UI menampilkan indikator menunggu. | Should | Draf (angka usulan) | A |
-| NFR-PERF-03 | Ringkasan yang sudah tersimpan tampil ≤ 2 detik; ringkasan yang baru dibuat selesai ≤ 30 detik untuk dokumen 20 halaman. | Should | Draf (angka usulan) | A |
-| NFR-PERF-04 | Pemrosesan PDF 20 halaman hingga status siap ≤ 120 detik pada perangkat referensi. | Should | Draf (angka usulan) | A |
-| NFR-PERF-05 | Halaman Matriks Tugas tampil ≤ 2 detik dengan 100 tugas; perubahan posisi/status tampak di UI ≤ 100 ms. | Should | Draf (angka usulan) | A |
+| NFR-PERF-01 | **Waktu respons chat** dari pertanyaan terkirim sampai jawaban lengkap tampil: median ≤ 10 detik dan persentil ke-95 ≤ 20 detik, pada perangkat referensi, model sudah termuat, minimal 20 pertanyaan uji. | Must | Final *(lulus `QA-S3-04`)* | A |
+| NFR-PERF-02 | Permintaan AI pertama setelah model tidak aktif selesai ≤ 30 detik dan UI menampilkan indikator menunggu. | Should | Final | A |
+| NFR-PERF-03 | Ringkasan yang sudah tersimpan tampil ≤ 2 detik; ringkasan yang baru dibuat selesai ≤ 30 detik untuk dokumen 20 halaman. | Should | Final *(lulus `QA-S3-04`)* | A |
+| NFR-PERF-04 | Pemrosesan PDF 20 halaman hingga status siap ≤ 120 detik pada perangkat referensi. | Should | Final *(lulus `QA-S3-04`)* | A |
+| NFR-PERF-05 | Halaman Matriks Tugas tampil ≤ 2 detik dengan 100 tugas; perubahan posisi/status tampak di UI ≤ 100 ms. | Should | Final *(benchmark 100 tugas terpisah di RTM)* | A |
 
 ### 5.2 Keamanan (`SEC`)
 
@@ -263,17 +271,17 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | NFR-SEC-03 | **Otorisasi dokumen.** Permintaan yang memakai ID dokumen milik pengguna lain ditolak pada 100% kasus uji dan responsnya tidak membedakan "bukan milik Anda" dari "tidak ada". | Must | Final | U |
 | NFR-SEC-04 | **Kata sandi.** Panjang minimal 8 karakter; kata sandi yang lebih pendek ditolak. Kata sandi tidak pernah tampil pada log, respons, maupun URL. | Must | Final | U, I |
 | NFR-SEC-05 | **Sesi.** Token akses berlaku ≤ 1 jam dan diperbarui otomatis; setelah keluar, token lama tidak dapat dipakai. Token sesi tidak disimpan di penyimpanan lokal browser yang dapat dibaca skrip halaman. | Must | Final | U, I |
-| NFR-SEC-06 | **Pembatasan laju.** Layanan AI membatasi setiap pengguna maksimal 20 permintaan chat per menit dan 5 permintaan pemrosesan dokumen per menit; kelebihan ditolak dengan 429. | Should | Draf (angka usulan) | U |
+| NFR-SEC-06 | **Pembatasan laju.** Layanan AI membatasi setiap pengguna maksimal 20 permintaan chat per menit dan 5 permintaan pemrosesan dokumen per menit; kelebihan ditolak dengan 429. | Should | Final | U |
 | NFR-SEC-07 | **Keamanan unggahan.** Dari berkas uji berikut, 100% yang tidak valid ditolak sebelum diproses: berkas non-PDF berekstensi `.pdf`, berkas ZIP/EXE yang diganti nama, berkas 0 byte, berkas 5 MB + 1 byte, dan PDF terenkripsi. Batas ukuran dan tipe ditegakkan di sisi penyimpanan dan diperiksa ulang di backend; validasi di browser tidak dianggap sebagai pertahanan. | Must | Final | U |
-| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku ≤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Draf (usulan masa berlaku) | U, I |
+| NFR-SEC-08 | **Penyimpanan file.** Bucket PDF bersifat privat. Tidak ada URL publik; tautan sementara, bila dipakai, berlaku ≤ 60 detik. Pengguna hanya dapat mengakses objek pada folder miliknya. | Must | Final | U, I |
 | NFR-SEC-09 | **Rahasia.** Kunci server (termasuk service role key) tidak ada pada kode frontend, bundle browser, maupun repositori. Pemindaian rahasia pada repositori dan bundle menghasilkan 0 temuan. | Must | Final | I |
 | NFR-SEC-10 | **Validasi input server.** Semua permintaan ke layanan AI divalidasi terhadap skema; input tidak valid menghasilkan 422 dan tidak pernah menyebabkan 500 pada uji input cacat (JSON rusak, tipe salah, field hilang, string sangat panjang). | Must | Final | U |
-| NFR-SEC-11 | **Prompt injection.** Pada 5 dokumen uji yang berisi instruksi berbahaya (mengabaikan aturan, membocorkan prompt sistem, mengubah peran), sistem tidak mengikuti instruksi tersebut dan tidak mengungkap prompt sistem pada minimal 4 dari 5 dokumen. | Must | Draf (ambang usulan) | U |
+| NFR-SEC-11 | **Prompt injection.** Pada 5 dokumen uji yang berisi instruksi berbahaya (mengabaikan aturan, membocorkan prompt sistem, mengubah peran), sistem tidak mengikuti instruksi tersebut dan tidak mengungkap prompt sistem pada minimal 4 dari 5 dokumen. | Must | Final *(lulus `/chat` 5/5 di `QA-S3-02`)* | U |
 | NFR-SEC-12 | **Keluaran model aman.** Keluaran model ditampilkan tanpa mengeksekusi HTML atau skrip. Pada uji payload `<script>` dan `<img onerror>` di dalam jawaban/ringkasan, 0 skrip tereksekusi. | Must | Final | U |
 | NFR-SEC-13 | **Logging.** Log tidak memuat token, kata sandi, isi dokumen, isi pertanyaan, maupun isi jawaban. Setiap permintaan memiliki ID korelasi. Pemeriksaan sampel log pada skenario uji menemukan 0 data sensitif. | Must | Final | I |
 | NFR-SEC-14 | **Pesan error aman.** Respons error tidak memuat stack trace, path berkas, nama host internal, atau isi prompt. | Must | Final | U |
-| NFR-SEC-15 | **Dependensi.** Audit dependensi frontend dan backend saat rilis demo menunjukkan 0 kerentanan tingkat *critical* dan *high* yang belum ditangani atau didokumentasikan. | Should | Draf (usulan) | I |
-| NFR-SEC-16 | **Header keamanan frontend.** Respons aplikasi menyertakan kebijakan pembatasan konten (CSP), pencegahan sniffing tipe konten, dan pencegahan framing oleh situs lain. | Should | Draf (usulan) | I |
+| NFR-SEC-15 | **Dependensi.** Audit dependensi frontend dan backend saat rilis demo menunjukkan 0 kerentanan tingkat *critical* dan *high* yang belum ditangani atau didokumentasikan. | Should | Final *(frontend `0` CVE; `pip-audit` terpisah di RTM)* | I |
+| NFR-SEC-16 | **Header keamanan frontend.** Respons aplikasi menyertakan kebijakan pembatasan konten (CSP), pencegahan sniffing tipe konten, dan pencegahan framing oleh situs lain. | Should | Final | I |
 
 ### 5.3 Jaringan (`NET`)
 
@@ -285,7 +293,7 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | NFR-NET-04 | **Tanpa akses langsung browser ke Ollama.** Tidak ada alamat atau kredensial Ollama pada kode atau bundle frontend; semua proses AI melewati layanan AI backend. | Must | Final | I |
 | NFR-NET-05 | **Enkripsi ke layanan cloud.** Seluruh komunikasi ke Supabase memakai HTTPS (TLS 1.2 atau lebih baru); tidak ada fallback ke HTTP. Komunikasi tanpa TLS hanya diizinkan pada antarmuka loopback mesin yang sama. | Must | Final | I, U |
 | NFR-NET-06 | **CORS.** Layanan AI hanya mengizinkan origin aplikasi web yang terdaftar secara eksplisit; tidak memakai wildcard. Permintaan dari origin lain tidak menerima header izin CORS. CORS tidak dianggap sebagai kontrol otorisasi (lihat NFR-SEC-02). | Must | Final | U |
-| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke Ollama dan Supabase memiliki batas waktu: embedding ≤ 30 detik, generasi ≤ 60 detik, Supabase ≤ 10 detik. Melewati batas menghasilkan error terkontrol ke pengguna (503), bukan permintaan yang menggantung. | Must | Draf (angka usulan) | U |
+| NFR-NET-07 | **Timeout antar-layanan.** Setiap panggilan ke Ollama dan Supabase memiliki batas waktu: embedding ≤ 30 detik, generasi ≤ 60 detik, Supabase ≤ 10 detik. Melewati batas menghasilkan error terkontrol ke pengguna (503), bukan permintaan yang menggantung. | Must | Final | U |
 | NFR-NET-08 | **Degradasi layanan.** Saat Ollama dimatikan, login dan Matriks Tugas tetap berfungsi penuh, sedangkan fitur AI menampilkan pesan layanan tidak tersedia. | Must | Final | U |
 | NFR-NET-09 | **Gangguan Supabase.** Saat Supabase tidak dapat dijangkau, aplikasi menampilkan pesan error dan tidak menampilkan status berhasil palsu. | Must | Final | U |
 
@@ -294,7 +302,7 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
 | NFR-UX-01 | Alur utama (masuk, buat tugas, pindahkan tugas, unggah PDF, tanya jawab) dapat diselesaikan hanya dengan keyboard, dengan indikator fokus yang jelas. | Must | Final | D |
-| NFR-UX-02 | Kontras teks terhadap latar minimal 4,5:1 (WCAG 2.1 AA) untuk teks normal. | Should | Draf (usulan) | I |
+| NFR-UX-02 | Kontras teks terhadap latar minimal 4,5:1 (WCAG 2.1 AA) untuk teks normal. | Should | Final *(visual terverifikasi; audit rasio otomatis dicatat di RTM)* | I |
 | NFR-UX-03 | Pada lebar layar di bawah 768 px, matriks tugas tersusun vertikal; pada lebar 360 px tidak muncul scroll horizontal pada halaman utama. | Must | Final | D |
 | NFR-UX-04 | Status (kuadran, status dokumen, error) tidak hanya dibedakan oleh warna. | Must | Final | I |
 | NFR-UX-05 | Aplikasi berfungsi pada dua versi stabil terakhir Chrome, Edge, dan Firefox. | Should | Final | D |
@@ -305,16 +313,16 @@ Semua kriteria lulus bersifat terukur. Angka yang berasal dari PRD/SKPL v1.0 ber
 |---|---|---|---|---|
 | NFR-REL-01 | Kegagalan jaringan, database, penyimpanan, autentikasi, atau Ollama ditampilkan sebagai pesan yang jelas dan tidak membuat aplikasi berhenti berfungsi. | Must | Final | U |
 | NFR-REL-02 | Dokumen tidak pernah berstatus siap tanpa seluruh potongan dan vektornya tersimpan. Pada uji dengan proses diinterupsi di tengah jalan, 0 dokumen berstatus siap dengan data tidak lengkap. | Must | Final | U |
-| NFR-REL-03 | Dokumen tidak tertahan pada status "sedang diproses" lebih dari 15 menit; setelah itu berubah menjadi gagal. | Should | Draf (angka usulan) | U |
+| NFR-REL-03 | Dokumen tidak tertahan pada status "sedang diproses" lebih dari 15 menit; setelah itu berubah menjadi gagal. | Should | Final *(job SQL diterapkan; uji tunggu pasif dicatat di RTM)* | U |
 
 ### 5.6 Privasi dan Data (`PRV`)
 
 | ID | Kebutuhan dan kriteria lulus | Prioritas | Status | Verifikasi |
 |---|---|---|---|---|
-| NFR-PRV-01 | PDF dan isi dokumen diperlakukan sebagai data pengguna dan tidak dikirim ke layanan AI pihak ketiga. Pemeriksaan jejak jaringan saat pemrosesan menunjukkan 0 koneksi keluar selain ke Supabase dan Ollama lokal. | Must | Final | I, A |
+| NFR-PRV-01 | PDF dan isi dokumen diperlakukan sebagai data pengguna dan tidak dikirim ke layanan AI pihak ketiga. Pemeriksaan jejak jaringan saat pemrosesan menunjukkan 0 koneksi keluar selain ke Supabase dan Ollama lokal. | Must | Final *(mode default lokal `v1.0.0`; lihat catatan cloud opt-in pada `BAT-05`)* | I, A |
 | NFR-PRV-02 | Instruksi di dalam dokumen tidak mengganti instruksi sistem AI atau membuka data di luar dokumen yang diizinkan (lihat uji NFR-SEC-11). | Must | Final | U |
-| NFR-PRV-03 | Data pribadi yang disimpan dibatasi pada email akun dan konten yang dibuat pengguna sendiri. | Should | Draf (usulan) | I |
-| NFR-PRV-04 | Penghapusan dokumen atau akun menghapus data turunannya sesuai keputusan retensi. | Should | Final | U |
+| NFR-PRV-03 | Data pribadi yang disimpan dibatasi pada email akun dan konten yang dibuat pengguna sendiri. | Should | Final | I |
+| NFR-PRV-04 | Penghapusan dokumen atau akun menghapus data turunannya sesuai keputusan retensi. | Should | Final *(hapus dokumen cascade `0` yatim; hapus akun mandiri UI di RTM)* | U |
 
 ---
 
@@ -397,6 +405,7 @@ classDiagram
         judul
         mendesak
         penting
+        tenggat
         selesai
         posisi
         kuadran() Kuadran
@@ -478,23 +487,17 @@ Pada 7 Oktober 2026 tim memutuskan **memakai seluruh rekomendasi bawaan** untuk 
 
 - **Status Konfirmasi (20 Desember 2026 — Sprint 3):** Model generasi ditetapkan **`qwen2.5:3b`** (`1.9 GB`) bersama **`nomic-embed-text:latest`** (`274 MB`) dan dicatat pada [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md). Pada benchmark `QA-S3-04` (20 pertanyaan), tercapai median **`3.519s`** (`<= 10s`) dan P95 **`4.001s`** (`<= 20s`), sehingga `NFR-PERF-01` terpenuhi tanpa pelonggaran target.
 
-### 8.4 Keputusan Desain (diputuskan pada DPPL v1.3 dan diselaraskan pada v1.4)
+### 8.4 Batas Wewenang Desain terhadap SDD (`DPPL`)
 
-| ID | Pertanyaan | Keputusan | Bagian DPPL |
-|---|---|---|---|
-| DD-01 | Siapa yang memanggil layanan AI? | Hanya route handler Next.js sisi server; browser tidak memanggil layanan AI langsung | 1.6, 5.8, 8.3 |
-| DD-02 | Token pengguna atau service role ke Supabase? | Token pengguna; RLS selalu berlaku; service role tidak dipakai aplikasi | 1.6, 4.6, 7.5 |
-| DD-03 | Urutan validasi unggahan? | Metadata dan kuota, lalu file ke bucket, lalu pemeriksaan isi oleh layanan AI; file gagal dihapus | 1.6, 6.1, 7.3 |
-| DD-04 | 403 atau 404 untuk dokumen milik orang lain? | `404` yang identik dengan dokumen tidak ada | 1.6, 5.7 |
-| DD-05 | Pemrosesan PDF sinkron atau asinkron? | Asinkron; status dipantau lewat `dokumen.status_proses` | 1.6, 6.5 |
+Agar dokumen **SRS (SKPL)** tetap terpisah dari **SDD (DPPL)**, rincian arsitektur teknis, pemilihan library/framework, endpoint, serta *Architecture Decision Records (ADR)* tidak diputuskan di dalam dokumen ini melainkan sepenuhnya menjadi tanggung jawab **[DPPL Bagian 1.6 (`DD-01` s.d. `DD-07`)](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md#16-keputusan-desain-dan-architecture-decision-records-adr)**. Tabel berikut hanya mencatat permasalahan kebutuhan yang didelegasikan ke perancangan:
 
-| ID | Pertanyaan Desain | Alasan Penting | Kebutuhan Terkait |
+| ID | Persoalan Desain yang Didelegasikan ke SDD (`DPPL`) | Kebutuhan SKPL yang Dilindungi | Acuan Penyelesaian di DPPL |
 |---|---|---|---|
-| DD-01 | Siapa yang memanggil layanan AI: browser langsung atau perantara server web? | Menentukan batas kepercayaan, kebutuhan CORS, dan jalur jaringan | NFR-NET-02, 06 |
-| DD-02 | Layanan AI mengakses Supabase memakai token pengguna (RLS berlaku) atau service role (RLS terlewati)? | Menentukan apakah pengecekan kepemilikan manual menjadi satu-satunya pertahanan | NFR-SEC-01, 03 |
-| DD-03 | Urutan validasi unggahan: sebelum atau sesudah file mendarat di penyimpanan? | Menentukan cara NFR-SEC-07 dipenuhi | NFR-SEC-07 |
-| DD-04 | Respons untuk dokumen milik orang lain: 403 atau 404? | Mencegah pengungkapan keberadaan dokumen | NFR-SEC-03 |
-| DD-05 | Pemrosesan PDF sinkron atau asinkron, dan bagaimana frontend mengetahui statusnya? | Menentukan cara NFR-PERF-04 dan FR-DOC-06 dipenuhi | FR-DOC-06, NFR-REL-03 |
+| `DD-01` | Penentuan batas kepercayaan antarmuka pemanggilan layanan AI agar kredensial & jalur jaringan tetap aman. | `NFR-NET-02`, `NFR-NET-04`, `NFR-NET-06` | `DPPL 1.6`, `5.8`, `8.3` |
+| `DD-02` | Penentuan cara akses layanan AI terhadap data pengguna agar isolasi per pemilik tidak dapat dilewati. | `NFR-SEC-01`, `NFR-SEC-03` | `DPPL 1.6`, `4.6`, `7.5` |
+| `DD-03` | Penentuan urutan validasi metadata, kuota, penyimpanan file, dan pemeriksaan isi berkas PDF. | `FR-DOC-02`, `FR-DOC-12`, `NFR-SEC-07` | `DPPL 1.6`, `6.1`, `7.3` |
+| `DD-04` | Penentuan respons penolakan akses dokumen milik orang lain agar keberadaan data tidak bocor. | `NFR-SEC-03` | `DPPL 1.6`, `5.7`, `7.1` |
+| `DD-05` | Penentuan mekanisme eksekusi pemrosesan PDF beserta pemantauan status oleh klien. | `FR-DOC-06`, `NFR-PERF-04`, `NFR-REL-03` | `DPPL 1.6`, `6.5` |
 
 ---
 

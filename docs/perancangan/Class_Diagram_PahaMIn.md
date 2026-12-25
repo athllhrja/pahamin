@@ -73,6 +73,7 @@ classDiagram
         -String judul
         -boolean mendesak
         -boolean penting
+        -Date tenggat
         -boolean selesai
         -int posisi
         -DateTime dibuatPada
@@ -81,9 +82,11 @@ classDiagram
         +String getJudul()
         +boolean isMendesak()
         +boolean isPenting()
+        +Date getTenggat()
         +boolean isSelesai()
         +int getPosisi()
         +void updateJudul(String judul)
+        +void updateTenggat(Date tenggat)
         +void pindahKeKuadran(boolean mendesak, boolean penting, int posisi)
         +void tandaiSelesai(boolean selesai)
     }
@@ -491,12 +494,14 @@ export interface CreateTaskInput {
   judul: string;
   mendesak: boolean;
   penting: boolean;
+  tenggat?: string | null;
 }
 
 export interface UpdateTaskInput {
   judul?: string;
   mendesak?: boolean;
   penting?: boolean;
+  tenggat?: string | null;
 }
 
 export interface PageText {
@@ -760,7 +765,7 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 | **IMK (Ruang Paham)** | `web/app/ruang-paham/page.tsx`, `web/components/ruang-paham/ruang-paham-view.tsx`, `chat-workspace.tsx`, `chat-composer.tsx`, `chat-message-list.tsx`, `active-document-bar.tsx`, `document-status-banner.tsx` | `RuangPahamView()`, `ActiveDocumentBar()`, `DocumentStatusBanner()`, `ChatWorkspace()` | Menampilkan status `PENDING`/`PROCESSING`/`READY`/`FAILED`, panel Ringkas Materi, quick prompt, mode `Chat \| Tugas`, sitasi tooltip `Halaman X`, dan label `Di luar cakupan materi` |
 | **Kode Klien & State** | `web/lib/stores/ruang-paham-store.ts`, `web/lib/ai/ruang-paham-actions.ts`, `web/lib/ai/client.ts`, `web/lib/schemas/ruang-paham.ts` | `useRuangPahamStore`, `sendMessage()`, `refreshProcessingDocuments()`, `summarizeDocument()`, `fetchDocumentSnapshots()`, `waitUntilDocumentSettled()`, `sendChatQuestion()`, `deleteDocument()` | Menjalankan urutan `DD-03` (`INSERT` tanpa `status_proses` → Storage `dokumen-pdf` → `/api/ai/process`), polling 2 detik (`DD-05`), persistensi `activeStyle`, paginasi dokumen/chat, validasi Zod, dan penghapusan Storage sebelum DB (`DPPL 4.7`) |
 | **Kode Gateway (`DD-01`)** | `web/lib/ai/csrf.ts`, `web/lib/ai/gateway.ts`, `web/app/api/ai/process/route.ts`, `summary/[document_id]/route.ts`, `chat/route.ts` | `validateCsrfRequestHeaders()`, `forwardAiRequest()` | Cek CSRF (`Origin` + `application/json`), autentikasi sesi SSR, meneruskan Bearer JWT, `X-Request-ID`, timeout 65 detik, dan `Cache-Control: no-store` |
-| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ollama_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `OllamaClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `nomic-embed-text`, pencarian top-5 `cari_potongan` (`threshold 0.65`), generasi `qwen2.5:3b`, `insufficient_context`, dan isolasi `404` (`DD-04`) |
+| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ai_client.py`, `api/clients/ollama_client.py`, `api/clients/gemini_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `AiClient`, `OllamaClient`, `GeminiClient`, `SupabaseClient` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `768d` (`nomic-embed-text` default / `gemini-embedding-001` opsional), pencarian top-5 `cari_potongan` (`threshold 0.65`), generasi `qwen2.5:3b` (atau `gemini-2.5-flash` cloud), `insufficient_context`, mode `PROCESS_PDF_SYNC`, dan isolasi `404` (`DD-04`) |
 | **Database (`pgvector` + RLS)** | `backend/supabase/migrations/202611180001` s.d. `202612240001` | `dokumen`, `potongan_dokumen`, `pesan_chat`, `cari_potongan()`, `periksa_kuota_dokumen()`, `perbarui_streak_belajar()` | Menegakkan kuota 10 dokumen, RLS via JWT pengguna (`DD-02`), indeks HNSW cosine, persistensi riwayat `pesan_chat`, dan update `streak_belajar` otomatis |
 
 ## 8.4 Pemetaan modul tambahan Sprint 3 (`v1.0.0`)
