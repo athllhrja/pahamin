@@ -19,6 +19,7 @@ interface AppSidebarProps {
   activeDocId: string | null;
   onSelectDoc: (docId: string) => void;
   onNewSession: () => void;
+  onOpenRuangPaham?: () => void;
   onDeleteDoc?: (doc: SidebarDocumentItem) => Promise<void> | void;
   hasMoreDocuments?: boolean;
   loadingMoreDocs?: boolean;
@@ -34,6 +35,7 @@ export function AppSidebar({
   activeDocId,
   onSelectDoc,
   onNewSession,
+  onOpenRuangPaham,
   onDeleteDoc,
   hasMoreDocuments = false,
   loadingMoreDocs = false,
@@ -120,6 +122,7 @@ export function AppSidebar({
           <SidebarNav
             collapsed={collapsed}
             onNewSession={onNewSession}
+            onOpenRuangPaham={onOpenRuangPaham}
             onNavigate={closeIfMobile}
           />
           {!collapsed && (

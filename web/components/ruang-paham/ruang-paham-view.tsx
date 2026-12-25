@@ -40,6 +40,7 @@ export function RuangPahamView({
 
   const documents = useRuangPahamStore((state) => state.documents);
   const activeDocId = useRuangPahamStore((state) => state.activeDocId);
+  const sessionIntent = useRuangPahamStore((state) => state.sessionIntent);
   const storeHasMoreDocs = useRuangPahamStore(
     (state) => state.hasMoreDocuments
   );
@@ -53,10 +54,15 @@ export function RuangPahamView({
     (state) => state.refreshProcessingDocuments
   );
   const startNewSession = useRuangPahamStore((state) => state.startNewSession);
+  const resumeSession = useRuangPahamStore((state) => state.resumeSession);
   const deleteDocument = useRuangPahamStore((state) => state.deleteDocument);
   const hydrateTasks = useMatrixStore((state) => state.hydrate);
 
   const hasProcessingDocs = documents.some((doc) => doc.status === "PROCESSING");
+  const resolvingInitialDoc =
+    sessionIntent === "auto" &&
+    activeDocId === null &&
+    initialDocuments.length > 0;
 
   useEffect(() => {
     void hydrate(initialDocuments, hasMoreDocuments, initialMessages);
@@ -91,6 +97,7 @@ export function RuangPahamView({
         activeDocId={activeDocId}
         onSelectDoc={(docId) => void selectDocument(docId)}
         onNewSession={startNewSession}
+        onOpenRuangPaham={resumeSession}
         onDeleteDoc={(doc) => deleteDocument(userId, doc)}
         hasMoreDocuments={storeHasMoreDocs}
         loadingMoreDocs={loadingMoreDocs}
@@ -105,7 +112,10 @@ export function RuangPahamView({
           showBrand={isCollapsed}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
-        <ChatWorkspace userId={userId} />
+        <ChatWorkspace
+          userId={userId}
+          resolvingInitialDoc={resolvingInitialDoc}
+        />
       </div>
     </div>
   );

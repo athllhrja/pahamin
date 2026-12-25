@@ -35,6 +35,7 @@ const INSUFFICIENT_CONTEXT_TEXT =
 
 export type ComposerMode = "chat" | "task";
 export type ExplanationMode = "santai" | "analogi" | "step-by-step";
+export type SessionIntent = "auto" | "new" | "selected";
 
 export interface DocumentItem {
   id: string;
@@ -77,6 +78,7 @@ interface RuangPahamState {
   hasOlderMessages: boolean;
   isRecording: boolean;
   requestToken: number;
+  sessionIntent: SessionIntent;
   hydrate: (
     initialDocuments: DocumentItem[],
     hasMore?: boolean,
@@ -90,6 +92,7 @@ interface RuangPahamState {
   summarizeDocument: (docId: string, regenerate: boolean) => Promise<void>;
   toggleSummaryOpen: () => void;
   startNewSession: () => void;
+  resumeSession: () => void;
   setInputText: (value: string) => void;
   selectFile: (file: File | null) => void;
   setComposerMode: (mode: ComposerMode) => void;
@@ -233,6 +236,23 @@ function buildFallbackReply(
   };
 }
 
+function mergeDocumentsWithMore(
+  serverDocs: DocumentItem[],
+  existingDocs: DocumentItem[],
+  hasMore: boolean,
+  activeDocId: string | null
+): DocumentItem[] {
+  if (!hasMore || !activeDocId) {
+    return serverDocs;
+  }
+  const serverIds = new Set(serverDocs.map((doc) => doc.id));
+  if (serverIds.has(activeDocId)) {
+    return serverDocs;
+  }
+  const extraActive = existingDocs.find((doc) => doc.id === activeDocId);
+  return extraActive ? [...serverDocs, extraActive] : serverDocs;
+}
+
 export const useRuangPahamStore = create<RuangPahamState>()(
   persist(
     (set, get) => ({
@@ -254,28 +274,78 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       hasOlderMessages: false,
       isRecording: false,
       requestToken: 0,
+      sessionIntent: "auto",
 
       hydrate: async (initialDocuments, hasMore = false, initialMessages) => {
-        const firstDocId = initialDocuments[0]?.id ?? null;
+        const { sessionIntent, activeDocId, documents, loadingMessages } =
+          get();
+        const canUseServerDocs =
+          hasSupabaseConfig() || initialDocuments.length > 0;
+        const nextDocuments = canUseServerDocs ? initialDocuments : documents;
+
+        if (sessionIntent === "new") {
+          set({
+            documents: nextDocuments,
+            hasMoreDocuments: hasMore,
+            loadingMessages: false,
+          });
+          return;
+        }
+
+        if (sessionIntent === "selected" && activeDocId) {
+          const mergedDocs = mergeDocumentsWithMore(
+            nextDocuments,
+            documents,
+            hasMore,
+            activeDocId
+          );
+          if (mergedDocs.some((doc) => doc.id === activeDocId)) {
+            const firstDocId = nextDocuments[0]?.id ?? null;
+            if (
+              activeDocId === firstDocId &&
+              loadingMessages &&
+              initialMessages !== undefined
+            ) {
+              set({
+                documents: mergedDocs,
+                messages: initialMessages,
+                summaryOpen: initialMessages.length === 0,
+                hasMoreDocuments: hasMore,
+                hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
+                loadingMessages: false,
+              });
+              return;
+            }
+            set({
+              documents: mergedDocs,
+              hasMoreDocuments: hasMore,
+            });
+            return;
+          }
+        }
+
+        const firstDocId = nextDocuments[0]?.id ?? null;
         if (initialMessages !== undefined) {
           set({
-            documents: initialDocuments,
+            documents: nextDocuments,
             activeDocId: firstDocId,
             messages: initialMessages,
             summaryOpen: initialMessages.length === 0,
             hasMoreDocuments: hasMore,
             hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
             loadingMessages: false,
+            sessionIntent: "auto",
           });
           return;
         }
         set({
-          documents: initialDocuments,
+          documents: nextDocuments,
           activeDocId: firstDocId,
           messages: [],
           summaryOpen: true,
           hasMoreDocuments: hasMore,
           hasOlderMessages: false,
+          sessionIntent: "auto",
         });
         if (firstDocId && hasSupabaseConfig()) {
           await get().selectDocument(firstDocId);
@@ -326,10 +396,13 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       },
 
       selectDocument: async (docId) => {
+        const currentToken = get().requestToken + 1;
         set({
+          sessionIntent: "selected",
           activeDocId: docId,
           loadingMessages: true,
           hasOlderMessages: false,
+          requestToken: currentToken,
         });
         if (!hasSupabaseConfig()) {
           set({ messages: [], summaryOpen: true, loadingMessages: false });
@@ -348,11 +421,19 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           if (error) {
             console.error("Gagal memuat pesan_chat:", error);
             toast.error("Gagal memuat riwayat percakapan dokumen.");
-            set({ loadingMessages: false });
+            if (
+              get().activeDocId === docId &&
+              get().requestToken === currentToken
+            ) {
+              set({ loadingMessages: false });
+            }
             return;
           }
 
-          if (get().activeDocId !== docId) {
+          if (
+            get().activeDocId !== docId ||
+            get().requestToken !== currentToken
+          ) {
             return;
           }
 
@@ -366,7 +447,12 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         } catch (error: unknown) {
           console.error("Error saat memuat riwayat pesan_chat:", error);
           toast.error("Gagal memuat riwayat percakapan dokumen.");
-          set({ loadingMessages: false });
+          if (
+            get().activeDocId === docId &&
+            get().requestToken === currentToken
+          ) {
+            set({ loadingMessages: false });
+          }
         }
       },
 
@@ -508,15 +594,31 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       },
 
       startNewSession: () => {
-        set({
+        set((state) => ({
+          sessionIntent: "new",
           activeDocId: null,
           messages: [],
           selectedFile: null,
           summaryOpen: true,
           loading: false,
+          loadingMessages: false,
           uploadingFile: false,
           hasOlderMessages: false,
-        });
+          requestToken: state.requestToken + 1,
+        }));
+      },
+
+      resumeSession: () => {
+        const { activeDocId, documents, sessionIntent } = get();
+        if (activeDocId) {
+          return;
+        }
+        if (sessionIntent === "new") {
+          set({ sessionIntent: "auto" });
+        }
+        if (documents.length > 0) {
+          void get().selectDocument(documents[0].id);
+        }
       },
 
       setInputText: (value) => set({ inputText: value }),
@@ -648,6 +750,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               activeDocId: newDocId,
               messages: [],
               uploadingFile: false,
+              sessionIntent: "selected",
             }));
 
             if (useLiveApi) {
@@ -899,6 +1002,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               activeDocId: wasActive ? null : state.activeDocId,
               messages: wasActive ? [] : state.messages,
               summaryOpen: wasActive ? true : state.summaryOpen,
+              sessionIntent: wasActive ? "new" : state.sessionIntent,
             };
           });
           toast.success(`Dokumen "${doc.title}" berhasil dihapus.`);

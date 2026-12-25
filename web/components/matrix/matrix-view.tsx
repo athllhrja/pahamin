@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AppHeader } from "@/components/layout/app-header";
 import {
@@ -17,6 +16,7 @@ import { MatrixToolbar } from "@/components/matrix/matrix-toolbar";
 import { QuadrantCard } from "@/components/matrix/quadrant-card";
 import { QUADRANT_CONFIG } from "@/components/matrix/quadrant-config";
 import { useMatrixRealtime } from "@/lib/hooks/use-matrix-realtime";
+import { useWorkspaceSidebarActions } from "@/lib/hooks/use-workspace-sidebar-actions";
 import {
   getTaskQuadrant,
   type MatrixTaskItem,
@@ -42,14 +42,12 @@ export function MatrixView({
   initialTasks,
   initialDocuments = [],
 }: MatrixViewProps) {
-  const router = useRouter();
+  const sidebarActions = useWorkspaceSidebarActions(initialDocuments);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<MatrixTaskItem | null>(
-    null
-  );
+  const [pendingDelete, setPendingDelete] = useState<MatrixTaskItem | null>(null);
   const [editingTask, setEditingTask] = useState<MatrixTaskItem | null>(null);
 
   const store = useMatrixStore();
@@ -110,10 +108,11 @@ export function MatrixView({
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed((prev) => !prev)}
-        documents={initialDocuments}
+        documents={sidebarActions.sidebarDocuments}
         activeDocId={null}
-        onSelectDoc={() => router.push("/ruang-paham")}
-        onNewSession={() => router.push("/ruang-paham")}
+        onSelectDoc={sidebarActions.openDocument}
+        onNewSession={sidebarActions.openNewSession}
+        onOpenRuangPaham={sidebarActions.openRuangPaham}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />

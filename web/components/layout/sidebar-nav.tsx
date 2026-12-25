@@ -13,12 +13,14 @@ import { cn } from "@/lib/utils";
 interface SidebarNavProps {
   collapsed: boolean;
   onNewSession: () => void;
+  onOpenRuangPaham?: () => void;
   onNavigate?: () => void;
 }
 
 export function SidebarNav({
   collapsed,
   onNewSession,
+  onOpenRuangPaham,
   onNavigate,
 }: SidebarNavProps) {
   const pathname = usePathname();
@@ -48,7 +50,7 @@ export function SidebarNav({
         <Link
           href="/ruang-paham"
           onClick={() => {
-            onNewSession();
+            onOpenRuangPaham?.();
             onNavigate?.();
           }}
           title={collapsed ? "Ruang Paham" : undefined}

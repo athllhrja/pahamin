@@ -28,9 +28,13 @@ const ChatMessageList = dynamic(
 
 interface ChatWorkspaceProps {
   userId: string;
+  resolvingInitialDoc?: boolean;
 }
 
-export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
+export function ChatWorkspace({
+  userId,
+  resolvingInitialDoc = false,
+}: ChatWorkspaceProps) {
   const [dragActive, setDragActive] = useState(false);
 
   const chat = useRuangPahamStore();
@@ -42,7 +46,8 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
   const activeDoc = chat.documents.find((doc) => doc.id === chat.activeDocId) ?? null;
   const isTaskMode = chat.composerMode === "task";
   const hasDrafts = draftTasks.length > 0;
-  const isChatMode = chat.messages.length > 0 || chat.loadingMessages;
+  const isChatMode =
+    chat.messages.length > 0 || chat.loadingMessages || resolvingInitialDoc;
 
   const handleSubmit = () => {
     if (isTaskMode) {
@@ -159,7 +164,7 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
           <div className="mb-2 flex w-full justify-center">{docBar}</div>
           <ChatMessageList
             messages={chat.messages}
-            loading={chat.loading || chat.loadingMessages}
+            loading={chat.loading || chat.loadingMessages || resolvingInitialDoc}
             hasOlderMessages={chat.hasOlderMessages}
             loadingOlderMessages={chat.loadingOlderMessages}
             onLoadOlder={() => void chat.loadOlderMessages()}

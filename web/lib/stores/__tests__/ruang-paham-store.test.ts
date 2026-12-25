@@ -69,6 +69,7 @@ function resetStore() {
     hasOlderMessages: false,
     isRecording: false,
     requestToken: 0,
+    sessionIntent: "auto",
   });
 }
 
@@ -262,5 +263,78 @@ describe("useRuangPahamStore", () => {
 
     useRuangPahamStore.getState().toggleSummaryOpen();
     expect(useRuangPahamStore.getState().summaryOpen).toBe(true);
+  });
+
+  it("mempertahankan sesi Notebook baru saat hydrate dipanggil setelah navigasi", async () => {
+    const initialDocs: DocumentItem[] = [
+      { id: "doc-1", title: "Basis Data.pdf", status: "READY" },
+      { id: "doc-2", title: "Jaringan.pdf", status: "READY" },
+    ];
+    await useRuangPahamStore.getState().hydrate(initialDocs, false, [
+      { id: "m-1", role: "user", content: "Chat terakhir" },
+    ]);
+    expect(useRuangPahamStore.getState().activeDocId).toBe("doc-1");
+
+    useRuangPahamStore.getState().startNewSession();
+    expect(useRuangPahamStore.getState().activeDocId).toBeNull();
+    expect(useRuangPahamStore.getState().messages).toEqual([]);
+
+    await useRuangPahamStore.getState().hydrate(initialDocs, false, [
+      { id: "m-1", role: "user", content: "Chat terakhir" },
+    ]);
+
+    const state = useRuangPahamStore.getState();
+    expect(state.activeDocId).toBeNull();
+    expect(state.messages).toEqual([]);
+    expect(state.sessionIntent).toBe("new");
+    expect(state.documents).toHaveLength(2);
+  });
+
+  it("mempertahankan dokumen terpilih saat hydrate dipanggil dari halaman lain", async () => {
+    const initialDocs: DocumentItem[] = [
+      { id: "doc-1", title: "Satu.pdf", status: "READY" },
+      { id: "doc-2", title: "Dua.pdf", status: "READY" },
+    ];
+    mockSelectRange.mockResolvedValueOnce({
+      data: [{ pesan_id: "m-2", peran: "user", isi: "Pesan doc-2", sumber: [] }],
+      error: null,
+    });
+
+    await useRuangPahamStore.getState().selectDocument("doc-2");
+    await useRuangPahamStore.getState().hydrate(initialDocs, false, [
+      { id: "m-1", role: "user", content: "Pesan doc-1" },
+    ]);
+
+    const state = useRuangPahamStore.getState();
+    expect(state.activeDocId).toBe("doc-2");
+    expect(state.messages.map((m) => m.id)).toEqual(["m-2"]);
+  });
+
+  it("resumeSession mempertahankan chat aktif dan memulihkan dokumen terbaru bila berasal dari Notebook baru", async () => {
+    const initialDocs: DocumentItem[] = [
+      { id: "doc-1", title: "Satu.pdf", status: "READY" },
+      { id: "doc-2", title: "Dua.pdf", status: "READY" },
+    ];
+    mockSelectRange.mockResolvedValueOnce({
+      data: [{ pesan_id: "m-2", peran: "user", isi: "Aktif", sumber: [] }],
+      error: null,
+    });
+
+    await useRuangPahamStore.getState().hydrate(initialDocs, false, []);
+    await useRuangPahamStore.getState().selectDocument("doc-2");
+    useRuangPahamStore.getState().resumeSession();
+    expect(useRuangPahamStore.getState().activeDocId).toBe("doc-2");
+
+    useRuangPahamStore.getState().startNewSession();
+    mockSelectRange.mockResolvedValueOnce({
+      data: [{ pesan_id: "m-1", peran: "user", isi: "Terakhir", sumber: [] }],
+      error: null,
+    });
+    useRuangPahamStore.getState().resumeSession();
+
+    await vi.waitFor(() => {
+      expect(useRuangPahamStore.getState().activeDocId).toBe("doc-1");
+    });
+    expect(useRuangPahamStore.getState().messages.map((m) => m.id)).toEqual(["m-1"]);
   });
 });

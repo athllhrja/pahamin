@@ -1,10 +1,51 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/pengaturan/chat",
 }));
+
+interface ElementNode {
+  type?: unknown;
+  props?: {
+    children?: ReactNode;
+    href?: string;
+    onClick?: () => void;
+  };
+}
+
+function findClickTarget(node: ReactNode, label: string): (() => void) | null {
+  if (node === null || node === undefined || typeof node !== "object") {
+    return null;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findClickTarget(item, label);
+      if (found) return found;
+    }
+    return null;
+  }
+  const element = node as ElementNode;
+  const props = element.props;
+  if (!props) return null;
+
+  const textMatches = (child: ReactNode): boolean => {
+    if (typeof child === "string") return child === label;
+    if (Array.isArray(child)) return child.some(textMatches);
+    if (child && typeof child === "object" && "props" in child) {
+      return textMatches((child as ElementNode).props?.children);
+    }
+    return false;
+  };
+
+  if (typeof props.onClick === "function" && textMatches(props.children)) {
+    return props.onClick;
+  }
+  return findClickTarget(props.children, label);
+}
 
 describe("AppSidebar", () => {
   it("tidak menyorot Setelan & bantuan saat berada di /pengaturan/chat", () => {
@@ -44,5 +85,33 @@ describe("AppSidebar", () => {
     expect(html).toContain('aria-label="Tutup menu"');
     expect(html).not.toContain('aria-label="Tutup navigasi"');
     expect(html).toContain('role="dialog"');
+  });
+
+  it("memisahkan handler klik Notebook baru dan Ruang Paham", () => {
+    const onNewSession = vi.fn();
+    const onOpenRuangPaham = vi.fn();
+    const onNavigate = vi.fn();
+
+    const tree = SidebarNav({
+      collapsed: false,
+      onNewSession,
+      onOpenRuangPaham,
+      onNavigate,
+    });
+
+    const newSessionClick = findClickTarget(tree, "Notebook baru");
+    const ruangPahamClick = findClickTarget(tree, "Ruang Paham");
+
+    expect(newSessionClick).toBeTruthy();
+    expect(ruangPahamClick).toBeTruthy();
+
+    newSessionClick?.();
+    expect(onNewSession).toHaveBeenCalledTimes(1);
+    expect(onOpenRuangPaham).toHaveBeenCalledTimes(0);
+
+    ruangPahamClick?.();
+    expect(onOpenRuangPaham).toHaveBeenCalledTimes(1);
+    expect(onNewSession).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledTimes(2);
   });
 });
