@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { HelpView } from "@/components/settings/help-view";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 import type { FeedbackEntry } from "@/types/domain";
 
 export const metadata: Metadata = {
@@ -23,22 +23,11 @@ export default async function BantuanPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAuthenticatedServerUser();
 
   if (!user) {
     redirect("/login");
   }
-
-  const meta = user.user_metadata ?? {};
-  const displayName =
-    typeof meta.full_name === "string"
-      ? meta.full_name
-      : typeof meta.username === "string"
-        ? meta.username
-        : (user.email?.split("@")[0] ?? "Mahasiswa");
 
   const { data: rows } = await supabase
     .from("umpan_balik")
@@ -57,8 +46,8 @@ export default async function BantuanPage() {
   return (
     <HelpView
       userId={user.id}
-      userEmail={user.email ?? ""}
-      displayName={displayName}
+      userEmail={user.email}
+      displayName={user.displayName}
       initialHistory={initialHistory}
     />
   );

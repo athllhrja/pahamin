@@ -1,17 +1,41 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SettingsView } from "@/components/settings/settings-view";
+import {
+  SettingsView,
+  type SettingsSection,
+} from "@/components/settings/settings-view";
 import {
   DEFAULT_PREFERENCES,
   parseUserPreferences,
 } from "@/lib/schemas/settings";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Setelan & Bantuan",
 };
 
-export default async function SettingsPage() {
+function parseSettingsSection(value: string | undefined): SettingsSection {
+  if (
+    value === "theme" ||
+    value === "textSize" ||
+    value === "language" ||
+    value === "notifications" ||
+    value === "chatStyle"
+  ) {
+    return value;
+  }
+  return "theme";
+}
+
+interface SettingsPageProps {
+  searchParams?: Promise<{ section?: string }>;
+}
+
+export default async function SettingsPage({
+  searchParams,
+}: SettingsPageProps) {
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const initialSection = parseSettingsSection(resolvedParams?.section);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -22,26 +46,16 @@ export default async function SettingsPage() {
         userEmail="mahasiswa@pahamin.id"
         displayName="Mahasiswa PahaMIn"
         initialPreferences={DEFAULT_PREFERENCES}
+        initialSection={initialSection}
       />
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAuthenticatedServerUser();
 
   if (!user) {
     redirect("/login");
   }
-
-  const meta = user.user_metadata ?? {};
-  const displayName =
-    typeof meta.full_name === "string"
-      ? meta.full_name
-      : typeof meta.username === "string"
-        ? meta.username
-        : (user.email?.split("@")[0] ?? "Mahasiswa");
 
   const { data: profileRow } = await supabase
     .from("profil_pengguna")
@@ -54,9 +68,10 @@ export default async function SettingsPage() {
   return (
     <SettingsView
       userId={user.id}
-      userEmail={user.email ?? ""}
-      displayName={displayName}
+      userEmail={user.email}
+      displayName={user.displayName}
       initialPreferences={initialPreferences}
+      initialSection={initialSection}
     />
   );
 }

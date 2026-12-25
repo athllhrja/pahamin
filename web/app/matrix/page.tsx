@@ -5,7 +5,7 @@ import { MatrixView } from "@/components/matrix/matrix-view";
 import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Matriks Tugas",
@@ -27,21 +27,11 @@ export default async function MatrixPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAuthenticatedServerUser();
 
   if (!user) {
     redirect("/login");
   }
-
-  const metadataName =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : typeof user.user_metadata?.username === "string"
-        ? user.user_metadata.username
-        : (user.email?.split("@")[0] ?? "Mahasiswa");
 
   const [initialTasks, docsResult] = await Promise.all([
     fetchUserTasks(supabase, user.id),
@@ -75,8 +65,8 @@ export default async function MatrixPage() {
   return (
     <MatrixView
       userId={user.id}
-      userEmail={user.email ?? ""}
-      displayName={metadataName}
+      userEmail={user.email}
+      displayName={user.displayName}
       initialTasks={initialTasks}
       initialDocuments={initialDocuments}
     />

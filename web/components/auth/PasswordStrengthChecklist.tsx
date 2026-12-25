@@ -25,6 +25,10 @@ interface PasswordStrengthChecklistProps {
 export function PasswordStrengthChecklist({
   password,
 }: PasswordStrengthChecklistProps) {
+  if (password.length === 0) {
+    return null;
+  }
+
   const rules = evaluatePasswordRules(password);
   const strength = getPasswordStrength(password);
 

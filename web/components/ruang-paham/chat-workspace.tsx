@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FileText } from "lucide-react";
+import { toast } from "sonner";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { ChatComposer } from "@/components/ruang-paham/chat-composer";
 import { ComposerModeSwitch } from "@/components/ruang-paham/composer-mode-switch";
@@ -60,6 +61,12 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
       summarizing={chat.summarizing}
       summaryOpen={chat.summaryOpen}
       compactMode={isChatMode}
+      onSelectStyle={(style) => {
+        if (style !== chat.activeStyle) {
+          chat.setActiveStyle(style);
+        }
+        toast.success("Gaya penjelasan disimpan");
+      }}
       onRetryProcess={() => activeDoc && void chat.retryProcessDocument(activeDoc.id)}
       onSummarize={(regenerate) =>
         activeDoc && void chat.summarizeDocument(activeDoc.id, regenerate)

@@ -10,7 +10,7 @@ import {
   type ChatMessageItem,
 } from "@/lib/stores/ruang-paham-store";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Ruang Paham",
@@ -33,21 +33,11 @@ export default async function RuangPahamPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAuthenticatedServerUser();
 
   if (!user) {
     redirect("/login");
   }
-
-  const metadataName =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : typeof user.user_metadata?.username === "string"
-        ? user.user_metadata.username
-        : (user.email?.split("@")[0] ?? "Mahasiswa");
 
   const [docsResult, initialTasks] = await Promise.all([
     supabase
@@ -97,8 +87,8 @@ export default async function RuangPahamPage() {
   return (
     <RuangPahamView
       userId={user.id}
-      userEmail={user.email ?? ""}
-      displayName={metadataName}
+      userEmail={user.email}
+      displayName={user.displayName}
       initialDocuments={initialDocuments}
       initialMessages={initialMessages}
       initialTasks={initialTasks}

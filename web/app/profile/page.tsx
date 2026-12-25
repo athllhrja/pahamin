@@ -43,23 +43,26 @@ export default async function ProfilePage() {
   }
 
   const meta = user.user_metadata ?? {};
-  const { count: filesCount } = await supabase
-    .from("dokumen")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("status_proses", "READY");
-
-  const { count: tasksCount } = await supabase
-    .from("tugas")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("selesai", true);
-
-  const { data: profileRow } = await supabase
-    .from("profil_pengguna")
-    .select("streak_belajar")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [filesRes, tasksRes, profileRes] = await Promise.all([
+    supabase
+      .from("dokumen")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("status_proses", "READY"),
+    supabase
+      .from("tugas")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("selesai", true),
+    supabase
+      .from("profil_pengguna")
+      .select("streak_belajar")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
+  const filesCount = filesRes.count;
+  const tasksCount = tasksRes.count;
+  const profileRow = profileRes.data;
 
   const initialProfile: ProfileData = {
     fullName: typeof meta.full_name === "string" ? meta.full_name : "",

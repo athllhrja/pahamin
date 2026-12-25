@@ -6,6 +6,7 @@ import { Bell, Globe, HelpCircle, MessageSquareText, Palette, Type } from "lucid
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
+import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
 import { applyTextSizePreference } from "@/components/providers/app-preferences-provider";
 import {
   NotificationToggles,
@@ -20,13 +21,19 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { UserPreferences } from "@/types/domain";
 
-type SettingsSection = "theme" | "textSize" | "language" | "notifications";
+export type SettingsSection =
+  | "theme"
+  | "textSize"
+  | "language"
+  | "notifications"
+  | "chatStyle";
 
 interface SettingsViewProps {
   userId: string;
   userEmail: string;
   displayName: string;
   initialPreferences: UserPreferences;
+  initialSection?: SettingsSection;
 }
 
 export function SettingsView({
@@ -34,9 +41,10 @@ export function SettingsView({
   userEmail,
   displayName,
   initialPreferences,
+  initialSection = "theme",
 }: SettingsViewProps) {
   const { setTheme } = useTheme();
-  const [activeSection, setActiveSection] = useState<SettingsSection>("theme");
+  const [activeSection, setActiveSection] = useState<SettingsSection>(initialSection);
   const [preferences, setPreferences] = useState<UserPreferences>(initialPreferences);
   const [saving, setSaving] = useState(false);
 
@@ -74,6 +82,7 @@ export function SettingsView({
     { id: "textSize", label: "Ukuran Teks", icon: Type },
     { id: "language", label: "Bahasa", icon: Globe },
     { id: "notifications", label: "Notifikasi", icon: Bell },
+    { id: "chatStyle", label: "Gaya Penjelasan AI", icon: MessageSquareText },
   ];
 
   return (
@@ -114,13 +123,6 @@ export function SettingsView({
                   </button>
                 );
               })}
-              <Link
-                href="/pengaturan/chat"
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[#4b5563] transition hover:bg-[#f3f4f6] dark:text-foreground dark:hover:bg-muted"
-              >
-                <MessageSquareText className="h-4 w-4 shrink-0" />
-                <span>Gaya Penjelasan AI</span>
-              </Link>
               <div className="my-2 border-t border-[#e5e7eb] dark:border-border" />
               <p className="px-2 pb-1 text-xs font-semibold tracking-wider text-[#6b7280] uppercase">
                 Bantuan
@@ -179,6 +181,14 @@ export function SettingsView({
                     })
                   }
                 />
+              )}
+              {activeSection === "chatStyle" && (
+                <div className="flex flex-col gap-3">
+                  <h2 className="text-base font-bold text-[#111827] dark:text-foreground">
+                    Gaya Penjelasan AI
+                  </h2>
+                  <ExplanationStyleList />
+                </div>
               )}
             </div>
           </div>

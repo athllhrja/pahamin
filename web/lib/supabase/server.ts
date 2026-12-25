@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+export interface AuthenticatedServerUser {
+  id: string;
+  email: string;
+  displayName: string;
+}
+
 export async function createClient() {
   const cookieStore = await cookies();
 
@@ -24,4 +30,43 @@ export async function createClient() {
       },
     }
   );
+}
+
+export function extractDisplayName(
+  metadata: unknown,
+  email: string | undefined
+): string {
+  const record =
+    typeof metadata === "object" && metadata !== null
+      ? (metadata as Record<string, unknown>)
+      : {};
+  if (typeof record.full_name === "string" && record.full_name.trim()) {
+    return record.full_name;
+  }
+  if (typeof record.username === "string" && record.username.trim()) {
+    return record.username;
+  }
+  return email?.split("@")[0] ?? "Mahasiswa";
+}
+
+export async function getAuthenticatedServerUser(): Promise<{
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  user: AuthenticatedServerUser | null;
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims || typeof claims.sub !== "string") {
+    return { supabase, user: null };
+  }
+
+  const email = typeof claims.email === "string" ? claims.email : "";
+  return {
+    supabase,
+    user: {
+      id: claims.sub,
+      email,
+      displayName: extractDisplayName(claims.user_metadata, email || undefined),
+    },
+  };
 }
