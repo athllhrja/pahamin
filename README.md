@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rilis-v1.1.0%20%2B%20Admin-2563eb?style=flat-square" alt="Rilis v1.1.0 + Admin">
+  <img src="https://img.shields.io/badge/Rilis-v1.2.0-2563eb?style=flat-square" alt="Rilis v1.2.0">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/AI-Gemini%20Cloud%20%2B%20Ollama%20Lokal-111111?style=flat-square" alt="Gemini Cloud + Ollama Lokal">
@@ -278,7 +278,7 @@ pahamin/
 │   ├── qa/                      # RTM Final, DUPL (GL03), Laporan Sprint 0–3, Audit Opsi B, OO Metric, & Code Review
 │   └── spesifikasi/             # SKPL v1.4 & Product Requirements Document (PRD)
 ├── web/                         # Frontend Next.js 16, Tailwind v4, Zustand, Vitest, Admin /admin, & SSR Gateway
-├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v1.1.0 + Unreleased)
+├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v1.2.0)
 ├── docker-compose.yml           # Orkestrasi container api + web lokal
 ├── .cursorrules & AGENTS.md     # Penunjuk standar penulisan kode & arsitektur (docs/panduan/.cursorrules)
 └── README.md                    # Halaman utama proyek

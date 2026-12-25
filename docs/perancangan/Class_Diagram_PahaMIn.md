@@ -770,7 +770,7 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 
 ## 8.4 Pemetaan modul tambahan (`v1.0.0` – integrasi `/admin`)
 
-Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1.0`, polish aksesibilitas `8490972`, dan cabang integrasi `feat/admin-integration`), kesenjangan antara diagram layanan dengan implementasi frontend/backend ditutup melalui store Zustand terpusat, skema Zod, input tugas bahasa natural, panel admin `/admin`, dan migrasi `tenggat` + `admin`:
+Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1.0`, polish aksesibilitas `8490972`, integrasi `/admin`, dan rilis **`v1.2.0`**), kesenjangan antara diagram layanan dengan implementasi frontend/backend ditutup melalui store Zustand terpusat, skema Zod, input tugas bahasa natural, panel admin `/admin`, dan migrasi `tenggat` + `admin`:
 
 | Lapisan / Area | Berkas Implementasi Aktual | Kelas / Simbol Utama | Kesesuaian dengan Diagram |
 |---|---|---|---|

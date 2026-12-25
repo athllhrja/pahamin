@@ -1,4 +1,4 @@
-# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v1.1.0` + `/admin`)
+# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v1.2.0`)
 
 Dokumen ini disusun sebagai acuan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn pada lingkungan Windows (`localhost` / `127.0.0.1`), termasuk integrasi panel admin operasional (`/admin`) serta opsi hosting cloud.
 

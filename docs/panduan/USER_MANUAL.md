@@ -1,7 +1,7 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v1.1.0` + Panel Admin (`feat/admin-integration`)  
+**Versi Aplikasi:** `v1.2.0` (`main`)  
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) & Rujukan Cepat Administrator Sistem  
 **Standar Acuan:** Materi Kuliah *Code Standard & User Manual* (Week #10), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md)
 

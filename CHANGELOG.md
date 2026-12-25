@@ -4,6 +4,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
+*(Belum ada perubahan tambahan pasca-`v1.2.0`.)*
+
+---
+
+## [1.2.0] — 2026-12-26 (Panel Admin `/admin`, `GET /llm/limits`, Link Preview HD, & Polish UI)
+
+### Added & Changed
+
 - **Integrasi Panel Admin Operasional (`/admin`, `feat/admin-integration`):** mengintegrasikan panel `/admin` dari `feat/revisi-pahamin` ke basis terbaru `main` dengan perbaikan keamanan & kompatibilitas arsitektur:
   - **Database & Edge Function:** menambahkan migrasi [202612250001_admin.sql](backend/supabase/migrations/202612250001_admin.sql) (`public.admin_pahamin`, kolom `umpan_balik.status`, serta RPC terproteksi `akses_admin()`, `ringkasan_admin()`, `pengguna_admin()`, `umpan_balik_admin()`, `ubah_status_admin()`) dan Supabase Edge Function [admin-pengguna/index.ts](backend/supabase/functions/admin-pengguna/index.ts) yang mengisolasi `SUPABASE_SERVICE_ROLE_KEY` hanya di Edge Function.
   - **Backend AI (`api/`):** menambahkan `LLM_CONTEXT_TOKENS` di [api/core/config.py](api/core/config.py) & [api/clients/ollama_client.py](api/clients/ollama_client.py), skema `LlmLimits` (`ollama` & `gemini`) di [api/schemas.py](api/schemas.py), serta endpoint terautentikasi JWT `GET /llm/limits` (`Depends(get_current_user)`) di [api/routers/chat.py](api/routers/chat.py) beserta unit test [api/tests/test_llm_limits.py](api/tests/test_llm_limits.py) (`34/34` Python `unittest` lulus).

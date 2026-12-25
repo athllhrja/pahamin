@@ -8,7 +8,7 @@
 | Prodi S1 Informatika | **Nomor Dokumen** | **Halaman / Cakupan** |
 |---|---|---|
 | Universitas Telkom Kampus Surabaya | **`DUPL-001 PahaMIn`** | Lengkap (Unit, Integrasi, System, UAT, & Lampiran) |
-| **Revisi** | **`v1.1.0 + /admin`** *(Format GL03 — Rilis Sprint 3, Cloud AI & Panel Admin)* | **Tgl:** `26 Desember 2026` |
+| **Revisi** | **`v1.2.0`** *(Format GL03 — Rilis Sprint 3, Cloud AI, Panel Admin, & Link Preview HD)* | **Tgl:** `26 Desember 2026` |
 
 ---
 
@@ -38,7 +38,7 @@
 ## 1 Pendahuluan
 
 ### 1.1 Tujuan Pembuatan Dokumen
-Dokumen Uji Perangkat Lunak (`DUPL-001`) ini disusun untuk mendokumentasikan perencanaan, lingkungan, strategi, pelaksanaan, dan hasil aktual pengujian **Aplikasi PahaMIn** guna memastikan seluruh kebutuhan fungsional dan nonfungsional terverifikasi mulai dari rilis **`v1.0.0`**, pembaruan cloud **`v1.1.0`**, hingga cabang integrasi panel admin **`feat/admin-integration`**.
+Dokumen Uji Perangkat Lunak (`DUPL-001`) ini disusun untuk mendokumentasikan perencanaan, lingkungan, strategi, pelaksanaan, dan hasil aktual pengujian **Aplikasi PahaMIn** guna memastikan seluruh kebutuhan fungsional dan nonfungsional terverifikasi mulai dari rilis **`v1.0.0`**, pembaruan cloud **`v1.1.0`**, hingga rilis **`v1.2.0`** (`/admin`, `GET /llm/limits`, *link preview* HD, & polish UI).
 
 ### 1.2 Ruang Lingkup Pengujian
 Pengujian mencakup seluruh komponen aktual pada basis kode terkini:
@@ -262,7 +262,7 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 **UAT Sign-Off:**
 - **Backend AI & Database:** **Approved** (`34/34` Python `unittest` [mencakup `21` RAG/Supabase + `10` mock `GeminiClient`/`AI_PROVIDER` + `3` `/llm/limits`], SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`; UAT live dijalankan pada baseline default Ollama lokal).
 - **Frontend Gateway, Matriks, Setelan & Admin:** **Approved** (`9/9` Node test, `99/99` Vitest across `25` berkas, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`; `/admin` & Edge Function `admin-pengguna` lulus unit test/demo dan siap diaktifkan lewat deploy SQL + Edge Function).
-- **Release Manager / QA Lead:** **Disetujui (`v1.0.0`, `v1.1.0`, & siap integrasi `/admin`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [README.md](../../README.md) telah selaras.
+- **Release Manager / QA Lead:** **Disetujui untuk Rilis (`v1.2.0`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [README.md](../../README.md) telah selaras.
 
 ---
 
