@@ -109,25 +109,26 @@ Verifikasi kesehatan layanan:
 
 ---
 
-## 3. Opsi Hosting Cloud Gratis 24/7 (Vercel + Render Free + Gemini API)
+## 3. Opsi Hosting Cloud Gratis 24/7 (Vercel Penuh Tanpa Kartu Kredit / Render Free + Gemini API)
 
-Secara default (`v1.0.0`), PahaMIn berjalan dengan `AI_PROVIDER=ollama` secara lokal. Apabila aplikasi ingin diakses publik **24/7 tanpa menyalakan komputer/Ollama lokal** dan tanpa biaya sewa server berbayar, gunakan arsitektur terpisah berikut:
+Secara default (`v1.0.0`), PahaMIn berjalan dengan `AI_PROVIDER=ollama` secara lokal. Apabila aplikasi ingin diakses publik **24/7 tanpa menyalakan komputer/Ollama lokal** dan **tanpa kartu kredit**, gunakan dua project **Vercel (Hobby Free)** (`api/` + `web/`) atau kombinasikan dengan **Render Free** / **Hugging Face Spaces**:
 
-| Komponen | Platform Disarankan | Root Directory | Catatan Penting |
+| Komponen | Opsi 1 (Vercel Penuh, 0 Kartu Kredit) | Opsi 2 (Render Free / HF Spaces) | Catatan Penting |
 |---|---|---|---|
-| **Frontend + SSR Gateway (`web/`)** | **Vercel (Hobby Free)** | `web` | Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL=https://<service-api>.onrender.com` (tanpa `/`). `web/` meneruskan permintaan `/api/ai/*` dari server ke backend `api/` (tidak memicu CORS browser). |
-| **Backend AI Engine (`api/`)** | **Render Free Web Service** *(atau host Python persisten lain)* | `api` | Jalankan `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`. Render Free dapat *sleep* setelah ±15 menit idle (*cold start* beberapa puluh detik). |
-| **LLM & Embedding (`768d`)** | **Google Gemini API (Google AI Studio Free Tier)** | — | Aktifkan `AI_PROVIDER=gemini` dengan `GEMINI_EMBED_MODEL=gemini-embedding-001` (output `768` dimensi ternormalisasi L2) dan `GEMINI_CHAT_MODEL=gemini-2.5-flash`. |
-| **Database, Auth & Storage** | **Supabase Free** | — | Skema `vector(768)` tetap sama (`0` migrasi SQL tambahan). |
+| **Frontend + SSR Gateway (`web/`)** | **Vercel (Hobby Free)** (`Root Directory`: `web`) | **Vercel (Hobby Free)** (`Root Directory`: `web`) | Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL` (`https://<domain-api>` tanpa `/`). |
+| **Backend AI Engine (`api/`)** | **Vercel (Hobby Free)** (`Root Directory`: `api`, [api/vercel.json](../../api/vercel.json)) | **Render Free Web Service** (`uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`) | Di Vercel serverless, wajib set **`PROCESS_PDF_SYNC=true`** (`maxDuration: 300s`). Di Render/HF Spaces, pakai `PROCESS_PDF_SYNC=false`. |
+| **LLM & Embedding (`768d`)** | **Google Gemini API (Google AI Studio Free Tier)** | **Google Gemini API (Google AI Studio Free Tier)** | `AI_PROVIDER=gemini`, `GEMINI_EMBED_MODEL=gemini-embedding-001` (`768` dimensi L2 norm), `GEMINI_CHAT_MODEL=gemini-2.5-flash`. |
+| **Database, Auth & Storage** | **Supabase Free** | **Supabase Free** | Skema `vector(768)` tetap sama (`0` migrasi SQL tambahan). |
 
 ### 3.1 Daftar Environment Variables Produksi Cloud
-- **Vercel (`web/`):**
+- **Vercel — Project Frontend (`Root Directory: web`):**
   ```env
   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-atau-publishable-key>
-  FASTAPI_URL=https://<nama-service-anda>.onrender.com
+  FASTAPI_URL=https://<nama-project-api>.vercel.app
   ```
-- **Render (`api/`):**
+  *(Atau isi dengan URL Render `https://<service-api>.onrender.com` bila memakai Render.)*
+- **Vercel — Project Backend (`Root Directory: api`):**
   ```env
   SUPABASE_URL=https://<project-ref>.supabase.co
   SUPABASE_ANON_KEY=<anon-atau-publishable-key>
@@ -137,16 +138,17 @@ Secara default (`v1.0.0`), PahaMIn berjalan dengan `AI_PROVIDER=ollama` secara l
   GEMINI_EMBED_MODEL=gemini-embedding-001
   GEMINI_CHAT_MODEL=gemini-2.5-flash
   SIMILARITY_THRESHOLD=0.65
-  PROCESS_PDF_SYNC=false
+  PROCESS_PDF_SYNC=true
   ENABLE_DOCS=false
   ```
+  *(Jika memakai Render Free Python 3, tambahkan `PYTHON_VERSION=3.12.8` dan ubah `PROCESS_PDF_SYNC=false`.)*
 
 ### 3.2 Konfigurasi Auth, Privasi & Konsistensi Vektor
-1. **Supabase Auth Redirect URLs:** tambahkan `https://<domain-vercel-anda>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs** (serta sesuaikan **Site URL**) agar login Email, Discord, dan GitHub kembali ke URL produksi.
-2. **Keamanan Kunci API:** `GEMINI_API_KEY` **hanya** boleh ditaruh di variabel environment backend `api/` (Render), jangan pernah dimasukkan ke variabel `NEXT_PUBLIC_*` atau dashboard `web/`.
+1. **Supabase Auth Redirect URLs:** tambahkan `https://<domain-vercel-web>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs** (serta sesuaikan **Site URL**) agar login Email, Discord, dan GitHub kembali ke URL produksi.
+2. **Keamanan Kunci API:** `GEMINI_API_KEY` **hanya** boleh ditaruh di variabel environment backend `api/`, jangan pernah dimasukkan ke variabel `NEXT_PUBLIC_*` atau project frontend `web/`.
 3. **Catatan Privasi Data:** berbeda dari mode bawaan lokal `v1.0.0` (`AI_PROVIDER=ollama`), mengaktifkan `AI_PROVIDER=gemini` mengirim potongan teks PDF dan pertanyaan pengguna ke Google Gemini API.
 4. **Konsistensi Ruang Vektor:** jangan mencampur dokumen yang diindeks oleh `nomic-embed-text` dan `gemini-embedding-001` dalam query yang sama. Jika akun Anda sebelumnya mengunggah PDF di mode Ollama lokal dan beralih ke `gemini`, unggah ulang PDF tersebut agar vektor `potongan_dokumen` dihitung ulang dengan `gemini-embedding-001`.
-5. **Mode Sinkron Opsional (`PROCESS_PDF_SYNC=true`):** hanya aktifkan `PROCESS_PDF_SYNC=true` apabila Anda menjalankan `api/` pada platform *serverless* tanpa dukungan proses latar (`BackgroundTasks`). Pada host persisten seperti Render (`uvicorn`), biarkan `PROCESS_PDF_SYNC=false`.
+5. **Mode Sinkron (`PROCESS_PDF_SYNC=true`):** wajib bernilai `true` apabila `api/` dijalankan di **Vercel Serverless** agar pemrosesan PDF selesai sebelum respons HTTP ditutup; di host persisten seperti Render, biarkan `false`.
 
 ### 3.3 Strategi Backup, Recovery, & Rollback
 - **Backup Skema & Infrastruktur:** seluruh DDL 6 tabel, kebijakan RLS, fungsi RPC `cari_potongan`, trigger `streak_setelah_chat`, dan job `pg_cron` tersimpan terversi di `backend/supabase/migrations/` untuk rekonstruksi ulang kapan saja, dilengkapi backup/snapshot otomatis proyek pada **Supabase Dashboard → Database → Backups**.

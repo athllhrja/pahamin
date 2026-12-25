@@ -184,13 +184,13 @@ docker compose up --build
 </details>
 
 <details>
-<summary><strong>Alternatif: Hosting Cloud Gratis 24/7 (Vercel + Render Free + Google Gemini API)</strong></summary>
+<summary><strong>Alternatif: Hosting Cloud Gratis 24/7 (Vercel Penuh Tanpa Kartu / Render Free + Google Gemini API)</strong></summary>
 
-Jika ingin mengonlinekan PahaMIn 24/7 tanpa menyalakan Ollama di laptop dan tanpa mengubah logika aplikasi:
+Jika ingin mengonlinekan PahaMIn 24/7 tanpa menyalakan Ollama di laptop dan tanpa mengubah logika aplikasi (bisa semuanya di **Vercel** tanpa kartu kredit):
 
-1. **Frontend `web/` → Vercel (Hobby Free):** atur *Root Directory* menjadi `web`, lalu isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL=https://<service-api-anda>.onrender.com` (tanpa akhiran `/`).
-2. **Backend `api/` → Render Free (atau host Python persisten lain):** atur *Root Directory* menjadi `api` dengan `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`, lalu pasang `AI_PROVIDER=gemini`, `GEMINI_API_KEY` (dari Google AI Studio *free tier*, **hanya** di backend `api/`), `GEMINI_EMBED_MODEL=gemini-embedding-001` (`768` dimensi ternormalisasi, cocok langsung dengan kolom `vector(768)` Supabase), `GEMINI_CHAT_MODEL=gemini-2.5-flash`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_STORAGE_BUCKET=dokumen-pdf`.
-3. **Supabase Auth:** tambahkan `https://<domain-vercel>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs**.
+1. **Backend `api/` → Vercel Hobby (Project 1, 0 Kartu) atau Render Free:** atur *Root Directory* menjadi **`api`** (sudah disiapkan [api/vercel.json](api/vercel.json)), pasang `AI_PROVIDER=gemini`, **`PROCESS_PDF_SYNC=true`** (untuk Vercel serverless; `false` di Render), `GEMINI_API_KEY` (Google AI Studio *free tier*, **hanya** di backend `api/`), `GEMINI_EMBED_MODEL=gemini-embedding-001` (`768d`), `GEMINI_CHAT_MODEL=gemini-2.5-flash`, `SUPABASE_URL` (tanpa `/rest/v1/`), `SUPABASE_ANON_KEY`, dan `SUPABASE_STORAGE_BUCKET=dokumen-pdf`.
+2. **Frontend `web/` → Vercel Hobby (Project 2):** atur *Root Directory* menjadi **`web`**, lalu isi `NEXT_PUBLIC_SUPABASE_URL` (tanpa `/rest/v1/`), `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL=https://<domain-project-api>.vercel.app` (tanpa akhiran `/`).
+3. **Supabase Auth:** tambahkan `https://<domain-vercel-web>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs**.
 4. **Catatan Privasi & Vector:** mode `AI_PROVIDER=gemini` mengirim teks potongan PDF dan pertanyaan chat ke Google Gemini API (berbeda dari mode bawaan lokal `v1.0.0` `AI_PROVIDER=ollama`), dan dokumen yang sudah di-indeks via Ollama sebaiknya diunggah ulang jika beralih ke embedding Gemini agar ruang vektor tetap konsisten.
 
 </details>

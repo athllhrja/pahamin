@@ -1,7 +1,13 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
+import sys
 from fastapi import FastAPI
+
+_API_DIR: str = str(Path(__file__).resolve().parent)
+if _API_DIR not in sys.path:
+    sys.path.insert(0, _API_DIR)
 
 from clients.ai_client import AiClient, create_ai_client
 from core.config import ENABLE_DOCS, validate_runtime_config

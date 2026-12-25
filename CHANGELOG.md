@@ -4,7 +4,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
-*(Belum ada perubahan tambahan setelah rilis `v1.1.0`.)*
+- **Konfigurasi Serverless Vercel Backend (`api/`):** menambahkan [api/vercel.json](api/vercel.json) (`maxDuration: 300`, `excludeFiles` `.venv`/`tests`), [api/.vercelignore](api/.vercelignore), serta resolusi `sys.path` pada [api/main.py](api/main.py) agar backend FastAPI dapat dideploy sebagai project Vercel terpisah bersama `PROCESS_PDF_SYNC=true` tanpa memerlukan kartu kredit.
 
 ---
 

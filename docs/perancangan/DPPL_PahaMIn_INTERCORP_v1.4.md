@@ -331,7 +331,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     BU[Browser Pengguna] -- HTTPS --> VC["Vercel Hobby (web/)"]
-    VC -- "HTTPS + Bearer JWT + X-Request-ID" --> RD["Render Free (api/ Docker/uvicorn)"]
+    VC -- "HTTPS + Bearer JWT + X-Request-ID" --> RD["Vercel Python / Render Free (api/)"]
     RD -- "HTTPS + x-goog-api-key" --> GM["Google Gemini API (768d + 2.5 Flash)"]
     BU -- HTTPS --> SB["Supabase Cloud (Auth, PostgreSQL+pgvector, Storage)"]
     RD -- "HTTPS + JWT" --> SB
@@ -344,7 +344,7 @@ flowchart LR
 | Komponen | Mode Lokal `v1.0.0` | Mode Cloud Opsional (`DD-07`) | Akses |
 |---|---|---|---|
 | Next.js (`web/`) | `127.0.0.1:3000` (HTTP loopback) | `443 / HTTPS` (Vercel) | Browser |
-| FastAPI (`api/`) | `127.0.0.1:8000` (HTTP loopback) | `443 / HTTPS` (`PORT` internal Render) | Route handler Next.js (`DD-01`) |
+| FastAPI (`api/`) | `127.0.0.1:8000` (HTTP loopback) | `443 / HTTPS` (Vercel Python `maxDuration: 300s` / Render `$PORT`) | Route handler Next.js (`DD-01`) |
 | Engine AI | `127.0.0.1:11434` (`Ollama`) | `443 / HTTPS` (`generativelanguage.googleapis.com`) | Backend FastAPI saja |
 | Supabase | `443 / HTTPS` | `443 / HTTPS` | Next.js & FastAPI |
 
