@@ -20,16 +20,24 @@ export function ComposerModeSwitch({
     <div
       role="group"
       aria-label="Mode composer"
-      className="z-10 inline-flex items-center justify-center gap-1 rounded-full bg-[#eef4ff] p-1 shadow-[0_6px_24px_rgba(37,99,235,0.12)]"
+      className="relative z-10 inline-grid grid-cols-2 items-center gap-1 rounded-full bg-[#eef4ff] p-1 shadow-[0_6px_24px_rgba(37,99,235,0.12)]"
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-6px)] rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          isTaskMode ? "translate-x-[calc(100%+4px)]" : "translate-x-0"
+        )}
+      />
+
       <button
         type="button"
         aria-pressed={isChatMode}
         onClick={() => onSelectMode("chat")}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+          "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
           isChatMode
-            ? "bg-white font-semibold text-[#2563eb] shadow-xs"
+            ? "font-semibold text-[#2563eb]"
             : "text-[#4b5563] hover:text-[#111827]"
         )}
       >
@@ -42,9 +50,9 @@ export function ComposerModeSwitch({
         aria-pressed={isTaskMode}
         onClick={() => onSelectMode("task")}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+          "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
           isTaskMode
-            ? "bg-white font-semibold text-[#2563eb] shadow-xs"
+            ? "font-semibold text-[#2563eb]"
             : "text-[#4b5563] hover:text-[#111827]"
         )}
       >

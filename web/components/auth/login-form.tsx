@@ -89,7 +89,7 @@ export function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="ui-enter flex flex-col">
       <h1 className="text-center text-[38px] leading-tight font-bold text-[#111827]">Login</h1>
       <p className="mt-1 mb-5 text-center text-[15px] text-[#94a3b8]">Welcome back!</p>
 

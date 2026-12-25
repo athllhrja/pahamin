@@ -100,7 +100,7 @@ export function ChatMessageList({
             msg.role === "assistant" && index === messages.length - 1;
 
           return msg.role === "user" ? (
-            <div key={msg.id} className="flex flex-col items-end gap-2">
+            <div key={msg.id} className="ui-enter flex flex-col items-end gap-2">
               {msg.fileName && (
                 <div className="inline-flex w-fit max-w-[210px] flex-col gap-1.5 rounded-xl bg-[#e5e7eb]/85 px-3.5 py-2.5 text-left dark:bg-muted">
                   <span className="truncate text-xs font-medium text-[#374151] dark:text-foreground">
@@ -112,12 +112,12 @@ export function ChatMessageList({
                   </span>
                 </div>
               )}
-              <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
+              <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
                 <p className="whitespace-pre-wrap">{msg.content}</p>
               </div>
             </div>
           ) : (
-            <div key={msg.id} className="flex w-full flex-col items-start">
+            <div key={msg.id} className="ui-enter flex w-full flex-col items-start">
               <div className="w-full max-w-3xl px-1">
                 {msg.isInsufficientContext && (
                   <div className="mb-1.5 inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">

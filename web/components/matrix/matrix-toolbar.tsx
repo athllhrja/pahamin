@@ -29,7 +29,7 @@ export function MatrixToolbar({
 }: MatrixToolbarProps) {
   return (
     <div className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-1 sm:px-6">
-      <div className="relative flex w-full max-w-xs items-center rounded-xl border border-[#e5e7eb] bg-white px-3 py-2 shadow-2xs focus-within:border-[#2563eb]">
+      <div className="relative flex w-full max-w-xs items-center rounded-xl border border-[#e5e7eb] bg-white px-3 py-2 shadow-2xs transition-all duration-200 focus-within:border-[#2563eb] focus-within:shadow-xs">
         <Search className="mr-2 h-4 w-4 shrink-0 text-[#9ca3af]" />
         <label htmlFor="matrix-search-input" className="sr-only">
           Cari tugas
@@ -62,7 +62,7 @@ export function MatrixToolbar({
               type="button"
               onClick={() => onChangeFilter(option.key)}
               className={cn(
-                "cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition",
+                "cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-all duration-200 ease-out active:scale-95",
                 statusFilter === option.key
                   ? "bg-white font-semibold text-[#2563eb] shadow-2xs"
                   : "text-[#4b5563] hover:text-[#111827]"

@@ -50,8 +50,8 @@ export function DocumentStatusBanner({
     onToggleSummary ?? (() => setLocalSummaryOpen((prev) => !prev));
 
   return (
-    <div className="z-10 mt-3 flex w-full max-w-3xl flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs dark:border-border dark:bg-card">
+    <div className="ui-enter z-10 mt-3 flex w-full max-w-3xl flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs transition-all duration-200 dark:border-border dark:bg-card">
         <div className="flex min-w-0 items-center gap-2.5">
           {status === "READY" && (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -148,7 +148,7 @@ export function DocumentStatusBanner({
       {status === "READY" && summary && summaryOpen && (
         <div
           className={cn(
-            "rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card",
+            "ui-pop rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card",
             compactMode && "max-h-48 overflow-y-auto"
           )}
         >

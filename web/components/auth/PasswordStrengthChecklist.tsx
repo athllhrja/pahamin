@@ -33,7 +33,7 @@ export function PasswordStrengthChecklist({
   const strength = getPasswordStrength(password);
 
   return (
-    <div className="mt-2 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-3">
+    <div className="ui-pop mt-2 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-3">
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="font-medium text-[#6b7280]">Kekuatan password</span>
         <span

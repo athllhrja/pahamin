@@ -70,18 +70,18 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
   return (
     <WorkspaceShell userEmail={initialProfile.email} displayName={displayName}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="ui-enter mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">Edit Profil</h1>
               <p className="text-sm text-[#6b7280] dark:text-muted-foreground">Kelola informasi akun dan preferensi belajarmu</p>
             </div>
-            <button type="submit" disabled={isSubmitting} className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1d4ed8] disabled:opacity-60">
+            <button type="submit" disabled={isSubmitting} className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#1d4ed8] active:scale-[0.98] disabled:opacity-60">
               <Save className="h-4 w-4" />
               <span>{isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="ui-enter ui-enter-delay-1 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="flex flex-col gap-6 lg:col-span-2">
               <div className="rounded-2xl border border-[#e5e7eb] bg-white p-5 shadow-xs sm:p-6 dark:border-border dark:bg-card">
                 <div className="mb-4 flex items-center gap-2.5 border-b border-[#f3f4f6] pb-3 dark:border-border">

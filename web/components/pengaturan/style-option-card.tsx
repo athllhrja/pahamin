@@ -26,7 +26,7 @@ export function StyleOptionCard({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "flex w-full cursor-pointer items-start gap-4 rounded-2xl border p-4 text-left transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+        "flex w-full cursor-pointer items-start gap-4 rounded-2xl border p-4 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
         selected
           ? "border-[#2563eb] bg-[#eff6ff] shadow-2xs dark:bg-accent"
           : "border-[#e5e7eb] bg-white hover:border-[#bfdbfe] hover:bg-[#f8fafc] dark:border-border dark:bg-card dark:hover:bg-accent/50"

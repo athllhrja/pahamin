@@ -60,7 +60,7 @@ export function ChatComposer({
     <div className="z-10 w-full max-w-2xl">
       <div
         className={cn(
-          "flex w-full flex-col rounded-[22px] border border-[#e5e7eb]/90 bg-white px-5 py-3 shadow-[0_8px_30px_rgba(37,99,235,0.08)] transition focus-within:border-[#2563eb]/60 focus-within:shadow-[0_10px_34px_rgba(37,99,235,0.12)] dark:border-border dark:bg-card",
+          "flex w-full flex-col rounded-[22px] border border-[#e5e7eb]/90 bg-white px-5 py-3 shadow-[0_8px_30px_rgba(37,99,235,0.08)] transition-all duration-300 ease-out focus-within:border-[#2563eb]/60 focus-within:shadow-[0_10px_34px_rgba(37,99,235,0.14)] dark:border-border dark:bg-card",
           isMultilineLayout ? "gap-3 py-4" : "gap-2"
         )}
       >

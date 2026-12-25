@@ -88,7 +88,7 @@ export function SettingsView({
   return (
     <WorkspaceShell userEmail={userEmail} displayName={displayName}>
       <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
-        <div className="mx-auto max-w-4xl">
+        <div className="ui-enter mx-auto max-w-4xl">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">
               Setelan &amp; Bantuan
@@ -112,7 +112,7 @@ export function SettingsView({
                     type="button"
                     onClick={() => setActiveSection(item.id)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
+                      "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all duration-200 ease-out active:scale-[0.98]",
                       active
                         ? "bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-accent-foreground"
                         : "text-[#4b5563] hover:bg-[#f3f4f6] dark:text-foreground dark:hover:bg-muted"
@@ -136,7 +136,7 @@ export function SettingsView({
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-xs md:col-span-2 dark:border-border dark:bg-card">
+            <div key={activeSection} className="ui-pop rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-xs md:col-span-2 dark:border-border dark:bg-card">
               {activeSection === "theme" && (
                 <OptionGroupPanel
                   title="Pilih Tema"

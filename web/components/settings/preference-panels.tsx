@@ -32,7 +32,7 @@ export function OptionGroupPanel<T extends string>({
           disabled={disabled}
           onClick={() => onSelect(opt.value)}
           className={cn(
-            "flex cursor-pointer items-center justify-between rounded-xl border p-4 text-left transition",
+            "flex cursor-pointer items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.99]",
             selected === opt.value
               ? "border-[#2563eb] bg-[#eff6ff]/70 ring-1 ring-[#2563eb] dark:bg-accent"
               : "border-[#e5e7eb] hover:bg-[#f9fafb] dark:border-border dark:hover:bg-muted"
@@ -77,7 +77,7 @@ export function NotificationToggles({
         type="button"
         disabled={disabled}
         onClick={onToggleTaskReminder}
-        className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e7eb] p-4 text-left hover:bg-[#f9fafb] dark:border-border dark:hover:bg-muted"
+        className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e7eb] p-4 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#f9fafb] active:scale-[0.99] dark:border-border dark:hover:bg-muted"
       >
         <div>
           <p className="text-sm font-semibold text-[#111827] dark:text-foreground">
@@ -102,7 +102,7 @@ export function NotificationToggles({
         type="button"
         disabled={disabled}
         onClick={onToggleStreak}
-        className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e7eb] p-4 text-left hover:bg-[#f9fafb] dark:border-border dark:hover:bg-muted"
+        className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e7eb] p-4 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#f9fafb] active:scale-[0.99] dark:border-border dark:hover:bg-muted"
       >
         <div>
           <p className="text-sm font-semibold text-[#111827] dark:text-foreground">

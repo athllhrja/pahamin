@@ -112,13 +112,13 @@ export function AppHeader({
               setShowNotifications(false);
             }}
             aria-label="Menu profil"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs transition hover:bg-[#1d4ed8]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1d4ed8] active:scale-95"
           >
             {initials}
           </button>
 
           {showDropdown && (
-            <div className="absolute top-11 right-0 z-50 w-52 rounded-xl border border-[#e5e7eb] bg-white p-1.5 shadow-lg dark:border-border dark:bg-card">
+            <div className="ui-pop absolute top-11 right-0 z-50 w-52 rounded-xl border border-[#e5e7eb] bg-white p-1.5 shadow-lg dark:border-border dark:bg-card">
               <div className="border-b border-[#f3f4f6] px-3 py-2 dark:border-border">
                 <p className="truncate text-xs font-semibold text-[#111827] dark:text-foreground">
                   {displayName}

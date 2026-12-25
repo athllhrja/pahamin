@@ -149,7 +149,7 @@ export function AppSidebar({
     <>
       <aside
         className={cn(
-          "hidden shrink-0 flex-col border-r border-[#e5e7eb] bg-white transition-all duration-300 md:flex dark:border-border dark:bg-card",
+          "hidden shrink-0 flex-col border-r border-[#e5e7eb] bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex dark:border-border dark:bg-card",
           isCollapsed ? "w-[76px]" : "w-[260px]"
         )}
       >
@@ -162,9 +162,9 @@ export function AppSidebar({
             type="button"
             aria-label="Tutup navigasi"
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-black/30 backdrop-blur-[1px]"
+            className="ui-backdrop-in fixed inset-0 bg-black/30 backdrop-blur-[1px]"
           />
-          <aside className="relative z-10 flex h-full w-[260px] flex-col border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card">
+          <aside className="ui-drawer-in relative z-10 flex h-full w-[260px] flex-col border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card">
             {renderSidebarBody(false, true)}
           </aside>
         </div>

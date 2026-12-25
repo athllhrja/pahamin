@@ -203,6 +203,46 @@
   }
 }
 
+@keyframes ui-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ui-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @layer components {
   .animate-float {
     animation: float 4.8s ease-in-out 0s infinite;
@@ -271,6 +311,34 @@
   .shadow-card-cool {
     box-shadow: 0 20px 50px -12px rgba(37, 99, 235, 0.22), 0 4px 16px rgba(15, 23, 42, 0.04);
   }
+
+  .ui-enter {
+    animation: ui-fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ui-enter-delay-1 {
+    animation-delay: 60ms;
+  }
+
+  .ui-enter-delay-2 {
+    animation-delay: 120ms;
+  }
+
+  .ui-enter-delay-3 {
+    animation-delay: 180ms;
+  }
+
+  .ui-pop {
+    animation: ui-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ui-drawer-in {
+    animation: ui-drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ui-backdrop-in {
+    animation: ui-backdrop-in 0.2s ease-out both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -280,9 +348,14 @@
   .animate-float-delay-3,
   .animate-float-delay-4,
   .animate-float-slow,
-  .landing-enter {
+  .landing-enter,
+  .ui-enter,
+  .ui-pop,
+  .ui-drawer-in,
+  .ui-backdrop-in {
     animation: none;
     opacity: 1;
+    transform: none;
   }
 
   .landing-reveal {

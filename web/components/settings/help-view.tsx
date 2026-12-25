@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Bug, ChevronDown, HelpCircle, MessageSquarePlus, Send } from "lucide-react";
+import { ArrowLeft, Bug, HelpCircle, MessageSquarePlus, Send } from "lucide-react";
 import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
+import { FaqAccordionItem } from "@/components/settings/faq-accordion-item";
 import { FeedbackHistoryPanel } from "@/components/settings/feedback-history-panel";
 import { STATIC_FAQS } from "@/components/settings/settings-data";
 import { feedbackSchema, type FeedbackFormInput } from "@/lib/schemas/settings";
@@ -104,7 +105,7 @@ export function HelpView({
   return (
     <WorkspaceShell userEmail={userEmail} displayName={displayName}>
       <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
-        <div className="mx-auto max-w-4xl">
+        <div className="ui-enter mx-auto max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">Pusat Bantuan</h1>
@@ -139,25 +140,16 @@ export function HelpView({
 
           {activeTab === "faq" ? (
             <div className="flex flex-col gap-3">
-              {STATIC_FAQS.map((item) => {
-                const isOpen = openFaqId === item.id;
-                return (
-                  <div key={item.id} className="rounded-2xl border border-[#e5e7eb] bg-white shadow-xs dark:border-border dark:bg-card">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 p-5 text-left"
-                    >
-                      <span className="text-sm font-bold text-[#111827] dark:text-foreground">{item.question}</span>
-                      <ChevronDown className={cn("h-4 w-4 shrink-0 text-[#6b7280] transition-transform", isOpen && "rotate-180")} />
-                    </button>
-                    {isOpen && (
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#4b5563] dark:text-muted-foreground">{item.answer}</p>
-                    )}
-                  </div>
-                );
-              })}
+              {STATIC_FAQS.map((item) => (
+                <FaqAccordionItem
+                  key={item.id}
+                  item={item}
+                  isOpen={openFaqId === item.id}
+                  onToggle={() =>
+                    setOpenFaqId(openFaqId === item.id ? null : item.id)
+                  }
+                />
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">

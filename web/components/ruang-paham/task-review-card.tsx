@@ -70,7 +70,7 @@ export function TaskReviewCard({
       <section
         aria-label="Hasil pemilahan tugas"
         className={cn(
-          "z-10 flex w-full max-w-2xl flex-col gap-4 bg-white p-5 text-left sm:p-6",
+          "ui-pop z-10 flex w-full max-w-2xl flex-col gap-4 bg-white p-5 text-left sm:p-6",
           embedded
             ? "max-h-[78dvh]"
             : "rounded-[24px] border border-[#e5e7eb] shadow-[0_10px_30px_rgba(15,23,42,0.06)]"

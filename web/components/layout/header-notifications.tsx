@@ -60,7 +60,7 @@ export function HeaderNotifications({
       </button>
 
       {open && (
-        <div className="absolute top-11 right-0 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg">
+        <div className="ui-pop absolute top-11 right-0 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between px-2">
             <span className="text-sm font-semibold text-[#111827]">
               Notifikasi

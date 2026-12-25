@@ -121,7 +121,7 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
       )}
     >
       {!isTaskMode && dragActive && (
-        <div className="absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs dark:bg-card/90">
+        <div className="ui-pop absolute inset-4 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#2563eb] bg-[#eff6ff]/90 backdrop-blur-xs dark:bg-card/90">
           <FileText className="h-12 w-12 text-[#2563eb]" />
           <p className="mt-3 text-center text-base font-semibold text-[#1e40af] dark:text-foreground">
             Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)
@@ -133,7 +133,7 @@ export function ChatWorkspace({ userId }: ChatWorkspaceProps) {
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
 
       {!isChatMode ? (
-        <div className="z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
+        <div className="ui-enter z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
           {!hasDrafts && (
             <div className="space-y-2.5">
               <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">

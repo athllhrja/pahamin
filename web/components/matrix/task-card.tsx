@@ -58,7 +58,7 @@ export function TaskCard({
           }}
           {...provided.draggableProps}
           className={cn(
-            "group flex items-center justify-between gap-2 rounded-xl bg-[#f3f4f6]/85 px-3.5 py-2.5 transition-all duration-700",
+            "group flex items-center justify-between gap-2 rounded-xl bg-[#f3f4f6]/85 px-3.5 py-2.5 transition-[background-color,box-shadow] duration-200 ease-out",
             snapshot.isDragging
               ? "bg-white shadow-[0_12px_28px_rgba(37,99,235,0.16)] ring-2 ring-[#2563eb]/40"
               : isHighlighted
@@ -80,7 +80,7 @@ export function TaskCard({
               onClick={() => onToggleDone(task.id)}
               aria-label={`Tandai ${task.judul} ${task.selesai ? "belum selesai" : "selesai"}`}
               className={cn(
-                "flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition",
+                "flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition-all duration-200 active:scale-90",
                 task.selesai
                   ? "border-[#2563eb] bg-[#2563eb] text-white"
                   : "border-[#d1d5db] bg-white hover:border-[#2563eb]"
