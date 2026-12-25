@@ -36,4 +36,22 @@ describe("QuadrantCard internal scroll layout", () => {
     expect(html).toContain("20 Tasks");
     expect(html).toContain("Tugas Nomor 20");
   });
+
+  it("menonaktifkan overflow-y-auto saat kuadran kosong agar tidak muncul scrollbar", () => {
+    const html = renderToStaticMarkup(
+      <DragDropContext onDragEnd={() => {}}>
+        <QuadrantCard
+          meta={QUADRANT_CONFIG[0]}
+          tasks={[]}
+          onToggleDone={() => {}}
+          onRequestEdit={() => {}}
+          onRequestDelete={() => {}}
+        />
+      </DragDropContext>
+    );
+
+    expect(html).toContain("0 Tasks");
+    expect(html).toContain("Seret tugas ke sini atau tambahkan di bawah");
+    expect(html).not.toContain("overflow-y-auto");
+  });
 });

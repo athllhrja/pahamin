@@ -60,7 +60,7 @@ export function MatrixComposer({
               }
             }}
             placeholder="Ceritakan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan laporan"
-            className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none disabled:opacity-60 sm:text-[15px]"
+            className="field-sizing-content max-h-28 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-sm leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none disabled:opacity-60 sm:text-[15px]"
           />
 
           <div className="flex shrink-0 items-center justify-end gap-1.5">

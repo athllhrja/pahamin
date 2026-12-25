@@ -69,7 +69,8 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
 
   return (
     <WorkspaceShell userEmail={initialProfile.email} displayName={displayName}>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
+      <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="mx-auto max-w-5xl">
           <div className="ui-enter mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">Edit Profil</h1>
@@ -161,6 +162,7 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
             />
           </div>
         </form>
+      </main>
     </WorkspaceShell>
   );
 }

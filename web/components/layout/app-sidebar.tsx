@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -43,8 +44,21 @@ export function AppSidebar({
   const pathname = usePathname();
   const isSettings =
     pathname.startsWith("/settings") ||
-    pathname.startsWith("/pengaturan") ||
+    pathname === "/pengaturan" ||
     pathname.startsWith("/bantuan");
+
+  useEffect(() => {
+    if (!mobileOpen || !onCloseMobile) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
 
   const renderSidebarBody = (collapsed: boolean, isMobileDrawer: boolean) => {
     const closeIfMobile = isMobileDrawer ? onCloseMobile : undefined;
@@ -157,14 +171,18 @@ export function AppSidebar({
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
-          <button
-            type="button"
-            aria-label="Tutup navigasi"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi"
+          className="fixed inset-0 z-50 flex md:hidden"
+        >
+          <div
+            aria-hidden="true"
             onClick={onCloseMobile}
-            className="ui-backdrop-in fixed inset-0 bg-black/30 backdrop-blur-[1px]"
+            className="ui-backdrop-in absolute inset-0 z-0 bg-black/30 backdrop-blur-[1px]"
           />
-          <aside className="ui-drawer-in relative z-10 flex h-full w-[260px] flex-col border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card">
+          <aside className="ui-drawer-in relative z-20 flex h-full w-[260px] flex-col border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card">
             {renderSidebarBody(false, true)}
           </aside>
         </div>

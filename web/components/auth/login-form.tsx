@@ -90,8 +90,8 @@ export function LoginForm() {
 
   return (
     <div className="ui-enter flex flex-col">
-      <h1 className="text-center text-[38px] leading-tight font-bold text-[#111827]">Login</h1>
-      <p className="mt-1 mb-5 text-center text-[15px] text-[#94a3b8]">Welcome back!</p>
+      <h1 className="text-center text-[38px] leading-tight font-bold text-[#111827]">Masuk</h1>
+      <p className="mt-1 mb-5 text-center text-[15px] text-[#94a3b8]">Selamat datang kembali!</p>
 
       <AuthErrorAlert message={authError} />
 
@@ -139,17 +139,17 @@ export function LoginForm() {
               onChange={(event) => setRememberMe(event.target.checked)}
               className="h-[15px] w-[15px] rounded border-[#cfd5df] accent-[#2563eb]"
             />
-            <span>Remember me</span>
+            <span>Ingat saya</span>
           </label>
           <Link href="/forgot-password" className="text-[13px] font-medium text-[#2563eb] hover:underline">
-            Forgot Password?
+            Lupa password?
           </Link>
         </div>
 
         <AuthSubmitButton
           disabled={isSubmitting}
           isSubmitting={isSubmitting}
-          idleLabel="Login"
+          idleLabel="Masuk"
           loadingLabel="Memproses..."
         />
       </form>
@@ -161,7 +161,7 @@ export function LoginForm() {
         </Link>
       </p>
 
-      <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">or continue With</div>
+      <div className="mt-5 mb-4 text-center text-[14px] text-[#4b5563]">atau lanjutkan dengan</div>
 
       <SocialAuthButtons onSelectProvider={(provider) => void handleOAuth(provider)} />
     </div>

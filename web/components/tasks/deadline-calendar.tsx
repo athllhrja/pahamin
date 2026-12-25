@@ -50,7 +50,7 @@ export function DeadlineCalendar({
   };
 
   return (
-    <div className="flex w-64 flex-col gap-2.5 select-none">
+    <div className="flex w-64 flex-col gap-1.5 select-none">
       <div className="grid grid-cols-3 gap-1">
         {QUICK_DEADLINE_PRESETS.map((preset) => (
           <button
@@ -168,7 +168,7 @@ export function DeadlineCalendar({
                   aria-label={cell.iso}
                   aria-pressed={isSelected}
                   className={cn(
-                    "flex h-8 w-full cursor-pointer items-center justify-center rounded-lg text-xs transition",
+                    "flex h-7 w-full cursor-pointer items-center justify-center rounded-lg text-xs transition",
                     isSelected
                       ? "bg-[#2563eb] font-semibold text-white"
                       : cell.inCurrentMonth

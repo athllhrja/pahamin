@@ -68,9 +68,11 @@ export function DeadlinePicker({
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-auto p-3"
+        side="bottom"
+        sideOffset={6}
         align="start"
         collisionPadding={12}
+        className="w-auto p-2.5"
       >
         <DeadlineCalendar
           value={value}

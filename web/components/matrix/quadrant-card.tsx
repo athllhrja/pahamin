@@ -26,7 +26,7 @@ export function QuadrantCard({
   const IconComponent = meta.icon;
 
   return (
-    <div className="ui-enter relative flex h-full min-h-0 max-h-[360px] flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb]/70 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] md:max-h-none dark:border-border dark:bg-card">
+    <div className="ui-enter relative flex h-full min-h-0 max-h-[340px] flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb]/70 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] md:max-h-none dark:border-border dark:bg-card">
       <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
         <div className="flex items-start gap-3">
           <div
@@ -62,12 +62,13 @@ export function QuadrantCard({
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={cn(
-              "matrix-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 transition-[background-color,box-shadow] duration-200 ease-out sm:px-6",
+              "matrix-scroll flex min-h-0 flex-1 flex-col gap-2.5 overscroll-contain px-5 pt-1 pb-6 transition-[background-color,box-shadow] duration-200 ease-out sm:px-6",
+              tasks.length > 0 ? "overflow-y-auto" : "overflow-hidden",
               snapshot.isDraggingOver && meta.dropActiveClass
             )}
           >
             {tasks.length === 0 ? (
-              <div className="flex min-h-[120px] flex-1 items-center justify-center rounded-xl border border-dashed border-[#e5e7eb] py-6 text-xs text-[#9ca3af] dark:border-border dark:text-muted-foreground">
+              <div className="flex min-h-[88px] flex-1 items-center justify-center rounded-xl border border-dashed border-[#e5e7eb] px-3 py-4 text-center text-xs text-[#9ca3af] dark:border-border dark:text-muted-foreground">
                 Seret tugas ke sini atau tambahkan di bawah
               </div>
             ) : (
