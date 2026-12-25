@@ -15,6 +15,14 @@ class HealthResponse(StrictModel):
     ollama: Literal["up", "down"]
 
 
+class LlmLimits(StrictModel):
+    model: str
+    context_tokens: int
+    question_chars: int
+    chat_per_minute: int
+    pdf_per_minute: int
+
+
 class ProcessDocumentRequest(StrictModel):
     document_id: UUID
 

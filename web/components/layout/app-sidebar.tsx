@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleUserRound, Menu, X } from "lucide-react";
+import { AdminLogo } from "@/components/admin/AdminLogo";
 import { SidebarDocuments } from "@/components/layout/sidebar-documents";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import type { DocumentItem } from "@/lib/stores/ruang-paham-store";
@@ -57,20 +58,8 @@ export function AppSidebar({
             collapsed ? "justify-center px-2" : "justify-between px-5"
           )}
         >
-          <button
-            type="button"
-            onClick={() => {
-              if (collapsed) {
-                onToggle();
-                return;
-              }
-              onNewSession();
-              closeIfMobile?.();
-            }}
-            className="flex cursor-pointer items-center gap-2.5 text-left"
-            title={collapsed ? "Buka Sidebar" : "PahaMIn"}
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
+          <div className="flex items-center gap-2.5">
+            <AdminLogo className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
               <Image
                 src="/logo_pahamin.png"
                 alt="PahaMIn Logo"
@@ -78,13 +67,20 @@ export function AppSidebar({
                 height={36}
                 className="h-full w-full object-contain"
               />
-            </div>
+            </AdminLogo>
             {!collapsed && (
-              <span className="text-xl font-bold tracking-tight text-[#2563eb]">
+              <button
+                type="button"
+                onClick={() => {
+                  onNewSession();
+                  closeIfMobile?.();
+                }}
+                className="cursor-pointer text-xl font-bold tracking-tight text-[#2563eb]"
+              >
                 PahamIn
-              </span>
+              </button>
             )}
-          </button>
+          </div>
 
           {!collapsed && (
             <button
@@ -103,6 +99,11 @@ export function AppSidebar({
         </div>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+          {collapsed && (
+            <button type="button" onClick={onToggle} aria-label="Buka sidebar" className="mx-auto cursor-pointer p-2 text-muted-foreground">
+              <Menu className="size-5" />
+            </button>
+          )}
           <SidebarNav
             collapsed={collapsed}
             onNewSession={onNewSession}

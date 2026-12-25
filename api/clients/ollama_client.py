@@ -6,6 +6,7 @@ from urllib.request import Request as UrlRequest, urlopen
 from core.config import (
     EMBED_TIMEOUT_SECONDS,
     GENERATE_TIMEOUT_SECONDS,
+    LLM_CONTEXT_TOKENS,
     OLLAMA_CHAT_MODEL,
     OLLAMA_EMBED_MODEL,
     OLLAMA_KEEP_ALIVE,
@@ -91,7 +92,7 @@ class OllamaClient:
             "keep_alive": OLLAMA_KEEP_ALIVE,
             "options": {
                 "temperature": 0.2,
-                "num_ctx": 4096,
+                "num_ctx": LLM_CONTEXT_TOKENS,
             },
         }
         if json_format:

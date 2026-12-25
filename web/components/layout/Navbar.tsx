@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { AdminLogo } from "@/components/admin/AdminLogo";
 import { LANDING_CONTENT, type LandingContent } from "@/content/landing";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +20,8 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
 
   return (
     <header className="relative z-30 flex w-full items-center justify-between px-6 py-6 md:px-10 lg:px-14">
-      <Link href="/" className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] shadow-xs">
+      <div className="flex items-center gap-3">
+        <AdminLogo className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] shadow-xs">
           <Image
             src={logoSrc}
             alt={logoAlt}
@@ -29,11 +30,11 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
             priority
             className="h-11 w-11 object-cover"
           />
-        </div>
-        <span className="text-[32px] leading-none font-bold tracking-tight text-[#2563eb]">
+        </AdminLogo>
+        <Link href="/" className="text-[32px] leading-none font-bold tracking-tight text-[#2563eb]">
           {brand}
-        </span>
-      </Link>
+        </Link>
+      </div>
 
       <div className="hidden items-center gap-8 md:flex">
         <nav aria-label="Navigasi utama" className="flex items-center gap-8">

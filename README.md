@@ -121,8 +121,8 @@ flowchart LR
 - **Ollama** terpasang dan berjalan di perangkat lokal (`http://127.0.0.1:11434`)
 
 ### 2. Siapkan Database Supabase & Model Ollama
-1. Di **Supabase Dashboard → SQL Editor**, jalankan berurutan **6 berkas migrasi** di [`backend/supabase/migrations/`](backend/supabase/migrations/):
-   - `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql`.
+1. Di **Supabase Dashboard → SQL Editor**, jalankan berurutan **7 berkas migrasi** di [`backend/supabase/migrations/`](backend/supabase/migrations/):
+   - `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql`.
    - Di menu **Authentication → Providers**, matikan *Confirm email* (`KD-01`) dan daftarkan callback URL `http://127.0.0.1:3000/auth/callback` (bila mengaktifkan OAuth Discord/GitHub/Google).
 2. Unduh kedua model AI lokal Ollama:
 
@@ -139,6 +139,7 @@ Salin `web/.env.example` → **`web/.env.local`** dan `api/.env.example` → **`
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase-anon-key>
 FASTAPI_URL=http://127.0.0.1:8000
+PAHAMIN_ADMIN_EMAIL=
 ```
 
 ```ini
@@ -151,6 +152,25 @@ OLLAMA_EMBED_MODEL=nomic-embed-text
 OLLAMA_CHAT_MODEL=qwen2.5:3b
 ENABLE_DOCS=false
 ```
+
+#### Aktivasi halaman admin
+
+Untuk demo lokal, isi `PAHAMIN_ADMIN_DEMO_PASSWORD` di `web/.env.development.local` dan kosongkan `PAHAMIN_ADMIN_EMAIL`. Mode ini hanya aktif saat pengembangan dan menampilkan data contoh. Perubahan pengguna dan status tersimpan di memori hingga server dimulai ulang.
+
+Untuk mengakses data Supabase, ikuti langkah berikut.
+
+1. Buat akun khusus dengan email dan password di **Supabase → Authentication → Users**. Salin UUID akun tersebut.
+2. Setelah migrasi admin selesai, jalankan SQL berikut di **SQL Editor** dengan UUID akun tadi.
+
+```sql
+insert into public.admin_pahamin (user_id)
+values ('<UUID_AKUN_ADMIN>')
+on conflict do nothing;
+```
+
+3. Isi `PAHAMIN_ADMIN_EMAIL` di `web/.env.local` dengan email akun tersebut. Variabel ini hanya dibaca server. Jalankan ulang Next.js setelah mengubahnya.
+4. Klik ikon logo PahaMIn lima kali berturut-turut di halaman awal atau sidebar, lalu masukkan password akun admin. Sesi admin berakhir saat keluar atau ketika token Supabase kedaluwarsa.
+5. Untuk tambah dan hapus akun Supabase, deploy [Edge Function admin-pengguna](backend/supabase/functions/admin-pengguna/index.ts) ke proyek yang sama. Fungsi ini memakai kredensial bawaan Supabase di lingkungan Edge Function. Akun admin dilindungi dari penghapusan. Pengguna harus menghapus PDF miliknya terlebih dahulu.
 
 ### 4. Jalankan Backend AI & Frontend (Dua Terminal Terpisah)
 
@@ -216,7 +236,7 @@ pahamin/
 ├── api/                         # Backend AI FastAPI (ekstraksi PyMuPDF, chunking, RAG, Ollama, unittest)
 ├── backend/                     # Skema & verifikasi database Supabase
 │   └── supabase/
-│       ├── migrations/          # 6 berkas SQL DDL, RLS, pgvector HNSW, pg_cron, & kolom tenggat
+│       ├── migrations/          # 7 berkas SQL DDL, RLS, pgvector HNSW, pg_cron, tenggat, & admin
 │       └── queries/             # Skrip SQL uji INSERT, SELECT, RPC, & isolasi RLS 6 tabel
 ├── docs/                        # Dokumentasi lengkap rekayasa perangkat lunak, panduan, & QA
 │   ├── arsip/                   # Snapshot progres awal & arsip spesifikasi auth paralel
