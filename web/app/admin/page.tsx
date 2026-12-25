@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LayoutDashboard, LogOut, MessageSquare, Users } from "lucide-react";
 import { AdminContent } from "@/components/admin/AdminContent";
+import { AdminPanelSkeleton } from "@/components/admin/AdminSkeletons";
 import { AddUser } from "@/components/admin/UserActions";
 import { Button } from "@/components/ui/button";
 import { adminFilterSchema } from "@/lib/schemas/admin";
@@ -47,7 +49,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row">
         <nav
           aria-label="Menu admin"
-          className="flex flex-wrap gap-1 md:w-52 md:shrink-0 md:flex-col"
+          className="ui-enter flex flex-wrap gap-1 md:w-52 md:shrink-0 md:flex-col"
         >
           {Object.entries(MENUS).map(([menu, { label, icon: Icon }]) => (
             <Link
@@ -55,10 +57,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               href={menu === "ringkasan" ? "/admin" : `/admin?menu=${menu}`}
               aria-current={filter.menu === menu ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+                "flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
                 filter.menu === menu
-                  ? "bg-[#eff6ff] text-[#2563eb] dark:bg-accent dark:text-foreground"
-                  : "text-muted-foreground hover:bg-card"
+                  ? "bg-[#eff6ff] text-[#2563eb] shadow-xs dark:bg-accent dark:text-foreground"
+                  : "text-muted-foreground hover:translate-x-0.5 hover:bg-card hover:text-foreground"
               )}
             >
               <Icon className="size-4" />
@@ -67,13 +69,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           ))}
         </nav>
         <main className="flex min-w-0 flex-1 flex-col gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="ui-enter flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-2xl font-bold tracking-tight">
               {MENUS[filter.menu].label}
             </h1>
             {filter.menu === "pengguna" && <AddUser />}
           </div>
-          <AdminContent filter={filter} />
+          <Suspense
+            key={`${filter.menu}-${filter.halaman}-${filter.cari}-${filter.jenis}-${filter.tanggal}`}
+            fallback={<AdminPanelSkeleton menu={filter.menu} />}
+          >
+            <AdminContent filter={filter} />
+          </Suspense>
         </main>
       </div>
     </div>

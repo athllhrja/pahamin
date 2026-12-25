@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   CheckCircle2,
   FileCheck,
@@ -21,6 +22,8 @@ import type {
   AdminSummary,
   AdminUser,
 } from "@/lib/schemas/admin";
+import { cn } from "@/lib/utils";
+import { LlmLimitsSkeleton } from "./AdminSkeletons";
 import { FeedbackStatus } from "./FeedbackStatus";
 import { LlmLimits } from "./LlmLimits";
 import { DeleteUser } from "./UserActions";
@@ -29,6 +32,15 @@ const DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeZone: "Asia/Jakarta",
 });
+
+const CARD_DELAYS = [
+  "",
+  "ui-enter-delay-1",
+  "ui-enter-delay-2",
+  "ui-enter-delay-3",
+  "ui-enter-delay-1",
+  "ui-enter-delay-2",
+] as const;
 
 export function SummaryPanel({
   summary,
@@ -52,8 +64,14 @@ export function SummaryPanel({
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {metrics.map(({ icon: Icon, label, value }) => (
-          <Card key={label} className="gap-4 p-5 shadow-sm">
+        {metrics.map(({ icon: Icon, label, value }, index) => (
+          <Card
+            key={label}
+            className={cn(
+              "ui-enter gap-4 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
+              CARD_DELAYS[index % CARD_DELAYS.length]
+            )}
+          >
             <div className="flex items-center gap-3 font-medium text-muted-foreground">
               <Icon className="size-5 text-[#2563eb]" />
               {label}
@@ -64,17 +82,23 @@ export function SummaryPanel({
           </Card>
         ))}
       </div>
-      <LlmLimits token={token} />
+      <Suspense fallback={<LlmLimitsSkeleton />}>
+        <LlmLimits token={token} />
+      </Suspense>
     </>
   );
 }
 
 export function UsersPanel({ users }: { users: AdminUser[] }) {
   if (!users.length) {
-    return <p className="text-muted-foreground">Pengguna tidak ditemukan.</p>;
+    return (
+      <p className="ui-enter text-muted-foreground">
+        Pengguna tidak ditemukan.
+      </p>
+    );
   }
   return (
-    <Card className="py-0 shadow-sm">
+    <Card className="ui-enter overflow-hidden py-0 shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>
@@ -87,7 +111,10 @@ export function UsersPanel({ users }: { users: AdminUser[] }) {
         </TableHeader>
         <TableBody>
           {users.map((user) => (
-            <TableRow key={user.id}>
+            <TableRow
+              key={user.id}
+              className="transition-colors duration-150 hover:bg-muted/40"
+            >
               <TableCell className="px-5 py-4">
                 <p className="font-semibold">{user.nama || "Tanpa nama"}</p>
                 <p className="text-muted-foreground">{user.email || "—"}</p>
@@ -113,13 +140,21 @@ export function UsersPanel({ users }: { users: AdminUser[] }) {
 export function FeedbackPanel({ reports }: { reports: AdminFeedback[] }) {
   if (!reports.length) {
     return (
-      <p className="text-muted-foreground">Belum ada laporan yang sesuai.</p>
+      <p className="ui-enter text-muted-foreground">
+        Belum ada laporan yang sesuai.
+      </p>
     );
   }
   return (
     <div className="grid gap-4">
-      {reports.map((report) => (
-        <Card key={report.id} className="gap-3 p-5 shadow-sm">
+      {reports.map((report, index) => (
+        <Card
+          key={report.id}
+          className={cn(
+            "ui-enter gap-3 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
+            CARD_DELAYS[index % CARD_DELAYS.length]
+          )}
+        >
           <div className="flex flex-wrap items-center gap-3">
             <Badge variant={report.jenis === "bug" ? "destructive" : "secondary"}>
               {report.jenis === "bug" ? "Bug" : "Saran"}

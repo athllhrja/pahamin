@@ -39,14 +39,24 @@ function PaginationNav({
   return (
     <nav
       aria-label="Halaman"
-      className="flex items-center gap-4 text-sm font-medium"
+      className="ui-enter flex items-center gap-4 text-sm font-medium"
     >
       {filter.halaman > 1 && (
-        <Link href={pageLink(filter, filter.halaman - 1)}>Sebelumnya</Link>
+        <Link
+          href={pageLink(filter, filter.halaman - 1)}
+          className="transition-colors hover:text-[#2563eb]"
+        >
+          Sebelumnya
+        </Link>
       )}
       <span className="text-muted-foreground">Halaman {filter.halaman}</span>
       {hasNext && (
-        <Link href={pageLink(filter, filter.halaman + 1)}>Berikutnya</Link>
+        <Link
+          href={pageLink(filter, filter.halaman + 1)}
+          className="transition-colors hover:text-[#2563eb]"
+        >
+          Berikutnya
+        </Link>
       )}
     </nav>
   );
@@ -54,7 +64,7 @@ function PaginationNav({
 
 function AdminErrorAlert() {
   return (
-    <p role="alert">
+    <p role="alert" className="ui-pop">
       Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.
     </p>
   );

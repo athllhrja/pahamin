@@ -28,10 +28,17 @@ export async function getAdminSession() {
   if (!token || !email) return null;
 
   const client = createAdminClient(token);
-  const { data, error } = await client.auth.getUser(token);
-  if (error || data.user?.email?.toLowerCase() !== email) return null;
+  const [userResult, access] = await Promise.all([
+    client.auth.getUser(token),
+    client.rpc("akses_admin"),
+  ]);
+  if (
+    userResult.error ||
+    userResult.data.user?.email?.toLowerCase() !== email
+  ) {
+    return null;
+  }
 
-  const access = await client.rpc("akses_admin");
   if (access.error) console.error("Pemeriksaan admin gagal", access.error.code);
   return access.data === true ? { client, token } : null;
 }

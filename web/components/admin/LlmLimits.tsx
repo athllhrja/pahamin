@@ -33,7 +33,7 @@ async function fetchLimits(token?: string): Promise<LlmLimitsData | null> {
 export async function LlmLimits({ token }: { token?: string }) {
   const limits = await fetchLimits(token);
   return (
-    <Card className="p-5 shadow-sm">
+    <Card className="ui-enter ui-enter-delay-2 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <h2 className="flex items-center gap-2 text-base font-semibold">
         <Cpu className="size-5 text-[#2563eb]" />
         Batas penggunaan LLM

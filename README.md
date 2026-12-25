@@ -2,26 +2,37 @@
 
 <p align="center">
   <strong>Partner Belajar Mahasiswa Indonesia</strong><br>
-  <em>Atur prioritas tugas kuliah dengan Matriks Eisenhower dan pahami diktat PDF lewat asisten AI lokal anti-halusinasi dalam satu ruang kerja privat.</em>
+  <em>Atur prioritas tugas kuliah dengan Matriks Eisenhower dan pahami diktat PDF lewat asisten AI anti-halusinasi dalam satu ruang kerja privat.</em>
+</p>
+
+<p align="center">
+  <a href="https://pahamin-web.vercel.app">
+    <img src="https://img.shields.io/badge/Live%20WebApp-pahamin--web.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white" alt="Buka PahaMIn Live WebApp">
+  </a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Rilis-v1.1.0%20%2B%20Admin-2563eb?style=flat-square" alt="Rilis v1.1.0 + Admin">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
-  <img src="https://img.shields.io/badge/Ollama-qwen2.5%3A3b%20%2B%20nomic--embed--text-111111?style=flat-square" alt="Ollama Lokal">
+  <img src="https://img.shields.io/badge/AI-Gemini%20Cloud%20%2B%20Ollama%20Lokal-111111?style=flat-square" alt="Gemini Cloud + Ollama Lokal">
   <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%207%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-140%2F140%20PASS-16a34a?style=flat-square" alt="140/140 Unit Tests Pass">
+  <img src="https://img.shields.io/badge/Unit%20Tests-142%2F142%20PASS-16a34a?style=flat-square" alt="142/142 Unit Tests Pass">
 </p>
 
 <p align="center">
-  <strong>Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 140/140 Unit Test &middot; Isolasi RLS 7 Tabel &middot; AI Lokal (Cloud Opsional)</strong><br>
-  <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat-quick-start">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
+  <strong>Live WebApp 24/7 &middot; Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 142/142 Unit Test &middot; Isolasi RLS 7 Tabel</strong><br>
+  <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#akses-webapp">Akses WebApp</a> &middot; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
 </p>
 
 <p align="center">
-  <img src="docs/panduan/assets/landing-page.png" width="860" alt="Halaman Awal Aplikasi PahaMIn">
+  <a href="https://pahamin-web.vercel.app">
+    <img src="docs/panduan/assets/landing-page.png" width="860" alt="Halaman Awal Aplikasi PahaMIn">
+  </a>
 </p>
+
+> [!TIP]
+> **Gunakan Langsung Tanpa Instalasi:** Buka **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** di peramban desktop maupun mobile (mendukung mode AI Cloud 24/7 via Vercel + Supabase + Google Gemini API, maupun dijalankan mandiri di laptop Anda dengan Ollama lokal lewat panduan di bawah).
 
 ---
 
@@ -109,11 +120,32 @@ flowchart LR
 | **Backend AI Engine (`api/`)** | Python `3.10+`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic (`extra="forbid"`) | Validasi isi PDF server-side, ekstraksi teks ≤ 20 hal, *chunking* ±500 token overlap 50, *rate limit*, `GET /llm/limits`, & orkestrasi RAG. |
 | **Model AI (`Ollama` / `Gemini API`)** | Lokal: `nomic-embed-text` (`768d`), `qwen2.5:3b` (`LLM_CONTEXT_TOKENS=4096`) · Cloud opsional (`AI_PROVIDER=gemini`): `gemini-embedding-001` (`768d`), `gemini-2.5-flash` | Pembuatan vektor semantik chunk/query serta generasi ringkasan & jawaban chat 3 gaya secara lokal (default `v1.0.0`) atau cloud 24/7 (`v1.1.0`). |
 | **Database, Auth, Storage & Edge (`backend/`)** | Supabase Auth (Email + PKCE OAuth), PostgreSQL + `pgvector` HNSW, `pg_cron`, Supabase Storage (`dokumen-pdf`), Edge Function (`admin-pengguna`) | Autentikasi, penyimpanan 7 tabel domain (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`, `admin_pahamin`), **RLS**, serta manajemen akun admin terisolasi. |
-| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **140/140** unit test otomatis (`34` Python + `9` Node + `97` Vitest across `24` berkas), verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
+| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **142/142** unit test otomatis (`34` Python + `9` Node + `99` Vitest across `25` berkas), verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
 
 ---
 
-## Mulai Cepat (*Quick Start*)
+## Akses WebApp
+
+PahaMIn sudah tersedia secara online **24/7** dan siap langsung digunakan dari desktop maupun ponsel tanpa instalasi lokal:
+
+- **URL Aplikasi:** **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)**
+
+### Cara Menggunakan Langsung
+1. Buka **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** lalu klik **`Coba PahamIn`** (atau **`Daftar`** di `/register`).
+2. Buat akun dengan email & kata sandi (minimal 8 karakter berisi huruf besar, huruf kecil, dan angka), atau masuk lewat **GitHub / Discord**.
+3. Mulai gunakan fitur utama langsung di browser:
+   - **Ruang Paham (`/ruang-paham`):** Unggah materi kuliah PDF (`<= 5 MB`, `<= 20` halaman), klik **`Ringkas Materi`**, tanya jawab ber sitasi halaman, atau ubah mode ke **`Tugas`** untuk memecah aktivitas menjadi daftar tugas.
+   - **Matriks Tugas (`/matrix`):** Kelola tugas pada 4 kuadran Eisenhower (**Do**, **Decide**, **Delegate**, **Delete**), pilih tanggal **`Tenggat`** lewat kalender klik, dan atur prioritas via *drag-and-drop*.
+   - **Setelan & Profil (`/pengaturan/chat`, `/settings`, `/profile`, `/bantuan`):** Pilih gaya penjelasan AI (*Santai*, *Analogi*, *Step-by-step*), tema Terang/Gelap, ukuran teks, pantau *streak belajar*, serta kirim laporan/masukan.
+
+---
+
+## Mulai Cepat
+
+Ingin menjalankan salinan Anda sendiri di laptop lokal (*self-host* / pengembangan)? Gunakan panduan di bawah ini:
+
+<details>
+<summary><strong>Panduan Instalasi Lokal (Next.js + FastAPI + Ollama + Supabase)</strong></summary>
 
 ### 1. Prasyarat
 - **Node.js** (disarankan v20/v22+) dan **npm**
@@ -176,6 +208,8 @@ npm run dev -- -H 127.0.0.1 -p 3000
 
 > Untuk panduan setup terperinci dan solusi kendala umum (PowerShell venv, batas file, konfigurasi OAuth, hosting cloud, & SQL verification), baca **[Runbook Lokal (`RUNBOOK_LOKAL.md`)](docs/panduan/RUNBOOK_LOKAL.md)**.
 
+</details>
+
 <details>
 <summary><strong>Alternatif: Menjalankan dengan Docker Compose (<code>docker-compose.yml</code>)</strong></summary>
 
@@ -209,7 +243,7 @@ api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
 # 2. Kontrak Zod, CSRF & AI Gateway (9/9 Node test)
 node --test web\tests\ruang-paham.test.mjs
 
-# 3. Store Zustand, Parser Tugas, Admin & Komponen UI (97/97 Vitest across 24 berkas)
+# 3. Store Zustand, Parser Tugas, Admin & Komponen UI (99/99 Vitest across 25 berkas)
 npm --prefix web test
 
 # 4. Typecheck, ESLint & Production Build
@@ -259,7 +293,7 @@ pahamin/
 | **Panduan Pengguna & Tim** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md) · [Panduan Tim](docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) | Panduan pengguna akhir bergambar, setup lokal/Docker/cloud, instalasi `/admin`, SCM, pemrograman defensif, & standar kode (`docs/panduan/.cursorrules`). |
 | **Spesifikasi Kebutuhan** | [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) · [PRD](docs/spesifikasi/project-requirements.md) | Kebutuhan fungsional/nonfungsional (`59 FR & 42 NFR`), aturan bisnis `BR-01..04`, `15 UC-*`, keputusan `KD-01..15`, serta *Out of Scope* (`2.5`). |
 | **Perancangan Sistem** | [DPPL v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur SSR/API, ERD & RLS 7 tabel + Edge Function, Sequence Diagram, Class Diagram & normalisasi 1NF–3NF, DFD Level 0/1, PSPEC, Decision Table, & 31 acuan Figma. |
-| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **59 `FR` & 42 `NFR`**, eksekusi uji Unit (`140/140`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
+| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **59 `FR` & 42 `NFR`**, eksekusi uji Unit (`142/142`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
 
 ---
 

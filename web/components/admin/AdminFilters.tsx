@@ -26,7 +26,7 @@ export function AdminFilters({ filter }: { filter: AdminFilter }) {
 
   return (
     <form
-      className="flex flex-wrap items-center gap-3"
+      className="ui-enter flex flex-wrap items-center gap-3"
       onSubmit={handleSubmit(({ cari, jenis, tanggal, menu }) => {
         const params = new URLSearchParams({ menu });
         if (menu === "pengguna" && cari) params.set("cari", cari);

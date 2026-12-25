@@ -74,7 +74,7 @@ export function AdminLogo({
         type="button"
         className={cn(
           className,
-          "focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
+          "transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
         )}
         onClick={handleClick}
         aria-label="Logo PahaMIn"

@@ -1394,7 +1394,7 @@ web/
 ├── app/                         # Rute App Router, /admin (actions.ts, user-actions.ts), /api/ai/*, /api/tasks/*, /auth/callback
 ├── components/
 │   ├── ui/                      # Komponen dasar shadcn/ui (@base-ui/react) & ikon dokumen
-│   ├── admin/                   # AdminContent, AdminFilters, AdminPanels, FeedbackStatus, LlmLimits, AdminLogo, UserActions
+│   ├── admin/                   # AdminContent, AdminFilters, AdminPanels, AdminSkeletons, FeedbackStatus, LlmLimits, AdminLogo, UserActions
 │   ├── auth/                    # LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm, SocialAuthButtons, AuthField, PasswordStrengthChecklist
 │   ├── layout/                  # WorkspaceShell, AppHeader, AppSidebar, SidebarBrand, SidebarNav, SidebarDocuments, HeaderNotifications, Navbar
 │   ├── matrix/                  # MatrixView, QuadrantCard, TaskCard, MatrixComposer, ManualTaskForm, EditTaskPopover, DeleteTaskDialog

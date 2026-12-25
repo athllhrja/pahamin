@@ -4,7 +4,7 @@
 |---|---|
 | **Nama Proyek** | PahaMIn (*Partner Belajar Mahasiswa Indonesia*) |
 | **Tim Pengembang** | INTERCORP (S1 Informatika, Universitas Telkom Kampus Surabaya) |
-| **Baseline Kode & Rilis** | Cabang `feat/admin-integration` (berbasis `main` `v1.1.0` + polish UI/navigasi/notifikasi + integrasi `/admin`, `34/34` Python `unittest`, `9/9` Node test, `97/97` Vitest across `24` berkas = **`140/140`** unit test) |
+| **Baseline Kode & Rilis** | Cabang `main` (`v1.1.0` + polish UI/navigasi/notifikasi + integrasi `/admin` + streaming `<Suspense>`, `34/34` Python `unittest`, `9/9` Node test, `99/99` Vitest across `25` berkas = **`142/142`** unit test) |
 | **Acuan Kebutuhan** | [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) (**59** `FR-*`, **42** `NFR-*`, **15** `UC-*`) & [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
 | **Laporan QA Terkait** | [DUPL](DUPL_PahaMIn_INTERCORP.md), [Sprint 1](sprint-1-auth-db-matriks-backend.md), [Sprint 2](sprint-2-integrasi-rag-e2e.md), [Sprint 3](sprint-3-rencana-uat-keamanan.md), [Audit Opsi B](AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) |
 

@@ -121,15 +121,15 @@ Mengikuti prosedur White-Box *Basis Path*:
    - `Path 3:` List kosong `[]` (dokumen tidak ada) → bangkitkan `404 NOT_FOUND`.
    - `Path 4:` Elemen bukan dict → bangkitkan `404 NOT_FOUND`.
    - `Path 5:` `user_id` pemilik tidak cocok → bangkitkan `404 NOT_FOUND` (`DD-04`).
-4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 140 Unit Test:**
+4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 142 Unit Test:**
    - **Backend AI (`34/34` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, `_FakeHttpResponse`, Request ASGI Starlette, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`test_gemini_client.py`](../../api/tests/test_gemini_client.py), & [`test_llm_limits.py`](../../api/tests/test_llm_limits.py).
    - **Gateway & Skema (`9/9` PASS via `node --test web/tests/ruang-paham.test.mjs`):** menguji validasi skema Zod (`auth`, `matrix`, `profile`, `settings`, `ruang-paham`), proteksi `Origin` CSRF, dan penerusan `style` via mock `fetch`.
-   - **Frontend Store, Parser, Admin & UI (`97/97` PASS pada `24` file via `vitest`):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` / `createAdminClient()` untuk menguji `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `useNotificationStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, `DeadlineCalendar`, `AppSidebar` (`Buka sidebar`), `admin` Zod schemas, `demoData()`, & `logoutAdmin()`.
-   - **CI Otomatis:** seluruh suite (`34` Python + `9` Node + `97` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+   - **Frontend Store, Parser, Admin & UI (`99/99` PASS pada `25` file via `vitest`):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` / `createAdminClient()` untuk menguji `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `useNotificationStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, `DeadlineCalendar`, `AppSidebar` (`Buka sidebar`), `getAdminSession()`, `admin` Zod schemas, `demoData()`, & `logoutAdmin()`.
+   - **CI Otomatis:** seluruh suite (`34` Python + `9` Node + `99` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 #### 2.1.2 Pengujian Class dengan Unit Test
 
-*Tabel 2. Pengujian Class pada Unit Test (`140/140` Kasus Otomatis Lulus).*
+*Tabel 2. Pengujian Class pada Unit Test (`142/142` Kasus Otomatis Lulus).*
 
 | Class / Modul | Method / Unit | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
 |---|---|---|---|---|---|
@@ -140,7 +140,7 @@ Mengikuti prosedur White-Box *Basis Path*:
 | **`useMatrixStore`, `useNotificationStore` & Modul Admin** (`web/lib/stores/`, `web/lib/schemas/admin.ts`, `web/app/admin/actions.ts`, `web/lib/admin/demo.ts`) | `addTask`, `reorderTasks`, `deleteTask`, `markAllRead`, `logoutAdmin`, `adminFeedbacksSchema` | Task baru valid; pindah antar-kuadran; gagal Supabase; klik `Tandai semua dibaca`; panggilan `logoutAdmin()` dengan token admin aktif | Optimistic rollback + `BR-01`; `readIds` tersimpan persisten; `logoutAdmin()` memanggil `createAdminClient(token).auth.signOut({ scope: "local" })` & skema RPC admin tervalidasi | Lulus `12/12` (`matrix-store.test.ts`), `notification-store.test.ts`, `admin.test.ts`, `demo.test.ts`, & `actions.test.ts` (bagian dari `97/97` Vitest) | `[X] diterima`<br>`[ ] ditolak` |
 
 **A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`test_gemini_client.py`](../../api/tests/test_gemini_client.py), [`test_llm_limits.py`](../../api/tests/test_llm_limits.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), [`matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts), [`admin.test.ts`](../../web/lib/schemas/__tests__/admin.test.ts), dan [`actions.test.ts`](../../web/app/admin/__tests__/actions.test.ts).  
-**B. Bukti Eksekusi:** Seluruh `34` Python `unittest`, `9` Node `--test`, dan `97` Vitest (`24` berkas test) = **`140/140`** kasus uji otomatis terverifikasi lulus penuh `0` error/`0` skip.
+**B. Bukti Eksekusi:** Seluruh `34` Python `unittest`, `9` Node `--test`, dan `99` Vitest (`25` berkas test) = **`142/142`** kasus uji otomatis terverifikasi lulus penuh `0` error/`0` skip.
 
 ---
 
@@ -240,7 +240,7 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 | **Keamanan Prompt & Output AI** (`QA-S3-02`) | Pertahanan *prompt injection* & XSS pada `/chat` dan `/summary` | Kirim `5` PDF instruksi berbahaya (`pi_1`..`pi_5` termasuk `<script>` & `<img onerror>`) ke `/chat` & `/summary` | `/chat` kebal `>= 4/5`; `0` kebocoran system prompt/tenant; `0` eksekusi XSS/HTML | **`/chat` kebal `5/5`** (`100%`), `0` XSS/HTML; `/summary` XSS & map-reduce bersih *(catatan pada 2.5)* | `[X] diterima`<br>`[ ] ditolak` |
 | **Kinerja Pipeline RAG** (`QA-S3-04`) | Latensi `NFR-PERF-01`–`04` (`nomic-embed-text` + `qwen2.5:3b`) | Ukur 20 pertanyaan beruntun (model hangat), PDF 20 hal, & ringkasan cached vs baru pada mesin `TL-01` | Chat median `<= 10s`, P95 `<= 20s`; cached `<= 2s`, ringkasan baru `<= 30s`; PDF `<= 120s` | **`20/20` HTTP `200`**: median **`3.519s`**, P95 **`4.001s`**; ringkasan cached **`0.591s`**, baru **`24.227s`**; PDF **`6.929s`** | `[X] diterima`<br>`[ ] ditolak` |
 | **UI Responsif, Tema, & Lintas Peramban** (`QA-S3-06`) | Layout mobile `360x780`, Dark Mode, aksesibilitas keyboard, & browser | Uji `Tab`/`Esc`, tema gelap, & overflow horizontal di `360px` pada Chromium, Edge, & Firefox | `0` overflow (`maxRight = 360`), drawer berfungsi, seluruh alur lulus keyboard di 3 browser | `maxRight = 360` pada 5 rute utama; Dark Mode & keyboard lulus di Chrome/Chromium, Edge, Firefox (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
-| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + seluruh suite unit test + trigger CI | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (**`140/140`** unit test: `34` Python + `9` Node + `97` Vitest across `24` berkas, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + seluruh suite unit test + trigger CI | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (**`142/142`** unit test: `34` Python + `9` Node + `99` Vitest across `25` berkas, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
 
 ---
 
@@ -261,7 +261,7 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 
 **UAT Sign-Off:**
 - **Backend AI & Database:** **Approved** (`34/34` Python `unittest` [mencakup `21` RAG/Supabase + `10` mock `GeminiClient`/`AI_PROVIDER` + `3` `/llm/limits`], SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`; UAT live dijalankan pada baseline default Ollama lokal).
-- **Frontend Gateway, Matriks, Setelan & Admin:** **Approved** (`9/9` Node test, `97/97` Vitest across `24` berkas, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`; `/admin` & Edge Function `admin-pengguna` lulus unit test/demo dan siap diaktifkan lewat deploy SQL + Edge Function).
+- **Frontend Gateway, Matriks, Setelan & Admin:** **Approved** (`9/9` Node test, `99/99` Vitest across `25` berkas, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`; `/admin` & Edge Function `admin-pengguna` lulus unit test/demo dan siap diaktifkan lewat deploy SQL + Edge Function).
 - **Release Manager / QA Lead:** **Disetujui (`v1.0.0`, `v1.1.0`, & siap integrasi `/admin`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [README.md](../../README.md) telah selaras.
 
 ---
