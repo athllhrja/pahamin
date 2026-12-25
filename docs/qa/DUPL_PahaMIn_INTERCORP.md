@@ -31,7 +31,7 @@
   - [B. Hasil Pengukuran OO Metric Aplikasi](#b-hasil-pengukuran-oo-metric-aplikasi)
 
 **Daftar Tabel:** `Tabel 1` Jadwal Pengujian • `Tabel 2` Pengujian Class (`Unit Test`) • `Tabel 3–10` Pengujian Integrasi (`DUPL-01` s.d. `DUPL-06` + `EP/BVA` & `State`) • `Tabel 11` System Test • `Tabel 12` User Acceptance Test & Sign-Off • `Tabel 13–14` Summary Gagal/Tertunda & Defect Log (`DEF-01`–`DEF-15`).  
-**Daftar Gambar & Lampiran:** `Lampiran A` (5 tangkapan layar verifikasi *Sequence Diagram* & mobile `360px` di `assets/`) dan `Lampiran B` (9 tangkapan layar & laporan OO Metric di [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md)).
+**Daftar Gambar & Lampiran:** `Lampiran A` (5 tangkapan layar verifikasi *Sequence Diagram* & mobile `360px` di `assets/`) dan `Lampiran B` (9 tangkapan layar & laporan OO Metric di [LAPORAN_OO_METRIC.md](LAPORAN_OO_METRIC.md)).
 
 ---
 
@@ -52,7 +52,7 @@ Pengujian mencakup seluruh komponen aktual pada cabang `main`:
 2. [DPPL / SDD PahaMIn v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md)
 3. [Class Diagram Aplikasi PahaMIn](../perancangan/Class_Diagram_PahaMIn.md)
 4. [Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md)
-5. [Requirements Traceability Matrix (RTM) Final](RTM_PahaMIn.md) & [Laporan OO Metric Week 14](LAPORAN_OO_METRIC_WEEK14.md)
+5. [Requirements Traceability Matrix (RTM) Final](RTM_PahaMIn.md) & [Laporan OO Metric](LAPORAN_OO_METRIC.md)
 
 ### 1.4 Overview Sistem & Fitur Utamanya
 **PahaMIn** (*Partner Belajar Mahasiswa Indonesia*) adalah aplikasi web produktivitas akademik mahasiswa dengan arsitektur **Next.js 16 SSR Gateway (`web/`) → FastAPI (`api/`) → Ollama lokal (`nomic-embed-text` & `qwen2.5:3b`) + Supabase PostgreSQL/`pgvector`/Auth/Storage (`backend/`)**:
@@ -111,7 +111,7 @@ Terkonfirmasi pada perangkat referensi **`TL-01`** ([SKPL Bagian 8.3](../spesifi
 
 #### 2.1.1 Pengujian White Box Method
 Mengikuti prosedur White-Box *Basis Path*:
-1. **a. Class dan Method Paling Kompleks:** Kelas **`SupabaseClient`** (`WMC = 26`, `10` metode di `api/clients/supabase_client.py` — rincian lengkap lihat [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md)), dengan metode paling bercabang **`get_owned_document()`** (`CC = 5`), serta fungsi modul **`_request_json()`** (berhasil diturunkan lewat refactoring dari `C / 11` → `B / 9`).
+1. **a. Class dan Method Paling Kompleks:** Kelas **`SupabaseClient`** (`WMC = 26`, `10` metode di `api/clients/supabase_client.py` — rincian lengkap lihat [LAPORAN_OO_METRIC.md](LAPORAN_OO_METRIC.md)), dengan metode paling bercabang **`get_owned_document()`** (`CC = 5`), serta fungsi modul **`_request_json()`** (berhasil diturunkan lewat refactoring dari `C / 11` → `B / 9`).
 2. **b–c. Alur & Cyclomatic Complexity (`get_owned_document`):** Terdapat 4 percabangan kondisi (`not isinstance(rows, list)`, `not rows`, `not isinstance(rows[0], dict)`, dan `str(row.get("user_id")) != str(self.user_id)`), menghasilkan `V(G) = 4 + 1 = 5` jalur bebas (*independent paths*).
 3. **d. Daftar Path yang Diuji (tercakup di `api/tests/`):**
    - `Path 1:` Baris hasil query valid bertipe list dict & `user_id` cocok → kembalikan record dokumen.
@@ -308,4 +308,4 @@ Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.
 *(Tangkapan layar aktual seluruh halaman UI Sprint 3 juga terdokumentasi di [End-User Manual](../panduan/USER_MANUAL.md).)*
 
 ### B. Hasil Pengukuran OO Metric Aplikasi
-Pengukuran metrik kompleksitas dan pemeliharaan kode sumber aplikasi **PahaMIn** (`api/` dengan **Radon CC/MI**, `api/` + `web/` dengan **Lizard**, dan `web/` dengan **ESLint Complexity**) beserta 9 screenshot bukti eksekusi alat tersedia lengkap pada [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md).
+Pengukuran metrik kompleksitas dan pemeliharaan kode sumber aplikasi **PahaMIn** (`api/` dengan **Radon CC/MI**, `api/` + `web/` dengan **Lizard**, dan `web/` dengan **ESLint Complexity**) beserta 9 screenshot bukti eksekusi alat tersedia lengkap pada [LAPORAN_OO_METRIC.md](LAPORAN_OO_METRIC.md).

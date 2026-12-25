@@ -16,7 +16,7 @@ Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per 
 | [sprint-2-integrasi-rag-e2e.md](sprint-2-integrasi-rag-e2e.md) | `v0.3.0` (Sprint 2) | Integrasi end-to-end **Gambar 6.1b → 6.2b**, Next.js Gateway `/api/ai/*`, unit test, kontrak HTTP, dan bukti screenshot | Lulus pada unit test, kontrak HTTP, & E2E live (uji beban/kalibrasi di Sprint 3) |
 | [sprint-3-rencana-uat-keamanan.md](sprint-3-rencana-uat-keamanan.md) | Target `v1.0.0` (Sprint 3) | Laporan eksekusi UAT Sprint 3 (`QA-S3-01` s.d. `QA-S3-07`), PR #1, Opsi B, & hasil uji live lokal 1–5 (`25 Desember 2026`) | **PASS (`QA-S3-01`..`07`, SQL Editor `verifikasi_crud_dan_rls.sql`, RAG, Kalender, OAuth Discord/GitHub, & `360px` Dark Mode)** |
 | [CODE_REVIEW_DAN_REFACTORING.md](CODE_REVIEW_DAN_REFACTORING.md) | Sprint 0 – Sprint 3 (`main`) | Catatan **Code Review** (6 pilar `.cursorrules` + alat statis) & katalog **Refactoring** (Extract Class/Module, Extract Method, pembaruan model, & penjagaan regresi) | **Selesai** (Tersinkron dengan `v1.4` & CI) |
-| [LAPORAN_OO_METRIC_WEEK14.md](LAPORAN_OO_METRIC_WEEK14.md) | Week #14 (`v0.3.0` → `main`) | Eksplorasi aplikasi OO Metric (**Radon CC/MI**, **Lizard**, **ESLint Complexity**), CK Metrics + Class Exercise `SupabaseClient`, 9 screenshot bukti, dan pemutakhiran pasca-Sprint 3 | **Selesai** (Tersimpan beserta aset di `docs/qa/assets/oo-metric/`) |
+| [LAPORAN_OO_METRIC.md](LAPORAN_OO_METRIC.md) | `v0.3.0` → `main` | Eksplorasi aplikasi OO Metric (**Radon CC/MI**, **Lizard**, **ESLint Complexity**), CK Metrics + Class Exercise `SupabaseClient`, 9 screenshot bukti, dan pemutakhiran pasca-Sprint 3 | **Selesai** (Tersimpan beserta aset di `docs/qa/assets/oo-metric/`) |
 
 ## 2. Bukti Screenshot Live (`docs/qa/assets/`)
 

@@ -35,7 +35,7 @@ Setiap perubahan kode ditautkan langsung pada artefak perancangan (`PSPEC` di [P
 | `3a` | Penetapan bahasa & konvensi | TypeScript strict (`web/`) + Python 3.10 type-annotated (`api/`) | Sprint 0 | **Selesai** |
 | `3b` | Koneksi Form–Autentikasi–Database (Auth, Matriks, Profil, Setelan) | `authApi.ts`, `proxy.ts`, `/auth/callback`, `useMatrixStore`, `/api/tasks/*`, `profile-actions.ts` | Sprint 1 – Sprint 3 | **Selesai & Lulus Live** |
 | `3c` | Pipeline FastAPI AI & Next.js Gateway (`DD-01`..`DD-05`) | `/api/ai/*`, `pdf_service.py`, `rag_service.py`, `rag_retrieval.py`, `ollama_client.py`, `supabase_client.py` | Sprint 2 – Sprint 3 | **Selesai & Lulus E2E** |
-| **4** | **Pengujian & Dokumentasi (`V&V & Docs`)** | `89` unit test + CI GitHub Actions, [DUPL](../qa/DUPL_PahaMIn_INTERCORP.md), [OO Metric](../qa/LAPORAN_OO_METRIC_WEEK14.md), [RTM Final](../qa/RTM_PahaMIn.md), & [User Manual](USER_MANUAL.md) | Sprint 2 – Sprint 3 | **Selesai & Lulus** |
+| **4** | **Pengujian & Dokumentasi (`V&V & Docs`)** | `99` unit test + CI GitHub Actions, [DUPL](../qa/DUPL_PahaMIn_INTERCORP.md), [OO Metric](../qa/LAPORAN_OO_METRIC.md), [RTM Final](../qa/RTM_PahaMIn.md), & [User Manual](USER_MANUAL.md) | Sprint 2 – Sprint 3 | **Selesai & Lulus** |
 
 ---
 
