@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AppHeader } from "@/components/layout/app-header";
 import {
@@ -14,16 +14,14 @@ import { MatrixComposer } from "@/components/matrix/matrix-composer";
 import { MatrixReviewDialog } from "@/components/matrix/matrix-review-dialog";
 import { MatrixToolbar } from "@/components/matrix/matrix-toolbar";
 import { QuadrantCard } from "@/components/matrix/quadrant-card";
-import { QUADRANT_CONFIG } from "@/components/matrix/quadrant-config";
+import {
+  QUADRANT_CONFIG,
+  groupMatrixTasksByQuadrant,
+} from "@/components/matrix/quadrant-config";
 import { useMatrixRealtime } from "@/lib/hooks/use-matrix-realtime";
 import { useWorkspaceSidebarActions } from "@/lib/hooks/use-workspace-sidebar-actions";
-import {
-  getTaskQuadrant,
-  type MatrixTaskItem,
-  type QuadrantKey,
-} from "@/lib/schemas/matrix";
+import type { MatrixTaskItem, QuadrantKey } from "@/lib/schemas/matrix";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
-import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
 
 export type { MatrixTaskItem, QuadrantKey };
 
@@ -50,11 +48,14 @@ export function MatrixView({
   const [pendingDelete, setPendingDelete] = useState<MatrixTaskItem | null>(null);
   const [editingTask, setEditingTask] = useState<MatrixTaskItem | null>(null);
 
-  const store = useMatrixStore();
-  const { hydrate, recentTaskIds, clearRecentTaskIds } = store;
-  const isParsing = useTaskDraftStore((s) => s.status === "parsing");
-  const parseTextToDrafts = useTaskDraftStore((s) => s.parseTextToDrafts);
-  const cancelParsing = useTaskDraftStore((s) => s.cancelParsing);
+  const tasks = useMatrixStore((state) => state.tasks);
+  const searchQuery = useMatrixStore((state) => state.searchQuery);
+  const statusFilter = useMatrixStore((state) => state.statusFilter);
+  const recentTaskIds = useMatrixStore((state) => state.recentTaskIds);
+  const hydrate = useMatrixStore((state) => state.hydrate);
+  const clearRecentTaskIds = useMatrixStore((state) => state.clearRecentTaskIds);
+  const setSearchQuery = useMatrixStore((state) => state.setSearchQuery);
+  const setStatusFilter = useMatrixStore((state) => state.setStatusFilter);
 
   useEffect(() => {
     hydrate(initialTasks);
@@ -68,18 +69,17 @@ export function MatrixView({
 
   useMatrixRealtime(userId);
 
-  const normalizedQuery = store.searchQuery.trim().toLowerCase();
-  const filteredTasks = store.tasks.filter((task) => {
-    if (store.statusFilter === "active" && task.selesai) return false;
-    if (store.statusFilter === "completed" && !task.selesai) return false;
-    if (normalizedQuery && !task.judul.toLowerCase().includes(normalizedQuery)) {
-      return false;
-    }
-    return true;
-  });
-  const completedCount = store.tasks.filter((task) => task.selesai).length;
+  const tasksByQuadrant = useMemo(
+    () => groupMatrixTasksByQuadrant(tasks, searchQuery, statusFilter),
+    [tasks, searchQuery, statusFilter]
+  );
 
-  const handleDragEnd = (result: DropResult) => {
+  const completedCount = useMemo(
+    () => tasks.filter((task) => task.selesai).length,
+    [tasks]
+  );
+
+  const handleDragEnd = useCallback((result: DropResult) => {
     if (!result.destination) return;
     const { draggableId, source, destination } = result;
     if (
@@ -88,23 +88,28 @@ export function MatrixView({
     ) {
       return;
     }
-    void store.reorderTasks(
-      draggableId,
-      destination.droppableId as QuadrantKey,
-      destination.index
-    );
-  };
+    void useMatrixStore
+      .getState()
+      .reorderTasks(
+        draggableId,
+        destination.droppableId as QuadrantKey,
+        destination.index
+      );
+  }, []);
 
-  const handleParseSubmit = async () => {
-    const ok = await parseTextToDrafts(store.inputText);
-    if (ok) {
-      store.setInputText("");
-      setReviewOpen(true);
-    }
-  };
+  const handleToggleDone = useCallback((id: string) => {
+    void useMatrixStore.getState().toggleTaskDone(id);
+  }, []);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
+      <a
+        href="#matrix-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2563eb] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none"
+      >
+        Lewati ke matriks tugas
+      </a>
+
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed((prev) => !prev)}
@@ -117,7 +122,7 @@ export function MatrixView({
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <AppHeader
           userEmail={userEmail}
           displayName={displayName}
@@ -125,46 +130,42 @@ export function MatrixView({
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
 
-        <MatrixToolbar
-          searchQuery={store.searchQuery}
-          statusFilter={store.statusFilter}
-          completedCount={completedCount}
-          totalCount={store.tasks.length}
-          onChangeSearch={store.setSearchQuery}
-          onChangeFilter={store.setStatusFilter}
-        />
+        <main
+          id="matrix-main-content"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden"
+        >
+          <h1 className="sr-only">Matriks Tugas Eisenhower</h1>
 
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-3 sm:px-6 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden">
-            {QUADRANT_CONFIG.map((meta) => {
-              const quadrantTasks = filteredTasks
-                .filter((task) => getTaskQuadrant(task) === meta.key)
-                .sort((a, b) => a.posisi - b.posisi);
-              return (
+          <MatrixToolbar
+            searchQuery={searchQuery}
+            statusFilter={statusFilter}
+            completedCount={completedCount}
+            totalCount={tasks.length}
+            onChangeSearch={setSearchQuery}
+            onChangeFilter={setStatusFilter}
+          />
+
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-3 sm:px-6 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden">
+              {QUADRANT_CONFIG.map((meta) => (
                 <QuadrantCard
                   key={meta.key}
                   meta={meta}
-                  tasks={quadrantTasks}
-                  highlightedIds={store.recentTaskIds}
-                  onToggleDone={(id) => void store.toggleTaskDone(id)}
+                  tasks={tasksByQuadrant[meta.key]}
+                  highlightedIds={recentTaskIds}
+                  onToggleDone={handleToggleDone}
                   onRequestEdit={setEditingTask}
                   onRequestDelete={setPendingDelete}
                 />
-              );
-            })}
-          </div>
-        </DragDropContext>
+              ))}
+            </div>
+          </DragDropContext>
 
-        <MatrixComposer
-          inputText={store.inputText}
-          isParsing={isParsing}
-          isRecording={store.isRecording}
-          onChangeText={store.setInputText}
-          onSetRecording={store.setIsRecording}
-          onOpenManual={() => setManualOpen(true)}
-          onSubmit={() => void handleParseSubmit()}
-          onCancel={cancelParsing}
-        />
+          <MatrixComposer
+            onOpenManual={() => setManualOpen(true)}
+            onReviewOpen={() => setReviewOpen(true)}
+          />
+        </main>
       </div>
 
       <ManualTaskForm
@@ -183,13 +184,15 @@ export function MatrixView({
         key={editingTask?.id ?? "closed"}
         task={editingTask}
         onClose={() => setEditingTask(null)}
-        onSave={store.updateTaskDetails}
+        onSave={(taskId, payload) =>
+          useMatrixStore.getState().updateTaskDetails(taskId, payload)
+        }
       />
 
       <DeleteTaskDialog
         task={pendingDelete}
         onClose={() => setPendingDelete(null)}
-        onConfirm={(id) => void store.deleteTask(id)}
+        onConfirm={(id) => void useMatrixStore.getState().deleteTask(id)}
       />
     </div>
   );

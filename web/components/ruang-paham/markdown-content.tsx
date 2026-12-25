@@ -11,7 +11,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   return parts.map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={index} className="font-semibold text-[#111827]">
+        <strong key={index} className="font-semibold text-[#111827] dark:text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
@@ -27,7 +27,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       return (
         <code
           key={index}
-          className="rounded bg-[#f3f4f6] px-1.5 py-0.5 font-mono text-[13px] text-[#1e40af]"
+          className="rounded bg-[#f3f4f6] px-1.5 py-0.5 font-mono text-[13px] text-[#1e40af] dark:bg-muted dark:text-primary"
         >
           {part.slice(1, -1)}
         </code>
@@ -56,14 +56,14 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       listType === "ul" ? (
         <ul
           key={`list-${keySuffix}`}
-          className="my-2 list-disc space-y-1.5 pl-5 text-[#374151]"
+          className="my-2 list-disc space-y-1.5 pl-5 text-[#374151] dark:text-foreground/90"
         >
           {items}
         </ul>
       ) : (
         <ol
           key={`list-${keySuffix}`}
-          className="my-2 list-decimal space-y-1.5 pl-5 text-[#374151]"
+          className="my-2 list-decimal space-y-1.5 pl-5 text-[#374151] dark:text-foreground/90"
         >
           {items}
         </ol>
@@ -106,7 +106,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       blocks.push(
         <h3
           key={index}
-          className="mt-4 mb-1.5 text-[17px] font-bold tracking-tight text-[#374151]"
+          className="mt-4 mb-1.5 text-[17px] font-bold tracking-tight text-[#374151] dark:text-foreground"
         >
           {renderInlineMarkdown(line.slice(4))}
         </h3>
@@ -118,7 +118,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       blocks.push(
         <h2
           key={index}
-          className="mt-5 mb-2 text-[19px] font-bold tracking-tight text-[#374151]"
+          className="mt-5 mb-2 text-[19px] font-bold tracking-tight text-[#374151] dark:text-foreground"
         >
           {renderInlineMarkdown(line.slice(3))}
         </h2>
@@ -128,18 +128,18 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
 
     if (line.startsWith("# ")) {
       blocks.push(
-        <h1
+        <h2
           key={index}
-          className="mt-5 mb-2 text-[21px] font-bold tracking-tight text-[#111827]"
+          className="mt-5 mb-2 text-[21px] font-bold tracking-tight text-[#111827] dark:text-foreground"
         >
           {renderInlineMarkdown(line.slice(2))}
-        </h1>
+        </h2>
       );
       return;
     }
 
     blocks.push(
-      <p key={index} className="my-2 leading-relaxed text-[#4b5563]">
+      <p key={index} className="my-2 leading-relaxed text-[#4b5563] dark:text-foreground/90">
         {renderInlineMarkdown(line)}
       </p>
     );

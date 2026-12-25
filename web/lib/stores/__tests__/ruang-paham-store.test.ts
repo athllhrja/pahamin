@@ -23,6 +23,7 @@ const mockInsert = vi.fn();
 const mockDeleteEq = vi.fn();
 const mockUpdateEq = vi.fn();
 const mockSelectRange = vi.fn();
+const mockSelectIn = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
@@ -41,6 +42,7 @@ vi.mock("@/lib/supabase/client", () => ({
               mockSelectRange(table, from, to),
           }),
         }),
+        in: (col: string, vals: string[]) => mockSelectIn(table, col, vals),
       }),
     }),
     storage: {
@@ -336,5 +338,95 @@ describe("useRuangPahamStore", () => {
       expect(useRuangPahamStore.getState().activeDocId).toBe("doc-1");
     });
     expect(useRuangPahamStore.getState().messages.map((m) => m.id)).toEqual(["m-1"]);
+  });
+
+  it("langsung masuk percakapan baru dengan bubble PDF saat mengunggah file ke-2 dan melakukan rollback jika gagal", async () => {
+    useRuangPahamStore.setState({
+      documents: [{ id: "doc-1", title: "File1.pdf", status: "READY" }],
+      activeDocId: "doc-1",
+      messages: [{ id: "m-old", role: "user", content: "Pesan file 1" }],
+      sessionIntent: "selected",
+    });
+
+    const secondFile = new File([new Uint8Array(128)], "File2.pdf", {
+      type: "application/pdf",
+    });
+    let resolveInsert!: (value: { error: null }) => void;
+    mockInsert.mockImplementationOnce(
+      () =>
+        new Promise<{ error: null }>((resolve) => {
+          resolveInsert = resolve;
+        })
+    );
+    mockStorageUpload.mockResolvedValueOnce({ error: null });
+
+    useRuangPahamStore.getState().selectFile(secondFile);
+    useRuangPahamStore.getState().setInputText("Ringkas file 2");
+    const pendingSend = useRuangPahamStore.getState().sendMessage("user-1");
+
+    const midState = useRuangPahamStore.getState();
+    expect(midState.loading).toBe(true);
+    expect(midState.uploadingFile).toBe(true);
+    expect(midState.selectedFile).toBeNull();
+    expect(midState.inputText).toBe("");
+    expect(midState.messages).toHaveLength(1);
+    expect(midState.messages[0]?.fileName).toBe("File2.pdf");
+
+    resolveInsert({ error: null });
+    await pendingSend;
+
+    const finalState = useRuangPahamStore.getState();
+    expect(finalState.documents[0]?.title).toBe("File2.pdf");
+    expect(finalState.activeDocId).toBe(finalState.documents[0]?.id);
+    expect(finalState.messages).toHaveLength(2);
+    expect(finalState.loading).toBe(false);
+  });
+
+  it("pada mode live API, upload PDF tanpa pertanyaan tetap masuk percakapan dan memproses antrean hingga READY", async () => {
+    vi.stubGlobal("window", {});
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ document_id: "new-doc", status: "PROCESSING" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    mockInsert.mockResolvedValueOnce({ error: null });
+    mockStorageUpload.mockResolvedValueOnce({ error: null });
+    mockSelectIn.mockImplementationOnce(
+      async (_table: string, _col: string, vals: string[]) => ({
+        data: [
+          {
+            dokumen_id: vals[0],
+            status_proses: "READY",
+            jumlah_halaman: 12,
+            kode_error: null,
+            ringkasan: null,
+            ringkasan_dibuat_pada: null,
+          },
+        ],
+        error: null,
+      })
+    );
+
+    const pdfOnly = new File([new Uint8Array(128)], "Skripsi.pdf", {
+      type: "application/pdf",
+    });
+    useRuangPahamStore.getState().selectFile(pdfOnly);
+
+    try {
+      await useRuangPahamStore.getState().sendMessage("user-1");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    const state = useRuangPahamStore.getState();
+    expect(state.documents).toHaveLength(1);
+    expect(state.documents[0]?.status).toBe("READY");
+    expect(state.documents[0]?.pageCount).toBe(12);
+    expect(state.activeDocId).toBe(state.documents[0]?.id);
+    expect(state.messages).toHaveLength(2);
+    expect(state.messages[0]?.fileName).toBe("Skripsi.pdf");
+    expect(state.messages[1]?.content).toContain("12 halaman terindeks");
+    expect(state.loading).toBe(false);
+    expect(state.uploadingFile).toBe(false);
   });
 });

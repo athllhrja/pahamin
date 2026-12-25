@@ -75,7 +75,9 @@ export function QuadrantPicker({
                 }}
                 className={cn(
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
-                  isSelected ? "bg-[#eff6ff]" : "hover:bg-[#f3f4f6]"
+                  isSelected
+                    ? "bg-[#eff6ff] dark:bg-accent"
+                    : "hover:bg-[#f3f4f6] dark:hover:bg-muted"
                 )}
               >
                 <span
@@ -87,10 +89,10 @@ export function QuadrantPicker({
                   <IconComponent className="h-3.5 w-3.5" />
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-xs font-semibold text-[#111827]">
+                  <span className="text-xs font-semibold text-[#111827] dark:text-foreground">
                     {item.label}
                   </span>
-                  <span className="text-[11px] text-[#6b7280]">
+                  <span className="text-[11px] text-[#6b7280] dark:text-muted-foreground">
                     {QUADRANT_SHORT_DESC[item.key]}
                   </span>
                 </span>

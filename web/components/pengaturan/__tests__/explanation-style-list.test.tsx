@@ -1,15 +1,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 
-describe("Explanation style quick switcher", () => {
-  it("merender pill gaya aktif di ActiveDocumentBar sebagai pemilih langsung", () => {
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/pengaturan/chat",
+}));
+
+describe("Explanation style configuration", () => {
+  it("tidak merender pemilih gaya chat di luar sidebar pada ActiveDocumentBar", () => {
     const html = renderToStaticMarkup(
       <ActiveDocumentBar
-        document={null}
-        activeStyle="analogi"
+        document={{ id: "doc-1", title: "Materi.pdf", status: "READY" }}
         showQuickPrompts={false}
         disabled={false}
         summarizing={false}
@@ -19,17 +23,23 @@ describe("Explanation style quick switcher", () => {
       />
     );
 
-    expect(html).toContain("Gaya: Analogi");
-    expect(html).toContain('aria-label="Pilih gaya penjelasan"');
+    expect(html).not.toContain("Gaya:");
+    expect(html).not.toContain("Pilih gaya penjelasan");
   });
 
-  it("merender ketiga opsi gaya penjelasan dengan status terpilih dari store", () => {
-    useRuangPahamStore.setState({ activeStyle: "step-by-step" });
-    const html = renderToStaticMarkup(<ExplanationStyleList />);
+  it("menempatkan navigasi konfigurasi chat di dalam sidebar dan merender ketiga opsi gaya", () => {
+    const navHtml = renderToStaticMarkup(
+      <SidebarNav collapsed={false} onNewSession={() => {}} />
+    );
+    expect(navHtml).toContain("Konfigurasi");
+    expect(navHtml).toContain('href="/pengaturan/chat"');
 
-    expect(html).toContain("Santai");
-    expect(html).toContain("Analogi");
-    expect(html).toContain("Step-by-step");
-    expect(html).toContain('aria-checked="true"');
+    useRuangPahamStore.setState({ activeStyle: "step-by-step" });
+    const styleHtml = renderToStaticMarkup(<ExplanationStyleList />);
+
+    expect(styleHtml).toContain("Santai");
+    expect(styleHtml).toContain("Analogi");
+    expect(styleHtml).toContain("Step-by-step");
+    expect(styleHtml).toContain('aria-checked="true"');
   });
 });

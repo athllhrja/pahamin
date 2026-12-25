@@ -2,8 +2,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function RuangPahamLoading() {
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#f8fafc]">
-      <aside className="hidden w-[260px] shrink-0 flex-col border-r border-[#e5e7eb] bg-white p-4 md:flex">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
+      <aside className="hidden w-[260px] shrink-0 flex-col border-r border-[#e5e7eb] bg-white p-4 md:flex dark:border-border dark:bg-card">
         <div className="flex items-center gap-3 pb-4">
           <Skeleton className="h-9 w-9 rounded-xl" />
           <Skeleton className="h-6 w-28 rounded-lg" />
@@ -22,7 +22,7 @@ export default function RuangPahamLoading() {
       </aside>
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 items-center justify-between border-b border-[#e5e7eb]/70 bg-white px-6">
+        <header className="flex h-16 items-center justify-between border-b border-[#e5e7eb]/70 bg-white px-6 dark:border-border dark:bg-card">
           <Skeleton className="h-6 w-24 rounded-lg md:hidden" />
           <div className="ml-auto flex items-center gap-3">
             <Skeleton className="h-9 w-9 rounded-full" />

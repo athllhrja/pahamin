@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -17,9 +17,23 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
+
   return (
     <header className="relative z-30 flex w-full items-center justify-between px-6 py-6 md:px-10 lg:px-14">
-      <Link href="/" className="flex items-center gap-3">
+      <Link
+        href="/"
+        className="flex items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"
+      >
         <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] shadow-xs">
           <Image
             src={logoSrc}
@@ -41,7 +55,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-base font-medium text-[#374151] transition hover:text-[#2563eb]"
+              className="rounded-md px-1 py-0.5 text-base font-medium text-[#374151] transition hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
             >
               {link.label}
             </Link>
@@ -50,7 +64,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
 
         <Link
           href={cta.href}
-          className="inline-flex items-center justify-center rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-5 py-2.5 text-sm font-semibold text-[#2563eb] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#dbeafe]"
+          className="inline-flex items-center justify-center rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-5 py-2.5 text-sm font-semibold text-[#2563eb] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#dbeafe] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           {cta.label}
         </Link>
@@ -61,7 +75,8 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
         onClick={() => setIsMobileMenuOpen((prev) => !prev)}
         aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
         aria-expanded={isMobileMenuOpen}
-        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#374151] shadow-xs transition hover:bg-[#f3f4f6] md:hidden"
+        aria-controls="mobile-landing-nav"
+        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#374151] shadow-xs transition hover:bg-[#f3f4f6] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:hidden"
       >
         {isMobileMenuOpen ? (
           <X className="h-5 w-5" />
@@ -71,8 +86,11 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
       </button>
 
       <div
+        id="mobile-landing-nav"
+        inert={!isMobileMenuOpen}
+        aria-hidden={!isMobileMenuOpen}
         className={cn(
-          "absolute top-full right-6 left-6 z-40 origin-top rounded-2xl border border-[#e5e7eb] bg-white p-4 shadow-lg transition-all duration-200 md:hidden",
+          "absolute top-full right-6 left-6 z-40 origin-top rounded-2xl border border-[#e5e7eb] bg-white p-4 shadow-lg transition-[transform,opacity] duration-200 md:hidden",
           isMobileMenuOpen
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-95 opacity-0"
@@ -84,7 +102,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
               key={link.href}
               href={link.href}
               onClick={closeMobileMenu}
-              className="rounded-lg px-3 py-2.5 text-base font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#2563eb]"
+              className="rounded-lg px-3 py-2.5 text-base font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
             >
               {link.label}
             </Link>
@@ -95,7 +113,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
           <Link
             href={cta.href}
             onClick={closeMobileMenu}
-            className="flex w-full items-center justify-center rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-5 py-2.5 text-sm font-semibold text-[#2563eb] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#dbeafe]"
+            className="flex w-full items-center justify-center rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-5 py-2.5 text-sm font-semibold text-[#2563eb] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#dbeafe] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
           >
             {cta.label}
           </Link>

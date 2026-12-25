@@ -24,7 +24,7 @@ interface FloatingIconComponentProps {
 
 const FLOATING_ICON_STYLES: Record<string, string> = {
   excel: "hidden md:flex left-[-5%] top-[22%] -rotate-8 animate-float",
-  app: "flex left-[-3%] top-[52%] -rotate-10 animate-float-delay-1",
+  app: "flex left-1 md:left-[-3%] top-[52%] -rotate-10 animate-float-delay-1",
   word: "flex left-[2%] bottom-[6%] rotate-8 animate-float-delay-2",
   pdf: "hidden md:flex right-[1%] top-[16%] rotate-10 animate-float-delay-3",
   powerpoint: "flex right-[2%] bottom-[12%] -rotate-8 animate-float-delay-4",

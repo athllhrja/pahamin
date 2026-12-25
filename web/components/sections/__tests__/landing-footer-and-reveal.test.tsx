@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Navbar } from "@/components/layout/Navbar";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { FeatureCards } from "@/components/sections/FeatureCards";
 import { FeatureShowcase } from "@/components/sections/FeatureShowcase";
@@ -37,5 +38,16 @@ describe("Landing page sections and footer", () => {
     expect(html).toContain("shadow-card-warm");
     expect(html).toContain("shadow-card-cool");
     expect(html).toContain("animate-float");
+    expect(html).toContain("scroll-mt-20");
+    expect(html).toContain("text-balance");
+  });
+
+  it("menonaktifkan fokus dan pembaca layar pada menu mobile Navbar saat tertutup", () => {
+    const html = renderToStaticMarkup(<Navbar />);
+
+    expect(html).toContain('id="mobile-landing-nav"');
+    expect(html).toContain('aria-controls="mobile-landing-nav"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain("inert");
   });
 });

@@ -72,8 +72,10 @@ export function TaskReviewItem({
       ref={rowRef}
       tabIndex={-1}
       className={cn(
-        "flex flex-col gap-2 rounded-xl border bg-[#f9fafb] px-3.5 py-2.5 transition outline-none",
-        hasError ? "border-red-400 bg-red-50/40" : "border-[#e5e7eb]"
+        "flex flex-col gap-2 rounded-xl border bg-[#f9fafb] px-3.5 py-2.5 transition outline-none dark:bg-muted/50",
+        hasError
+          ? "border-red-400 bg-red-50/40 dark:border-red-700/70 dark:bg-red-950/30"
+          : "border-[#e5e7eb] dark:border-border"
       )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -85,7 +87,7 @@ export function TaskReviewItem({
               maxLength={MAX_TASK_TITLE_LENGTH}
               value={draftTitle}
               disabled={disabled}
-              placeholder="Tulis judul tugas..."
+              placeholder="Tulis judul tugas…"
               aria-label="Judul tugas"
               aria-invalid={hasError}
               onChange={(event) => {
@@ -105,7 +107,7 @@ export function TaskReviewItem({
                   }
                 }
               }}
-              className="w-full rounded-lg border border-[#2563eb] bg-white px-2.5 py-1 text-sm text-[#111827] outline-none"
+              className="w-full rounded-lg border border-[#2563eb] bg-white px-2.5 py-1 text-sm text-[#111827] placeholder:text-[#9ca3af] focus:ring-2 focus:ring-[#2563eb]/25 focus:outline-none dark:border-ring dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground"
             />
           ) : (
             <button
@@ -116,9 +118,9 @@ export function TaskReviewItem({
                 setIsEditing(true);
               }}
               aria-label={`Ubah judul ${item.title || "tugas"}`}
-              className="w-full cursor-pointer truncate text-left text-sm font-medium text-[#111827] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full cursor-pointer truncate rounded text-left text-sm font-medium text-[#111827] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:text-foreground dark:hover:text-primary"
             >
-              {item.title || "Tulis judul tugas..."}
+              {item.title || "Tulis judul tugas…"}
             </button>
           )}
         </div>
@@ -141,7 +143,7 @@ export function TaskReviewItem({
             disabled={disabled}
             onClick={onRemove}
             aria-label="Hapus tugas"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#9ca3af] transition hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#9ca3af] transition hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-red-950/40 dark:hover:text-red-400"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -153,7 +155,7 @@ export function TaskReviewItem({
           aria-live="polite"
           className="flex flex-wrap items-center justify-between gap-2"
         >
-          <div className="flex flex-col gap-0.5 text-sm text-red-600">
+          <div className="flex flex-col gap-0.5 text-sm text-red-600 dark:text-red-400">
             {!titleCheck.ok && <p>{titleCheck.message}</p>}
             {issues?.map((message, idx) => (
               <p key={idx}>{message}</p>
@@ -164,7 +166,7 @@ export function TaskReviewItem({
               type="button"
               disabled={disabled}
               onClick={onApplySuggestion}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-1 text-xs font-semibold text-[#1e40af] transition hover:bg-[#dbeafe] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-1 text-xs font-semibold text-[#1e40af] transition hover:bg-[#dbeafe] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-accent dark:text-foreground dark:hover:bg-accent/80"
             >
               <Sparkles className="h-3 w-3 text-[#2563eb]" />
               <span>Terapkan saran</span>

@@ -1,7 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+
+interface SpeechRecognitionErrorInfo {
+  error?: string;
+}
 
 interface SpeechRecognitionInstance {
   lang: string;
@@ -9,7 +13,7 @@ interface SpeechRecognitionInstance {
   onresult:
     | ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
     | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorInfo) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -35,6 +39,13 @@ export function useVoiceInput(
 ) {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
+    };
+  }, []);
+
   const toggleVoice = () => {
     if (isRecording) {
       recognitionRef.current?.stop();
@@ -58,8 +69,10 @@ export function useVoiceInput(
         onTranscript(transcript);
       }
     };
-    recognition.onerror = () => {
-      toast.error("Gagal memproses input suara.");
+    recognition.onerror = (event) => {
+      console.error("Gagal memproses input suara:", event.error ?? "unknown");
+      toast.error("Gagal memproses input suara. Coba lagi.");
+      recognitionRef.current = null;
       onSetRecording(false);
     };
     recognition.onend = () => {
@@ -67,9 +80,16 @@ export function useVoiceInput(
       onSetRecording(false);
     };
 
-    recognitionRef.current = recognition;
-    onSetRecording(true);
-    recognition.start();
+    try {
+      recognitionRef.current = recognition;
+      onSetRecording(true);
+      recognition.start();
+    } catch (error: unknown) {
+      console.error("Gagal memulai dikte suara:", error);
+      recognitionRef.current = null;
+      onSetRecording(false);
+      toast.error("Gagal memulai dikte suara. Periksa izin mikrofon.");
+    }
   };
 
   return { toggleVoice };

@@ -15,7 +15,7 @@ export function FeatureCards({
   return (
     <section
       id="ringkasan"
-      className="mt-14 w-full px-6 pb-20 md:mt-20 md:px-10 lg:px-14"
+      className="mt-14 w-full scroll-mt-20 px-6 pb-20 md:mt-20 md:px-10 lg:px-14"
     >
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         {cards.map((card, index) => (

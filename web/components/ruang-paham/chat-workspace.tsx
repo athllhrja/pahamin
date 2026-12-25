@@ -1,16 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { FileText } from "lucide-react";
-import { toast } from "sonner";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { ChatComposer } from "@/components/ruang-paham/chat-composer";
 import { ComposerModeSwitch } from "@/components/ruang-paham/composer-mode-switch";
 import { TaskPromptExamples } from "@/components/ruang-paham/task-prompt-examples";
 import { TaskReviewCard } from "@/components/ruang-paham/task-review-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
+import {
+  getChatLoadingLabel,
+  useRuangPahamStore,
+} from "@/lib/stores/ruang-paham-store";
 import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
 import { cn } from "@/lib/utils";
 
@@ -37,72 +39,74 @@ export function ChatWorkspace({
 }: ChatWorkspaceProps) {
   const [dragActive, setDragActive] = useState(false);
 
-  const chat = useRuangPahamStore();
-  const draftTasks = useTaskDraftStore((state) => state.draftTasks);
-  const isParsing = useTaskDraftStore((state) => state.status === "parsing");
-  const parseTextToDrafts = useTaskDraftStore((state) => state.parseTextToDrafts);
-  const cancelParsing = useTaskDraftStore((state) => state.cancelParsing);
+  const activeDoc = useRuangPahamStore(
+    (s) => s.documents.find((d) => d.id === s.activeDocId) ?? null
+  );
+  const composerMode = useRuangPahamStore((s) => s.composerMode);
+  const hasInputText = useRuangPahamStore((s) => Boolean(s.inputText.trim()));
+  const messages = useRuangPahamStore((s) => s.messages);
+  const loading = useRuangPahamStore((s) => s.loading);
+  const uploadingFile = useRuangPahamStore((s) => s.uploadingFile);
+  const loadingMessages = useRuangPahamStore((s) => s.loadingMessages);
+  const summarizing = useRuangPahamStore((s) => s.summarizing);
+  const summaryOpen = useRuangPahamStore((s) => s.summaryOpen);
+  const hasOlderMessages = useRuangPahamStore((s) => s.hasOlderMessages);
+  const loadingOlderMessages = useRuangPahamStore((s) => s.loadingOlderMessages);
+  const hasDrafts = useTaskDraftStore((s) => s.draftTasks.length > 0);
 
-  const activeDoc = chat.documents.find((doc) => doc.id === chat.activeDocId) ?? null;
-  const isTaskMode = chat.composerMode === "task";
-  const hasDrafts = draftTasks.length > 0;
-  const isChatMode =
-    chat.messages.length > 0 || chat.loadingMessages || resolvingInitialDoc;
+  const isTaskMode = composerMode === "task";
+  const isConversationView =
+    messages.length > 0 ||
+    loadingMessages ||
+    resolvingInitialDoc ||
+    (!isTaskMode && (activeDoc !== null || loading));
 
-  const handleSubmit = () => {
-    if (isTaskMode) {
-      void parseTextToDrafts(chat.inputText);
-      return;
-    }
-    void chat.sendMessage(userId);
-  };
+  const loadingLabel = getChatLoadingLabel(uploadingFile, activeDoc?.status);
+  const storeActions = useRuangPahamStore.getState();
 
-  const docBar = (
+  const handleLoadOlder = useCallback(
+    () => void useRuangPahamStore.getState().loadOlderMessages(),
+    []
+  );
+  const handleRegenerate = useCallback(
+    () => void useRuangPahamStore.getState().regenerateLastResponse(userId),
+    [userId]
+  );
+  const handleSelectExample = useCallback(
+    (prompt: string) => useRuangPahamStore.getState().setInputText(prompt),
+    []
+  );
+
+  const docBar = !isTaskMode ? (
     <ActiveDocumentBar
       document={activeDoc}
-      activeStyle={chat.activeStyle}
-      showQuickPrompts={!isTaskMode && !isChatMode}
-      disabled={chat.loading}
-      summarizing={chat.summarizing}
-      summaryOpen={chat.summaryOpen}
-      compactMode={isChatMode}
-      onSelectStyle={(style) => {
-        if (style !== chat.activeStyle) {
-          chat.setActiveStyle(style);
-        }
-        toast.success("Gaya penjelasan disimpan");
-      }}
-      onRetryProcess={() => activeDoc && void chat.retryProcessDocument(activeDoc.id)}
-      onSummarize={(regenerate) =>
-        activeDoc && void chat.summarizeDocument(activeDoc.id, regenerate)
+      showQuickPrompts={messages.length === 0 && !loading}
+      disabled={loading}
+      summarizing={summarizing}
+      summaryOpen={summaryOpen}
+      compactMode={messages.length > 0 || loading}
+      onRetryProcess={() =>
+        activeDoc && void storeActions.retryProcessDocument(activeDoc.id)
       }
-      onToggleSummary={chat.toggleSummaryOpen}
-      onSelectPrompt={(prompt) => void chat.sendMessage(userId, prompt)}
+      onSummarize={(regenerate) =>
+        activeDoc && void storeActions.summarizeDocument(activeDoc.id, regenerate)
+      }
+      onToggleSummary={storeActions.toggleSummaryOpen}
+      onSelectPrompt={(prompt) => void storeActions.sendMessage(userId, prompt)}
     />
-  );
+  ) : null;
 
-  const composer = (
-    <ChatComposer
-      composerMode={chat.composerMode}
-      inputText={chat.inputText}
-      selectedFile={chat.selectedFile}
-      loading={isTaskMode ? isParsing : chat.loading}
-      uploadingFile={chat.uploadingFile}
-      isRecording={chat.isRecording}
-      onChangeText={chat.setInputText}
-      onSelectFile={chat.selectFile}
-      onSetRecording={chat.setIsRecording}
-      onSubmit={handleSubmit}
-      onCancel={isTaskMode ? cancelParsing : chat.cancelRequest}
-    />
-  );
-
+  const composer = <ChatComposer userId={userId} />;
   const modeSwitch = (
-    <ComposerModeSwitch composerMode={chat.composerMode} onSelectMode={chat.setComposerMode} />
+    <ComposerModeSwitch
+      composerMode={composerMode}
+      onSelectMode={(mode) => useRuangPahamStore.getState().setComposerMode(mode)}
+    />
   );
 
   return (
-    <div
+    <main
+      id="ruang-paham-main-content"
       onDragOver={(event) => {
         if (isTaskMode) return;
         event.preventDefault();
@@ -118,11 +122,11 @@ export function ChatWorkspace({
         event.preventDefault();
         setDragActive(false);
         const file = event.dataTransfer.files?.[0];
-        if (file) chat.selectFile(file);
+        if (file) useRuangPahamStore.getState().selectFile(file);
       }}
       className={cn(
         "relative flex flex-1 flex-col items-center px-4 sm:px-6",
-        isChatMode ? "overflow-hidden py-3 sm:py-4" : "overflow-y-auto py-6"
+        isConversationView ? "overflow-hidden py-3 sm:py-4" : "overflow-y-auto py-6"
       )}
     >
       {!isTaskMode && dragActive && (
@@ -137,9 +141,9 @@ export function ChatWorkspace({
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[75%] -translate-y-1/2 rounded-full bg-rose-200/30 blur-3xl dark:bg-pink-900/20" />
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
 
-      {!isChatMode ? (
+      {!isConversationView ? (
         <div className="ui-enter z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
-          {!hasDrafts && (
+          {!hasDrafts ? (
             <div className="space-y-2.5">
               <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">
                 Sederhanakan <span className="text-[#2563eb]">Materimu</span>
@@ -148,28 +152,36 @@ export function ChatWorkspace({
                 Semua materi jadi lebih mudah dipahami di sini
               </p>
             </div>
+          ) : (
+            <h1 className="sr-only">Tinjauan draf tugas</h1>
           )}
           {composer}
           {modeSwitch}
           {isTaskMode && hasDrafts ? (
             <TaskReviewCard userId={userId} />
-          ) : isTaskMode && !chat.inputText.trim() ? (
-            <TaskPromptExamples onSelectExample={chat.setInputText} />
-          ) : (
-            docBar
-          )}
+          ) : isTaskMode && !hasInputText ? (
+            <TaskPromptExamples onSelectExample={handleSelectExample} />
+          ) : null}
         </div>
       ) : (
         <>
-          <div className="mb-2 flex w-full justify-center">{docBar}</div>
-          <ChatMessageList
-            messages={chat.messages}
-            loading={chat.loading || chat.loadingMessages || resolvingInitialDoc}
-            hasOlderMessages={chat.hasOlderMessages}
-            loadingOlderMessages={chat.loadingOlderMessages}
-            onLoadOlder={() => void chat.loadOlderMessages()}
-            onRegenerate={() => void chat.regenerateLastResponse(userId)}
-          />
+          <h1 className="sr-only">
+            {activeDoc ? `Ruang Paham: ${activeDoc.title}` : "Ruang Paham"}
+          </h1>
+          {docBar && <div className="mb-2 flex w-full justify-center">{docBar}</div>}
+          {messages.length === 0 && !loading && !loadingMessages && !resolvingInitialDoc ? (
+            <div className="flex flex-1 items-center justify-center" />
+          ) : (
+            <ChatMessageList
+              messages={messages}
+              loading={loading || loadingMessages || resolvingInitialDoc}
+              loadingLabel={loadingLabel}
+              hasOlderMessages={hasOlderMessages}
+              loadingOlderMessages={loadingOlderMessages}
+              onLoadOlder={handleLoadOlder}
+              onRegenerate={handleRegenerate}
+            />
+          )}
           {isTaskMode && hasDrafts && (
             <div className="mb-3 flex w-full justify-center">
               <TaskReviewCard userId={userId} />
@@ -181,6 +193,6 @@ export function ChatWorkspace({
           </div>
         </>
       )}
-    </div>
+    </main>
   );
 }

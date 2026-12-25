@@ -89,7 +89,13 @@ export function RuangPahamView({
   useMatrixRealtime(userId);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#f8fafc] dark:bg-background">
+      <a
+        href="#ruang-paham-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2563eb] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none"
+      >
+        Lewati ke ruang belajar
+      </a>
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed((prev) => !prev)}

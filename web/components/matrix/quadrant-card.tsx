@@ -48,7 +48,7 @@ export function QuadrantCard({
         </div>
         <span
           className={cn(
-            "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold",
+            "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold tabular-nums",
             meta.badgeClass
           )}
         >

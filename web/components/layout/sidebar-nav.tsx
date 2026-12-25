@@ -30,7 +30,7 @@ export function SidebarNav({
 
   return (
     <>
-      <nav className="flex flex-col gap-1">
+      <nav aria-label="Menu utama" className="flex flex-col gap-1">
         <button
           type="button"
           onClick={() => {
@@ -39,7 +39,7 @@ export function SidebarNav({
           }}
           title={collapsed ? "Notebook baru" : undefined}
           className={cn(
-            "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827]",
+            "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground",
             collapsed && "justify-center px-0"
           )}
         >
@@ -53,13 +53,14 @@ export function SidebarNav({
             onOpenRuangPaham?.();
             onNavigate?.();
           }}
+          aria-current={isRuangPaham ? "page" : undefined}
           title={collapsed ? "Ruang Paham" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
             collapsed && "justify-center px-0",
             isRuangPaham
-              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
-              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
           )}
         >
           <LayoutGrid className="h-4 w-4 shrink-0" />
@@ -69,13 +70,14 @@ export function SidebarNav({
         <Link
           href="/matrix"
           onClick={onNavigate}
+          aria-current={isMatrix ? "page" : undefined}
           title={collapsed ? "Matriks Tugas" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
             collapsed && "justify-center px-0",
             isMatrix
-              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
-              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
           )}
         >
           <ListTodo className="h-4 w-4 shrink-0" />
@@ -85,20 +87,21 @@ export function SidebarNav({
 
       <div className="flex flex-col gap-1">
         {!collapsed && (
-          <span className="px-3 pb-1 text-xs font-semibold text-[#374151]">
+          <span className="px-3 pb-1 text-xs font-semibold text-[#374151] dark:text-muted-foreground">
             Konfigurasi
           </span>
         )}
         <Link
           href="/pengaturan/chat"
           onClick={onNavigate}
+          aria-current={isChatSettings ? "page" : undefined}
           title={collapsed ? "Chat" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
             collapsed && "justify-center px-0",
             isChatSettings
-              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
-              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
           )}
         >
           <MessageSquareText className="h-4 w-4 shrink-0" />

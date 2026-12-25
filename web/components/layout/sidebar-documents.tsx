@@ -16,11 +16,26 @@ import type { DocumentItem } from "@/lib/stores/ruang-paham-store";
 import { cn } from "@/lib/utils";
 
 const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
-  READY: { label: "Siap", className: "bg-emerald-50 text-emerald-700" },
-  COMPLETED: { label: "Siap", className: "bg-emerald-50 text-emerald-700" },
-  PROCESSING: { label: "Proses", className: "bg-amber-50 text-amber-700" },
-  PENDING: { label: "Antre", className: "bg-slate-100 text-slate-600" },
-  FAILED: { label: "Gagal", className: "bg-red-50 text-red-600" },
+  READY: {
+    label: "Siap",
+    className: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+  },
+  COMPLETED: {
+    label: "Siap",
+    className: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+  },
+  PROCESSING: {
+    label: "Proses",
+    className: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+  },
+  PENDING: {
+    label: "Antre",
+    className: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  },
+  FAILED: {
+    label: "Gagal",
+    className: "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300",
+  },
 };
 
 interface SidebarDocumentsProps {
@@ -84,7 +99,7 @@ export function SidebarDocuments({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <span className="px-3 pb-1 text-xs font-semibold text-[#374151]">
+        <span className="px-3 pb-1 text-xs font-semibold text-[#374151] dark:text-muted-foreground">
           Percakapan
         </span>
         {documents.map((doc) => {
@@ -98,14 +113,14 @@ export function SidebarDocuments({
               className={cn(
                 "group flex items-center justify-between gap-1.5 rounded-lg px-3 py-2 text-xs transition",
                 isActive
-                  ? "bg-[#eff6ff] font-semibold text-[#2563eb]"
-                  : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]"
+                  ? "bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+                  : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
               )}
             >
               <button
                 type="button"
                 onClick={() => onSelectDoc(doc.id)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
               >
                 <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{doc.title}</span>
@@ -123,7 +138,7 @@ export function SidebarDocuments({
                   type="button"
                   onClick={() => setPendingDelete(doc)}
                   aria-label={`Hapus ${doc.title}`}
-                  className="inline-flex shrink-0 cursor-pointer rounded p-1 text-[#9ca3af] opacity-100 transition hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100"
+                  className="inline-flex shrink-0 cursor-pointer rounded p-1 text-[#9ca3af] opacity-100 transition hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-muted-foreground dark:hover:bg-red-950/40 dark:hover:text-red-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -135,7 +150,7 @@ export function SidebarDocuments({
         {hasMoreDocuments && (
           <div
             ref={sentinelRef}
-            className="flex items-center justify-center py-2 text-[#6b7280]"
+            className="flex items-center justify-center py-2 text-[#6b7280] dark:text-muted-foreground"
           >
             {loadingMoreDocs && (
               <Loader2 className="h-4 w-4 animate-spin text-[#2563eb]" />
@@ -157,7 +172,7 @@ export function SidebarDocuments({
             <AlertDialogTitle>Hapus dokumen ini?</AlertDialogTitle>
             <AlertDialogDescription>
               Dokumen{" "}
-              <span className="font-semibold text-[#111827]">
+              <span className="font-semibold text-[#111827] dark:text-foreground">
                 {pendingDelete?.title}
               </span>{" "}
               beserta berkas PDF dan riwayat percakapannya akan dihapus permanen.
@@ -170,7 +185,7 @@ export function SidebarDocuments({
               disabled={isDeleting}
               onClick={() => void handleConfirmDelete()}
             >
-              {isDeleting ? "Menghapus..." : "Hapus"}
+              {isDeleting ? "Menghapus…" : "Hapus"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

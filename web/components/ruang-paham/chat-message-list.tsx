@@ -22,6 +22,7 @@ import type { ChatMessageItem } from "@/lib/stores/ruang-paham-store";
 interface ChatMessageListProps {
   messages: ChatMessageItem[];
   loading: boolean;
+  loadingLabel?: string;
   hasOlderMessages: boolean;
   loadingOlderMessages: boolean;
   onLoadOlder: () => void;
@@ -31,6 +32,7 @@ interface ChatMessageListProps {
 export function ChatMessageList({
   messages,
   loading,
+  loadingLabel = "PahaMIn sedang memproses materi…",
   hasOlderMessages,
   loadingOlderMessages,
   onLoadOlder,
@@ -83,7 +85,7 @@ export function ChatMessageList({
 
   return (
     <TooltipProvider>
-      <div className="z-10 mb-3 flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-2 py-3">
+      <div className="z-10 mb-3 flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-2 py-3">
         {hasOlderMessages && (
           <div
             ref={topSentinelRef}
@@ -112,9 +114,11 @@ export function ChatMessageList({
                   </span>
                 </div>
               )}
-              <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
-                <p className="whitespace-pre-wrap">{msg.content}</p>
-              </div>
+              {msg.content.trim().length > 0 && (
+                <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
+                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                </div>
+              )}
             </div>
           ) : (
             <div key={msg.id} className="ui-enter flex w-full flex-col items-start">
@@ -130,7 +134,7 @@ export function ChatMessageList({
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#e5e7eb]/80 pt-2.5 dark:border-border">
                     {msg.sources.map((src) => (
                       <Tooltip key={src.potongan_id}>
-                        <TooltipTrigger className="cursor-pointer rounded-md bg-[#eff6ff] px-2 py-0.5 text-[11px] font-medium text-[#2563eb] transition hover:bg-[#dbeafe] dark:bg-accent dark:text-foreground">
+                        <TooltipTrigger className="cursor-pointer rounded-md bg-[#eff6ff] px-2 py-0.5 text-[11px] font-medium text-[#2563eb] transition hover:bg-[#dbeafe] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:bg-accent dark:text-foreground">
                           Halaman {src.halaman}
                         </TooltipTrigger>
                         <TooltipContent>
@@ -147,7 +151,7 @@ export function ChatMessageList({
                   <button
                     type="button"
                     onClick={() => void handleCopy(msg)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
                   >
                     {copiedId === msg.id ? (
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -162,7 +166,7 @@ export function ChatMessageList({
                       type="button"
                       disabled={loading}
                       onClick={onRegenerate}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Coba lagi</span>
@@ -181,7 +185,7 @@ export function ChatMessageList({
             className="flex items-center gap-2 px-1 text-xs font-medium text-[#6b7280] dark:text-muted-foreground"
           >
             <Sparkles className="h-4 w-4 animate-spin text-[#2563eb]" />
-            <span>PahaMIn sedang memproses materi...</span>
+            <span>{loadingLabel}</span>
           </div>
         )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DeadlinePicker } from "@/components/tasks/deadline-picker";
@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useDesktopDialogFocus } from "@/lib/hooks/use-desktop-dialog-focus";
 import {
   MAX_TASK_TITLE_LENGTH,
   validateTaskTitle,
@@ -67,6 +68,9 @@ export function ManualTaskForm({
   const [deadline, setDeadline] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useDesktopDialogFocus(open, titleInputRef);
 
   const titleCheck = validateTaskTitle(judul);
 
@@ -113,30 +117,32 @@ export function ManualTaskForm({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="manual-task-title"
-              className="text-xs font-semibold text-[#374151]"
+              className="text-xs font-semibold text-[#374151] dark:text-foreground"
             >
               Judul tugas
             </label>
             <input
+              ref={titleInputRef}
               id="manual-task-title"
               type="text"
-              autoFocus
               maxLength={MAX_TASK_TITLE_LENGTH}
               value={judul}
               disabled={isSaving}
               placeholder="Mis. Finalize Chemistry Lab Report"
               onChange={(event) => setJudul(event.target.value)}
               onBlur={() => setTouched(true)}
-              className="w-full rounded-xl border border-[#d1d5db] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#2563eb] focus:bg-white"
+              className="w-full rounded-xl border border-[#d1d5db] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9ca3af] focus:border-[#2563eb] focus:bg-white focus:ring-2 focus:ring-[#2563eb]/25 focus:outline-none dark:border-border dark:bg-muted/50 dark:text-foreground dark:placeholder:text-muted-foreground dark:focus:border-ring dark:focus:bg-card"
             />
             {touched && !titleCheck.ok && (
-              <p className="text-xs text-red-600">{titleCheck.message}</p>
+              <p className="text-xs text-red-600 dark:text-red-400">
+                {titleCheck.message}
+              </p>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-[#374151]">
+              <span className="text-xs font-semibold text-[#374151] dark:text-foreground">
                 Kuadran
               </span>
               <QuadrantPicker
@@ -148,7 +154,7 @@ export function ManualTaskForm({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-[#374151]">
+              <span className="text-xs font-semibold text-[#374151] dark:text-foreground">
                 Tenggat
               </span>
               <DeadlinePicker
@@ -165,14 +171,14 @@ export function ManualTaskForm({
               type="button"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="cursor-pointer rounded-xl border border-[#e5e7eb] bg-white px-4 py-2 text-xs font-semibold text-[#4b5563] transition hover:bg-[#f3f4f6]"
+              className="cursor-pointer rounded-xl border border-[#e5e7eb] bg-white px-4 py-2 text-xs font-semibold text-[#4b5563] transition hover:bg-[#f3f4f6] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={!titleCheck.ok || isSaving}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Tambah</span>

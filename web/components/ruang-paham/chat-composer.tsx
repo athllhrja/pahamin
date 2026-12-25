@@ -5,38 +5,34 @@ import { Plus } from "lucide-react";
 import { ComposerActions } from "@/components/ruang-paham/composer-actions";
 import { PdfAttachmentCard } from "@/components/ruang-paham/pdf-attachment-card";
 import { useVoiceInput } from "@/lib/hooks/use-voice-input";
-import type { ComposerMode } from "@/lib/stores/ruang-paham-store";
+import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
+import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
 import { cn } from "@/lib/utils";
 
 interface ChatComposerProps {
-  composerMode: ComposerMode;
-  inputText: string;
-  selectedFile: File | null;
-  loading: boolean;
-  uploadingFile: boolean;
-  isRecording: boolean;
-  onChangeText: (value: string) => void;
-  onSelectFile: (file: File | null) => void;
-  onSetRecording: (recording: boolean) => void;
-  onSubmit: () => void;
-  onCancel: () => void;
+  userId: string;
 }
 
-export function ChatComposer({
-  composerMode,
-  inputText,
-  selectedFile,
-  loading,
-  uploadingFile,
-  isRecording,
-  onChangeText,
-  onSelectFile,
-  onSetRecording,
-  onSubmit,
-  onCancel,
-}: ChatComposerProps) {
+export function ChatComposer({ userId }: ChatComposerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const composerMode = useRuangPahamStore((state) => state.composerMode);
+  const inputText = useRuangPahamStore((state) => state.inputText);
+  const selectedFile = useRuangPahamStore((state) => state.selectedFile);
+  const chatLoading = useRuangPahamStore((state) => state.loading);
+  const uploadingFile = useRuangPahamStore((state) => state.uploadingFile);
+  const isRecording = useRuangPahamStore((state) => state.isRecording);
+  const setInputText = useRuangPahamStore((state) => state.setInputText);
+  const selectFile = useRuangPahamStore((state) => state.selectFile);
+  const setIsRecording = useRuangPahamStore((state) => state.setIsRecording);
+
+  const isParsing = useTaskDraftStore((state) => state.status === "parsing");
+  const parseTextToDrafts = useTaskDraftStore(
+    (state) => state.parseTextToDrafts
+  );
+  const cancelParsing = useTaskDraftStore((state) => state.cancelParsing);
+
   const isTaskMode = composerMode === "task";
+  const loading = isTaskMode ? isParsing : chatLoading;
   const hasContent = isTaskMode
     ? Boolean(inputText.trim())
     : Boolean(inputText.trim() || selectedFile);
@@ -46,21 +42,40 @@ export function ChatComposer({
 
   const { toggleVoice } = useVoiceInput(
     isRecording,
-    onSetRecording,
+    setIsRecording,
     (transcript) => {
-      onChangeText(inputText ? `${inputText} ${transcript}` : transcript);
+      setInputText(inputText ? `${inputText} ${transcript}` : transcript);
     }
   );
 
+  const handleSubmit = () => {
+    if (isTaskMode) {
+      void parseTextToDrafts(inputText);
+      return;
+    }
+    void useRuangPahamStore.getState().sendMessage(userId);
+  };
+
+  const handleCancel = () => {
+    if (isTaskMode) {
+      cancelParsing();
+      return;
+    }
+    useRuangPahamStore.getState().cancelRequest();
+  };
+
+  const inputLabel = isTaskMode
+    ? "Ceritakan kegiatan dan tugasmu"
+    : "Tulis pertanyaan atau materi untuk Ruang Paham";
   const placeholder = isTaskMode
     ? "Ceritakan kegiatan dan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan frontend dan debugging"
-    : "Materi apa hari ini...";
+    : "Materi apa hari ini…";
 
   return (
     <div className="z-10 w-full max-w-2xl">
       <div
         className={cn(
-          "flex w-full flex-col rounded-[22px] border border-[#e5e7eb]/90 bg-white px-5 py-3 shadow-[0_8px_30px_rgba(37,99,235,0.08)] transition-all duration-300 ease-out focus-within:border-[#2563eb]/60 focus-within:shadow-[0_10px_34px_rgba(37,99,235,0.14)] dark:border-border dark:bg-card",
+          "flex w-full flex-col rounded-[22px] border border-[#e5e7eb]/90 bg-white px-5 py-3 shadow-[0_8px_30px_rgba(37,99,235,0.08)] transition-[border-color,box-shadow,padding,gap] duration-300 ease-out focus-within:border-[#2563eb]/60 focus-within:shadow-[0_10px_34px_rgba(37,99,235,0.14)] dark:border-border dark:bg-card dark:focus-within:border-ring",
           isMultilineLayout ? "gap-3 py-4" : "gap-2"
         )}
       >
@@ -69,8 +84,9 @@ export function ChatComposer({
             ref={fileInputRef}
             type="file"
             accept="application/pdf"
+            aria-label="Pilih berkas PDF"
             onChange={(event) => {
-              onSelectFile(event.target.files?.[0] ?? null);
+              selectFile(event.target.files?.[0] ?? null);
               event.target.value = "";
             }}
             className="hidden"
@@ -81,7 +97,7 @@ export function ChatComposer({
           <PdfAttachmentCard
             fileName={selectedFile.name}
             uploading={uploadingFile}
-            onRemove={() => onSelectFile(null)}
+            onRemove={() => selectFile(null)}
           />
         )}
 
@@ -91,21 +107,25 @@ export function ChatComposer({
             isMultilineLayout ? "flex-col" : "items-center"
           )}
         >
+          <label htmlFor="ruang-paham-input" className="sr-only">
+            {inputLabel}
+          </label>
           <textarea
+            id="ruang-paham-input"
             rows={isMultilineLayout ? 2 : 1}
             value={inputText}
             disabled={loading}
-            onChange={(event) => onChangeText(event.target.value)}
+            onChange={(event) => setInputText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 if (!loading && hasContent) {
-                  onSubmit();
+                  handleSubmit();
                 }
               }
             }}
             placeholder={placeholder}
-            className="max-h-36 w-full resize-none bg-transparent text-sm leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none disabled:opacity-60 sm:text-[15px] dark:text-foreground"
+            className="max-h-36 w-full resize-none bg-transparent text-sm leading-relaxed text-[#111827] placeholder-[#9ca3af] outline-none disabled:opacity-60 sm:text-[15px] dark:text-foreground dark:placeholder:text-muted-foreground"
           />
 
           <div
@@ -120,7 +140,7 @@ export function ChatComposer({
                 disabled={loading}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Lampirkan PDF"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#2563eb] disabled:opacity-40 dark:hover:bg-accent"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-primary"
               >
                 <Plus className="h-5 w-5" />
               </button>
@@ -135,8 +155,8 @@ export function ChatComposer({
               isMultilineLayout={isMultilineLayout}
               onAttachFile={() => fileInputRef.current?.click()}
               onToggleVoice={toggleVoice}
-              onSubmit={onSubmit}
-              onCancel={onCancel}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
             />
           </div>
         </div>

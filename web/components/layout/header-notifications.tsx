@@ -31,8 +31,10 @@ export function HeaderNotifications({
       <button
         type="button"
         aria-label="Notifikasi"
+        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={onToggle}
-        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
@@ -41,7 +43,11 @@ export function HeaderNotifications({
       </button>
 
       {open && (
-        <div className="ui-pop absolute top-11 right-0 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg dark:border-border dark:bg-card">
+        <div
+          role="dialog"
+          aria-label="Notifikasi"
+          className="ui-pop absolute top-11 right-0 z-40 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#e5e7eb] bg-white p-3 shadow-lg dark:border-border dark:bg-card"
+        >
           <div className="mb-2 flex items-center justify-between px-2">
             <span className="text-sm font-semibold text-[#111827] dark:text-foreground">
               Notifikasi
@@ -50,7 +56,7 @@ export function HeaderNotifications({
               <button
                 type="button"
                 onClick={markAllRead}
-                className="cursor-pointer text-xs font-medium text-[#2563eb] hover:underline"
+                className="cursor-pointer rounded text-xs font-medium text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
               >
                 Tandai semua dibaca
               </button>

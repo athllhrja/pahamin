@@ -12,11 +12,11 @@ export function PdfAttachmentCard({
   onRemove,
 }: PdfAttachmentCardProps) {
   return (
-    <div className="relative inline-flex w-fit max-w-[200px] flex-col gap-1.5 rounded-xl bg-[#e5e7eb]/85 px-3 py-2.5 pr-7 text-left">
-      <span className="truncate text-xs font-medium text-[#374151]">
+    <div className="relative inline-flex w-fit max-w-[200px] flex-col gap-1.5 rounded-xl bg-[#e5e7eb]/85 px-3 py-2.5 pr-8 text-left dark:bg-muted">
+      <span className="truncate text-xs font-medium text-[#374151] dark:text-foreground">
         {fileName}
       </span>
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6b7280]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6b7280] dark:text-muted-foreground">
         {uploading ? (
           <Loader2
             aria-label="Mengunggah berkas"
@@ -33,7 +33,7 @@ export function PdfAttachmentCard({
           disabled={uploading}
           onClick={onRemove}
           aria-label="Hapus lampiran"
-          className="absolute top-1.5 right-1.5 cursor-pointer rounded-full p-0.5 text-[#6b7280] transition hover:bg-white/80 hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-40"
+          className="absolute top-1.5 right-1.5 cursor-pointer rounded-full p-1 text-[#6b7280] transition hover:bg-white/80 hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-card dark:hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" />
         </button>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleUserRound, Menu, X } from "lucide-react";
 import { SidebarDocuments } from "@/components/layout/sidebar-documents";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { useMobileDrawerFocus } from "@/lib/hooks/use-mobile-drawer-focus";
 import type { DocumentItem } from "@/lib/stores/ruang-paham-store";
 import { cn } from "@/lib/utils";
 
@@ -44,23 +45,13 @@ export function AppSidebar({
   onCloseMobile,
 }: AppSidebarProps) {
   const pathname = usePathname();
+  const mobileDrawerRef = useRef<HTMLElement>(null);
   const isSettings =
     pathname.startsWith("/settings") ||
     pathname === "/pengaturan" ||
     pathname.startsWith("/bantuan");
 
-  useEffect(() => {
-    if (!mobileOpen || !onCloseMobile) {
-      return;
-    }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onCloseMobile();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileOpen, onCloseMobile]);
+  useMobileDrawerFocus(mobileOpen, mobileDrawerRef, onCloseMobile);
 
   const renderSidebarBody = (collapsed: boolean, isMobileDrawer: boolean) => {
     const closeIfMobile = isMobileDrawer ? onCloseMobile : undefined;
@@ -83,7 +74,7 @@ export function AppSidebar({
               onNewSession();
               closeIfMobile?.();
             }}
-            className="flex cursor-pointer items-center gap-2.5 text-left"
+            className="flex cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
             title={collapsed ? "Buka Sidebar" : "PahaMIn"}
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
@@ -107,7 +98,7 @@ export function AppSidebar({
               type="button"
               onClick={isMobileDrawer ? onCloseMobile : onToggle}
               aria-label={isMobileDrawer ? "Tutup menu" : "Ciutkan sidebar"}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
             >
               {isMobileDrawer ? (
                 <X className="h-5 w-5" />
@@ -118,7 +109,7 @@ export function AppSidebar({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
           <SidebarNav
             collapsed={collapsed}
             onNewSession={onNewSession}
@@ -145,9 +136,10 @@ export function AppSidebar({
           <Link
             href="/settings"
             onClick={closeIfMobile}
+            aria-current={isSettings ? "page" : undefined}
             title={collapsed ? "Setelan & bantuan" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
               collapsed && "justify-center px-0",
               isSettings
                 ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
@@ -185,7 +177,10 @@ export function AppSidebar({
             onClick={onCloseMobile}
             className="ui-backdrop-in absolute inset-0 z-0 bg-black/30 backdrop-blur-[1px]"
           />
-          <aside className="ui-drawer-in relative z-20 flex h-full w-[260px] flex-col border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card">
+          <aside
+            ref={mobileDrawerRef}
+            className="ui-drawer-in relative z-20 flex h-full w-[260px] flex-col overscroll-contain border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card"
+          >
             {renderSidebarBody(false, true)}
           </aside>
         </div>

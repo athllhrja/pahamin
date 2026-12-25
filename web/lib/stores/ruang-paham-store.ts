@@ -30,6 +30,19 @@ export const MESSAGES_PAGE_SIZE = 20;
 const INSUFFICIENT_CONTEXT_TEXT =
   "Informasi tersebut tidak ditemukan dalam materi.";
 
+export function getChatLoadingLabel(
+  uploadingFile: boolean,
+  docStatus?: string
+): string {
+  if (uploadingFile) {
+    return "Mengunggah berkas PDF…";
+  }
+  if (docStatus === "PROCESSING" || docStatus === "PENDING") {
+    return "Memproses dokumen dalam antrean…";
+  }
+  return "PahaMIn sedang memproses materi…";
+}
+
 export type ComposerMode = "chat" | "task";
 export type ExplanationMode = "santai" | "analogi" | "step-by-step";
 export type SessionIntent = "auto" | "new" | "selected";
@@ -645,20 +658,62 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         }
 
         const currentToken = get().requestToken + 1;
-        set({
-          loading: true,
-          uploadingFile: Boolean(validated.file),
-          requestToken: currentToken,
-        });
+        const previousSnapshot = {
+          activeDocId: get().activeDocId,
+          messages: get().messages,
+          summaryOpen: get().summaryOpen,
+          sessionIntent: get().sessionIntent,
+        };
+        const useLiveApi = hasSupabaseConfig() && canCallBrowserApi();
+        const optimisticId = crypto.randomUUID();
+        let targetDocId = activeDocId;
+        let targetDocTitle =
+          get().documents.find((doc) => doc.id === activeDocId)?.title ??
+          validated.file?.name ??
+          "Dokumen";
+        let uploadSucceeded = !validated.file;
+
+        const restoreFailedUpload = () => {
+          set((state) => ({
+            ...previousSnapshot,
+            inputText: overrideText ? state.inputText : effectiveText,
+            selectedFile: validated.file,
+            loading: false,
+            uploadingFile: false,
+          }));
+        };
+
+        if (validated.file) {
+          const optimisticFileBubble: ChatMessageItem = {
+            id: optimisticId,
+            role: "user",
+            content:
+              validated.question ||
+              (!useLiveApi
+                ? `Jelaskan ringkasan dari berkas ${validated.file.name}.`
+                : ""),
+            fileName: validated.file.name,
+          };
+          set((state) => ({
+            loading: true,
+            uploadingFile: true,
+            requestToken: currentToken,
+            activeDocId: null,
+            messages: [optimisticFileBubble],
+            inputText: overrideText ? state.inputText : "",
+            selectedFile: null,
+            summaryOpen: false,
+            sessionIntent: "selected",
+          }));
+        } else {
+          set({
+            loading: true,
+            uploadingFile: false,
+            requestToken: currentToken,
+          });
+        }
 
         try {
-          let targetDocId = activeDocId;
-          let targetDocTitle =
-            get().documents.find((doc) => doc.id === activeDocId)?.title ??
-            validated.file?.name ??
-            "Dokumen";
-          const useLiveApi = hasSupabaseConfig() && canCallBrowserApi();
-
           if (validated.file) {
             const newDocId = crypto.randomUUID();
             const storagePath = `${userId}/${newDocId}.pdf`;
@@ -685,7 +740,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                     ? "Batas maksimal 10 dokumen per akun telah tercapai."
                     : "Gagal mengunggah dokumen. Input Anda tetap aman."
                 );
-                set({ loading: false, uploadingFile: false });
+                restoreFailedUpload();
                 return;
               }
 
@@ -705,7 +760,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 if (rollbackError) {
                   console.error("Gagal rollback metadata dokumen:", rollbackError);
                 }
-                set({ loading: false, uploadingFile: false });
+                restoreFailedUpload();
                 return;
               }
             }
@@ -714,6 +769,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               return;
             }
 
+            uploadSucceeded = true;
             const newDoc: DocumentItem = {
               id: newDocId,
               title: validated.file.name,
@@ -728,7 +784,6 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             set((state) => ({
               documents: [newDoc, ...state.documents],
               activeDocId: newDocId,
-              messages: [],
               uploadingFile: false,
               sessionIntent: "selected",
             }));
@@ -739,23 +794,41 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 set({ loading: false, uploadingFile: false });
                 return;
               }
-              if (!validated.question) {
-                set({
-                  selectedFile: null,
-                  loading: false,
-                  uploadingFile: false,
-                });
-                toast.info(
-                  "PDF diunggah. Sedang memproses halaman dan embedding..."
-                );
+              const settled = await waitUntilDocumentSettled(
+                newDocId,
+                (snapshot) => {
+                  const normalizedSnapshot =
+                    snapshot.status === "PENDING"
+                      ? { ...snapshot, status: "PROCESSING" as const }
+                      : snapshot;
+                  set((state) => ({
+                    documents: applySnapshotToDocs(
+                      state.documents,
+                      normalizedSnapshot
+                    ),
+                  }));
+                }
+              );
+              if (get().requestToken !== currentToken) {
                 return;
               }
-              await waitUntilDocumentSettled(newDocId, (snapshot) => {
+              if (!validated.question) {
+                const pageNote = settled.pageCount
+                  ? ` (${settled.pageCount} halaman terindeks)`
+                  : "";
                 set((state) => ({
-                  documents: applySnapshotToDocs(state.documents, snapshot),
+                  messages: [
+                    ...state.messages,
+                    {
+                      id: crypto.randomUUID(),
+                      role: "assistant",
+                      style: state.activeStyle,
+                      content: `Dokumen **${validated.file?.name ?? targetDocTitle}** selesai diproses${pageNote}. Silakan ajukan pertanyaan atau klik **Ringkas Materi** di atas.`,
+                    },
+                  ],
+                  loading: false,
+                  uploadingFile: false,
                 }));
-              });
-              if (get().requestToken !== currentToken) {
                 return;
               }
             }
@@ -794,19 +867,19 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               return;
             }
 
-            const optimisticId = crypto.randomUUID();
-            const userBubble: ChatMessageItem = {
-              id: optimisticId,
-              role: "user",
-              content: parsed.data.question,
-              fileName: validated.file?.name,
-            };
-            set((state) => ({
-              messages: [...state.messages, userBubble],
-              inputText: overrideText ? state.inputText : "",
-              selectedFile: null,
-              summaryOpen: false,
-            }));
+            if (!validated.file) {
+              const userBubble: ChatMessageItem = {
+                id: optimisticId,
+                role: "user",
+                content: parsed.data.question,
+              };
+              set((state) => ({
+                messages: [...state.messages, userBubble],
+                inputText: overrideText ? state.inputText : "",
+                selectedFile: null,
+                summaryOpen: false,
+              }));
+            }
 
             try {
               const result = await sendChatQuestion(
@@ -845,27 +918,34 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             return;
           }
 
-          const userBubble: ChatMessageItem = {
-            id: crypto.randomUUID(),
-            role: "user",
-            content:
-              validated.question ||
-              `Jelaskan ringkasan dari berkas ${validated.file?.name ?? "PDF"}.`,
-            fileName: validated.file?.name,
-          };
           const assistantBubble = buildFallbackReply(
             targetDocId,
             targetDocTitle,
             get().activeStyle
           );
-          set((state) => ({
-            messages: [...state.messages, userBubble, assistantBubble],
-            inputText: overrideText ? state.inputText : "",
-            selectedFile: null,
-            summaryOpen: false,
-            loading: false,
-            uploadingFile: false,
-          }));
+          if (validated.file) {
+            set((state) => ({
+              messages: [...state.messages, assistantBubble],
+              loading: false,
+              uploadingFile: false,
+            }));
+          } else {
+            const userBubble: ChatMessageItem = {
+              id: optimisticId,
+              role: "user",
+              content:
+                validated.question ||
+                `Jelaskan ringkasan dari berkas ${targetDocTitle}.`,
+            };
+            set((state) => ({
+              messages: [...state.messages, userBubble, assistantBubble],
+              inputText: overrideText ? state.inputText : "",
+              selectedFile: null,
+              summaryOpen: false,
+              loading: false,
+              uploadingFile: false,
+            }));
+          }
         } catch (error: unknown) {
           console.error("Gagal memproses pesan Ruang Paham:", error);
           toast.error(
@@ -873,6 +953,10 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               ? error.message
               : "Terjadi kendala saat mengirim pesan. Input Anda tetap aman."
           );
+          if (!uploadSucceeded) {
+            restoreFailedUpload();
+            return;
+          }
           set({ loading: false, uploadingFile: false });
         }
       },

@@ -24,6 +24,12 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white text-[#111827]">
+      <a
+        href="#halaman"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2563eb] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none"
+      >
+        Lewati ke konten utama
+      </a>
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
         <Navbar content={landingContent.nav} />
         <main className="flex-1">

@@ -16,6 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
+const TEXT_SIZE_INIT_SCRIPT =
+  '(function(){try{var s=localStorage.getItem("pahamin-text-size");if(s==="small"||s==="normal"||s==="large"){document.documentElement.dataset.textSize=s;}}catch(e){console.error(e);}})();';
+
 export const metadata: Metadata = {
   title: {
     default: "PahaMIn",
@@ -32,6 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <AppPreferencesProvider>
           {children}

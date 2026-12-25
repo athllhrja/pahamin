@@ -12,7 +12,7 @@ export function Pill({ label, icon = "none", className }: PillProps) {
   return (
     <div
       className={cn(
-        "inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] leading-none font-medium whitespace-nowrap text-[#0A0A0A] shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_22px_rgba(0,0,0,0.12)]",
+        "inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] leading-none font-medium whitespace-nowrap text-[#0A0A0A] shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_22px_rgba(0,0,0,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className
       )}
     >

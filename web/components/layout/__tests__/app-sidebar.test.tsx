@@ -114,4 +114,28 @@ describe("AppSidebar", () => {
     expect(onNewSession).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledTimes(2);
   });
+
+  it("menandai tautan aktif dengan aria-current dan menjaga tombol hapus dokumen tetap terlihat saat fokus", () => {
+    const html = renderToStaticMarkup(
+      <AppSidebar
+        isCollapsed={false}
+        onToggle={() => {}}
+        documents={[
+          {
+            id: "doc-1",
+            title: "Ringkasan Aljabar.pdf",
+            status: "READY",
+          },
+        ]}
+        activeDocId="doc-1"
+        onSelectDoc={() => {}}
+        onNewSession={() => {}}
+        onDeleteDoc={() => {}}
+      />
+    );
+
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("md:group-focus-within:opacity-100");
+    expect(html).toContain("focus-visible:opacity-100");
+  });
 });

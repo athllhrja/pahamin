@@ -51,7 +51,7 @@ export function DocumentStatusBanner({
 
   return (
     <div className="ui-enter z-10 mt-3 flex w-full max-w-3xl flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs transition-all duration-200 dark:border-border dark:bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 py-2.5 shadow-xs transition-[border-color,box-shadow] duration-200 dark:border-border dark:bg-card">
         <div className="flex min-w-0 items-center gap-2.5">
           {status === "READY" && (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -76,7 +76,7 @@ export function DocumentStatusBanner({
                   pageCount ? ` (${pageCount} halaman terindeks)` : ""
                 }`}
               {status === "PROCESSING" &&
-                "Sedang mengekstrak teks dan membuat embedding RAG..."}
+                "Sedang mengekstrak teks dan membuat embedding RAG…"}
               {status === "PENDING" && "Menunggu pemrosesan dokumen."}
               {status === "FAILED" && mapDocumentErrorCode(errorCode)}
             </p>
@@ -88,7 +88,7 @@ export function DocumentStatusBanner({
             <button
               type="button"
               onClick={onRetryProcess}
-              className="cursor-pointer rounded-full bg-[#2563eb] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+              className="cursor-pointer rounded-full bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Proses sekarang
             </button>
@@ -97,7 +97,7 @@ export function DocumentStatusBanner({
             <button
               type="button"
               onClick={onRetryProcess}
-              className="flex cursor-pointer items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+              className="flex cursor-pointer items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-950/70"
             >
               <RefreshCw className="h-3 w-3" />
               <span>Coba lagi</span>
@@ -109,7 +109,7 @@ export function DocumentStatusBanner({
                 type="button"
                 disabled={summarizing}
                 onClick={() => onSummarize(Boolean(summary))}
-                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dbeafe] bg-[#eff6ff] px-3 py-1 text-xs font-semibold text-[#2563eb] transition hover:bg-[#dbeafe] disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dbeafe] bg-[#eff6ff] px-3 py-1.5 text-xs font-semibold text-[#2563eb] transition hover:bg-[#dbeafe] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:opacity-60 dark:border-border dark:bg-accent dark:text-foreground dark:hover:bg-accent/80"
               >
                 {summarizing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -125,7 +125,7 @@ export function DocumentStatusBanner({
                   type="button"
                   onClick={handleToggleSummary}
                   aria-label="Toggle ringkasan"
-                  className="flex cursor-pointer items-center gap-1 rounded-full border border-[#e5e7eb] px-2.5 py-1 text-xs font-medium text-[#4b5563] transition hover:bg-[#f3f4f6] dark:border-border dark:text-muted-foreground dark:hover:bg-accent"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-[#e5e7eb] px-2.5 py-1.5 text-xs font-medium text-[#4b5563] transition hover:bg-[#f3f4f6] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:border-border dark:text-muted-foreground dark:hover:bg-accent"
                 >
                   {summaryOpen ? (
                     <>
@@ -149,7 +149,7 @@ export function DocumentStatusBanner({
         <div
           className={cn(
             "ui-pop rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card",
-            compactMode && "max-h-48 overflow-y-auto"
+            compactMode && "max-h-48 overflow-y-auto overscroll-contain"
           )}
         >
           <div className="mb-1.5 flex items-center justify-between">

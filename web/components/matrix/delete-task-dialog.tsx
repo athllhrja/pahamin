@@ -37,7 +37,9 @@ export function DeleteTaskDialog({
           <AlertDialogTitle>Hapus tugas ini?</AlertDialogTitle>
           <AlertDialogDescription>
             Tugas{" "}
-            <span className="font-semibold text-[#111827]">{task?.judul}</span>{" "}
+            <span className="font-semibold text-[#111827] dark:text-foreground">
+              {task?.judul}
+            </span>{" "}
             akan dihapus permanen dari Matriks Tugas.
           </AlertDialogDescription>
         </AlertDialogHeader>

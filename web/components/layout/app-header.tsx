@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut, Menu, Settings, UserRound } from "lucide-react";
@@ -54,8 +55,18 @@ export function AppHeader({
         setShowNotifications(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowDropdown(false);
+        setShowNotifications(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -77,7 +88,7 @@ export function AppHeader({
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Buka menu navigasi"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] md:hidden dark:text-foreground dark:hover:bg-accent"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:hidden dark:text-foreground dark:hover:bg-accent"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -112,13 +123,19 @@ export function AppHeader({
               setShowNotifications(false);
             }}
             aria-label="Menu profil"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1d4ed8] active:scale-95"
+            aria-expanded={showDropdown}
+            aria-haspopup="menu"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs transition-[background-color,transform] duration-200 hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95"
           >
             {initials}
           </button>
 
           {showDropdown && (
-            <div className="ui-pop absolute top-11 right-0 z-50 w-52 rounded-xl border border-[#e5e7eb] bg-white p-1.5 shadow-lg dark:border-border dark:bg-card">
+            <div
+              role="menu"
+              aria-label="Menu akun"
+              className="ui-pop absolute top-11 right-0 z-50 w-52 rounded-xl border border-[#e5e7eb] bg-white p-1.5 shadow-lg dark:border-border dark:bg-card"
+            >
               <div className="border-b border-[#f3f4f6] px-3 py-2 dark:border-border">
                 <p className="truncate text-xs font-semibold text-[#111827] dark:text-foreground">
                   {displayName}
@@ -127,40 +144,37 @@ export function AppHeader({
                   {userEmail}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowDropdown(false);
-                  router.push("/profile");
-                }}
-                className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-foreground dark:hover:bg-accent"
+              <Link
+                href="/profile"
+                role="menuitem"
+                onClick={() => setShowDropdown(false)}
+                className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-foreground dark:hover:bg-accent"
               >
                 <UserRound className="h-4 w-4" />
                 <span>Profil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowDropdown(false);
-                  router.push("/settings");
-                }}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-foreground dark:hover:bg-accent"
+              </Link>
+              <Link
+                href="/settings"
+                role="menuitem"
+                onClick={() => setShowDropdown(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-foreground dark:hover:bg-accent"
               >
                 <Settings className="h-4 w-4" />
                 <span>Setelan &amp; bantuan</span>
-              </button>
+              </Link>
               <button
                 type="button"
+                role="menuitem"
                 disabled={isLoggingOut}
                 onClick={() => void handleLogout()}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-red-950/40"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-red-950/40"
               >
                 {isLoggingOut ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <LogOut className="h-4 w-4" />
                 )}
-                <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
+                <span>{isLoggingOut ? "Keluar…" : "Keluar"}</span>
               </button>
             </div>
           )}
