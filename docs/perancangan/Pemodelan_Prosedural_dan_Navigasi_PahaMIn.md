@@ -11,16 +11,21 @@ Dokumen ini melengkapi [DPPL PahaMIn v1.4](DPPL_PahaMIn_INTERCORP_v1.4.md) dan [
 ```mermaid
 flowchart LR
     M["Mahasiswa (Pengguna)"]
+    ADM["Administrator Operasional"]
     AUTH["Supabase Auth (Sesi & JWT)"]
     DB["PostgreSQL + pgvector + Storage"]
-    AI["Ollama Lokal (nomic-embed-text & qwen2.5:3b)"]
+    EDGE["Edge Function (admin-pengguna)"]
+    AI["AiClient (Ollama Lokal / Gemini Cloud)"]
 
     S(("0.0 Sistem PahaMIn (Next.js + FastAPI)"))
 
     M -->|"Kredensial, Tugas, PDF, Pertanyaan, Preferensi, Feedback"| S
     S -->|"Matriks Tugas, Ringkasan, Jawaban RAG + Sitasi, Profil & Status"| M
+    ADM -->|"Login Admin, Filter, Status Umpan Balik, Kelola Akun"| S
+    S -->|"Ringkasan Agregat, Batas LLM (/llm/limits), Data Pengguna & Laporan"| ADM
     S <-->|"SignUp / SignIn / Verifikasi JWT"| AUTH
-    S <-->|"Query CRUD 6 Tabel (RLS) + Vektor + Objek PDF"| DB
+    S <-->|"Query CRUD 7 Tabel (RLS + RPC Admin) + Vektor + Objek PDF"| DB
+    S <-->|"Create/Delete Akun Terkontrol"| EDGE
     S <-->|"Permintaan Embedding 768d & Generasi JSON/Teks"| AI
 ```
 
@@ -29,14 +34,17 @@ flowchart LR
 ```mermaid
 flowchart TD
     M["Mahasiswa"]
+    ADM["Administrator"]
     AUTH["Supabase Auth"]
-    OLLAMA["Ollama Lokal"]
+    OLLAMA["AiClient (Ollama / Gemini)"]
+    EDGE["Edge Function admin-pengguna"]
 
     P1(("1.0 Autentikasi & Proteksi Sesi"))
     P2(("2.0 Kelola Matriks Tugas"))
     P3(("3.0 Proses PDF & Ringkasan"))
     P4(("4.0 Tanya Jawab RAG"))
     P5(("5.0 Profil, Setelan & Bantuan"))
+    P6(("6.0 Panel Admin Operasional"))
 
     D1[("D1: profil_pengguna")]
     D2[("D2: tugas")]
@@ -44,6 +52,7 @@ flowchart TD
     D4[("D4: potongan_dokumen")]
     D5[("D5: pesan_chat")]
     D6[("D6: umpan_balik")]
+    D7[("D7: admin_pahamin")]
     ST[("Storage: dokumen-pdf")]
 
     M -->|"Email, password"| P1
@@ -70,6 +79,12 @@ flowchart TD
     M -->|"Biodata, tema/teks, bug/feedback"| P5
     P5 <-->|"Update preferensi & baca statistik"| D1
     P5 <-->|"Insert/Select laporan"| D6
+
+    ADM -->|"Login admin, filter, status laporan, form pengguna"| P6
+    P6 <-->|"Cek akses_admin() & ringkasan/pengguna/umpan balik"| D7
+    P6 <-->|"Ubah status baru/diproses/selesai"| D6
+    P6 <-->|"Create/Delete user"| EDGE
+    P6 <-->|"Ambil GET /llm/limits"| OLLAMA
 ```
 
 ### 1.3 Pemetaan Proses DFD ke Modul Kode & Kamus Data (*Data Dictionary* — Week #3)
@@ -83,6 +98,7 @@ Mengacu pada materi *Implementation of Procedural Design* (aturan pemetaan **DFD
 | **3.0 Proses PDF & Ringkasan** | Validasi server, ekstraksi ≤ 20 hal, embedding 768d, & ringkasan | `DocumentProcessingService`, `validate_and_extract_pages()`, `split_pages_into_chunks()`, `SummaryService.get_summary()` | Biner PDF (`<= 5 MB`, `%PDF-`) → `ChunkPayload` (500 token, overlap 50, `vector(768)`) → `SummaryResult` (`ringkasan`, `poin_kunci`, `cached`) | `dokumen-pdf`, `D3: dokumen`, `D4: potongan_dokumen` |
 | **4.0 Tanya Jawab RAG** | Pencarian vektor/keyword & generasi jawaban bersitasi + gaya bahasa | `RagChatService.answer_question()`, `retrieve_context_chunks()`, `forwardAiRequest()`, `cari_potongan()` | `ChatRequest` (`document_id` UUID, `question` 1..1000, `style`: `santai`/`analogi`/`step-by-step`) → `ChatResponse` (`status`, `answer`, `sources[]`) | `D4: potongan_dokumen`, `D5: pesan_chat`, `D1` |
 | **5.0 Profil, Setelan & Bantuan** | Biodata akademik, preferensi UI, statistik streak, FAQ, & bug/feedback | `persistProfileChanges()`, `chat-settings-view.tsx`, `settings-view.tsx`, `help-view.tsx` | `profileSchema` (`nama_lengkap`, `bio` ≤ 120, akademik), `preferencesSchema` (`theme`, `textSize`, `language`), `feedbackSchema` (`tipe`, `isi` 5..2000) | `D1: profil_pengguna`, `D6: umpan_balik` |
+| **6.0 Panel Admin Operasional** | Login terpisah admin, statistik agregat, batas LLM, kelola akun & moderasi laporan | `loginAdmin()`, `logoutAdmin()`, `updateFeedbackStatus()`, `createUser()`, `deleteUser()`, `AdminContent`, `LlmLimits`, `GET /llm/limits` | `adminLoginSchema`, `adminFilterSchema`, `adminStatusSchema` (`baru`/`diproses`/`selesai`), `adminUserSchema`, & `llmLimitsSchema` (`provider`, `model`, `context_tokens`) | `D7: admin_pahamin`, `D6: umpan_balik`, Edge Function `admin-pengguna` |
 
 ---
 
@@ -156,12 +172,14 @@ flowchart TD
     CHATSET["/pengaturan/chat (Gaya Penjelasan AI)"]
     SET["/settings (Setelan Tema, Teks, Bahasa, Notif)"]
     BANT["/bantuan (FAQ, Laporkan Bug, Feedback)"]
+    ADMIN["/admin (Panel Admin Operasional)"]
     PRX{{"web/proxy.ts (Cek Sesi SSR)"}}
 
     ROOT -->|"Belum Login"| LOGIN
     ROOT -->|"Sudah Login"| RP
-    LOGIN <-->|"Daftar / Login"| REG
-    LOGIN -->|"Forgot Password?"| FORGOT
+    ROOT -.->|"Klik ikon logo 5x cepat (<1,2d)"| ADMIN
+    LOGIN <-->|"Daftar / Masuk"| REG
+    LOGIN -->|"Lupa password?"| FORGOT
     FORGOT -.->|"Email Recovery Link"| RESET
     RESET -->|"Sukses Ubah"| LOGIN
     LOGIN -->|"Sukses + nextPath aman"| RP
@@ -191,6 +209,7 @@ flowchart TD
 | `/profile` | Dilindungi JWT SSR | `/profil` | [profile-view.tsx](../../web/components/profile/profile-view.tsx) |
 | `/settings` | Dilindungi JWT SSR | `/pengaturan` → `/settings` | [settings-view.tsx](../../web/components/settings/settings-view.tsx) |
 | `/bantuan` | Dilindungi JWT SSR | — | [help-view.tsx](../../web/components/settings/help-view.tsx) |
+| `/admin` | Panel Admin (Cookie `pahamin-admin` + `akses_admin()` / demo lokal) | `?menu=ringkasan\|pengguna\|umpan-balik` | [page.tsx](../../web/app/admin/page.tsx), [AdminContent.tsx](../../web/components/admin/AdminContent.tsx), [LlmLimits.tsx](../../web/components/admin/LlmLimits.tsx) |
 | `/api/ai/*` | Server Route Handlers (CSRF + JWT Bearer) | — | `process`, `summary/[document_id]`, `chat` |
 | `/api/tasks/*` | Server Route Handlers (CSRF + `getUser()` + fallback lokal) | — | `parse`, `confirm` |
 
@@ -200,7 +219,8 @@ Mengacu pada materi *User Interface Implementation* (klasifikasi media input, me
 
 | Halaman / Modul | Kontrol GUI & Media Input | Media Output Informasi | Kontrol Ramah Aksesibilitas |
 |---|---|---|---|
-| **Autentikasi (`/login`, `/register`, `/forgot-password`)** | *Text box* email, input kata sandi + toggle tampilkan sandi, *checkbox* `Remember me`, tombol OAuth PKCE (`Google`, `GitHub`, `Discord`), tautan navigasi. | Indikator kekuatan kata sandi (*checklist* syarat), pesan validasi inline per field, pesan error netral. | Label `aria-*`, kontras teks `#111827` pada mode autofill, operasi `Tab`/`Enter` penuh. |
-| **Ruang Paham (`/ruang-paham`)** | *File upload / drag-and-drop dropzone* PDF, tombol switch mode **`Chat \| Tugas`**, input teks/suara (*Web Speech microphone*), tombol `Ringkas Materi` & `Buat Ulang Ringkasan`, *quick prompt* siap klik. | Banner status proses (`PENDING`/`PROCESSING`/`READY`/`FAILED`), kartu ringkasan *auto-collapse*, balon chat Markdown + sitasi tooltip `Halaman X`, lencana `Di luar cakupan materi`. | Shortcut keyboard komposer, indikator non-warna (ikon + teks status), panel drawer mobile `< 768px`. |
+| **Autentikasi (`/login`, `/register`, `/forgot-password`)** | *Text box* email, input kata sandi + toggle tampilkan sandi, *checkbox* `Ingat saya`, tombol submit (`Masuk`/`Daftar`), tombol OAuth PKCE (`Google`, `GitHub`, `Discord`), tautan `Lupa password?`. | Indikator kekuatan kata sandi (*checklist* syarat muncul setelah mengetik sandi), pesan validasi inline per field, pesan error netral. | Label `aria-*`, kontras teks `#111827` pada mode autofill, operasi `Tab`/`Enter` penuh. |
+| **Ruang Paham (`/ruang-paham`)** | *File upload / drag-and-drop dropzone* PDF, tombol switch mode **`Chat \| Tugas`**, tombol `Notebook baru` (selalu membuka sesi baru), input teks/suara (*Web Speech microphone* eksperimental), tombol `Ringkas Materi` & `Buat Ulang Ringkasan`, *quick prompt* siap klik. | Banner status proses (`PENDING`/`PROCESSING`/`READY`/`FAILED`), kartu ringkasan *auto-collapse*, balon chat Markdown + sitasi tooltip `Halaman X`, lencana `Di luar cakupan materi`. | Shortcut keyboard komposer, indikator non-warna (ikon + teks status), panel drawer mobile `< 768px` (`Escape` + `useMobileDrawerFocus`), tombol `Buka sidebar`. |
 | **Matriks Eisenhower (`/matrix`)** | Input teks pencarian, tab filter (`Semua`/`Aktif`/`Selesai`), composer bahasa natural, modal `Tambah Tugas Manual`, **jendela kalender klik** (`DeadlineCalendar` dengan pintasan `Hari ini`/`Besok`/`+7 Hari`), pegangan *drag-and-drop*, *checkbox* selesai. | Papan 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete`) ber-*scroll internal*, penghitung `X/Y selesai`, lencana tanggal tenggat, toast konfirmasi & rollback error. | Pemilih kuadran (*dropdown picker*) non-drag di edit dialog untuk keyboard dan layar `360px`, `line-through` non-warna. |
-| **Profil, Gaya Chat, Setelan & Bantuan** | Input teks & info akademik, *radio cards* gaya AI (`Santai`/`Analogi`/`Step-by-step`), tombol tema/ukuran teks/bahasa, *toggle switch* notifikasi, akordion FAQ, & form laporan bug/feedback. | Kartu metrik statistik (`File diunggah`, `Tugas dikerjakan`, `streak belajar`), riwayat kiriman `umpan_balik`, penerapan tema & skala teks seketika. | Penutupan dialog/drawer via `Esc`, focus ring `focus-visible:ring-2`, 0 overflow horizontal di `360px`. |
+| **Profil, Gaya Chat, Setelan, Notifikasi & Bantuan** | Input teks & info akademik, *radio cards* gaya AI (`Santai`/`Analogi`/`Step-by-step`), tombol tema/ukuran teks/bahasa, *toggle switch* notifikasi, tombol lonceng + `Tandai semua dibaca` (`useNotificationStore`), akordion FAQ, & form laporan bug/feedback. | Kartu metrik statistik (`File diunggah`, `Tugas dikerjakan`, `streak belajar`), lencana merah lonceng tersinkron persisten lintas rute, riwayat kiriman `umpan_balik`. | Penutupan dialog/drawer via `Esc`, focus ring `focus-visible:ring-2`, 0 overflow horizontal di `360px`. |
+| **Panel Admin (`/admin`)** | Form login admin, tab menu (`Ringkasan`, `Pengguna`, `Umpan Balik`), pencarian & filter jenis/tanggal, dialog tambah/hapus pengguna, pemilih status laporan (`Baru`, `Diproses`, `Selesai`). | Kartu metrik agregat sistem, kartu batas model LLM aktif (`provider`, `model`, `context_tokens`, kuota/menit dari `GET /llm/limits`), tabel paginasi pengguna & laporan. | Navigasi tab & paginasi standar HTML `<nav aria-label="Halaman">`, alert `role="alert"`, dialog konfirmasi hapus aman. |

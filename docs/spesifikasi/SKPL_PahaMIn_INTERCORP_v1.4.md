@@ -6,8 +6,8 @@
 | Tim | INTERCORP |
 | Jenis dokumen | SKPL / Software Requirements Specification |
 | Versi | 1.4 |
-| Status | Baseline Sprint 3 (Disetujui Tim) |
-| Tanggal | 25 Desember 2026 |
+| Status | Baseline Sprint 3 + Integrasi Panel Admin (Disetujui Tim) |
+| Tanggal | 26 Desember 2026 |
 | Acuan kebutuhan utama | [`project-requirements.md`](project-requirements.md) (PRD) |
 
 ### Riwayat Revisi
@@ -21,6 +21,7 @@
 | 1.4 | 20 Desember 2026 | Tim INTERCORP (Sprint 3 / QA & Arsitek) | Status dokumen ditingkatkan menjadi **Baseline Sprint 3 (Disetujui Tim)**; konfirmasi aktual `TL-01` (spesifikasi mesin uji) dan `TL-02` (`qwen2.5:3b` + kalibrasi threshold di DPPL v1.4, lulus `NFR-PERF-01` pada `QA-S3-04`); perapian tabel bagian 8.4 serta pembaruan referensi rute aktual (`/login`, `/settings`, `/pengaturan`, `/bantuan`) |
 | 1.4 (Pembaruan) | 25 Desember 2026 | Tim INTERCORP (QA & Documenter) | Perbaikan karakter encoding UTF-8 yang rusak (`→`, `≤`, `±`, `–`) agar seluruh tabel terbaca bersih; penambahan `Out of Scope` (`2.5`) untuk rencana unggah & pembacaan AI dokumen jadwal mahasiswa pada Matriks Tugas serta penjelasan bahwa fitur *voice chat input* belum terimplementasi penuh/stabil; catatan realisasi `FR-TASK-12` pada Sprint 3; dan pembaruan referensi dokumen |
 | 1.4 (Sinkronisasi Final) | 25 Desember 2026 | Tim INTERCORP (SRS & QA) | Mengunci baseline **55 `FR-*`**, **42 `NFR-*`**, dan **14 `UC-*`** agar identik dengan `RTM Final`; menambah spesifikasi **Antarmuka Eksternal (`2.2`)**; memfinalkan status kebutuhan yang telah diputuskan via `KD-01..15` dan Sprint 3 (`FR-TASK-02/05`, `FR-CHAT-02`, `NFR-*` dari `Draf` → `Final`); memperjelas pemisahan SRS vs SDD pada `8.4` agar detail implementasi merujuk penuh ke DPPL `1.6`; serta mencatat opsi runtime `AI_PROVIDER=gemini` (`[Unreleased]` pasca-`v1.0.0`) tanpa mengubah default lokal `v1.0.0` |
+| 1.4 (Integrasi Admin & Sinkronisasi UI) | 26 Desember 2026 | Tim INTERCORP (SRS, Dev & QA) | Menambahkan kelompok kebutuhan **`ADM` (`FR-ADM-01` s.d. `FR-ADM-04`)** dan **`UC-15`** untuk Panel Administrasi Operasional (`/admin`), memindahkan dashboard administrator keluar dari `2.5 Di Luar Lingkup`, menambahkan aktor **Administrator**, serta memperbarui total baseline menjadi **59 `FR-*`**, **42 `NFR-*`**, dan **15 `UC-*`** selaras dengan rilis `v1.1.0` + integrasi `feat/admin-integration` |
 
 PRD tetap menjadi sumber utama scope produk. Jika ada perbedaan, keputusan terbaru yang disetujui pada PRD mengungguli dokumen ini.
 
@@ -64,7 +65,7 @@ UI/UX sudah tersedia di Figma. Implementasi mengikuti desain tersebut; dokumen i
 
 ### 1.4 Konvensi Penulisan Kebutuhan
 
-- **ID:** `FR-<GRUP>-<NN>` untuk fungsional, `NFR-<GRUP>-<NN>` untuk nonfungsional. Grup mengikuti PRD: `AUTH`, `TASK`, `DOC`, `SUM`, `CHAT`, `PROF`, `SET`, `UI`; NFR: `PERF`, `SEC`, `NET`, `UX`, `REL`, `PRV`. ID tidak dipakai ulang; kebutuhan yang dihapus ditandai dihapus, bukan diganti nomornya.
+- **ID:** `FR-<GRUP>-<NN>` untuk fungsional, `NFR-<GRUP>-<NN>` untuk nonfungsional. Grup mengikuti PRD: `AUTH`, `TASK`, `DOC`, `SUM`, `CHAT`, `PROF`, `SET`, `UI`, `ADM`; NFR: `PERF`, `SEC`, `NET`, `UX`, `REL`, `PRV`. ID tidak dipakai ulang; kebutuhan yang dihapus ditandai dihapus, bukan diganti nomornya.
 - **Atomik:** satu ID menyatakan satu perilaku yang dapat diuji.
 - **Prioritas:** Must (wajib untuk demo), Should (diharapkan), Could (bila waktu cukup).
 - **Status:** **Final** = isi sudah diputuskan. **Draf (KD-xx)** = bergantung pada keputusan terbuka pada Bab 8, atau memuat angka usulan yang perlu dikonfirmasi.
@@ -79,8 +80,9 @@ UI/UX sudah tersedia di Figma. Implementasi mengikuti desain tersebut; dokumen i
 
 | Pihak | Peran |
 |---|---|
-| **Mahasiswa** | Satu-satunya aktor pengguna sistem: mengelola tugas, PDF, percakapan, dan profil miliknya. |
-| Administrator teknis (anggota tim) | Pemangku kepentingan di luar produk: mengelola infrastruktur lewat dashboard layanan dan lingkungan pengembangan. Tidak ada antarmuka administrator di dalam produk. |
+| **Mahasiswa** | Aktor pengguna utama sistem: mengelola tugas, PDF, percakapan, profil, preferensi, serta mengirim laporan bug/umpan balik miliknya. |
+| **Administrator Operasional** | Aktor pengelola internal pada panel terpisah `/admin`: memantau ringkasan statistik penggunaan, memeriksa batas model LLM aktif (`GET /llm/limits`), mengelola akun pengguna lewat Supabase Edge Function `admin-pengguna`, serta memperbarui status penanganan laporan/umpan balik (`umpan_balik.status`). |
+| Administrator teknis (anggota tim) | Pemangku kepentingan operasional infrastruktur: mengelola deployment, secret environment, migrasi SQL, dan konfigurasi Supabase/Vercel/Render. |
 
 ### 2.2 Sistem Eksternal & Antarmuka Eksternal
 
@@ -89,15 +91,16 @@ Layanan eksternal adalah **komponen/ketergantungan sistem**, bukan aktor penggun
 | Layanan | Kebutuhan terhadap layanan |
 |---|---|
 | Supabase Auth | Identitas, sesi terautentikasi, pemulihan akun, dan OAuth opsional |
-| Supabase PostgreSQL + pgvector | Penyimpanan data aplikasi 6 tabel dan pencarian kemiripan vektor (`768` dimensi) dengan pembatasan akses per pemilik |
+| Supabase PostgreSQL + pgvector | Penyimpanan data aplikasi 7 tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`, `admin_pahamin`) dan pencarian kemiripan vektor (`768` dimensi) dengan pembatasan akses per pemilik & RPC admin |
 | Supabase Storage | Penyimpanan berkas PDF privat milik pengguna (maksimal 5 MB per berkas) |
+| Supabase Edge Function (`admin-pengguna`) | Layanan terisolasi di luar klien reguler untuk penambahan dan penghapusan akun terverifikasi oleh administrator (`/admin`) |
 | Ollama *(default rilis lokal `v1.0.0`)* | Pembuatan representasi vektor, ringkasan, dan jawaban secara lokal pada perangkat |
-| Google Gemini API *(opsional pasca-`v1.0.0`)* | Alternatif provider LLM & embedding cloud (`768` dimensi) via konfigurasi server `AI_PROVIDER=gemini` bila dijalankan 24/7 di cloud |
+| Google Gemini API *(opsional deployment cloud sejak `v1.1.0`)* | Alternatif provider LLM & embedding cloud (`768` dimensi) via konfigurasi server `AI_PROVIDER=gemini` bila dijalankan 24/7 di cloud |
 
 #### Spesifikasi Antarmuka Eksternal (Ringkasan IEEE 830)
-1. **Antarmuka Pengguna (*User Interface*):** Aplikasi web responsif (tata letak 2×2 pada layar ≥ 768 px, vertikal 1 kolom pada layar < 768 px / 360 px) mengacu pada ekspor Figma dan [UI_DESIGN_REFERENCE.md](../panduan/UI_DESIGN_REFERENCE.md). Kontrol aksesibilitas wajib mendukung keyboard, kontras teks yang memadai, serta indikator status non-warna.
-2. **Antarmuka Perangkat Keras (*Hardware Interface*):** Untuk demo lokal `v1.0.0`, sistem bergantung pada mesin referensi minimal setara `ASM-04` (CPU x64, RAM ≥ 8–16 GB, opsional GPU 4 GB VRAM untuk inferensi lokal). Untuk mode cloud opsional pasca-`v1.0.0`, pemrosesan AI tidak mensyaratkan GPU lokal pada sisi klien.
-3. **Antarmuka Perangkat Lunak (*Software Interface*):** Sistem berkomunikasi dengan Supabase (autentikasi, basis data relasional + `pgvector`, penyimpanan objek privat) dan engine AI (Ollama lokal secara default; atau Google Gemini API secara opsional via adaptor server). Rincian kontrak payload, endpoint, serta modul internal didefinisikan di [DPPL Bab 2, 4, dan 5](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md).
+1. **Antarmuka Pengguna (*User Interface*):** Aplikasi web responsif (tata letak 2×2 pada layar ≥ 768 px, vertikal 1 kolom pada layar < 768 px / 360 px) mengacu pada ekspor Figma dan [UI_DESIGN_REFERENCE.md](../panduan/UI_DESIGN_REFERENCE.md), ditambah panel operasional terpisah (`/admin`) bagi administrator. Kontrol aksesibilitas wajib mendukung keyboard, kontras teks yang memadai, serta indikator status non-warna.
+2. **Antarmuka Perangkat Keras (*Hardware Interface*):** Untuk demo lokal `v1.0.0`, sistem bergantung pada mesin referensi minimal setara `ASM-04` (CPU x64, RAM ≥ 8–16 GB, opsional GPU 4 GB VRAM untuk inferensi lokal). Untuk mode cloud opsional sejak `v1.1.0`, pemrosesan AI tidak mensyaratkan GPU lokal pada sisi klien.
+3. **Antarmuka Perangkat Lunak (*Software Interface*):** Sistem berkomunikasi dengan Supabase (autentikasi, basis data relasional + `pgvector`, penyimpanan objek privat, dan Edge Function `admin-pengguna`) serta engine AI (Ollama lokal secara default; atau Google Gemini API secara opsional via adaptor server). Rincian kontrak payload, endpoint (`/llm/limits`, dll.), serta modul internal didefinisikan di [DPPL Bab 2, 4, dan 5](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md).
 4. **Antarmuka Komunikasi (*Communications Interface*):** Akses ke layanan cloud eksternal (Supabase dan opsi Gemini API) wajib terenkripsi HTTPS (`TLS >= 1.2`). Komunikasi lokal antarproses demo berjalan di atas antarmuka *loopback* `127.0.0.1` (`KD-13`).
 
 ### 2.3 Batasan
@@ -108,7 +111,7 @@ Layanan eksternal adalah **komponen/ketergantungan sistem**, bukan aktor penggun
 | BAT-02 | Sistem memproses maksimal 20 halaman pertama setiap PDF. |
 | BAT-03 | Pemotongan teks menargetkan ±500 token per potongan dengan overlap ±50 token. |
 | BAT-04 | Pencarian konteks mengambil maksimal lima potongan dari dokumen yang dipilih. |
-| BAT-05 | Pada baseline default rilis lokal (`v1.0.0`), seluruh pemrosesan AI berjalan pada Ollama lokal tanpa mengirim data ke LLM pihak ketiga (`NFR-PRV-01`). Opsi cloud `AI_PROVIDER=gemini` (`[Unreleased]` pasca-`v1.0.0`) bersifat opt-in untuk deployment 24/7 dan secara eksplisit mengirim potongan teks ke Google Gemini API lewat backend. |
+| BAT-05 | Pada baseline default rilis lokal (`v1.0.0`), seluruh pemrosesan AI berjalan pada Ollama lokal tanpa mengirim data ke LLM pihak ketiga (`NFR-PRV-01`). Opsi cloud `AI_PROVIDER=gemini` (dirilis sejak `v1.1.0`) bersifat opt-in untuk deployment 24/7 dan secara eksplisit mengirim potongan teks ke Google Gemini API lewat backend. |
 | BAT-06 | Data aplikasi, autentikasi, dan file berada pada Supabase; pembatasan akses data memakai RLS. |
 | BAT-07 | Sistem tidak mendukung mode offline. |
 
@@ -130,7 +133,7 @@ Hal-hal berikut berada di luar lingkup implementasi inti rilis saat ini:
 - **Fitur *voice chat input* (input suara / dikte percakapan & *text-to-speech*):** Fitur tombol mikrofon pada kolom chat maupun tugas **belum terimplementasi dengan benar secara menyeluruh** (`web/lib/hooks/use-voice-input.ts` baru menggunakan eksperimen Web Speech API `SpeechRecognition` / `webkitSpeechRecognition` di sisi browser tanpa dukungan *speech-to-text* di server maupun *text-to-speech* respons materi, sehingga sangat bergantung pada browser/perangkat serta belum stabil di semua lingkungan demo). Oleh karena itu, dukungan penuh input suara dan *text-to-speech* ditempatkan pada **Di Luar Lingkup (`Out of Scope`)** rilis saat ini dengan tetap menjamin input & jawaban berbasis teks berfungsi penuh.
 - **Infrastruktur produksi skala penuh:** Klaster multi-region dengan *load balancer* terkelola, Redis, *message queue* eksternal, dan *observability* enterprise.
 - **Kredensial OAuth pihak ketiga sebagai prasyarat wajib demo:** Tombol UI Google/GitHub/Discord beserta callback PKCE `/auth/callback` tersedia sebagai opsi apabila *provider* diaktifkan di Supabase, tetapi tidak menjadi prasyarat wajib pada demo lokal (`KD-01`).
-- **Fitur di luar cakupan inti MVP:** Dashboard administrator di dalam produk (pengelolaan teknis dilakukan via dashboard Supabase), generator kuis AI, mode *offline*, serta penggunaan layanan LLM cloud secara default pada rilis lokal `v1.0.0` (dukungan opsional `AI_PROVIDER=gemini` tersedia pasca-`v1.0.0` untuk deployment cloud 24/7).
+- **Fitur di luar cakupan inti MVP:** Generator kuis AI, mode *offline*, serta penggunaan layanan LLM cloud secara default pada rilis lokal `v1.0.0` (dukungan opsional `AI_PROVIDER=gemini` tersedia untuk deployment cloud 24/7 sejak `v1.1.0`).
 
 ---
 
@@ -246,6 +249,15 @@ Hal-hal berikut berada di luar lingkup implementasi inti rilis saat ini:
 | FR-UI-01 | Alur utama (tugas, unggah, ringkasan, chat, profil) memiliki keadaan memuat, kosong, sukses, dan error. | Must | Final | D |
 | FR-UI-02 | Pesan error berbahasa yang dapat dipahami pengguna dan tidak memuat detail teknis internal. | Must | Final | I, U |
 
+### 4.9 Panel Administrasi Operasional (`ADM`)
+
+| ID | Kebutuhan | Prioritas | Status | Verifikasi |
+|---|---|---|---|---|
+| FR-ADM-01 | Administrator dapat masuk ke panel `/admin` melalui autentikasi terpisah (`akses_admin()` via sesi cookie `pahamin-admin` atau mode demo pengembangan lokal) serta keluar tanpa mengganggu sesi pengguna biasa. | Must | Final | U, I, D |
+| FR-ADM-02 | Panel admin (`?menu=ringkasan`) menampilkan ringkasan agregat sistem (`ringkasan_admin()`: jumlah pengguna, tugas dibuat, tugas selesai, PDF siap, PDF gagal, bug belum selesai) serta batas model LLM aktif (`provider`, `model`, `context_tokens`, kuota rate limit) dari `GET /llm/limits`. | Should | Final | U, D |
+| FR-ADM-03 | Administrator dapat menelusuri daftar pengguna (`?menu=pengguna`) dengan pencarian dan paginasi, serta menambah atau menghapus akun secara terkontrol melalui Supabase Edge Function `admin-pengguna`. | Should | Final | I, D |
+| FR-ADM-04 | Administrator dapat menelusuri laporan bug dan umpan balik (`?menu=umpan-balik`), menyaring berdasarkan jenis atau tanggal, serta memperbarui status penanganan (`baru`, `diproses`, `selesai`). | Should | Final | I, D |
+
 ---
 
 ## 5. Kebutuhan Nonfungsional
@@ -335,6 +347,7 @@ Satu-satunya aktor adalah Mahasiswa. Layanan eksternal bukan aktor (lihat 2.2).
 ```mermaid
 flowchart LR
     student((Mahasiswa))
+    admin((Administrator))
 
     subgraph pahamin[Sistem PahaMIn]
         UC01([UC-01 Daftar akun])
@@ -351,6 +364,7 @@ flowchart LR
         UC12([UC-12 Lihat profil dan statistik])
         UC13([UC-13 Atur preferensi])
         UC14([UC-14 Bantuan dan feedback])
+        UC15([UC-15 Kelola panel admin])
     end
 
     student --> UC01
@@ -367,6 +381,7 @@ flowchart LR
     student --> UC12
     student --> UC13
     student --> UC14
+    admin --> UC15
 ```
 
 ### 6.2 Skenario Ringkas
@@ -387,6 +402,7 @@ flowchart LR
 | UC-12 Lihat profil dan statistik | Sesi aktif | Pengguna membuka profil → sistem menampilkan email dan statistik | Data belum ada → keadaan kosong | FR-PROF-01, 02, 03 |
 | UC-13 Atur preferensi | Sesi aktif | Pengguna mengubah tema, ukuran teks, bahasa, atau notifikasi → tersimpan | Gagal simpan → pesan | FR-SET-01 s.d. 05 |
 | UC-14 Bantuan dan feedback | Sesi aktif | Pengguna membaca bantuan atau mengirim feedback/laporan bug | Gagal kirim → pesan | FR-SET-06, 07 |
+| UC-15 Kelola panel admin | Akun admin (`admin_pahamin`) atau mode demo pengembangan | Administrator login ke `/admin` → melihat ringkasan & batas LLM (`GET /llm/limits`), mengelola pengguna (`admin-pengguna`), atau memperbarui status umpan balik (`baru`/`diproses`/`selesai`) | Kredensial non-admin / sesi tidak sah → akses ditolak; mode demo terisolasi lokal | FR-ADM-01 s.d. 04, NFR-SEC-02, 09 |
 
 Setiap use case memakai FR-UI-01 dan FR-UI-02 untuk keadaan loading/kosong/error.
 
@@ -431,19 +447,30 @@ classDiagram
         isi
         poinKunci
     }
+    class UmpanBalik {
+        jenis
+        isi
+        status
+    }
+    class AdminPahaMIn {
+        email
+    }
 
     Pengguna "1" --> "0..*" Tugas : memiliki
     Pengguna "1" --> "0..*" Dokumen : mengunggah
+    Pengguna "1" --> "0..*" UmpanBalik : mengirim
     Dokumen "1" *-- "0..*" PotonganDokumen : dipecah menjadi
     Dokumen "1" --> "0..*" PesanChat : memiliki percakapan
     Dokumen "1" --> "0..1" Ringkasan : memiliki
+    AdminPahaMIn "1" --> "0..*" UmpanBalik : menindaklanjuti
 ```
 
 Catatan:
 
 - `Tugas.kuadran()` diturunkan dari `mendesak` dan `penting` (BR-01); kuadran bukan data tersendiri.
 - `Ringkasan` disimpan permanen dan dapat dibuat ulang sesuai KD-04.
-- Status dokumen bernilai: menunggu, diproses, siap, gagal. Nilai tepatnya didefinisikan di DPPL.
+- Status dokumen bernilai: menunggu, diproses, siap, gagal. Status umpan balik bernilai: `baru`, `diproses`, `selesai`. Nilai tepatnya didefinisikan di DPPL.
+- `AdminPahaMIn` mewakili akun administrator operasional pada panel `/admin`.
 - Tidak ada entitas kuis karena kuis di luar lingkup.
 
 ---
@@ -540,6 +567,7 @@ Agar dokumen **SRS (SKPL)** tetap terpisah dari **SDD (DPPL)**, rincian arsitekt
 | `DOC`, `SUM`, `CHAT` | `FR-RAG` |
 | `PROF` | `FR-PROFILE` |
 | `SET` | `FR-SET` |
+| `ADM` | `Panel administrasi operasional (/admin)` |
 | `UI`, `PERF`, `SEC`, `NET`, `UX`, `REL`, `PRV` | Keamanan, kinerja, dan kriteria penerimaan pada PRD |
 
 Detail prioritas dan kriteria penerimaan di PRD tetap berlaku; bila berbeda dengan dokumen ini, PRD yang disetujui mengungguli.

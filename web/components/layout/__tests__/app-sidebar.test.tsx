@@ -138,4 +138,20 @@ describe("AppSidebar", () => {
     expect(html).toContain("md:group-focus-within:opacity-100");
     expect(html).toContain("focus-visible:opacity-100");
   });
+
+  it("merender tombol pemicu logo admin dan tombol Buka sidebar saat collapsed", () => {
+    const html = renderToStaticMarkup(
+      <AppSidebar
+        isCollapsed
+        onToggle={() => {}}
+        documents={[]}
+        activeDocId={null}
+        onSelectDoc={() => {}}
+        onNewSession={() => {}}
+      />
+    );
+
+    expect(html).toContain('aria-label="Logo PahaMIn"');
+    expect(html).toContain('aria-label="Buka sidebar"');
+  });
 });

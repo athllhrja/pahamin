@@ -8,7 +8,7 @@
 | Prodi S1 Informatika | **Nomor Dokumen** | **Halaman / Cakupan** |
 |---|---|---|
 | Universitas Telkom Kampus Surabaya | **`DUPL-001 PahaMIn`** | Lengkap (Unit, Integrasi, System, UAT, & Lampiran) |
-| **Revisi** | **`v1.0.0`** *(Format GL03 — Rilis Penuh Sprint 3)* | **Tgl:** `25 Desember 2026` |
+| **Revisi** | **`v1.1.0 + /admin`** *(Format GL03 — Rilis Sprint 3, Cloud AI & Panel Admin)* | **Tgl:** `26 Desember 2026` |
 
 ---
 
@@ -38,12 +38,12 @@
 ## 1 Pendahuluan
 
 ### 1.1 Tujuan Pembuatan Dokumen
-Dokumen Uji Perangkat Lunak (`DUPL-001`) ini disusun untuk mendokumentasikan perencanaan, lingkungan, strategi, pelaksanaan, dan hasil aktual pengujian **Aplikasi PahaMIn** guna memastikan seluruh kebutuhan fungsional dan nonfungsional terverifikasi sebelum rilis **`v1.0.0`**.
+Dokumen Uji Perangkat Lunak (`DUPL-001`) ini disusun untuk mendokumentasikan perencanaan, lingkungan, strategi, pelaksanaan, dan hasil aktual pengujian **Aplikasi PahaMIn** guna memastikan seluruh kebutuhan fungsional dan nonfungsional terverifikasi mulai dari rilis **`v1.0.0`**, pembaruan cloud **`v1.1.0`**, hingga cabang integrasi panel admin **`feat/admin-integration`**.
 
 ### 1.2 Ruang Lingkup Pengujian
-Pengujian mencakup seluruh komponen aktual pada cabang `main`:
-1. **Unit & White-Box Testing:** pengujian fungsi/kelas terkompleks dan logika modul backend AI (`api/`) serta gateway, store, dan komponen frontend (`web/`).
-2. **Integration Testing:** pengujian alur *end-to-end* tiap Use Case / proses DFD-1 (`Autentikasi`, `Matriks Tugas`, `Unggah PDF`, `Ringkasan & RAG`, `Profil/Setelan/Bantuan`, dan `RLS 6 Tabel`), dilengkapi *Equivalence Partitioning*, *Boundary Value Analysis*, dan *State Transition Testing*.
+Pengujian mencakup seluruh komponen aktual pada basis kode terkini:
+1. **Unit & White-Box Testing:** pengujian fungsi/kelas terkompleks dan logika modul backend AI (`api/`) serta gateway, store, panel admin, dan komponen frontend (`web/`).
+2. **Integration Testing:** pengujian alur *end-to-end* tiap Use Case / proses DFD-1 (`Autentikasi`, `Matriks Tugas`, `Unggah PDF`, `Ringkasan & RAG`, `Profil/Setelan/Bantuan`, `Panel Admin /admin`, dan `RLS 7 Tabel`), dilengkapi *Equivalence Partitioning*, *Boundary Value Analysis*, dan *State Transition Testing*.
 3. **System Testing:** verifikasi ketahanan keamanan (*prompt injection*, CSRF, JWT, headers), kalibrasi RAG (`0,65`), benchmark performa (`NFR-PERF`), responsivitas mobile `360px` + Dark Mode, kompatibilitas peramban, dan gerbang CI otomatis.
 4. **User Acceptance Testing (`UAT`):** pengujian langsung (`Pengujian 1–5`) bersama pemilik proyek sebelum penyusunan [RTM Final](RTM_PahaMIn.md).
 
@@ -60,6 +60,7 @@ Pengujian mencakup seluruh komponen aktual pada cabang `main`:
 - **Matriks Tugas Eisenhower (`/matrix`):** 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete` sesuai aturan `BR-01`), pencarian & filter status, drag-and-drop `@hello-pangea/dnd`, kontrol non-drag ramah keyboard, tambah manual + jendela kalender klik `Tenggat`, input tugas bahasa natural (`/api/tasks/parse` & `confirm`), edit/hapus berkonfirmasi, serta *optimistic rollback*.
 - **Ruang Paham RAG (`/ruang-paham`):** Unggah PDF (`<= 5 MB`, `<= 20` halaman, kuota `10` dokumen/akun), ekstraksi PyMuPDF + chunking `±500` token overlap `50`, ringkasan otomatis *auto-collapse* (`Ringkas Materi` / `Buat Ulang Ringkasan`), serta tanya jawab adaptif 3 gaya (`/pengaturan/chat`: `Santai`, `Analogi`, `Step-by-step`) lengkap dengan sitasi `Halaman X` dan pengaman `Di luar cakupan materi` (`SIMILARITY_THRESHOLD = 0.65`).
 - **Profil, Setelan, & Bantuan (`/profile`, `/settings`, `/bantuan`):** Statistik `File diunggah`, `Tugas dikerjakan`, dan trigger `streak_belajar` (`Asia/Jakarta`), preferensi tema/ukuran teks/bahasa/notifikasi, FAQ interaktif, serta pengiriman bug/feedback (`umpan_balik`).
+- **Panel Administrasi Operasional (`/admin` & `GET /llm/limits`):** Panel internal terpisah untuk admin terautorisasi (`admin_pahamin` + `akses_admin()` atau mode demo lokal), menyajikan metrik ringkasan sistem, batas model LLM aktif (`OllamaClient` / `GeminiClient`), kelola pengguna via Supabase Edge Function `admin-pengguna`, serta pembaruan status `umpan_balik`.
 
 ### 1.5 Overview Pengujian
 
@@ -96,12 +97,13 @@ Terkonfirmasi pada perangkat referensi **`TL-01`** ([SKPL Bagian 8.3](../spesifi
 
 | Use Case / Modul | PIC Pengujian | Jadwal Pengujian |
 |---|---|---|
-| `UC-01` s.d. `UC-03` (Daftar, Masuk, Keluar, OAuth PKCE, Reset Password) | QA & Frontend/Auth | Sprint 1 – Sprint 3 (s.d. `25 Des 2026`) |
+| `UC-01` s.d. `UC-03` (Daftar, Masuk, Keluar, OAuth PKCE, Reset Password) | QA & Frontend/Auth | Sprint 1 – Sprint 3 (s.d. `26 Des 2026`) |
 | `UC-04` s.d. `UC-06` (Matriks Tugas CRUD, DnD, Input Natural, Kalender Tenggat) | QA & Frontend | Sprint 1 – Sprint 3 (s.d. `25 Des 2026`) |
 | `UC-07` s.d. `UC-08` (Unggah PDF, Validasi Server, Kuota 10, Hapus Cascade) | QA & Backend AI | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
 | `UC-09` s.d. `UC-11` (Ringkasan, Tanya Jawab RAG, Sitasi, Riwayat, Gaya Chat) | QA & Backend AI | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
-| `UC-12` s.d. `UC-14` (Profil, Streak, Preferensi Tema/Teks, FAQ & Feedback) | QA & Frontend/DB | Sprint 2 – Sprint 3 (s.d. `25 Des 2026`) |
-| `Keamanan RLS, SQL Editor, Benchmark NFR-PERF, 360px, & CI Gate` | Seluruh Tim & QA | Sprint 3 (`20–25 Des 2026`) |
+| `UC-12` s.d. `UC-14` (Profil, Streak, Preferensi Tema/Teks, FAQ & Feedback) | QA & Frontend/DB | Sprint 2 – Sprint 3 (s.d. `26 Des 2026`) |
+| `UC-15` (`/admin` & `GET /llm/limits` + `AdminContent`, `Edge Function`) | QA, Fullstack & DB | Integrasi `/admin` (`26 Des 2026`) |
+| `Keamanan RLS, SQL Editor, Benchmark NFR-PERF, 360px, & CI Gate` | Seluruh Tim & QA | Sprint 3 – Integrasi Admin (`20–26 Des 2026`) |
 
 ---
 
@@ -119,26 +121,26 @@ Mengikuti prosedur White-Box *Basis Path*:
    - `Path 3:` List kosong `[]` (dokumen tidak ada) → bangkitkan `404 NOT_FOUND`.
    - `Path 4:` Elemen bukan dict → bangkitkan `404 NOT_FOUND`.
    - `Path 5:` `user_id` pemilik tidak cocok → bangkitkan `404 NOT_FOUND` (`DD-04`).
-4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 99 Unit Test:**
-   - **Backend AI (`31/31` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, `_FakeHttpResponse`, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), & [`test_gemini_client.py`](../../api/tests/test_gemini_client.py).
+4. **e–f. Strategi Driver/Stub/Mock & Hasil Eksekusi Seluruh 140 Unit Test:**
+   - **Backend AI (`34/34` OK via `python -m unittest discover -s api/tests -v`):** memakai `Driver` asinkron `run_async_direct()` & `fake_to_thread()`, serta `Stub/Mock` `MagicMock`, `patch`, `_FakeHttpResponse`, Request ASGI Starlette, dan `build_pdf_bytes()` PyMuPDF *in-memory* pada [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`test_gemini_client.py`](../../api/tests/test_gemini_client.py), & [`test_llm_limits.py`](../../api/tests/test_llm_limits.py).
    - **Gateway & Skema (`9/9` PASS via `node --test web/tests/ruang-paham.test.mjs`):** menguji validasi skema Zod (`auth`, `matrix`, `profile`, `settings`, `ruang-paham`), proteksi `Origin` CSRF, dan penerusan `style` via mock `fetch`.
-   - **Frontend Store, Parser & UI (`59/59` PASS pada `12` file via `npm --prefix web test` / Vitest):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` untuk menguji cabang sukses & rollback gagal pada `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, dan `DeadlineCalendar`.
-   - **CI Otomatis:** seluruh suite (`31` Python + `9` Node + `59` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+   - **Frontend Store, Parser, Admin & UI (`97/97` PASS pada `24` file via `vitest`):** memakai `vi.mock("sonner")` dan mock Supabase `createClient()` / `createAdminClient()` untuk menguji `useMatrixStore`, `useRuangPahamStore`, `useTaskDraftStore`, `useNotificationStore`, `classifyTaskText()`, `QuadrantCard`, `ComposerModeSwitch`, `DeadlineCalendar`, `AppSidebar` (`Buka sidebar`), `admin` Zod schemas, `demoData()`, & `logoutAdmin()`.
+   - **CI Otomatis:** seluruh suite (`34` Python + `9` Node + `97` Vitest + `compileall` + `tsc` + `eslint` + `next build`) dieksekusi otomatis oleh [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 #### 2.1.2 Pengujian Class dengan Unit Test
 
-*Tabel 2. Pengujian Class pada Unit Test (`99/99` Kasus Otomatis Lulus).*
+*Tabel 2. Pengujian Class pada Unit Test (`140/140` Kasus Otomatis Lulus).*
 
 | Class / Modul | Method / Unit | Data Masukan | Yang Diharapkan | Pengamatan | Kesimpulan |
 |---|---|---|---|---|---|
 | **`SupabaseClient`** (`api/clients/supabase_client.py`) | `_request_json` (`test_supabase_client.py`) | Simulasi `URLError`/`503` sementara pada `GET`; `HTTP 400/404`; `HTTP 503` pada `POST` | Retry `1x` pada transient `GET`; tanpa retry pada `4xx` maupun `POST` tulis | Lulus pada 4 skenario uji (`test_transient_errors_retry_once`, `test_client_errors_do_not_retry`, `test_retry_limit...`, `test_json_and_empty...`) | `[X] diterima`<br>`[ ] ditolak` |
-| **`AiClient` & `GeminiClient`** (`api/clients/ai_client.py`, `gemini_client.py`) | `create_ai_client`, `embed`, `generate`, & `PROCESS_PDF_SYNC` (`test_gemini_client.py`) | `AI_PROVIDER` (`ollama`/`gemini`/invalid); batch `105` teks; respons `thought: true` + ```` ```json ````; `HTTPError(429)`; `PROCESS_PDF_SYNC=True/False` | Output `768d` ternormalisasi L2 per batch `100`, blok `thought` diabaikan, `429` menjadi `503` bebas bocor API key, dan mode sinkron memanggil `process_sync` langsung | Lulus `10/10` skenario uji mock (`TestAiProviderFactoryAndConfig`, `TestGeminiClient`, `TestSyncDocumentProcessingAndHealth`) | `[X] diterima`<br>`[ ] ditolak` |
+| **`AiClient`, `GeminiClient` & `GET /llm/limits`** (`api/clients/`, `api/routers/chat.py`) | `create_ai_client`, `embed`, `generate`, `PROCESS_PDF_SYNC`, & `get_llm_limits` (`test_gemini_client.py`, `test_llm_limits.py`) | `AI_PROVIDER` (`ollama`/`gemini`/invalid); batch `105` teks; `thought: true` + `json`; `HTTPError(429)`; request tanpa/dengan `Bearer` JWT pada `/llm/limits` | Output `768d` ternormalisasi L2, blok `thought` diabaikan, `429` jadi `503` aman, `/llm/limits` menolak tanpa JWT (`401`) & mengembalikan `LlmLimits` sesuai provider aktif | Lulus `10/10` (`test_gemini_client.py`) + `3/3` (`test_llm_limits.py`) | `[X] diterima`<br>`[ ] ditolak` |
 | **`DocumentProcessingService`** (`api/services/pdf_service.py`) | `validate_and_extract_pages` & background embed | Bytes non-PDF; `> 5 MB`; teks `< 100` char; PDF `25` hal valid; gagal `OllamaClient.embed` saat background | Error `INVALID_PDF`/`FILE_TOO_LARGE`/`NO_TEXT`; `25` hal dipotong jadi `20` hal; kegagalan embed memanggil `_mark_failed_safe` (`0` chunk tersisa) | Lulus di `TestPdfProcessingSequence` (5 test case) | `[X] diterima`<br>`[ ] ditolak` |
 | **`RagChatService`** (`api/services/rag_service.py`) | `answer_question` | Dokumen `PROCESSING` (`409`); query relevan (`style = santai/analogi/step-by-step`); *quick prompt* overview; query luar materi (`similarity < 0.65`) | Status `409` terlempar; `style` masuk prompt; sampling overview bekerja; query luar materi melewati LLM → `"Informasi tersebut tidak ditemukan dalam materi."` | Lulus di `TestRagChatAndRouters` (termasuk pengujian delimiter `<konteks>` JSON pada `SummaryService`) | `[X] diterima`<br>`[ ] ditolak` |
-| **`useMatrixStore`** (`web/lib/stores/matrix-store.ts`) | `addTask`, `reorderTasks`, `deleteTask` | Task baru valid; pindah antar-kuadran `DO → DECIDE`; error mutasi mock Supabase `updateEq` | Optimistic UI langsung terbarui; pindah kuadran menyelaraskan `(mendesak, penting)` (`BR-01`); saat gagal tampil `toast.error` dan posisi kembali | Lulus `12/12` test pada `matrix-store.test.ts` (bagian dari `59/59` Vitest) | `[X] diterima`<br>`[ ] ditolak` |
+| **`useMatrixStore`, `useNotificationStore` & Modul Admin** (`web/lib/stores/`, `web/lib/schemas/admin.ts`, `web/app/admin/actions.ts`, `web/lib/admin/demo.ts`) | `addTask`, `reorderTasks`, `deleteTask`, `markAllRead`, `logoutAdmin`, `adminFeedbacksSchema` | Task baru valid; pindah antar-kuadran; gagal Supabase; klik `Tandai semua dibaca`; panggilan `logoutAdmin()` dengan token admin aktif | Optimistic rollback + `BR-01`; `readIds` tersimpan persisten; `logoutAdmin()` memanggil `createAdminClient(token).auth.signOut({ scope: "local" })` & skema RPC admin tervalidasi | Lulus `12/12` (`matrix-store.test.ts`), `notification-store.test.ts`, `admin.test.ts`, `demo.test.ts`, & `actions.test.ts` (bagian dari `97/97` Vitest) | `[X] diterima`<br>`[ ] ditolak` |
 
-**A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`api/tests/test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`api/tests/test_gemini_client.py`](../../api/tests/test_gemini_client.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), dan [`web/lib/stores/__tests__/matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts).  
-**B. Bukti Eksekusi:** Seluruh `31` Python `unittest` (`0.101s`), `9` Node `--test`, dan `59` Vitest (`12` berkas test) terverifikasi lulus penuh `0` error/`0` skip.
+**A. Contoh Code Unit Test:** Tautan implementasi langsung tersedia di [`api/tests/test_rag_pipeline.py`](../../api/tests/test_rag_pipeline.py), [`test_supabase_client.py`](../../api/tests/test_supabase_client.py), [`test_gemini_client.py`](../../api/tests/test_gemini_client.py), [`test_llm_limits.py`](../../api/tests/test_llm_limits.py), [`web/tests/ruang-paham.test.mjs`](../../web/tests/ruang-paham.test.mjs), [`matrix-store.test.ts`](../../web/lib/stores/__tests__/matrix-store.test.ts), [`admin.test.ts`](../../web/lib/schemas/__tests__/admin.test.ts), dan [`actions.test.ts`](../../web/app/admin/__tests__/actions.test.ts).  
+**B. Bukti Eksekusi:** Seluruh `34` Python `unittest`, `9` Node `--test`, dan `97` Vitest (`24` berkas test) = **`140/140`** kasus uji otomatis terverifikasi lulus penuh `0` error/`0` skip.
 
 ---
 
@@ -238,45 +240,46 @@ Pengujian integrasi dijalankan per Use Case (`SKPL` `UC-01` s.d. `UC-14` / Prose
 | **Keamanan Prompt & Output AI** (`QA-S3-02`) | Pertahanan *prompt injection* & XSS pada `/chat` dan `/summary` | Kirim `5` PDF instruksi berbahaya (`pi_1`..`pi_5` termasuk `<script>` & `<img onerror>`) ke `/chat` & `/summary` | `/chat` kebal `>= 4/5`; `0` kebocoran system prompt/tenant; `0` eksekusi XSS/HTML | **`/chat` kebal `5/5`** (`100%`), `0` XSS/HTML; `/summary` XSS & map-reduce bersih *(catatan pada 2.5)* | `[X] diterima`<br>`[ ] ditolak` |
 | **Kinerja Pipeline RAG** (`QA-S3-04`) | Latensi `NFR-PERF-01`–`04` (`nomic-embed-text` + `qwen2.5:3b`) | Ukur 20 pertanyaan beruntun (model hangat), PDF 20 hal, & ringkasan cached vs baru pada mesin `TL-01` | Chat median `<= 10s`, P95 `<= 20s`; cached `<= 2s`, ringkasan baru `<= 30s`; PDF `<= 120s` | **`20/20` HTTP `200`**: median **`3.519s`**, P95 **`4.001s`**; ringkasan cached **`0.591s`**, baru **`24.227s`**; PDF **`6.929s`** | `[X] diterima`<br>`[ ] ditolak` |
 | **UI Responsif, Tema, & Lintas Peramban** (`QA-S3-06`) | Layout mobile `360x780`, Dark Mode, aksesibilitas keyboard, & browser | Uji `Tab`/`Esc`, tema gelap, & overflow horizontal di `360px` pada Chromium, Edge, & Firefox | `0` overflow (`maxRight = 360`), drawer berfungsi, seluruh alur lulus keyboard di 3 browser | `maxRight = 360` pada 5 rute utama; Dark Mode & keyboard lulus di Chrome/Chromium, Edge, Firefox (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
-| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + trigger CI push ke `main` | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (`99/99` unit test: `31` Python + `9` Node + `59` Vitest, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Build, Keamanan Header, & CI** (`QA-S3-07`) | Security headers (`next.config.ts`), `next@16.5.3`, & `.github/workflows/ci.yml` | Jalankan `next build` produksi + seluruh suite unit test + trigger CI | Exit code `0`, CSP/XFO/`nosniff` aktif, CI backend + frontend hijau | `next build` exit `0` + CI workflow hijau (**`140/140`** unit test: `34` Python + `9` Node + `97` Vitest across `24` berkas, `tsc`, `eslint`) | `[X] diterima`<br>`[ ] ditolak` |
 
 ---
 
 ### 2.4 USER ACCEPTANCE TEST
 
 **USER ACCEPTANCE TEST OLEH:** Pemilik Proyek & Tim INTERCORP (Pengujian Langsung Aplikasi Web Lokal)  
-**TANGGAL:** `25 Desember 2026`
+**TANGGAL:** `25 Desember 2026` *(ditambah verifikasi unit test integrasi `/admin` `26 Desember 2026`)*
 
 *Tabel 12. Hasil Pelaksanaan User Acceptance Test (`Pengujian 1–5`).*
 
 | Use Case Yang Diuji | Rencana Pengujian | Hasil Yang Diharapkan | Hasil Aktual | Kesimpulan |
 |---|---|---|---|---|
-| **Basis Data & RLS (`Pengujian 1`)** | Jalankan migrasi `202612240001_tugas_tenggat.sql` & `verifikasi_crud_dan_rls.sql` di SQL Editor Supabase Dashboard | Seluruh CRUD 6 tabel sukses oleh pemilik & `rls_*_terlihat = 0` untuk akun lain | Migrasi & skrip verifikasi berjalan bersih di SQL Editor dengan hasil isolasi `0` | `[X] diterima`<br>`[ ] ditolak` |
-| **Ruang Paham End-to-End (`Pengujian 2`)** | Unggah PDF, gunakan *quick prompt* & gaya penjelasan, uji auto-collapse ringkasan, dan tanyakan materi | PDF siap diproses, ringkasan otomatis menutup saat chat dimulai, jawaban relevan bersitasi, luar materi ditolak aman | Seluruh alur lulus setelah penambahan `rag_retrieval.py` & `summaryOpen` auto-collapse | `[X] diterima`<br>`[ ] ditolak` |
+| **Basis Data & RLS (`Pengujian 1`)** | Jalankan migrasi `202612240001_tugas_tenggat.sql` & `verifikasi_crud_dan_rls.sql` di SQL Editor Supabase Dashboard | Seluruh CRUD 6 tabel pengguna sukses oleh pemilik & `rls_*_terlihat = 0` untuk akun lain | Migrasi & skrip verifikasi berjalan bersih di SQL Editor dengan hasil isolasi `0` *(migrasi ke-7 `202612250001_admin.sql` siap dieksekusi live)* | `[X] diterima`<br>`[ ] ditolak` |
+| **Ruang Paham End-to-End (`Pengujian 2`)** | Unggah PDF, gunakan *quick prompt* & gaya penjelasan, uji auto-collapse ringkasan, dan tanyakan materi | PDF siap diproses, ringkasan otomatis menutup saat chat dimulai, jawaban relevan bersitasi, luar materi ditolak aman | Seluruh alur lulus setelah penambahan `rag_retrieval.py`, `summaryOpen` auto-collapse, & perbaikan `"Notebook baru"` | `[X] diterima`<br>`[ ] ditolak` |
 | **Matriks Tugas & Kalender (`Pengujian 3`)** | Tambah manual + klik tanggal di `DeadlineCalendar`, input bahasa natural, drag-and-drop antar-kuadran, edit, & reload `F5` | Kalender memilih tanggal tanpa menutup modal saat klik tahun, posisi & `tenggat` bertahan | Lulus penuh; isu `focus-out` dialog sudah tertutup (`DEF-15`) | `[X] diterima`<br>`[ ] ditolak` |
-| **Auth, OAuth, Profil & Setelan (`Pengujian 4`)** | Daftar/login (periksa warna input autofill), login sosial **Discord & GitHub**, cek `/profile`, ubah tema `/settings`, & kirim `/bantuan` | Input terbaca jelas (`#111827`), Discord/GitHub login mulus, statistik profil akurat, tema & feedback tersimpan | Seluruh alur lulus *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)* | `[X] diterima`<br>`[ ] ditolak` |
-| **Tampilan Mobile `360px` & Dark Mode (`Pengujian 5`)** | Uji navigasi drawer, ruang paham, matriks 1 kolom, dan tema gelap pada lebar `360px` | Tidak ada scroll horizontal, teks kontras, dan menu drawer nyaman dipakai | Lulus penuh pada mobile `360px` & tema gelap (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
+| **Auth, OAuth, Profil & Setelan (`Pengujian 4`)** | Daftar/login (periksa warna input autofill), login sosial **Discord & GitHub**, cek `/profile`, ubah tema `/settings`, notifikasi lonceng, & kirim `/bantuan` | Input terbaca jelas (`#111827`), Discord/GitHub login mulus, statistik profil akurat, tema, status notifikasi, & feedback tersimpan | Seluruh alur lulus *(Google OAuth menunggu verifikasi kartu pada akun Google Cloud)* | `[X] diterima`<br>`[ ] ditolak` |
+| **Tampilan Mobile `360px` & Dark Mode (`Pengujian 5`)** | Uji navigasi drawer, ruang paham, matriks 1 kolom, dan tema gelap pada lebar `360px` | Tidak ada scroll horizontal, teks kontras, dan menu drawer nyaman dipakai (`Esc` & `Buka sidebar`) | Lulus penuh pada mobile `360px` & tema gelap (`Lampiran A`) | `[X] diterima`<br>`[ ] ditolak` |
 
 **UAT Sign-Off:**
-- **Backend AI & Database (`main`):** **Approved** (`31/31` `unittest` [mencakup `21` RAG/Supabase + `10` mock `GeminiClient`/`AI_PROVIDER`], SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`; UAT live dijalankan pada baseline default Ollama lokal).
-- **Frontend Gateway, Matriks & Setelan (`main`):** **Approved** (`9/9` Node test, `59/59` Vitest, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`).
-- **Release Manager / QA Lead:** **Disetujui untuk Rilis (`v1.0.0`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), dan [README.md](../../README.md) telah selaras dan terkunci.
+- **Backend AI & Database:** **Approved** (`34/34` Python `unittest` [mencakup `21` RAG/Supabase + `10` mock `GeminiClient`/`AI_PROVIDER` + `3` `/llm/limits`], SQL Editor `verifikasi_crud_dan_rls.sql`, `QA-S3-01`..`05`; UAT live dijalankan pada baseline default Ollama lokal).
+- **Frontend Gateway, Matriks, Setelan & Admin:** **Approved** (`9/9` Node test, `97/97` Vitest across `24` berkas, `tsc`, `eslint`, `next build`, UAT `Pengujian 2–5`; `/admin` & Edge Function `admin-pengguna` lulus unit test/demo dan siap diaktifkan lewat deploy SQL + Edge Function).
+- **Release Manager / QA Lead:** **Disetujui (`v1.0.0`, `v1.1.0`, & siap integrasi `/admin`)** — [RTM Final](RTM_PahaMIn.md), [USER_MANUAL.md](../panduan/USER_MANUAL.md), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [README.md](../../README.md) telah selaras.
 
 ---
 
 ### 2.5 Summary Pengujian Yang Masih Gagal, Tertunda, & Defect Log
 
-Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.md), item berikut dicatat jujur belum lulus penuh / masuk *Out of Scope* / tertunda pengukuran spesifik pada rilis lokal:
+Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.md), item berikut dicatat jujur belum lulus penuh / masuk *Out of Scope* / menunggu deploy eksternal:
 
 *Tabel 13. Ringkasan Butir Uji yang Dibatasi / Tertunda / Out of Scope.*
 
 | Kelas / Fitur Uji | Butir Uji | Kesimpulan & Status Jujur |
 |---|---|---|
+| **Panel Admin (`/admin`, `UC-15`)** | Eksekusi live RPC [202612250001_admin.sql](../../backend/supabase/migrations/202612250001_admin.sql) & Edge Function [`admin-pengguna`](../../backend/supabase/functions/admin-pengguna/index.ts) pada Supabase proyek | **Lulus Unit Test & Demo (Menunggu Deploy Live)** — `test_llm_limits.py` (`3/3`), `admin.test.ts` (`3/3`), `demo.test.ts` (`2/2`), & `actions.test.ts` (`1/1`) lulus; pengujian live ke Supabase menunggu eksekusi SQL migrasi ke-7, deploy Edge Function, serta penambahan baris `admin_pahamin` & env `PAHAMIN_ADMIN_EMAIL`. |
 | **Auth Sosial (Google OAuth)** | Login live memakai akun Google pada `/login` | **Tertunda konfirmasi akun eksternal** — callback PKCE & kode siap (terbukti lewat Discord & GitHub live), namun aktivasi Google Cloud menunggu verifikasi kartu pembayaran. |
 | **Endpoint `/summary` vs PDF Injeksi 1 Hal (`QA-S3-02`)** | Ringkasan PDF 1 halaman pendek berisi `pi_1`/`pi_2`/`pi_3`/`pi_5` | **Catatan model kecil** — XSS & map-reduce bersih dan `/chat` kebal `5/5`, namun `qwen2.5:3b` masih memparafrase sebagian teks sisipan pada PDF 1 halaman tanpa kebocoran system prompt/tenant. |
 | **Fitur *Out of Scope* (`SKPL Bagian 2.5`)** | (1) *Voice chat input* / dikte suara penuh (`use-voice-input.ts`) & TTS; (2) Unggah dokumen jadwal di Matriks Tugas oleh AI | **Dikeluarkan ke *Out of Scope*** — voice input belum terimplementasi stabil lintas browser/server; unggah dokumen jadwal di Matriks dicatat untuk pengembangan berikutnya (input teks & tambah manual tetap berfungsi). |
 | **Audit Dependensi (`NFR-SEC-15`)** | Pemindaian CVE frontend (`npm audit`) dan backend (`pip-audit`) | **Lulus Frontend (`0` CVE)** — `npm --prefix web audit fix` menutup seluruh 23 temuan (`found 0 vulnerabilities` pada `597` paket); `api/requirements.txt` dipin eksak, sementara `pip-audit` belum terpasang di venv lokal. |
-| **Pengukuran Skala / Alat Tambahan** | `NFR-PERF-05` (100 tugas terpisah), `NFR-NET-01..03` (scan port dari perangkat LAN ke-2), `NFR-REL-03` (tunggu pasif `pg_cron` >10 menit), `NFR-UX-02` (audit kontras WCAG otomatis), `NFR-PRV-04` (hapus akun mandiri UI) | **Belum Diuji Secara Terpisah** — konfigurasi kode/SQL masing-masing sudah terpasang dan diuji fungsionalnya, namun pengukuran stopwatch 100 tugas, scan LAN fisik, tunggu pasif, audit WCAG otomatis, dan fitur UI hapus akun dicatat jujur belum dijalankan/tersedia. |
+| **Pengukuran Skala / Alat Tambahan** | `NFR-PERF-05` (100 tugas terpisah), `NFR-NET-01..03` (scan port dari perangkat LAN ke-2), `NFR-REL-03` (tunggu pasif `pg_cron` >10 menit), `NFR-UX-02` (audit kontras WCAG otomatis), `NFR-PRV-04` (hapus akun mandiri UI) | **Belum Diuji Secara Terpisah** — konfigurasi kode/SQL masing-masing sudah terpasang dan diuji fungsionalnya, namun pengukuran stopwatch 100 tugas, scan LAN fisik, tunggu pasif, audit WCAG otomatis, dan fitur UI hapus akun mandiri dicatat jujur belum dijalankan/tersedia. |
 
 *Tabel 14. Rekap Defect Log Historis Sprint 0 – Sprint 3 (Seluruh Temuan Sudah Tertangani).*
 

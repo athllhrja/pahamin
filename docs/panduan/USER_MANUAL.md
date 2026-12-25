@@ -1,7 +1,7 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v1.0.0` (Sprint 3 / Branch `main`)  
+**Versi Aplikasi:** `v1.1.0` + Panel Admin (`feat/admin-integration`)  
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) & Rujukan Cepat Administrator Sistem  
 **Standar Acuan:** Materi Kuliah *Code Standard & User Manual* (Week #10), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md)
 
@@ -62,7 +62,7 @@ Untuk **pengguna akhir (mahasiswa)** pada lingkungan yang sudah dijalankan oleh 
 - **Aplikasi Web PahaMIn:** `http://127.0.0.1:3000` (atau `http://localhost:3000`)
 
 Jika Anda menjalankan PahaMIn secara mandiri di komputer lokal sebagai pengembang/administrator, ikuti panduan instalasi lengkap di [README.md](../../README.md) dan [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md), yang mencakup:
-1. Menyiapkan proyek Supabase serta menjalankan 6 berkas migrasi SQL berurutan pada `backend/supabase/migrations/` (termasuk `202612240001_tugas_tenggat.sql`).
+1. Menyiapkan proyek Supabase serta menjalankan 7 berkas migrasi SQL berurutan pada `backend/supabase/migrations/` (termasuk `202612240001_tugas_tenggat.sql` dan `202612250001_admin.sql`).
 2. Menyalakan layanan **Ollama** lokal dengan model `nomic-embed-text` dan `qwen2.5:3b`.
 3. Mengisi konfigurasi `web/.env.local` dan `api/.env`.
 4. Menjalankan backend FastAPI (`http://127.0.0.1:8000`) dan frontend Next.js (`http://127.0.0.1:3000`).
@@ -278,7 +278,7 @@ Mengacu pada Week #10 Slide 20, dokumentasi untuk **Administrator Sistem** menca
 
 | Area Administrasi | Tanggung Jawab Utama Administrator | Rujukan Teknis |
 |---|---|---|
-| **Basis Data & RLS Supabase** | Menjalankan 6 berkas SQL migration (`202611180001` s.d. `202612240001_tugas_tenggat.sql`), memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, & Discord/GitHub/Google OAuth), serta mengeksekusi uji CRUD & isolasi RLS 6 tabel. | [Runbook Lokal](RUNBOOK_LOKAL.md), [Skrip Verifikasi SQL](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
-| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `OLLAMA_URL`, `OLLAMA_EMBED_MODEL` (`nomic-embed-text`), `OLLAMA_CHAT_MODEL` (`qwen2.5:3b`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02`). Parameter `SIMILARITY_THRESHOLD` (`0.65`) dan *rate limit* (`20` chat/menit, `5` proses PDF/menit) terpusat di `api/core/config.py`. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
-| **Menjalankan Layanan Lokal** | Menyalakan layanan `ollama`, server FastAPI (`uvicorn main:app --host 127.0.0.1 --port 8000`), dan aplikasi Next.js (`npm --prefix web run dev -- -H 127.0.0.1 -p 3000` atau `build` + `start`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
-| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (`21/21`), unit test gateway Node (`9/9`), Vitest (`59/59`), lint/build produksi (`web`), serta memelihara **RTM**, laporan QA/DUPL, Code Review, dan OO Metric sebelum rilis. | [RTM Final](../qa/RTM_PahaMIn.md), [Indeks QA & DUPL](../qa/README.md), [CI Workflow](../../.github/workflows/ci.yml) |
+| **Basis Data, Edge Function & RLS Supabase** | Menjalankan 7 berkas SQL migration (`202611180001` s.d. `202612250001_admin.sql`), mendeploy Edge Function `admin-pengguna`, memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, & Discord/GitHub/Google OAuth), serta mengeksekusi uji CRUD & isolasi RLS 6 tabel pengguna. | [Runbook Lokal](RUNBOOK_LOKAL.md), [Skrip Verifikasi SQL](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
+| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, & opsional `PAHAMIN_ADMIN_EMAIL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
+| **Panel Operasional `/admin` & Layanan AI** | Memantau metrik agregat sistem, batas model aktif (`GET /llm/limits`), moderasi status laporan `umpan_balik`, & akun pengguna lewat `/admin`, serta menyalakan `ollama`, FastAPI (`uvicorn`), dan Next.js. | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
+| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (`34/34`), unit test gateway Node (`9/9`), Vitest (`97/97`), lint/build produksi (`web`), serta memelihara **RTM**, laporan QA/DUPL, Code Review, dan OO Metric sebelum rilis. | [RTM Final](../qa/RTM_PahaMIn.md), [Indeks QA & DUPL](../qa/README.md), [CI Workflow](../../.github/workflows/ci.yml) |

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleUserRound, Menu, X } from "lucide-react";
+import { CircleUserRound, Menu } from "lucide-react";
+import { SidebarBrand } from "@/components/layout/sidebar-brand";
 import { SidebarDocuments } from "@/components/layout/sidebar-documents";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { useMobileDrawerFocus } from "@/lib/hooks/use-mobile-drawer-focus";
@@ -58,58 +58,26 @@ export function AppSidebar({
 
     return (
       <div className="flex h-full flex-col bg-white dark:bg-card">
-        <div
-          className={cn(
-            "flex h-16 items-center border-b border-[#f3f4f6] dark:border-border",
-            collapsed ? "justify-center px-2" : "justify-between px-5"
-          )}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              if (collapsed) {
-                onToggle();
-                return;
-              }
-              onNewSession();
-              closeIfMobile?.();
-            }}
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
-            title={collapsed ? "Buka Sidebar" : "PahaMIn"}
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
-              <Image
-                src="/logo_pahamin.png"
-                alt="PahaMIn Logo"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-              />
-            </div>
-            {!collapsed && (
-              <span className="text-xl font-bold tracking-tight text-[#2563eb]">
-                PahamIn
-              </span>
-            )}
-          </button>
-
-          {!collapsed && (
-            <button
-              type="button"
-              onClick={isMobileDrawer ? onCloseMobile : onToggle}
-              aria-label={isMobileDrawer ? "Tutup menu" : "Ciutkan sidebar"}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
-            >
-              {isMobileDrawer ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
-            </button>
-          )}
-        </div>
+        <SidebarBrand
+          collapsed={collapsed}
+          isMobileDrawer={isMobileDrawer}
+          onToggle={onToggle}
+          onNewSession={onNewSession}
+          onCloseMobile={closeIfMobile}
+        />
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
+          {collapsed && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label="Buka sidebar"
+              title="Buka Sidebar"
+              className="mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
           <SidebarNav
             collapsed={collapsed}
             onNewSession={onNewSession}
