@@ -3,6 +3,7 @@ import {
   type LandingFeatureCardItem,
 } from "@/content/landing";
 import { FeatureCard } from "@/components/sections/FeatureCard";
+import { Reveal } from "@/components/sections/Reveal";
 
 interface FeatureCardsProps {
   cards?: LandingFeatureCardItem[];
@@ -17,13 +18,14 @@ export function FeatureCards({
       className="mt-14 w-full px-6 pb-20 md:mt-20 md:px-10 lg:px-14"
     >
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        {cards.map((card) => (
-          <FeatureCard
-            key={card.id}
-            title={card.title}
-            description={card.description}
-            shadowVariant={card.shadowVariant}
-          />
+        {cards.map((card, index) => (
+          <Reveal key={card.id} delayMs={index % 2 === 0 ? 0 : 100}>
+            <FeatureCard
+              title={card.title}
+              description={card.description}
+              shadowVariant={card.shadowVariant}
+            />
+          </Reveal>
         ))}
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 import { fetchLandingContent } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero } from "@/components/sections/Hero";
@@ -7,16 +7,14 @@ import { HeroVisual } from "@/components/sections/HeroVisual";
 import { FeatureCards } from "@/components/sections/FeatureCards";
 import { FeatureShowcase } from "@/components/sections/FeatureShowcase";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { LandingFooter } from "@/components/sections/LandingFooter";
 
 export default async function Home() {
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user } = await getAuthenticatedServerUser();
     if (user) {
       redirect("/ruang-paham");
     }
@@ -36,6 +34,7 @@ export default async function Home() {
           <CtaSection content={landingContent.cta} />
         </main>
       </div>
+      <LandingFooter />
     </div>
   );
 }

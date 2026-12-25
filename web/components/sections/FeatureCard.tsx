@@ -15,7 +15,7 @@ export function FeatureCard({
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-[32px] bg-white p-8 md:p-12",
+        "flex h-full flex-col rounded-[32px] bg-white p-8 transition-all duration-300 ease-out hover:-translate-y-1.5 md:p-12",
         shadowVariant === "warm" ? "shadow-card-warm" : "shadow-card-cool"
       )}
     >
