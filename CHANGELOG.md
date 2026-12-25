@@ -4,7 +4,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
-### Added
+*(Belum ada perubahan tambahan setelah rilis `v1.1.0`.)*
+
+---
+
+## [1.1.0] — 2026-12-25 (Cloud AI Opsional 24/7 & Sinkronisasi IEEE 830 / 1016)
+
+### Added & Changed
 - **Dukungan Provider AI Cloud Opsional (`AI_PROVIDER=gemini`) untuk Hosting 24/7:** menambahkan [api/clients/ai_client.py](api/clients/ai_client.py) (`AiClient`, `create_ai_client`) dan [api/clients/gemini_client.py](api/clients/gemini_client.py) menggunakan `urllib.request` standar Python (tanpa tambahan dependensi `pip`), mendukung `gemini-embedding-001` dengan pemotongan dimensi ke `768` + normalisasi L2 (kompatibel langsung dengan skema `vector(768)` Supabase) serta `gemini-2.5-flash` (`JSON` & *thought filtering*), dengan `10` pengujian unit baru (`31/31` Python `unittest` lulus) pada [api/tests/test_gemini_client.py](api/tests/test_gemini_client.py).
 - **Mode Pemrosesan PDF Sinkron Opsional (`PROCESS_PDF_SYNC`):** menambahkan konfigurasi `PROCESS_PDF_SYNC`, `SIMILARITY_THRESHOLD` berbasis environment, dan validasi `AI_PROVIDER`/`GEMINI_API_URL` di [api/core/config.py](api/core/config.py) serta [api/services/pdf_service.py](api/services/pdf_service.py) / [api/routers/documents.py](api/routers/documents.py) untuk kompatibilitas hosting *serverless*, sembari mempertahankan default lokal `AI_PROVIDER=ollama` dan `PROCESS_PDF_SYNC=false` seperti rilis `v1.0.0`.
 - **Dokumentasi Hosting Cloud Gratis:** menambahkan panduan konfigurasi Vercel + Render Free + Google Gemini API pada [api/.env.example](api/.env.example), [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md), dan [README.md](README.md).
