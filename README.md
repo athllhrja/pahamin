@@ -6,16 +6,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rilis-v1.1.0-2563eb?style=flat-square" alt="Rilis v1.1.0">
+  <img src="https://img.shields.io/badge/Rilis-v1.1.0%20%2B%20Admin-2563eb?style=flat-square" alt="Rilis v1.1.0 + Admin">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/Ollama-qwen2.5%3A3b%20%2B%20nomic--embed--text-111111?style=flat-square" alt="Ollama Lokal">
-  <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%206%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-99%2F99%20PASS-16a34a?style=flat-square" alt="99/99 Unit Tests Pass">
+  <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%207%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
+  <img src="https://img.shields.io/badge/Unit%20Tests-140%2F140%20PASS-16a34a?style=flat-square" alt="140/140 Unit Tests Pass">
 </p>
 
 <p align="center">
-  <strong>Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 99/99 Unit Test &middot; Isolasi RLS 6 Tabel &middot; AI Lokal (Cloud Opsional)</strong><br>
+  <strong>Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 140/140 Unit Test &middot; Isolasi RLS 7 Tabel &middot; AI Lokal (Cloud Opsional)</strong><br>
   <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat-quick-start">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
 </p>
 
@@ -71,9 +71,10 @@ Berbeda dari alat catatan atau chatbot AI biasa, dokumen kuliah tidak dikirim ke
 </table>
 
 ### Kapabilitas Pendukung Lainnya
-- **Autentikasi & Perlindungan Sesi (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`):** Supabase Auth email/password, pemulihan kata sandi, serta login sosial OAuth PKCE (**Discord** & **GitHub** terverifikasi live; **Google** siap di kode menunggu verifikasi kartu Google Cloud), dilindungi *server proxy* (`web/proxy.ts`).
-- **Profil, Statistik Belajar & Pengaturan (`/profile`, `/settings`, `/pengaturan/chat`, `/bantuan`):** Memantau dokumen `READY`, tugas selesai, dan **streak belajar** harian (`Asia/Jakarta`); mengubah tema (**Terang**, **Gelap**, **Ikuti Sistem**), ukuran teks, bahasa, dan notifikasi; serta mengakses FAQ akordion dan form pelaporan bug/feedback (`umpan_balik`).
-- **Desain Responsif `360px` & Keamanan Berlapis:** Seluruh permintaan AI melewati Next.js SSR Gateway (`/api/ai/*` & `/api/tasks/*` dengan pengecekan CSRF `Origin` + penerusan JWT `DD-01`/`DD-02`, *rate limit*, `CSP`/`X-Frame-Options: DENY`), tanpa `SUPABASE_SERVICE_ROLE_KEY` di aplikasi, dan isolasi penuh **RLS 6 tabel + bucket privat**.
+- **Autentikasi & Perlindungan Sesi (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`):** Antarmuka autentikasi berbahasa Indonesia (`Masuk` / `Daftar`) melalui Supabase Auth email/password, pemulihan kata sandi, serta login sosial OAuth PKCE (**Discord** & **GitHub** terverifikasi live; **Google** siap di kode menunggu verifikasi kartu Google Cloud), dilindungi *server proxy* (`web/proxy.ts`).
+- **Profil, Statistik Belajar, Notifikasi & Pengaturan (`/profile`, `/settings`, `/pengaturan/chat`, `/bantuan`):** Memantau dokumen `READY`, tugas selesai, dan **streak belajar** harian (`Asia/Jakarta`); mengubah tema (**Terang**, **Gelap**, **Ikuti Sistem**), ukuran teks, bahasa, dan notifikasi; lonceng notifikasi persisten lintas halaman (`Tandai semua dibaca`); tombol `Notebook baru` yang langsung membuka sesi chat baru; serta FAQ akordion dan form pelaporan bug/feedback (`umpan_balik`).
+- **Panel Admin Operasional (`/admin`):** Ringkasan statistik sistem (`ringkasan_admin()`), pemantauan batas model LLM aktif (`GET /llm/limits`), manajemen akun melalui Supabase Edge Function `admin-pengguna`, serta moderasi status laporan bug/umpan balik (`baru`, `diproses`, `selesai`).
+- **Desain Responsif `360px` & Keamanan Berlapis:** Seluruh permintaan AI melewati Next.js SSR Gateway (`/api/ai/*` & `/api/tasks/*` dengan pengecekan CSRF `Origin` + penerusan JWT `DD-01`/`DD-02`, *rate limit*, `CSP`/`X-Frame-Options: DENY`), `SUPABASE_SERVICE_ROLE_KEY` tidak pernah berada di `web/` maupun `api/` (hanya diisolasi pada Edge Function `admin-pengguna`), dan isolasi penuh **RLS 7 tabel + bucket privat**.
 - **Ruang Lingkup & Batasan ([SKPL Bagian 2.5](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md#25-di-luar-lingkup-out-of-scope)):** Penambahan tugas **manual** dan input teks tetap menjadi jalur utama (unggah dokumen jadwal ke Matriks oleh AI dicatat untuk pengembangan berikutnya), sementara tombol mikrofon (*voice chat input*) berstatus eksperimental dan masuk *Out of Scope* penuh rilis ini.
 
 > Panduan visual langkah demi langkah beserta tangkapan layar seluruh halaman (`/`, `/login`, `/ruang-paham`, `/matrix`, kalender tenggat, `/pengaturan/chat`, `/settings`, `/bantuan`, `/profile`, dan mobile `360px` Dark Mode) tersedia di **[Panduan Pengguna Akhir (`USER_MANUAL.md`)](docs/panduan/USER_MANUAL.md)**.
@@ -86,16 +87,16 @@ Berbeda dari alat catatan atau chatbot AI biasa, dokumen kuliah tidak dikirim ke
 
 ```mermaid
 flowchart LR
-    U["Browser Mahasiswa<br/>(Next.js UI + Zustand + Zod)"]
-    GW["Next.js SSR Gateway<br/>(/api/ai/*, /api/tasks/*, proxy.ts)<br/>Cek CSRF + JWT Session"]
-    API["FastAPI AI Engine<br/>(PyMuPDF + Pydantic + RAG)"]
-    OL["Ollama Lokal<br/>(nomic-embed-text & qwen2.5:3b)"]
-    SB["Supabase Cloud<br/>(Auth + PostgreSQL pgvector + Storage RLS)"]
+    U["Browser Mahasiswa &amp; Admin<br/>(Next.js UI + Zustand + Zod)"]
+    GW["Next.js SSR Gateway &amp; Admin<br/>(/api/ai/*, /api/tasks/*, /admin, proxy.ts)<br/>Cek CSRF + JWT Session"]
+    API["FastAPI AI Engine<br/>(PyMuPDF + Pydantic + RAG + /llm/limits)"]
+    OL["Ollama Lokal / Gemini Cloud<br/>(AiClient 768d)"]
+    SB["Supabase Cloud<br/>(Auth + PostgreSQL pgvector + Storage + Edge Function admin-pengguna)"]
 
     U <-->|"HTTPS / Cookies / Realtime"| GW
     U <-->|"CRUD Tugas, Profil, Setelan (RLS JWT)"| SB
     GW <-->|"Bearer JWT + X-Request-ID"| API
-    API <-->|"Embedding 768d & Generasi Lokal"| OL
+    API <-->|"Embedding 768d &amp; Generasi"| OL
     API <-->|"Unduh PDF, RPC cari_potongan, Simpan Chat"| SB
 ```
 
@@ -103,12 +104,12 @@ flowchart LR
 
 | Lapisan | Teknologi & Paket Utama | Peran di Dalam Sistem |
 |---|---|---|
-| **Frontend & SSR Gateway (`web/`)** | Next.js `16.5.3` (App Router + Turbopack), React `19.2.8`, TypeScript `strict`, Tailwind CSS `v4`, shadcn/ui (`@base-ui/react`), Lucide React | Antarmuka halaman publik/privat, `web/proxy.ts` proteksi sesi, dan server gateway `/api/ai/*` & `/api/tasks/*` (`DD-01`). |
-| **State, Form & Interaksi** | Zustand `5.0.15`, Zod `4.6.5`, React Hook Form `7.88.0`, `@hello-pangea/dnd` `18.0.1`, `next-themes`, Sonner | Manajemen state Matriks & Ruang Paham (*Optimistic UI*), validasi form, *drag-and-drop*, serta notifikasi toast. |
-| **Backend AI Engine (`api/`)** | Python `3.10`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic (`extra="forbid"`) | Validasi isi PDF server-side, ekstraksi teks ≤ 20 hal, *chunking* ±500 token overlap 50, *rate limit*, & orkestrasi RAG. |
-| **Model AI (`Ollama` / `Gemini API`)** | Lokal: `nomic-embed-text` (`768d`), `qwen2.5:3b` · Cloud opsional (`AI_PROVIDER=gemini`): `gemini-embedding-001` (`768d`), `gemini-2.5-flash` | Pembuatan vektor semantik chunk/query serta generasi ringkasan & jawaban chat 3 gaya secara lokal (default `v1.0.0`) atau cloud 24/7. |
-| **Database, Auth & Storage (`backend/`)** | Supabase Auth (Email + PKCE OAuth), PostgreSQL + `pgvector` HNSW, `pg_cron`, Supabase Storage (`dokumen-pdf`) | Autentikasi, penyimpanan 6 tabel domain (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), dan kebijakan **RLS**. |
-| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **99/99** unit test otomatis, verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
+| **Frontend, SSR Gateway & Admin (`web/`)** | Next.js `16.5.3` (App Router + Turbopack), React `19.2.8`, TypeScript `strict`, Tailwind CSS `v4`, shadcn/ui (`@base-ui/react`), Lucide React | Antarmuka publik/privat (`/ruang-paham`, `/matrix`, `/admin`, dll.), `web/proxy.ts` proteksi sesi, serta server gateway `/api/ai/*` & `/api/tasks/*` (`DD-01`). |
+| **State, Form & Interaksi** | Zustand `5.0.15`, Zod `4.6.5`, React Hook Form `7.88.0`, `@hello-pangea/dnd` `18.0.1`, `next-themes`, Sonner | Manajemen state Matriks, Ruang Paham & Notifikasi (`useNotificationStore`) dengan *Optimistic UI*, validasi form, *drag-and-drop*, serta notifikasi toast. |
+| **Backend AI Engine (`api/`)** | Python `3.10+`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic (`extra="forbid"`) | Validasi isi PDF server-side, ekstraksi teks ≤ 20 hal, *chunking* ±500 token overlap 50, *rate limit*, `GET /llm/limits`, & orkestrasi RAG. |
+| **Model AI (`Ollama` / `Gemini API`)** | Lokal: `nomic-embed-text` (`768d`), `qwen2.5:3b` (`LLM_CONTEXT_TOKENS=4096`) · Cloud opsional (`AI_PROVIDER=gemini`): `gemini-embedding-001` (`768d`), `gemini-2.5-flash` | Pembuatan vektor semantik chunk/query serta generasi ringkasan & jawaban chat 3 gaya secara lokal (default `v1.0.0`) atau cloud 24/7 (`v1.1.0`). |
+| **Database, Auth, Storage & Edge (`backend/`)** | Supabase Auth (Email + PKCE OAuth), PostgreSQL + `pgvector` HNSW, `pg_cron`, Supabase Storage (`dokumen-pdf`), Edge Function (`admin-pengguna`) | Autentikasi, penyimpanan 7 tabel domain (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`, `admin_pahamin`), **RLS**, serta manajemen akun admin terisolasi. |
+| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon, Lizard | **140/140** unit test otomatis (`34` Python + `9` Node + `97` Vitest across `24` berkas), verifikasi CI per *push*, serta pemantauan kompleksitas kode (*OO Metric* & Basis Path). |
 
 ---
 
@@ -121,8 +122,9 @@ flowchart LR
 - **Ollama** terpasang dan berjalan di perangkat lokal (`http://127.0.0.1:11434`)
 
 ### 2. Siapkan Database Supabase & Model Ollama
-1. Di **Supabase Dashboard → SQL Editor**, jalankan berurutan **6 berkas migrasi** di [`backend/supabase/migrations/`](backend/supabase/migrations/):
-   - `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql`.
+1. Di **Supabase Dashboard → SQL Editor**, jalankan berurutan **7 berkas migrasi** di [`backend/supabase/migrations/`](backend/supabase/migrations/):
+   - `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql`.
+   - *(Opsional untuk Panel Admin `/admin` mode non-demo):* deploy **Supabase Edge Function** [`backend/supabase/functions/admin-pengguna/index.ts`](backend/supabase/functions/admin-pengguna/index.ts) lalu daftarkan `user_id` admin ke tabel `public.admin_pahamin`. Pada mode `development` lokal tanpa `PAHAMIN_ADMIN_EMAIL`, `/admin` menyediakan data demo terisolasi.
    - Di menu **Authentication → Providers**, matikan *Confirm email* (`KD-01`) dan daftarkan callback URL `http://127.0.0.1:3000/auth/callback` (bila mengaktifkan OAuth Discord/GitHub/Google).
 2. Unduh kedua model AI lokal Ollama:
 
@@ -139,6 +141,8 @@ Salin `web/.env.example` → **`web/.env.local`** dan `api/.env.example` → **`
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase-anon-key>
 FASTAPI_URL=http://127.0.0.1:8000
+PAHAMIN_ADMIN_EMAIL=
+PAHAMIN_ADMIN_DEMO_PASSWORD=
 ```
 
 ```ini
@@ -199,13 +203,13 @@ Jika ingin mengonlinekan PahaMIn 24/7 tanpa menyalakan Ollama di laptop dan tanp
 <summary><strong>Verifikasi Pengujian Otomatis &amp; Pemeriksaan Kualitas Lokal</strong></summary>
 
 ```powershell
-# 1. Unit test Backend AI (31/31 Python unittest)
+# 1. Unit test Backend AI (34/34 Python unittest)
 api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
 
 # 2. Kontrak Zod, CSRF & AI Gateway (9/9 Node test)
 node --test web\tests\ruang-paham.test.mjs
 
-# 3. Store Zustand, Parser Tugas & Komponen UI (59/59 Vitest)
+# 3. Store Zustand, Parser Tugas, Admin & Komponen UI (97/97 Vitest across 24 berkas)
 npm --prefix web test
 
 # 4. Typecheck, ESLint & Production Build
@@ -215,7 +219,7 @@ npm --prefix web run lint
 npm --prefix web run build
 ```
 
-Untuk memverifikasi CRUD dan isolasi **RLS 6 tabel** di database langsung, jalankan [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) melalui **Supabase SQL Editor**.
+Untuk memverifikasi CRUD dan isolasi **RLS 6 tabel pengguna** di database langsung, jalankan [verifikasi_crud_dan_rls.sql](backend/supabase/queries/verifikasi_crud_dan_rls.sql) melalui **Supabase SQL Editor**.
 
 </details>
 
@@ -225,11 +229,12 @@ Untuk memverifikasi CRUD dan isolasi **RLS 6 tabel** di database langsung, jalan
 
 ```text
 pahamin/
-├── api/                         # Backend AI FastAPI (ekstraksi PyMuPDF, chunking, RAG, Ollama, unittest)
+├── api/                         # Backend AI FastAPI (PyMuPDF, chunking, RAG, Ollama/Gemini, /llm/limits, unittest)
 ├── backend/                     # Skema & verifikasi database Supabase
 │   └── supabase/
-│       ├── migrations/          # 6 berkas SQL DDL, RLS, pgvector HNSW, pg_cron, & kolom tenggat
-│       └── queries/             # Skrip SQL uji INSERT, SELECT, RPC, & isolasi RLS 6 tabel
+│       ├── functions/           # Edge Function admin-pengguna untuk manajemen akun /admin
+│       ├── migrations/          # 7 berkas SQL DDL, RLS, pgvector HNSW, pg_cron, tenggat, & admin
+│       └── queries/             # Skrip SQL uji INSERT, SELECT, RPC, & isolasi RLS 6 tabel pengguna
 ├── docs/                        # Dokumentasi lengkap rekayasa perangkat lunak, panduan, & QA
 │   ├── arsip/                   # Snapshot progres awal & arsip spesifikasi auth paralel
 │   ├── design-reference/        # Design brief & 31 ekspor layar Figma
@@ -238,8 +243,8 @@ pahamin/
 │   ├── prompts/                 # Template prompt peran AI
 │   ├── qa/                      # RTM Final, DUPL (GL03), Laporan Sprint 0–3, Audit Opsi B, OO Metric, & Code Review
 │   └── spesifikasi/             # SKPL v1.4 & Product Requirements Document (PRD)
-├── web/                         # Frontend Next.js 16, Tailwind v4, Zustand, Vitest, & SSR Gateway
-├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v1.1.0)
+├── web/                         # Frontend Next.js 16, Tailwind v4, Zustand, Vitest, Admin /admin, & SSR Gateway
+├── CHANGELOG.md                 # Catatan riwayat versi SemVer (v0.1.0 – v1.1.0 + Unreleased)
 ├── docker-compose.yml           # Orkestrasi container api + web lokal
 ├── .cursorrules & AGENTS.md     # Penunjuk standar penulisan kode & arsitektur (docs/panduan/.cursorrules)
 └── README.md                    # Halaman utama proyek
@@ -251,10 +256,10 @@ pahamin/
 
 | Kategori | Dokumen Utama | Isi Ringkas |
 |---|---|---|
-| **Panduan Pengguna & Tim** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md) · [Panduan Tim](docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) | Panduan pengguna akhir bergambar, setup lokal/Docker, perencanaan konstruksi, SCM, pemrograman defensif, & standar kode (`docs/panduan/.cursorrules`). |
-| **Spesifikasi Kebutuhan** | [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) · [PRD](docs/spesifikasi/project-requirements.md) | Kebutuhan fungsional/nonfungsional, aturan bisnis `BR-01..04`, use case, keputusan `KD-01..15`, serta *Out of Scope* (`2.5`). |
-| **Perancangan Sistem** | [DPPL v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur SSR/API, ERD & RLS 6 tabel, Sequence Diagram, Class Diagram & normalisasi 1NF–3NF, DFD Level 0/1, PSPEC, Decision Table, & 31 acuan Figma. |
-| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **55 `FR` & 42 `NFR`**, eksekusi uji Unit (`99/99`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
+| **Panduan Pengguna & Tim** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md) · [Panduan Tim](docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) | Panduan pengguna akhir bergambar, setup lokal/Docker/cloud, instalasi `/admin`, SCM, pemrograman defensif, & standar kode (`docs/panduan/.cursorrules`). |
+| **Spesifikasi Kebutuhan** | [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) · [PRD](docs/spesifikasi/project-requirements.md) | Kebutuhan fungsional/nonfungsional (`59 FR & 42 NFR`), aturan bisnis `BR-01..04`, `15 UC-*`, keputusan `KD-01..15`, serta *Out of Scope* (`2.5`). |
+| **Perancangan Sistem** | [DPPL v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur SSR/API, ERD & RLS 7 tabel + Edge Function, Sequence Diagram, Class Diagram & normalisasi 1NF–3NF, DFD Level 0/1, PSPEC, Decision Table, & 31 acuan Figma. |
+| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **59 `FR` & 42 `NFR`**, eksekusi uji Unit (`140/140`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
 
 ---
 

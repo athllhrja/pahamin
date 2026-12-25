@@ -1,0 +1,81 @@
+import Image from "next/image";
+import Link from "next/link";
+import { LayoutDashboard, LogOut, MessageSquare, Users } from "lucide-react";
+import { AdminContent } from "@/components/admin/AdminContent";
+import { AddUser } from "@/components/admin/UserActions";
+import { Button } from "@/components/ui/button";
+import { adminFilterSchema } from "@/lib/schemas/admin";
+import { cn } from "@/lib/utils";
+import { logoutAdmin } from "./actions";
+
+export const metadata = { title: "Admin" };
+
+const MENUS = {
+  ringkasan: { label: "Ringkasan", icon: LayoutDashboard },
+  "umpan-balik": { label: "Umpan Balik", icon: MessageSquare },
+  pengguna: { label: "Pengguna", icon: Users },
+};
+
+interface AdminPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function AdminPage({ searchParams }: AdminPageProps) {
+  const filter = adminFilterSchema.parse(await searchParams);
+  return (
+    <div className="min-h-screen bg-[#f3f4f6] dark:bg-background">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <Image
+            src="/logo_pahamin.png"
+            width={36}
+            height={36}
+            alt=""
+            className="rounded-xl"
+          />
+          <span className="mr-auto text-lg font-bold text-[#2563eb]">
+            PahaMIn Admin
+          </span>
+          <form action={logoutAdmin}>
+            <Button type="submit" variant="ghost" className="cursor-pointer">
+              <LogOut className="h-4 w-4" />
+              Keluar
+            </Button>
+          </form>
+        </div>
+      </header>
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row">
+        <nav
+          aria-label="Menu admin"
+          className="flex flex-wrap gap-1 md:w-52 md:shrink-0 md:flex-col"
+        >
+          {Object.entries(MENUS).map(([menu, { label, icon: Icon }]) => (
+            <Link
+              key={menu}
+              href={menu === "ringkasan" ? "/admin" : `/admin?menu=${menu}`}
+              aria-current={filter.menu === menu ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+                filter.menu === menu
+                  ? "bg-[#eff6ff] text-[#2563eb] dark:bg-accent dark:text-foreground"
+                  : "text-muted-foreground hover:bg-card"
+              )}
+            >
+              <Icon className="size-4" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <main className="flex min-w-0 flex-1 flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">
+              {MENUS[filter.menu].label}
+            </h1>
+            {filter.menu === "pengguna" && <AddUser />}
+          </div>
+          <AdminContent filter={filter} />
+        </main>
+      </div>
+    </div>
+  );
+}
