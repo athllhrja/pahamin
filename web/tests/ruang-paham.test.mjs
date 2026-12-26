@@ -17,10 +17,17 @@ import {
 } from "../lib/schemas/ruang-paham.ts";
 import {
   buildOAuthCallbackUrl,
+  deleteAccountSchema,
   loginSchema,
+  registerSchema,
   resolveSafeRedirectPath,
 } from "../lib/schemas/auth.ts";
-import { moveTaskInList, taskFormSchema } from "../lib/schemas/matrix.ts";
+import {
+  getNormalizedTaskStatus,
+  moveTaskInList,
+  taskFormSchema,
+} from "../lib/schemas/matrix.ts";
+import { courseSchema, semesterSchema } from "../lib/schemas/academic.ts";
 import { profileSchema } from "../lib/schemas/profile.ts";
 import {
   DEFAULT_PREFERENCES,
@@ -143,6 +150,8 @@ test("client helpers parse saved summary and map status/error codes", () => {
   assert.equal(normalizeDocumentStatus("UNKNOWN"), "PENDING");
   assert.match(mapDocumentErrorCode("NO_TEXT"), /hasil pindai/i);
   assert.match(mapDocumentErrorCode("INVALID_PDF"), /rusak/i);
+  assert.match(mapDocumentErrorCode("FILE_REUPLOAD_REQUIRED"), /unggah ulang/i);
+  assert.match(mapDocumentErrorCode("EMBED_PROVIDER_MISMATCH"), /indeks ulang/i);
 
   const summary = parseSavedSummary(
     JSON.stringify({ summary: "Ringkasan", key_points: ["Satu", "Dua"] }),
@@ -166,6 +175,24 @@ test("auth schema enforces 8-char password and safe redirect path", () => {
     loginSchema.safeParse({ email: "a@b.id", password: "12345678" }).success,
     true
   );
+  assert.equal(
+    registerSchema.safeParse({
+      fullName: "Mahasiswa Uji",
+      email: "a@b.id",
+      password: "password1",
+    }).success,
+    false
+  );
+  assert.equal(
+    registerSchema.safeParse({
+      fullName: "Mahasiswa Uji",
+      email: "a@b.id",
+      password: "Password1",
+    }).success,
+    true
+  );
+  assert.equal(deleteAccountSchema.safeParse({ confirmation: "hapus akun" }).success, false);
+  assert.equal(deleteAccountSchema.safeParse({ confirmation: "HAPUS AKUN" }).success, true);
 
   assert.equal(resolveSafeRedirectPath("/matrix"), "/matrix");
   assert.equal(resolveSafeRedirectPath("//evil.example"), "/ruang-paham");
@@ -288,4 +315,95 @@ test("settings preference parser and feedback schema enforce contracts", () => {
     feedbackSchema.safeParse({ jenis: "bug", isi: "a".repeat(2001) }).success,
     false
   );
+});
+
+test("academic schemas enforce BR-05 inverted date guard and course validation", () => {
+  const inverted = semesterSchema.safeParse({
+    nama: "Semester Ganjil 2026",
+    tanggalMulai: "2026-09-01",
+    tanggalSelesai: "2026-08-15",
+    aktif: true,
+  });
+  assert.equal(inverted.success, false);
+
+  const sameDay = semesterSchema.safeParse({
+    nama: "Semester Ganjil 2026",
+    tanggalMulai: "2026-09-01",
+    tanggalSelesai: "2026-09-01",
+    aktif: true,
+  });
+  assert.equal(sameDay.success, false);
+
+  const validSem = semesterSchema.safeParse({
+    nama: "  Ganjil 2026/2027  ",
+    tanggalMulai: "2026-09-01",
+    tanggalSelesai: "2027-01-30",
+    aktif: true,
+  });
+  assert.equal(validSem.success, true);
+
+  assert.equal(
+    courseSchema.safeParse({
+      nama: "Basis Data Lanjut",
+      kode: "IF301",
+      semesterId: "550e8400-e29b-41d4-a716-446655440000",
+      warna: "#2563EB",
+      ikon: "code",
+    }).success,
+    true
+  );
+  assert.equal(
+    courseSchema.safeParse({
+      nama: "Basis Data Lanjut",
+      kode: "",
+      semesterId: "bukan-uuid",
+      warna: "#2563EB",
+      ikon: "code",
+    }).success,
+    false
+  );
+});
+
+test("task lifecycle normalization and NFR-PERF-06 100-task scale stay under 100ms", () => {
+  assert.equal(
+    getNormalizedTaskStatus({
+      id: "1",
+      judul: "A",
+      mendesak: true,
+      penting: true,
+      selesai: true,
+      posisi: 0,
+    }),
+    "DONE"
+  );
+  assert.equal(
+    getNormalizedTaskStatus({
+      id: "2",
+      judul: "B",
+      mendesak: true,
+      penting: true,
+      selesai: false,
+      status: "ARCHIVED",
+      posisi: 0,
+    }),
+    "ARCHIVED"
+  );
+
+  const scaleTasks = Array.from({ length: 100 }, (_, i) => ({
+    id: `task-${i}`,
+    judul: `Tugas Akademik ${i}`,
+    mendesak: i % 2 === 0,
+    penting: i % 4 < 2,
+    selesai: false,
+    status: i % 5 === 0 ? "IN_PROGRESS" : "TODO",
+    posisi: i,
+  }));
+
+  const start = performance.now();
+  const moved = moveTaskInList(scaleTasks, "task-0", "DECIDE", 5);
+  const elapsedMs = performance.now() - start;
+
+  assert.ok(moved);
+  assert.equal(moved.nextTasks.length, 100);
+  assert.ok(elapsedMs < 100, `Expected <100ms for 100 tasks, got ${elapsedMs.toFixed(2)}ms`);
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { HelpView } from "@/components/settings/help-view";
+import { fetchServerAiMode } from "@/lib/ai/server-limits";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 import type { FeedbackEntry } from "@/types/domain";
 
@@ -29,14 +30,18 @@ export default async function BantuanPage() {
     redirect("/login");
   }
 
-  const { data: rows } = await supabase
-    .from("umpan_balik")
-    .select("umpan_balik_id, jenis, isi, dibuat_pada")
-    .eq("user_id", user.id)
-    .order("dibuat_pada", { ascending: false })
-    .limit(20);
+  const [sessionResult, feedbackResult] = await Promise.all([
+    supabase.auth.getSession(),
+    supabase
+      .from("umpan_balik")
+      .select("umpan_balik_id, jenis, isi, dibuat_pada")
+      .eq("user_id", user.id)
+      .order("dibuat_pada", { ascending: false })
+      .limit(20),
+  ]);
 
-  const initialHistory: FeedbackEntry[] = (rows ?? []).map((row) => ({
+  const aiMode = await fetchServerAiMode(sessionResult.data.session?.access_token);
+  const initialHistory: FeedbackEntry[] = (feedbackResult.data ?? []).map((row) => ({
     umpan_balik_id: String(row.umpan_balik_id),
     jenis: row.jenis === "bug" ? "bug" : "feedback",
     isi: String(row.isi),
@@ -49,6 +54,7 @@ export default async function BantuanPage() {
       userEmail={user.email}
       displayName={user.displayName}
       initialHistory={initialHistory}
+      aiMode={aiMode}
     />
   );
 }

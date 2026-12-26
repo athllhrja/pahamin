@@ -15,11 +15,17 @@ vi.mock("sonner", () => ({
 const mockInsert = vi.fn();
 const mockUpdateEq = vi.fn();
 const mockDeleteEq = vi.fn();
+const mockSelectMaybeSingle = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
     from: (table: string) => ({
       insert: (payload: unknown) => mockInsert(table, payload),
+      select: () => ({
+        eq: () => ({
+          maybeSingle: () => mockSelectMaybeSingle(),
+        }),
+      }),
       update: (payload: unknown) => ({
         eq: (col: string, val: string) => mockUpdateEq(table, col, val, payload),
       }),
@@ -173,13 +179,13 @@ describe("useMatrixStore", () => {
       .mockResolvedValueOnce({ error: { code: "42703", message: "column tenggat does not exist" } })
       .mockResolvedValueOnce({ error: null });
     useMatrixStore.getState().setInputText("Kumpul Laporan");
-    useMatrixStore.getState().setSelectedDeadline("2026-12-12");
+    useMatrixStore.getState().setSelectedDeadline("2099-12-12");
 
     await useMatrixStore.getState().addTask("user-1");
 
     const state = useMatrixStore.getState();
     expect(mockInsert).toHaveBeenCalledTimes(2);
-    expect(state.tasks.some((t) => t.judul === "Kumpul Laporan" && t.tenggat === "2026-12-12")).toBe(true);
+    expect(state.tasks.some((t) => t.judul === "Kumpul Laporan" && t.tenggat === "2099-12-12")).toBe(true);
     expect(state.selectedDeadline).toBe("");
   });
 
@@ -270,5 +276,113 @@ describe("useMatrixStore", () => {
     expect(reverted?.penting).toBe(true);
     expect(mockToastError).toHaveBeenCalled();
     consoleSpy.mockRestore();
+  });
+
+  it("menolak tenggat masa lalu tanpa confirmPastDeadline dan mengizinkan setelah dikonfirmasi (FR-TASK-17)", async () => {
+    mockInsert.mockResolvedValueOnce({ error: null });
+    useMatrixStore.getState().setInputText("Catatan Kemarin");
+    useMatrixStore.getState().setSelectedDeadline("2020-01-10");
+
+    const rejected = await useMatrixStore.getState().addTask("user-1");
+    expect(rejected).toBe(false);
+    expect(mockInsert).not.toHaveBeenCalled();
+
+    const accepted = await useMatrixStore
+      .getState()
+      .addTask("user-1", { confirmPastDeadline: true });
+    expect(accepted).toBe(true);
+    expect(mockInsert).toHaveBeenCalledTimes(1);
+    expect(useMatrixStore.getState().tasks.some((t) => t.judul === "Catatan Kemarin")).toBe(true);
+  });
+
+  it("menerapkan Optimistic Locking dan menyinkronkan versi server saat konflik (BR-21)", async () => {
+    useMatrixStore.setState({
+      tasks: [
+        {
+          id: "t-lock",
+          judul: "Judul Awal",
+          mendesak: true,
+          penting: true,
+          selesai: false,
+          posisi: 0,
+          diperbaruiPada: "2026-12-26T01:00:00.000Z",
+        },
+      ],
+    });
+    mockUpdateEq.mockReturnValueOnce({
+      eq: () => ({
+        select: async () => ({ data: [], error: null }),
+      }),
+    });
+    mockSelectMaybeSingle.mockResolvedValueOnce({
+      data: {
+        tugas_id: "t-lock",
+        judul: "Judul Terbaru Server",
+        mendesak: false,
+        penting: true,
+        selesai: true,
+        posisi: 2,
+        tenggat: "2099-05-01",
+        diperbarui_pada: "2026-12-26T02:00:00.000Z",
+      },
+      error: null,
+    });
+
+    const ok = await useMatrixStore.getState().editTaskTitle("t-lock", "Judul Konflik");
+
+    expect(ok).toBe(false);
+    const resolved = useMatrixStore.getState().tasks.find((t) => t.id === "t-lock");
+    expect(resolved?.judul).toBe("Judul Terbaru Server");
+    expect(resolved?.diperbaruiPada).toBe("2026-12-26T02:00:00.000Z");
+    expect(mockToastError).toHaveBeenCalled();
+  });
+
+  it("mengelola transisi status tugas, pengarsipan, dan mengecualikan tugas ARCHIVED dari selectPriorityTasks", async () => {
+    mockUpdateEq.mockResolvedValue({ error: null });
+
+    const inProgressOk = await useMatrixStore.getState().setTaskStatus("t-1", "IN_PROGRESS");
+    expect(inProgressOk).toBe(true);
+    let taskOne = useMatrixStore.getState().tasks.find((t) => t.id === "t-1");
+    expect(taskOne?.status).toBe("IN_PROGRESS");
+    expect(taskOne?.selesai).toBe(false);
+    expect(taskOne?.selesaiPada).toBeNull();
+
+    const doneOk = await useMatrixStore.getState().setTaskStatus("t-1", "DONE");
+    expect(doneOk).toBe(true);
+    taskOne = useMatrixStore.getState().tasks.find((t) => t.id === "t-1");
+    expect(taskOne?.status).toBe("DONE");
+    expect(taskOne?.selesai).toBe(true);
+    expect(taskOne?.selesaiPada).toBeTruthy();
+
+    const archiveOk = await useMatrixStore.getState().setTaskStatus("t-2", "ARCHIVED");
+    expect(archiveOk).toBe(true);
+    const activeIds = selectPriorityTasks(useMatrixStore.getState().tasks, 10).map((t) => t.id);
+    expect(activeIds).toEqual(["t-3"]);
+  });
+
+  it("menaikkan tugas Decide ke Do (FR-TASK-16) dan menyinkronkan tautan dokumen (FR-TASK-18)", async () => {
+    mockUpdateEq.mockResolvedValue({ error: null });
+    mockDeleteEq.mockResolvedValue({ error: null });
+    mockInsert.mockResolvedValue({ error: null });
+
+    const escalated = await useMatrixStore.getState().escalateTaskToDo("t-3");
+    expect(escalated).toBe(true);
+    const taskThree = useMatrixStore.getState().tasks.find((t) => t.id === "t-3");
+    expect(taskThree?.mendesak).toBe(true);
+    expect(taskThree?.penting).toBe(true);
+
+    const notDecide = await useMatrixStore.getState().escalateTaskToDo("t-1");
+    expect(notDecide).toBe(false);
+
+    const docA = "550e8400-e29b-41d4-a716-446655440000";
+    const linked = await useMatrixStore.getState().syncTaskLinks("t-3", [docA, docA]);
+    expect(linked).toBe(true);
+    expect(
+      useMatrixStore.getState().tasks.find((t) => t.id === "t-3")?.linkedDocIds
+    ).toEqual([docA]);
+    expect(mockDeleteEq).toHaveBeenCalledWith("tugas_dokumen", "tugas_id", "t-3");
+    expect(mockInsert).toHaveBeenCalledWith("tugas_dokumen", [
+      { tugas_id: "t-3", dokumen_id: docA },
+    ]);
   });
 });

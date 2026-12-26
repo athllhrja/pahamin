@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "web/components/sections/Hero.tsx"
+        ],
+        "createdAt": "2026-12-25T16:11:52.101Z",
+        "reason": "Approved Figma landing design (docs/panduan/assets/landing-page.png and docs/panduan/.cursorrules Section 14) specifies the gold-to-blue gradient headline accent"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "web/components/sections/CtaSection.tsx"
+        ],
+        "createdAt": "2026-12-25T16:12:15.202Z",
+        "reason": "Approved Figma landing design (docs/panduan/.cursorrules Section 14) specifies the brand gradient CTA heading accent"
+      }
+    ]
+  }
+}

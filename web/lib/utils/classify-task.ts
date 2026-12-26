@@ -144,6 +144,57 @@ export function parseLocalIsoDate(
   return new Date(year, month - 1, day);
 }
 
+export function getJakartaTodayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function isPastDeadlineDate(
+  isoDate: string | null | undefined,
+  now: Date = new Date()
+): boolean {
+  if (!isoDate) {
+    return false;
+  }
+  const parsed = parseLocalIsoDate(isoDate.trim());
+  if (!parsed) {
+    return false;
+  }
+  return isoDate.trim() < getJakartaTodayIso(now);
+}
+
+export function validateTaskDeadline(
+  isoDate: string | null | undefined,
+  options: { allowPast?: boolean; now?: Date } = {}
+):
+  | { ok: true; deadline: string | null; isPast: boolean }
+  | { ok: false; reason: "invalid_format" | "past_date"; message: string } {
+  const trimmed = isoDate?.trim() ?? "";
+  if (!trimmed) {
+    return { ok: true, deadline: null, isPast: false };
+  }
+  if (!parseLocalIsoDate(trimmed)) {
+    return {
+      ok: false,
+      reason: "invalid_format",
+      message: "Tanggal tenggat tidak valid secara kalender.",
+    };
+  }
+  const isPast = trimmed < getJakartaTodayIso(options.now);
+  if (isPast && !options.allowPast) {
+    return {
+      ok: false,
+      reason: "past_date",
+      message: "Tanggal tenggat sudah lewat. Konfirmasi untuk mencatat sebagai tugas retrospektif.",
+    };
+  }
+  return { ok: true, deadline: trimmed, isPast };
+}
+
 export function detectDeadlineFromText(
   text: string,
   baseDate: Date = new Date()

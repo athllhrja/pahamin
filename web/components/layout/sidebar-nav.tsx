@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
+  BookMarked,
   LayoutGrid,
   ListTodo,
   MessageSquareText,
@@ -26,6 +28,8 @@ export function SidebarNav({
   const pathname = usePathname();
   const isRuangPaham = pathname === "/ruang-paham" || pathname === "/";
   const isMatrix = pathname.startsWith("/matrix") || pathname.startsWith("/tugas");
+  const isAcademic = pathname.startsWith("/mata-kuliah");
+  const isProductivity = pathname.startsWith("/produktivitas");
   const isChatSettings = pathname.startsWith("/pengaturan/chat");
 
   return (
@@ -82,6 +86,40 @@ export function SidebarNav({
         >
           <ListTodo className="h-4 w-4 shrink-0" />
           {!collapsed && <span>Matriks Tugas</span>}
+        </Link>
+
+        <Link
+          href="/mata-kuliah"
+          onClick={onNavigate}
+          aria-current={isAcademic ? "page" : undefined}
+          title={collapsed ? "Mata Kuliah" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+            collapsed && "justify-center px-0",
+            isAcademic
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+          )}
+        >
+          <BookMarked className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>Mata Kuliah</span>}
+        </Link>
+
+        <Link
+          href="/produktivitas"
+          onClick={onNavigate}
+          aria-current={isProductivity ? "page" : undefined}
+          title={collapsed ? "Produktivitas" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+            collapsed && "justify-center px-0",
+            isProductivity
+              ? "border-l-[3px] border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb] dark:bg-accent dark:text-foreground"
+              : "text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+          )}
+        >
+          <BarChart3 className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>Produktivitas</span>}
         </Link>
       </nav>
 

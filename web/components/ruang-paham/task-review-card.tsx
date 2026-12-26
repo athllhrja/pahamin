@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
 import { DiscardDraftDialog } from "@/components/ruang-paham/discard-draft-dialog";
 import { TaskReviewItem } from "@/components/ruang-paham/task-review-item";
+import { PastDeadlineConfirmDialog } from "@/components/tasks/past-deadline-confirm-dialog";
 import { validateTaskTitle } from "@/lib/schemas/matrix";
 import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
+import { isPastDeadlineDate } from "@/lib/utils/classify-task";
 import { cn } from "@/lib/utils";
 
 interface TaskReviewCardProps {
@@ -23,6 +25,7 @@ export function TaskReviewCard({
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const [pastConfirmOpen, setPastConfirmOpen] = useState(false);
 
   const draftTasks = useTaskDraftStore((state) => state.draftTasks);
   const status = useTaskDraftStore((state) => state.status);
@@ -71,6 +74,27 @@ export function TaskReviewCard({
     draftActions.clearDrafts();
   };
 
+  const pastDeadlineCount = draftTasks.filter((item) => isPastDeadlineDate(item.deadline)).length;
+
+  const executeConfirm = (confirmPast: boolean) => {
+    setPastConfirmOpen(false);
+    void draftActions.confirmDraft(userId, () => {
+      if (onConfirmed) {
+        onConfirmed();
+        return;
+      }
+      router.push("/matrix");
+    }, confirmPast);
+  };
+
+  const handleSaveClick = () => {
+    if (pastDeadlineCount > 0) {
+      setPastConfirmOpen(true);
+      return;
+    }
+    executeConfirm(false);
+  };
+
   return (
     <>
       <section
@@ -112,22 +136,12 @@ export function TaskReviewCard({
             <button
               type="button"
               disabled={hasInvalidTitle || isConfirming}
-              onClick={() =>
-                void draftActions.confirmDraft(userId, () => {
-                  if (onConfirmed) {
-                    onConfirmed();
-                    return;
-                  }
-                  router.push("/matrix");
-                })
-              }
+              onClick={handleSaveClick}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#2563eb] px-4 py-1.5 text-xs font-semibold text-white tabular-nums transition hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isConfirming && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>
-                {isConfirming
-                  ? "Memeriksa…"
-                  : `Simpan semua (${draftTasks.length})`}
+                {isConfirming ? "Memeriksa…" : `Simpan semua (${draftTasks.length})`}
               </span>
             </button>
           </div>
@@ -159,15 +173,9 @@ export function TaskReviewCard({
               issues={issues[item.clientId]}
               suggestion={suggestions[item.clientId]}
               onFocused={draftActions.clearFocusedDraft}
-              onChangeTitle={(title) =>
-                draftActions.updateDraftTitle(item.clientId, title)
-              }
-              onChangeQuadrant={(quadrant) =>
-                draftActions.updateDraftQuadrant(item.clientId, quadrant)
-              }
-              onChangeDeadline={(deadline) =>
-                draftActions.updateDraftDeadline(item.clientId, deadline)
-              }
+              onChangeTitle={(title) => draftActions.updateDraftTitle(item.clientId, title)}
+              onChangeQuadrant={(quadrant) => draftActions.updateDraftQuadrant(item.clientId, quadrant)}
+              onChangeDeadline={(deadline) => draftActions.updateDraftDeadline(item.clientId, deadline)}
               onApplySuggestion={() => draftActions.applySuggestion(item.clientId)}
               onRemove={() => draftActions.removeDraft(item.clientId)}
             />
@@ -185,12 +193,8 @@ export function TaskReviewCard({
         </button>
       </section>
 
-      <DiscardDraftDialog
-        open={confirmDiscardOpen}
-        taskCount={draftTasks.length}
-        onOpenChange={setConfirmDiscardOpen}
-        onConfirmDiscard={draftActions.clearDrafts}
-      />
+      <DiscardDraftDialog open={confirmDiscardOpen} taskCount={draftTasks.length} onOpenChange={setConfirmDiscardOpen} onConfirmDiscard={draftActions.clearDrafts} />
+      <PastDeadlineConfirmDialog open={pastConfirmOpen} count={pastDeadlineCount} onOpenChange={setPastConfirmOpen} onConfirm={() => executeConfirm(true)} />
     </>
   );
 }

@@ -120,8 +120,22 @@ export function TaskReviewItem({
               aria-label={`Ubah judul ${item.title || "tugas"}`}
               className="w-full cursor-pointer truncate rounded text-left text-sm font-medium text-[#111827] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:text-foreground dark:hover:text-primary"
             >
-              {item.title || "Tulis judul tugas…"}
+              <span className="truncate">{item.title || "Tulis judul tugas…"}</span>
             </button>
+          )}
+          {(item.sourcePage || item.kind === "exam") && (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {item.kind === "exam" && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                  Ujian / Evaluasi
+                </span>
+              )}
+              {item.sourcePage && (
+                <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10px] font-semibold text-[#2563eb] dark:bg-accent">
+                  Sumber Hal. {item.sourcePage}
+                </span>
+              )}
+            </div>
           )}
         </div>
 

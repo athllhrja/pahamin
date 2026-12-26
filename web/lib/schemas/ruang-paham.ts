@@ -4,17 +4,26 @@ export const MAX_PDF_SIZE_MB = 5;
 export const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
 export const MAX_UPLOAD_BYTES = MAX_PDF_SIZE_BYTES;
 export const MAX_QUESTION_CHARS = 1000;
-export const MAX_QUESTION_LENGTH = 4000;
+export const MAX_QUESTION_LENGTH = MAX_QUESTION_CHARS;
 
 export const explanationModeSchema = z.enum(["santai", "analogi", "step-by-step"]);
 export type ExplanationMode = z.infer<typeof explanationModeSchema>;
 
 export const processDocumentSchema = z.object({
   document_id: z.string().uuid("ID dokumen tidak valid."),
+  reprocess: z.boolean().optional().default(false),
 });
 
 export const summaryRequestSchema = z.object({
   regenerate: z.boolean().optional().default(false),
+});
+
+export const extractTasksRequestSchema = z.object({
+  today: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal acuan tidak valid.")
+    .optional(),
+  timezone: z.string().min(1).max(64).optional().default("Asia/Jakarta"),
 });
 
 export const chatRequestSchema = z.object({

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Coffee, Lightbulb, ListOrdered } from "lucide-react";
 import { toast } from "sonner";
 import { StyleOptionCard } from "@/components/pengaturan/style-option-card";
@@ -43,17 +44,37 @@ export const EXPLANATION_STYLE_LABEL_MAP: Record<ExplanationMode, string> = {
 };
 
 interface ExplanationStyleListProps {
+  userId?: string;
+  initialStyle?: ExplanationMode;
   onSelected?: (style: ExplanationMode) => void;
 }
 
 export function ExplanationStyleList({
+  userId,
+  initialStyle,
   onSelected,
 }: ExplanationStyleListProps) {
   const activeStyle = useRuangPahamStore((state) => state.activeStyle);
   const setActiveStyle = useRuangPahamStore((state) => state.setActiveStyle);
+  const syncStylePreference = useRuangPahamStore((state) => state.syncStylePreference);
+  const appliedInitialRef = useRef(false);
 
-  const handleSelectStyle = (style: ExplanationMode) => {
-    if (style !== activeStyle) {
+  useEffect(() => {
+    if (!appliedInitialRef.current && initialStyle) {
+      appliedInitialRef.current = true;
+      if (initialStyle !== activeStyle) {
+        setActiveStyle(initialStyle);
+      }
+    }
+  }, [initialStyle, activeStyle, setActiveStyle]);
+
+  const handleSelectStyle = async (style: ExplanationMode) => {
+    if (syncStylePreference && userId) {
+      const ok = await syncStylePreference(style, userId);
+      if (!ok) {
+        return;
+      }
+    } else if (style !== activeStyle) {
       setActiveStyle(style);
     }
     toast.success("Gaya penjelasan disimpan");

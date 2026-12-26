@@ -7,15 +7,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Bug, HelpCircle, MessageSquarePlus, Send } from "lucide-react";
 import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
+import { AiModeBadge } from "@/components/ruang-paham/cloud-ai-consent-dialog";
 import { FaqAccordionItem } from "@/components/settings/faq-accordion-item";
 import { FeedbackHistoryPanel } from "@/components/settings/feedback-history-panel";
-import { STATIC_FAQS } from "@/components/settings/settings-data";
+import { buildFaqs } from "@/components/settings/settings-data";
+import type { AiModeInfo } from "@/lib/ai/client";
 import { feedbackSchema, type FeedbackFormInput } from "@/lib/schemas/settings";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { FeedbackEntry, FeedbackType } from "@/types/domain";
 
 type HelpTab = "faq" | FeedbackType;
+
+const DEFAULT_AI_MODE: AiModeInfo = { provider: "ollama", model: "qwen2.5:3b" };
 
 const HELP_TABS: Array<{ id: HelpTab; label: string; icon: typeof HelpCircle }> = [
   { id: "faq", label: "FAQ", icon: HelpCircle },
@@ -28,6 +32,7 @@ interface HelpViewProps {
   userEmail: string;
   displayName: string;
   initialHistory: FeedbackEntry[];
+  aiMode?: AiModeInfo;
 }
 
 export function HelpView({
@@ -35,9 +40,12 @@ export function HelpView({
   userEmail,
   displayName,
   initialHistory,
+  aiMode = DEFAULT_AI_MODE,
 }: HelpViewProps) {
   const [activeTab, setActiveTab] = useState<HelpTab>("faq");
-  const [openFaqId, setOpenFaqId] = useState<string | null>(STATIC_FAQS[0]?.id ?? null);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(
+    buildFaqs(aiMode.provider)[0]?.id ?? null
+  );
   const [history, setHistory] = useState<FeedbackEntry[]>(initialHistory);
   const [charCount, setCharCount] = useState(0);
 
@@ -111,10 +119,13 @@ export function HelpView({
               <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">Pusat Bantuan</h1>
               <p className="text-sm text-[#6b7280] dark:text-muted-foreground">FAQ penggunaan aplikasi, pelaporan bug, dan pengiriman feedback</p>
             </div>
-            <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e7eb] bg-white px-3.5 py-2 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] dark:border-border dark:bg-card dark:text-foreground">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Kembali ke Setelan</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <AiModeBadge aiMode={aiMode} />
+              <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e7eb] bg-white px-3.5 py-2 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] dark:border-border dark:bg-card dark:text-foreground">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Kembali ke Setelan</span>
+              </Link>
+            </div>
           </div>
           <div className="mb-6 flex flex-wrap gap-2">
             {HELP_TABS.map((tab) => {
@@ -140,7 +151,7 @@ export function HelpView({
 
           {activeTab === "faq" ? (
             <div className="flex flex-col gap-3">
-              {STATIC_FAQS.map((item) => (
+              {buildFaqs(aiMode.provider).map((item) => (
                 <FaqAccordionItem
                   key={item.id}
                   item={item}

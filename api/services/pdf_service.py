@@ -14,6 +14,8 @@ from core.config import (
     MAX_PAGES,
     MAX_UPLOAD_BYTES,
     MIN_EXTRACTED_CHARS,
+    PERMANENT_PDF_ERROR_CODES,
+    get_active_embedding_identity,
 )
 from core.errors import AppError
 
@@ -108,12 +110,62 @@ class DocumentProcessingService:
     def prepare_processing(
         self,
         document_id: UUID,
+        reprocess: bool = False,
     ) -> tuple[list[PageText], int]:
         doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
+        current_status: str = str(doc_row.get("status_proses") or "PENDING").upper()
+        current_error: str = str(doc_row.get("kode_error") or "").upper()
+        if current_status == "PROCESSING":
+            raise AppError(
+                409,
+                "DOCUMENT_ALREADY_PROCESSING",
+                "Dokumen sedang diproses. Tunggu hingga proses selesai.",
+            )
+        if current_status == "READY" and not reprocess:
+            raise AppError(
+                409,
+                "DOCUMENT_ALREADY_PROCESSING",
+                "Dokumen sudah selesai diproses.",
+            )
+        if current_status == "FAILED" and current_error in PERMANENT_PDF_ERROR_CODES:
+            raise AppError(
+                409,
+                "FILE_REUPLOAD_REQUIRED",
+                "Berkas PDF sebelumnya tidak valid dan telah dihapus. Silakan unggah ulang berkas PDF yang valid.",
+            )
+
+        now_iso: str = datetime.now(timezone.utc).isoformat()
+        allowed_statuses: tuple[str, ...] = (
+            ("READY",) if (current_status == "READY" and reprocess) else ("PENDING", "FAILED")
+        )
+        claimed: bool = self.supabase.claim_document_processing(
+            document_id,
+            {
+                "status_proses": "PROCESSING",
+                "kode_error": None,
+                "diproses_pada": now_iso,
+            },
+            allowed_statuses,
+        )
+        if not claimed:
+            raise AppError(
+                409,
+                "DOCUMENT_ALREADY_PROCESSING",
+                "Dokumen sedang diproses secara paralel oleh permintaan lain.",
+            )
+
         storage_path: str = str(
             doc_row.get("lokasi_file") or f"{self.supabase.user_id}/{document_id}.pdf"
         )
-        pdf_bytes: bytes = self.supabase.download_pdf_bytes(storage_path)
+        try:
+            pdf_bytes: bytes = self.supabase.download_pdf_bytes(storage_path)
+        except AppError as exc:
+            self.supabase.update_document(
+                document_id,
+                {"status_proses": "FAILED", "kode_error": exc.code},
+            )
+            raise
+
         try:
             pages, processed_page_count = validate_and_extract_pages(pdf_bytes)
         except AppError as exc:
@@ -127,15 +179,9 @@ class DocumentProcessingService:
                 raise
             raise AppError(400, "INVALID_PDF", exc.message) from exc
 
-        now_iso: str = datetime.now(timezone.utc).isoformat()
         self.supabase.update_document(
             document_id,
-            {
-                "status_proses": "PROCESSING",
-                "kode_error": None,
-                "jumlah_halaman": processed_page_count,
-                "diproses_pada": now_iso,
-            },
+            {"jumlah_halaman": processed_page_count},
         )
         return pages, processed_page_count
 
@@ -198,9 +244,15 @@ class DocumentProcessingService:
             for chunk, embedding in zip(chunks, embeddings)
         ]
         self.supabase.replace_document_chunks(document_id, rows)
+        embed_provider, embed_model = get_active_embedding_identity()
         self.supabase.update_document(
             document_id,
-            {"status_proses": "READY", "kode_error": None},
+            {
+                "status_proses": "READY",
+                "kode_error": None,
+                "embed_provider": embed_provider,
+                "embed_model": embed_model,
+            },
         )
 
     def _mark_failed_safe(self, document_id: UUID, error_code: str) -> None:

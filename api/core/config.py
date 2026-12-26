@@ -46,6 +46,23 @@ GEMINI_EMBED_DIMENSIONS: int = 768
 PROCESS_PDF_SYNC: bool = os.getenv("PROCESS_PDF_SYNC", "false").lower() == "true"
 ENABLE_DOCS: bool = os.getenv("ENABLE_DOCS", "false").lower() == "true"
 
+PERMANENT_PDF_ERROR_CODES: frozenset[str] = frozenset(
+    {
+        "INVALID_PDF",
+        "ENCRYPTED",
+        "EMPTY",
+        "NO_TEXT",
+        "FILE_TOO_LARGE",
+        "CORRUPT",
+    }
+)
+
+
+def get_active_embedding_identity() -> tuple[str, str]:
+    if AI_PROVIDER == "gemini":
+        return ("gemini", GEMINI_EMBED_MODEL)
+    return ("ollama", OLLAMA_EMBED_MODEL)
+
 
 def validate_runtime_config() -> None:
     if SUPABASE_URL and not SUPABASE_URL.startswith("https://"):

@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import json
 import logging
+import re
 from typing import Any
 from uuid import UUID
 from pydantic import ValidationError
@@ -9,11 +10,14 @@ from clients.ai_client import AiClient
 from clients.supabase_client import SupabaseClient
 from core.config import (
     INSUFFICIENT_CONTEXT_MESSAGE,
+    RATE_LIMIT_PROCESS_PER_MIN,
     SIMILARITY_THRESHOLD,
     SUMMARY_DIRECT_TOKEN_LIMIT,
     TOP_K,
+    get_active_embedding_identity,
 )
 from core.errors import AppError
+from core.security import enforce_rate_limit
 from schemas import ChatResponse, ExplanationMode, SourceItem, SummaryPayload, SummaryResponse
 from services.pdf_service import estimate_token_count
 from services.rag_retrieval import (
@@ -66,6 +70,71 @@ def _require_ready_document(doc_row: dict[str, Any]) -> None:
         raise AppError(409, "DOCUMENT_NOT_READY", "Dokumen belum selesai diproses.")
 
 
+def _require_not_archived(doc_row: dict[str, Any]) -> None:
+    if bool(doc_row.get("diarsipkan")):
+        raise AppError(
+            409,
+            "DOCUMENT_ARCHIVED",
+            "Dokumen sedang diarsipkan. Pulihkan dokumen terlebih dahulu untuk melanjutkan.",
+        )
+
+
+def _require_matching_embed_provider(doc_row: dict[str, Any]) -> None:
+    doc_provider: Any = doc_row.get("embed_provider")
+    doc_model: Any = doc_row.get("embed_model")
+    active_provider, active_model = get_active_embedding_identity()
+    if isinstance(doc_provider, str) and doc_provider.strip() and doc_provider.strip() != active_provider:
+        raise AppError(
+            409,
+            "EMBED_PROVIDER_MISMATCH",
+            "Provider AI telah berubah sejak dokumen ini diindeks. Silakan indeks ulang dokumen sebelum bertanya.",
+        )
+    if isinstance(doc_model, str) and doc_model.strip() and doc_model.strip() != active_model:
+        raise AppError(
+            409,
+            "EMBED_PROVIDER_MISMATCH",
+            "Model embedding AI telah berubah sejak dokumen ini diindeks. Silakan indeks ulang dokumen sebelum bertanya.",
+        )
+
+
+def _sanitize_output_text(raw_text: str) -> str:
+    cleaned: str = re.sub(r"<\s*script[^>]*>.*?<\s*/\s*script\s*>", "", raw_text, flags=re.IGNORECASE | re.DOTALL)
+    cleaned = re.sub(r"<\s*/?\s*konteks\s*>", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"<\|[^|>]+\|>", "", cleaned)
+    return cleaned.strip()
+
+
+def _sanitize_summary_payload(payload: SummaryPayload) -> SummaryPayload:
+    clean_summary: str = _sanitize_output_text(payload.summary)
+    clean_points: list[str] = [
+        cleaned
+        for point in payload.key_points
+        if (cleaned := _sanitize_output_text(point))
+    ]
+    if not clean_summary or not clean_points:
+        raise AppError(500, "INTERNAL_ERROR", "Gagal memvalidasi format ringkasan AI.")
+    return SummaryPayload(summary=clean_summary, key_points=clean_points)
+
+
+def _sanitize_answer_citations(answer: str, allowed_pages: set[int]) -> str:
+    def _replace_page(match: re.Match[str]) -> str:
+        page_num: int = int(match.group(1))
+        if page_num in allowed_pages:
+            return match.group(0)
+        return ""
+
+    filtered: str = re.sub(
+        r"(?:\[\s*)?\bHalaman\s+(\d+)\b(?:\s*\])?",
+        _replace_page,
+        answer,
+        flags=re.IGNORECASE,
+    )
+    filtered = re.sub(r"\(\s*\)", "", filtered)
+    filtered = re.sub(r" {2,}", " ", filtered)
+    filtered = re.sub(r"\s+([.,;:])", r"\1", filtered)
+    return filtered.strip()
+
+
 def _parse_cached_summary(raw_value: Any) -> SummaryPayload | None:
     if not isinstance(raw_value, str) or not raw_value.strip():
         return None
@@ -98,6 +167,8 @@ class SummaryService:
                     cached=True,
                 )
 
+        _require_not_archived(doc_row)
+        enforce_rate_limit("summary", self.supabase.user_id, RATE_LIMIT_PROCESS_PER_MIN)
         chunks: list[dict[str, Any]] = self.supabase.list_document_chunks(document_id)
         if not chunks:
             raise AppError(409, "DOCUMENT_NOT_READY", "Potongan dokumen belum tersedia.")
@@ -148,8 +219,9 @@ class SummaryService:
                 json_format=True,
             )
             try:
-                return SummaryPayload.model_validate(json.loads(raw_json))
-            except (json.JSONDecodeError, ValidationError):
+                parsed: SummaryPayload = SummaryPayload.model_validate(json.loads(raw_json))
+                return _sanitize_summary_payload(parsed)
+            except (json.JSONDecodeError, ValidationError, AppError):
                 continue
         raise AppError(500, "INTERNAL_ERROR", "Gagal memvalidasi format ringkasan AI.")
 
@@ -221,6 +293,8 @@ class RagChatService:
     ) -> ChatResponse:
         doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
         _require_ready_document(doc_row)
+        _require_not_archived(doc_row)
+        _require_matching_embed_provider(doc_row)
 
         relevant, is_overview = self._select_relevant_chunks(document_id, question)
         if not relevant:
@@ -243,12 +317,27 @@ class RagChatService:
         else:
             user_prompt = f"<konteks>\n{context_blocks}\n</konteks>\n\nPertanyaan: {question}"
 
-        answer: str = self.ollama.generate(
+        raw_answer: str = self.ollama.generate(
             system_prompt=f"{CHAT_SYSTEM_PROMPT} {EXPLANATION_STYLE_PROMPTS[style]}",
             user_prompt=user_prompt,
             json_format=False,
         )
-        if INSUFFICIENT_CONTEXT_MESSAGE.lower() in answer.lower():
+        if INSUFFICIENT_CONTEXT_MESSAGE.lower() in raw_answer.lower():
+            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
+            return ChatResponse(
+                status="insufficient_context",
+                answer=INSUFFICIENT_CONTEXT_MESSAGE,
+                sources=[],
+            )
+
+        allowed_pages: set[int] = {
+            int(c["halaman"]) for c in relevant if c.get("halaman") is not None
+        }
+        answer: str = _sanitize_answer_citations(
+            _sanitize_output_text(raw_answer),
+            allowed_pages,
+        )
+        if not answer:
             self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
             return ChatResponse(
                 status="insufficient_context",

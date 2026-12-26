@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { Sparkles } from "lucide-react";
+import type { CourseItem, DocumentCategory } from "@/lib/schemas/academic";
 import type { DocumentItem } from "@/lib/stores/ruang-paham-store";
 
 const QUICK_PROMPTS = [
   "Ringkas poin utama dari dokumen ini",
   "Jelaskan istilah penting yang ada di materi",
-  "Buat 3 soal latihan dari dokumen ini",
+  "Apa kesimpulan utama dari materi ini?",
 ];
 
 const DocumentStatusBanner = dynamic(() =>
@@ -21,10 +22,18 @@ interface ActiveDocumentBarProps {
   showQuickPrompts: boolean;
   disabled: boolean;
   summarizing: boolean;
+  reuploading?: boolean;
+  extractingTasks?: boolean;
   summaryOpen?: boolean;
   compactMode?: boolean;
+  courses?: CourseItem[];
   onRetryProcess: () => void;
+  onReuploadPdf?: (file: File) => void;
+  onReindexDocument?: () => void;
   onSummarize: (regenerate: boolean) => void;
+  onExtractTasks?: () => void;
+  onUpdateMeta?: (patch: { category?: DocumentCategory; matkulId?: string | null }) => void;
+  onToggleArchive?: (archive: boolean) => void;
   onToggleSummary?: () => void;
   onSelectPrompt: (prompt: string) => void;
 }
@@ -34,10 +43,18 @@ export function ActiveDocumentBar({
   showQuickPrompts,
   disabled,
   summarizing,
+  reuploading = false,
+  extractingTasks = false,
   summaryOpen,
   compactMode = false,
+  courses = [],
   onRetryProcess,
+  onReuploadPdf,
+  onReindexDocument,
   onSummarize,
+  onExtractTasks,
+  onUpdateMeta,
+  onToggleArchive,
   onToggleSummary,
   onSelectPrompt,
 }: ActiveDocumentBarProps) {
@@ -65,14 +82,25 @@ export function ActiveDocumentBar({
         errorCode={document.errorCode}
         summary={document.summary}
         summarizing={summarizing}
+        reuploading={reuploading}
+        extractingTasks={extractingTasks}
         summaryOpen={summaryOpen}
         compactMode={compactMode}
+        category={document.category}
+        matkulId={document.matkulId}
+        archived={Boolean(document.archived)}
+        courses={courses}
         onRetryProcess={onRetryProcess}
+        onReuploadPdf={onReuploadPdf}
+        onReindexDocument={onReindexDocument}
         onSummarize={onSummarize}
+        onExtractTasks={onExtractTasks}
+        onUpdateMeta={onUpdateMeta}
+        onToggleArchive={onToggleArchive}
         onToggleSummary={onToggleSummary}
       />
 
-      {showQuickPrompts && normalizedStatus === "READY" && (
+      {showQuickPrompts && normalizedStatus === "READY" && !document.archived && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {QUICK_PROMPTS.map((prompt) => (
             <button

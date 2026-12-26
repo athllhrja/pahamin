@@ -12,16 +12,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rilis-v1.2.0-2563eb?style=flat-square" alt="Rilis v1.2.0">
+  <img src="https://img.shields.io/badge/Rilis-v1.3.0-2563eb?style=flat-square" alt="Rilis v1.3.0">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/AI-Gemini%20Cloud%20%2B%20Ollama%20Lokal-111111?style=flat-square" alt="Gemini Cloud + Ollama Lokal">
-  <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%207%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-142%2F142%20PASS-16a34a?style=flat-square" alt="142/142 Unit Tests Pass">
+  <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%2011%20Tabel-111111?style=flat-square&logo=supabase" alt="Supabase pgvector + RLS">
+  <img src="https://img.shields.io/badge/Unit%20Tests-173%2F173%20PASS-16a34a?style=flat-square" alt="173/173 Unit Tests Pass">
 </p>
 
 <p align="center">
-  <strong>Live WebApp 24/7 &middot; Median Chat RAG 3,52 detik &middot; Threshold Anti-Halusinasi 0,65 &middot; 142/142 Unit Test &middot; Isolasi RLS 7 Tabel</strong><br>
+  <strong>Live WebApp 24/7 &middot; Paket P0 + P1 Terverifikasi Live &middot; 173/173 Unit Test &middot; Isolasi RLS 11 Tabel</strong><br>
   <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#akses-webapp">Akses WebApp</a> &middot; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
 </p>
 
@@ -86,7 +86,7 @@ Berbeda dari alat catatan atau chatbot AI biasa, dokumen kuliah tidak dikirim ke
 - **Profil, Statistik Belajar, Notifikasi & Pengaturan (`/profile`, `/settings`, `/pengaturan/chat`, `/bantuan`):** Memantau dokumen `READY`, tugas selesai, dan **streak belajar** harian (`Asia/Jakarta`); mengubah tema (**Terang**, **Gelap**, **Ikuti Sistem**), ukuran teks, bahasa, dan notifikasi; lonceng notifikasi persisten lintas halaman (`Tandai semua dibaca`); tombol `Notebook baru` yang langsung membuka sesi chat baru; serta FAQ akordion dan form pelaporan bug/feedback (`umpan_balik`).
 - **Panel Admin Operasional (`/admin`):** Ringkasan statistik sistem (`ringkasan_admin()`), pemantauan batas model LLM aktif (`GET /llm/limits`), manajemen akun melalui Supabase Edge Function `admin-pengguna`, serta moderasi status laporan bug/umpan balik (`baru`, `diproses`, `selesai`).
 - **Desain Responsif `360px` & Keamanan Berlapis:** Seluruh permintaan AI melewati Next.js SSR Gateway (`/api/ai/*` & `/api/tasks/*` dengan pengecekan CSRF `Origin` + penerusan JWT `DD-01`/`DD-02`, *rate limit*, `CSP`/`X-Frame-Options: DENY`), `SUPABASE_SERVICE_ROLE_KEY` tidak pernah berada di `web/` maupun `api/` (hanya diisolasi pada Edge Function `admin-pengguna`), dan isolasi penuh **RLS 7 tabel + bucket privat**.
-- **Ruang Lingkup & Batasan ([SKPL Bagian 2.5](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md#25-di-luar-lingkup-out-of-scope)):** Penambahan tugas **manual** dan input teks tetap menjadi jalur utama (unggah dokumen jadwal ke Matriks oleh AI dicatat untuk pengembangan berikutnya), sementara tombol mikrofon (*voice chat input*) berstatus eksperimental dan masuk *Out of Scope* penuh rilis ini.
+- **Ruang Lingkup & Batasan ([SKPL v2.0 Bagian 2.5](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md#25-di-luar-lingkup-out-of-scope)):** Pada rilis **`v1.2.0`**, penambahan tugas **manual** dan input bahasa natural tetap menjadi jalur aktif, sedangkan ekstraksi tugas dari silabus/PDF (`FR-AI-01`), perencanaan akademik (`FR-ACAD-*`), produktivitas (`FR-PROD-*`), serta kedaulatan privasi akun (`FR-PRIV-*`) telah masuk *blueprint* target [`SKPL v2.0`](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md). Tombol mikrofon (*voice chat input*) berstatus eksperimental dan tetap di luar lingkup penuh.
 
 > Panduan visual langkah demi langkah beserta tangkapan layar seluruh halaman (`/`, `/login`, `/ruang-paham`, `/matrix`, kalender tenggat, `/pengaturan/chat`, `/settings`, `/bantuan`, `/profile`, dan mobile `360px` Dark Mode) tersedia di **[Panduan Pengguna Akhir (`USER_MANUAL.md`)](docs/panduan/USER_MANUAL.md)**.
 
@@ -291,9 +291,9 @@ pahamin/
 | Kategori | Dokumen Utama | Isi Ringkas |
 |---|---|---|
 | **Panduan Pengguna & Tim** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [KONSTRUKSI_SCM_DAN_CODE_STANDARD.md](docs/panduan/KONSTRUKSI_SCM_DAN_CODE_STANDARD.md) · [Panduan Tim](docs/panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md) | Panduan pengguna akhir bergambar, setup lokal/Docker/cloud, instalasi `/admin`, SCM, pemrograman defensif, & standar kode (`docs/panduan/.cursorrules`). |
-| **Spesifikasi Kebutuhan** | [SKPL v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) · [PRD](docs/spesifikasi/project-requirements.md) | Kebutuhan fungsional/nonfungsional (`59 FR & 42 NFR`), aturan bisnis `BR-01..04`, `15 UC-*`, keputusan `KD-01..15`, serta *Out of Scope* (`2.5`). |
-| **Perancangan Sistem** | [DPPL v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur SSR/API, ERD & RLS 7 tabel + Edge Function, Sequence Diagram, Class Diagram & normalisasi 1NF–3NF, DFD Level 0/1, PSPEC, Decision Table, & 31 acuan Figma. |
-| **Jaminan Mutu (`QA`) & Rilis** | [RTM Final](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran kebutuhan **59 `FR` & 42 `NFR`**, eksekusi uji Unit (`142/142`), Integrasi, System, & UAT Live `1–5`, laporan Radon/Lizard/ESLint, dan riwayat rilis. |
+| **Spesifikasi Kebutuhan** | [SKPL v2.0](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) ([v1.4](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) arsip) · [PRD v2.1](docs/spesifikasi/project-requirements.md) | `5 BG`, `21 BR`, `87 FR & 54 NFR`, `22 UC`, Decision Table `DT-01..06`, State Transition `STT-01..04`, keputusan `KD-01..18`, & *Out of Scope* (`2.5`). |
+| **Perancangan Sistem** | [DPPL v2.0](docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md) ([v1.4](docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) arsip) · [Class Diagram](docs/perancangan/Class_Diagram_PahaMIn.md) · [DFD, PSPEC & Navigasi](docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) · [Design Brief](docs/design-reference/design-brief.md) | Arsitektur Lokal vs Cloud, ERD & RLS 13 tabel + Edge Function, Optimistic Locking (`BR-21`), Class Diagram & 1NF–3NF, DFD Level 0/1, PSPEC, & 31 acuan Figma. |
+| **Jaminan Mutu (`QA`) & Rilis** | [RTM v2.0](docs/qa/RTM_PahaMIn.md) · [DUPL (`GL03`)](docs/qa/DUPL_PahaMIn_INTERCORP.md) · [Indeks QA](docs/qa/README.md) · [OO Metric](docs/qa/LAPORAN_OO_METRIC.md) · [Code Review & Refactoring](docs/qa/CODE_REVIEW_DAN_REFACTORING.md) · [CHANGELOG.md](CHANGELOG.md) | Ketertelusuran `87 FR & 54 NFR`, hasil uji aktual `v1.2.0` (`142/142` unit test, Integrasi, System, UAT 1–5) + rencana uji *Blueprint* `v2.0`, Radon/Lizard/ESLint, dan riwayat rilis. |
 
 ---
 

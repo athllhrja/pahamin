@@ -3,14 +3,19 @@
 import { Droppable } from "@hello-pangea/dnd";
 import type { QuadrantMeta } from "@/components/matrix/quadrant-config";
 import { TaskCard } from "@/components/matrix/task-card";
-import type { MatrixTaskItem } from "@/lib/schemas/matrix";
+import type { CourseItem } from "@/lib/schemas/academic";
+import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
 import { cn } from "@/lib/utils";
 
 interface QuadrantCardProps {
   meta: QuadrantMeta;
   tasks: MatrixTaskItem[];
   highlightedIds?: string[];
+  courseMap?: Map<string, CourseItem>;
   onToggleDone: (taskId: string) => void;
+  onSetStatus?: (taskId: string, nextStatus: TaskStatus) => void;
+  onEscalateDo?: (taskId: string) => void;
+  onRequestArchive?: (task: MatrixTaskItem) => void;
   onRequestEdit: (task: MatrixTaskItem) => void;
   onRequestDelete: (task: MatrixTaskItem) => void;
 }
@@ -19,7 +24,11 @@ export function QuadrantCard({
   meta,
   tasks,
   highlightedIds = [],
+  courseMap,
   onToggleDone,
+  onSetStatus,
+  onEscalateDo,
+  onRequestArchive,
   onRequestEdit,
   onRequestDelete,
 }: QuadrantCardProps) {
@@ -79,7 +88,11 @@ export function QuadrantCard({
                   index={index}
                   quadrantKey={meta.key}
                   isHighlighted={highlightedIds.includes(task.id)}
+                  course={task.matkulId ? courseMap?.get(task.matkulId) ?? null : null}
                   onToggleDone={onToggleDone}
+                  onSetStatus={onSetStatus}
+                  onEscalateDo={onEscalateDo}
+                  onRequestArchive={onRequestArchive}
                   onRequestEdit={onRequestEdit}
                   onRequestDelete={onRequestDelete}
                 />

@@ -86,6 +86,10 @@ require_process_user = require_rate_limited_user(
     "process",
     RATE_LIMIT_PROCESS_PER_MIN,
 )
+require_summary_user = require_rate_limited_user(
+    "summary",
+    RATE_LIMIT_PROCESS_PER_MIN,
+)
 require_chat_user = require_rate_limited_user(
     "chat",
     RATE_LIMIT_CHAT_PER_MIN,

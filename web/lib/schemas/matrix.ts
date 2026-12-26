@@ -6,6 +6,10 @@ export const QUADRANT_KEYS = ["DO", "DECIDE", "DELEGATE", "DELETE"] as const;
 
 export type QuadrantKey = (typeof QUADRANT_KEYS)[number];
 
+export const TASK_STATUS_KEYS = ["TODO", "IN_PROGRESS", "DONE", "ARCHIVED"] as const;
+
+export type TaskStatus = (typeof TASK_STATUS_KEYS)[number];
+
 export interface MatrixTaskItem {
   id: string;
   judul: string;
@@ -14,6 +18,25 @@ export interface MatrixTaskItem {
   selesai: boolean;
   posisi: number;
   tenggat?: string | null;
+  diperbaruiPada?: string | null;
+  status?: TaskStatus;
+  selesaiPada?: string | null;
+  matkulId?: string | null;
+  linkedDocIds?: string[];
+}
+
+export function getNormalizedTaskStatus(
+  task: Pick<MatrixTaskItem, "status" | "selesai">
+): TaskStatus {
+  if (
+    task.status === "TODO" ||
+    task.status === "IN_PROGRESS" ||
+    task.status === "DONE" ||
+    task.status === "ARCHIVED"
+  ) {
+    return task.status;
+  }
+  return task.selesai ? "DONE" : "TODO";
 }
 
 export const taskTitleSchema = z

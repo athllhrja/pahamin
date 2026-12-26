@@ -1,5 +1,6 @@
 import { AlertCircle, Calendar, Trash2, Users } from "lucide-react";
 import {
+  getNormalizedTaskStatus,
   getTaskQuadrant,
   type MatrixTaskItem,
   type QuadrantKey,
@@ -70,7 +71,8 @@ export const QUADRANT_CONFIG: QuadrantMeta[] = [
 export function groupMatrixTasksByQuadrant(
   tasks: MatrixTaskItem[],
   searchQuery: string,
-  statusFilter: MatrixStatusFilter
+  statusFilter: MatrixStatusFilter,
+  courseFilter = "all"
 ): Record<QuadrantKey, MatrixTaskItem[]> {
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const grouped: Record<QuadrantKey, MatrixTaskItem[]> = {
@@ -81,8 +83,22 @@ export function groupMatrixTasksByQuadrant(
   };
 
   for (const task of tasks) {
-    if (statusFilter === "active" && task.selesai) continue;
-    if (statusFilter === "completed" && !task.selesai) continue;
+    const taskStatus = getNormalizedTaskStatus(task);
+    if (statusFilter === "archived") {
+      if (taskStatus !== "ARCHIVED") continue;
+    } else {
+      if (taskStatus === "ARCHIVED") continue;
+      if (statusFilter === "active" && task.selesai) continue;
+      if (statusFilter === "completed" && !task.selesai) continue;
+    }
+    if (courseFilter === "none" && task.matkulId) continue;
+    if (
+      courseFilter !== "all" &&
+      courseFilter !== "none" &&
+      task.matkulId !== courseFilter
+    ) {
+      continue;
+    }
     if (normalizedQuery && !task.judul.toLowerCase().includes(normalizedQuery)) {
       continue;
     }

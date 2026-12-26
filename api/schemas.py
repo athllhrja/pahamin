@@ -26,6 +26,7 @@ class LlmLimits(StrictModel):
 
 class ProcessDocumentRequest(StrictModel):
     document_id: UUID
+    reprocess: bool = False
 
 
 class ProcessDocumentResponse(StrictModel):
@@ -73,3 +74,53 @@ class ChatResponse(StrictModel):
     status: Literal["success", "insufficient_context"]
     answer: str
     sources: list[SourceItem]
+
+
+QuadrantKey = Literal["DO", "DECIDE", "DELEGATE", "DELETE"]
+
+
+class TaskParseRequest(StrictModel):
+    text: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
+    today: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    timezone: str = Field(min_length=1, max_length=64)
+
+    @field_validator("text")
+    @classmethod
+    def validate_task_text(cls, value: str) -> str:
+        trimmed: str = value.strip()
+        if not trimmed:
+            raise ValueError("Teks tugas tidak boleh kosong.")
+        return trimmed
+
+
+class ParsedTaskItem(StrictModel):
+    title: str = Field(min_length=1, max_length=150)
+    quadrant: QuadrantKey
+    deadline: str | None = None
+    reason: str | None = None
+
+
+class TaskParseResponse(StrictModel):
+    tasks: list[ParsedTaskItem] = Field(min_length=1)
+
+
+class ExtractTasksRequest(StrictModel):
+    today: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    timezone: str = Field(default="Asia/Jakarta", min_length=1, max_length=64)
+
+
+class ExtractedTaskDraft(StrictModel):
+    title: str = Field(min_length=1, max_length=150)
+    quadrant: QuadrantKey
+    deadline: str | None = None
+    kind: Literal["task", "exam"] = "task"
+    source_page: int = Field(ge=1, le=20)
+    reason: str | None = None
+
+
+class ExtractTasksResponse(StrictModel):
+    document_id: UUID
+    status: Literal["draft"] = "draft"
+    persisted: Literal[False] = False
+    items: list[ExtractedTaskDraft]
+    note: str | None = None

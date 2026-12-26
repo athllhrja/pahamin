@@ -109,6 +109,23 @@ class SupabaseClient:
             extra_headers={"Prefer": "return=minimal"},
         )
 
+    def claim_document_processing(
+        self,
+        document_id: UUID,
+        fields: dict[str, Any],
+        allowed_statuses: tuple[str, ...],
+    ) -> bool:
+        doc_filter: str = quote(str(document_id), safe="")
+        status_list: str = ",".join(allowed_statuses)
+        rows: Any = _request_json(
+            "PATCH",
+            f"/rest/v1/dokumen?dokumen_id=eq.{doc_filter}&status_proses=in.({status_list})",
+            self.access_token,
+            body=fields,
+            extra_headers={"Prefer": "return=representation"},
+        )
+        return isinstance(rows, list) and len(rows) > 0
+
     def download_pdf_bytes(self, storage_path: str) -> bytes:
         _require_supabase_config()
         normalized: str = storage_path.lstrip("/")

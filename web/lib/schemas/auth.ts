@@ -27,12 +27,22 @@ export const registerSchema = z.object({
   password: z
     .string()
     .min(8, "Kata sandi minimal 8 karakter.")
-    .max(72, "Kata sandi maksimal 72 karakter."),
+    .max(72, "Kata sandi maksimal 72 karakter.")
+    .regex(/[A-Z]/, "Kata sandi wajib mengandung minimal 1 huruf besar.")
+    .regex(/[a-z]/, "Kata sandi wajib mengandung minimal 1 huruf kecil.")
+    .regex(/[0-9]/, "Kata sandi wajib mengandung minimal 1 angka."),
   rememberMe: z.boolean().optional(),
+});
+
+export const deleteAccountSchema = z.object({
+  confirmation: z.literal("HAPUS AKUN", {
+    message: "Ketik HAPUS AKUN untuk mengonfirmasi penghapusan akun.",
+  }),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type OAuthProvider = "google" | "github" | "discord";
 
 export function resolveSafeRedirectPath(nextPath: string | null): string {

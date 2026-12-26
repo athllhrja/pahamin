@@ -15,6 +15,7 @@ from core.errors import register_exception_handlers
 from routers.chat import router as chat_router
 from routers.documents import router as documents_router
 from routers.health import router as health_router
+from routers.tasks import router as tasks_router
 
 ollama_client: AiClient = create_ai_client()
 
@@ -28,7 +29,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="PahaMIn AI API",
-    version="1.2.0",
+    version="1.3.0",
     docs_url="/docs" if ENABLE_DOCS else None,
     redoc_url="/redoc" if ENABLE_DOCS else None,
     openapi_url="/openapi.json" if ENABLE_DOCS else None,
@@ -39,3 +40,4 @@ register_exception_handlers(app)
 app.include_router(health_router)
 app.include_router(documents_router)
 app.include_router(chat_router)
+app.include_router(tasks_router)

@@ -1,18 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { type DragEvent, useCallback, useState } from "react";
 import { FileText } from "lucide-react";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { ChatComposer } from "@/components/ruang-paham/chat-composer";
+import { AiModeBadge, CloudAiConsentDialog } from "@/components/ruang-paham/cloud-ai-consent-dialog";
 import { ComposerModeSwitch } from "@/components/ruang-paham/composer-mode-switch";
 import { TaskPromptExamples } from "@/components/ruang-paham/task-prompt-examples";
 import { TaskReviewCard } from "@/components/ruang-paham/task-review-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  getChatLoadingLabel,
-  useRuangPahamStore,
-} from "@/lib/stores/ruang-paham-store";
+import { useAcademicStore } from "@/lib/stores/academic-store";
+import { getChatLoadingLabel, useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
 import { cn } from "@/lib/utils";
 
@@ -33,15 +32,12 @@ interface ChatWorkspaceProps {
   resolvingInitialDoc?: boolean;
 }
 
-export function ChatWorkspace({
-  userId,
-  resolvingInitialDoc = false,
-}: ChatWorkspaceProps) {
+const DEFAULT_AI_MODE = { provider: "ollama" as const, model: "qwen2.5:3b" };
+
+export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorkspaceProps) {
   const [dragActive, setDragActive] = useState(false);
 
-  const activeDoc = useRuangPahamStore(
-    (s) => s.documents.find((d) => d.id === s.activeDocId) ?? null
-  );
+  const activeDoc = useRuangPahamStore((s) => s.documents.find((d) => d.id === s.activeDocId) ?? null);
   const composerMode = useRuangPahamStore((s) => s.composerMode);
   const hasInputText = useRuangPahamStore((s) => Boolean(s.inputText.trim()));
   const messages = useRuangPahamStore((s) => s.messages);
@@ -49,33 +45,40 @@ export function ChatWorkspace({
   const uploadingFile = useRuangPahamStore((s) => s.uploadingFile);
   const loadingMessages = useRuangPahamStore((s) => s.loadingMessages);
   const summarizing = useRuangPahamStore((s) => s.summarizing);
+  const extractingTasks = useRuangPahamStore((s) => s.extractingTasks) ?? false;
+  const reuploading = useRuangPahamStore((s) => s.reuploading) ?? false;
+  const aiMode = useRuangPahamStore((s) => s.aiMode) ?? DEFAULT_AI_MODE;
+  const cloudConsentOpen = useRuangPahamStore((s) => s.cloudConsentOpen) ?? false;
   const summaryOpen = useRuangPahamStore((s) => s.summaryOpen);
   const hasOlderMessages = useRuangPahamStore((s) => s.hasOlderMessages);
   const loadingOlderMessages = useRuangPahamStore((s) => s.loadingOlderMessages);
+  const courses = useAcademicStore((s) => s.courses);
   const hasDrafts = useTaskDraftStore((s) => s.draftTasks.length > 0);
 
   const isTaskMode = composerMode === "task";
   const isConversationView =
-    messages.length > 0 ||
-    loadingMessages ||
-    resolvingInitialDoc ||
-    (!isTaskMode && (activeDoc !== null || loading));
+    messages.length > 0 || loadingMessages || resolvingInitialDoc || (!isTaskMode && (activeDoc !== null || loading));
 
   const loadingLabel = getChatLoadingLabel(uploadingFile, activeDoc?.status);
   const storeActions = useRuangPahamStore.getState();
 
-  const handleLoadOlder = useCallback(
-    () => void useRuangPahamStore.getState().loadOlderMessages(),
-    []
-  );
-  const handleRegenerate = useCallback(
-    () => void useRuangPahamStore.getState().regenerateLastResponse(userId),
-    [userId]
-  );
-  const handleSelectExample = useCallback(
-    (prompt: string) => useRuangPahamStore.getState().setInputText(prompt),
-    []
-  );
+  const handleLoadOlder = useCallback(() => void useRuangPahamStore.getState().loadOlderMessages(), []);
+  const handleRegenerate = useCallback(() => void useRuangPahamStore.getState().regenerateLastResponse(userId), [userId]);
+  const handleSelectExample = useCallback((prompt: string) => useRuangPahamStore.getState().setInputText(prompt), []);
+
+  const handleDrag = (active: boolean) => (event: DragEvent<HTMLElement>) => {
+    if (isTaskMode) return;
+    event.preventDefault();
+    setDragActive(active);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLElement>) => {
+    if (isTaskMode) return;
+    event.preventDefault();
+    setDragActive(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) storeActions.selectFile(file);
+  };
 
   const docBar = !isTaskMode ? (
     <ActiveDocumentBar
@@ -83,14 +86,18 @@ export function ChatWorkspace({
       showQuickPrompts={messages.length === 0 && !loading}
       disabled={loading}
       summarizing={summarizing}
+      reuploading={reuploading}
+      extractingTasks={extractingTasks}
       summaryOpen={summaryOpen}
       compactMode={messages.length > 0 || loading}
-      onRetryProcess={() =>
-        activeDoc && void storeActions.retryProcessDocument(activeDoc.id)
-      }
-      onSummarize={(regenerate) =>
-        activeDoc && void storeActions.summarizeDocument(activeDoc.id, regenerate)
-      }
+      courses={courses}
+      onRetryProcess={() => activeDoc && void storeActions.retryProcessDocument(activeDoc.id)}
+      onReuploadPdf={(file) => activeDoc && void storeActions.reuploadFailedDocument(userId, activeDoc.id, file)}
+      onReindexDocument={() => activeDoc && void storeActions.reindexDocument(activeDoc.id)}
+      onSummarize={(regenerate) => activeDoc && void storeActions.summarizeDocument(activeDoc.id, regenerate)}
+      onExtractTasks={() => activeDoc && void storeActions.extractDocumentTasks?.(activeDoc.id)}
+      onUpdateMeta={(patch) => activeDoc && void storeActions.updateDocumentMetadata?.(activeDoc.id, patch)}
+      onToggleArchive={(archive) => activeDoc && void storeActions.toggleArchiveDocument?.(activeDoc.id, archive)}
       onToggleSummary={storeActions.toggleSummaryOpen}
       onSelectPrompt={(prompt) => void storeActions.sendMessage(userId, prompt)}
     />
@@ -98,32 +105,15 @@ export function ChatWorkspace({
 
   const composer = <ChatComposer userId={userId} />;
   const modeSwitch = (
-    <ComposerModeSwitch
-      composerMode={composerMode}
-      onSelectMode={(mode) => useRuangPahamStore.getState().setComposerMode(mode)}
-    />
+    <ComposerModeSwitch composerMode={composerMode} onSelectMode={(mode) => storeActions.setComposerMode(mode)} />
   );
 
   return (
     <main
       id="ruang-paham-main-content"
-      onDragOver={(event) => {
-        if (isTaskMode) return;
-        event.preventDefault();
-        setDragActive(true);
-      }}
-      onDragLeave={(event) => {
-        if (isTaskMode) return;
-        event.preventDefault();
-        setDragActive(false);
-      }}
-      onDrop={(event) => {
-        if (isTaskMode) return;
-        event.preventDefault();
-        setDragActive(false);
-        const file = event.dataTransfer.files?.[0];
-        if (file) useRuangPahamStore.getState().selectFile(file);
-      }}
+      onDragOver={handleDrag(true)}
+      onDragLeave={handleDrag(false)}
+      onDrop={handleDrop}
       className={cn(
         "relative flex flex-1 flex-col items-center px-4 sm:px-6",
         isConversationView ? "overflow-hidden py-3 sm:py-4" : "overflow-y-auto py-6"
@@ -157,6 +147,7 @@ export function ChatWorkspace({
           )}
           {composer}
           {modeSwitch}
+          {!isTaskMode && !hasDrafts && <AiModeBadge aiMode={aiMode} />}
           {isTaskMode && hasDrafts ? (
             <TaskReviewCard userId={userId} />
           ) : isTaskMode && !hasInputText ? (
@@ -165,9 +156,7 @@ export function ChatWorkspace({
         </div>
       ) : (
         <>
-          <h1 className="sr-only">
-            {activeDoc ? `Ruang Paham: ${activeDoc.title}` : "Ruang Paham"}
-          </h1>
+          <h1 className="sr-only">{activeDoc ? `Ruang Paham: ${activeDoc.title}` : "Ruang Paham"}</h1>
           {docBar && <div className="mb-2 flex w-full justify-center">{docBar}</div>}
           {messages.length === 0 && !loading && !loadingMessages && !resolvingInitialDoc ? (
             <div className="flex flex-1 items-center justify-center" />
@@ -182,17 +171,26 @@ export function ChatWorkspace({
               onRegenerate={handleRegenerate}
             />
           )}
-          {isTaskMode && hasDrafts && (
+          {hasDrafts && (
             <div className="mb-3 flex w-full justify-center">
               <TaskReviewCard userId={userId} />
             </div>
           )}
-          <div className="z-10 flex w-full flex-col items-center gap-3">
+          <div className="z-10 flex w-full flex-col items-center gap-2.5">
             {composer}
-            {modeSwitch}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {modeSwitch}
+              {!isTaskMode && <AiModeBadge aiMode={aiMode} />}
+            </div>
           </div>
         </>
       )}
+      <CloudAiConsentDialog
+        open={cloudConsentOpen}
+        modelName={aiMode.model}
+        onCancel={() => storeActions.cancelCloudConsent?.()}
+        onConfirm={() => void storeActions.acceptCloudConsent?.(userId)}
+      />
     </main>
   );
 }

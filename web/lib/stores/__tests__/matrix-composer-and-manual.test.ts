@@ -99,13 +99,29 @@ describe("Matrix natural composer & manual task form", () => {
     const ok = await submitManualMatrixTask("user-1", {
       judul: "Latihan Soal Kalkulus",
       quadrant: "DECIDE",
-      deadline: "2026-12-15",
+      deadline: "2099-12-15",
     });
 
     expect(ok).toBe(true);
     expect(useMatrixStore.getState().tasks).toHaveLength(1);
     expect(useMatrixStore.getState().recentTaskIds).toHaveLength(1);
     expect(mockToastSuccess).toHaveBeenCalledWith("Tugas ditambahkan");
+
+    const blockedPast = await submitManualMatrixTask("user-1", {
+      judul: "Tugas Tenggat Lampau",
+      quadrant: "DO",
+      deadline: "2020-05-01",
+    });
+    expect(blockedPast).toBe(false);
+
+    mockInsert.mockResolvedValueOnce({ error: null });
+    const confirmedPast = await submitManualMatrixTask("user-1", {
+      judul: "Tugas Tenggat Lampau",
+      quadrant: "DO",
+      deadline: "2020-05-01",
+      confirmPastDeadline: true,
+    });
+    expect(confirmedPast).toBe(true);
 
     mockInsert.mockResolvedValueOnce({ error: { message: "Insert failed" } });
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -117,7 +133,7 @@ describe("Matrix natural composer & manual task form", () => {
     });
 
     expect(failed).toBe(false);
-    expect(useMatrixStore.getState().tasks).toHaveLength(1);
+    expect(useMatrixStore.getState().tasks).toHaveLength(2);
     consoleSpy.mockRestore();
   });
 });

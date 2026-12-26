@@ -1,5 +1,12 @@
 import type { ExplanationMode } from "../schemas/ruang-paham";
 
+export type AiProviderMode = "ollama" | "gemini";
+
+export interface AiModeInfo {
+  provider: AiProviderMode;
+  model: string;
+}
+
 export type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
 
 export interface SourceItem {
@@ -44,23 +51,50 @@ export function normalizeDocumentStatus(raw: unknown): DocumentStatus {
   return "PENDING";
 }
 
+const PERMANENT_PDF_ERROR_CODES = new Set([
+  "INVALID_PDF",
+  "CORRUPT",
+  "ENCRYPTED",
+  "EMPTY",
+  "NO_TEXT",
+  "FILE_TOO_LARGE",
+]);
+
+export function isPermanentPdfErrorCode(
+  code: string | null | undefined
+): boolean {
+  return Boolean(code && PERMANENT_PDF_ERROR_CODES.has(code.toUpperCase()));
+}
+
 export function mapDocumentErrorCode(code: string | null | undefined): string {
   switch (code) {
     case "INVALID_PDF":
     case "CORRUPT":
-      return "Berkas PDF tidak valid atau rusak.";
+      return "Berkas PDF tidak valid atau rusak. Unggah ulang berkas PDF yang valid.";
     case "ENCRYPTED":
-      return "Berkas PDF terenkripsi dan tidak dapat diproses.";
+      return "Berkas PDF terenkripsi dan tidak dapat diproses. Unggah PDF tanpa kata sandi.";
     case "EMPTY":
-      return "Berkas PDF tidak memiliki halaman.";
+      return "Berkas PDF tidak memiliki halaman. Unggah berkas PDF yang berisi teks.";
     case "NO_TEXT":
-      return "Dokumen tidak memiliki cukup teks (kemungkinan hasil pindai).";
+      return "Dokumen tidak memiliki cukup teks (kemungkinan hasil pindai). Unggah PDF dengan teks yang dapat diseleksi.";
     case "FILE_TOO_LARGE":
       return "Ukuran berkas PDF melebihi batas 5 MB.";
+    case "FILE_REUPLOAD_REQUIRED":
+      return "Berkas lama sudah dihapus karena gagal validasi. Unggah ulang berkas PDF yang valid.";
+    case "DOCUMENT_ALREADY_PROCESSING":
+      return "Dokumen sedang diproses atau sudah selesai diindeks.";
+    case "DOCUMENT_ARCHIVED":
+      return "Dokumen sedang diarsipkan. Pulihkan dokumen terlebih dahulu untuk melanjutkan.";
+    case "ARCHIVE_QUOTA_EXCEEDED":
+      return "Total dokumen aktif dan arsip telah mencapai batas maksimal 30 dokumen.";
+    case "ARCHIVE_REQUIRES_READY":
+      return "Hanya dokumen berstatus Siap yang dapat diarsipkan.";
+    case "EMBED_PROVIDER_MISMATCH":
+      return "Model AI embedding berubah sejak dokumen ini diindeks. Klik Indeks ulang untuk menyinkronkan.";
     case "TIMEOUT":
       return "Pemrosesan dokumen melewati batas waktu. Silakan coba lagi.";
     case "UPSTREAM_UNAVAILABLE":
-      return "Layanan AI lokal atau penyimpanan sedang tidak tersedia.";
+      return "Layanan AI atau penyimpanan sedang tidak tersedia. Silakan coba lagi.";
     default:
       return "Pemrosesan dokumen gagal.";
   }
@@ -136,10 +170,10 @@ async function postAiEndpoint<T>(path: string, body: unknown): Promise<T> {
   return payload as T;
 }
 
-export function triggerProcessDocument(documentId: string) {
+export function triggerProcessDocument(documentId: string, reprocess = false) {
   return postAiEndpoint<{ document_id: string; status: string }>(
     "/api/ai/process",
-    { document_id: documentId }
+    { document_id: documentId, reprocess }
   );
 }
 
@@ -162,4 +196,28 @@ export function sendChatQuestion(
     question,
     style,
   });
+}
+
+export interface ExtractedPdfTaskItem {
+  title: string;
+  quadrant: "DO" | "DECIDE" | "DELEGATE" | "DELETE";
+  deadline: string | null;
+  kind: "task" | "exam";
+  source_page: number;
+  reason?: string | null;
+}
+
+export interface ExtractTasksApiResponse {
+  document_id: string;
+  status: "draft";
+  persisted: false;
+  items: ExtractedPdfTaskItem[];
+  note?: string | null;
+}
+
+export function extractTasksFromDocument(documentId: string, today?: string) {
+  return postAiEndpoint<ExtractTasksApiResponse>(
+    `/api/ai/extract-tasks/${documentId}`,
+    today ? { today, timezone: "Asia/Jakarta" } : {}
+  );
 }

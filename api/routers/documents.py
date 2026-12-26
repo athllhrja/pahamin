@@ -6,11 +6,14 @@ from clients.supabase_client import SupabaseClient
 import core.config as config
 from core.security import AuthenticatedUser, get_current_user, require_process_user
 from schemas import (
+    ExtractTasksRequest,
+    ExtractTasksResponse,
     ProcessDocumentRequest,
     ProcessDocumentResponse,
     SummaryRequest,
     SummaryResponse,
 )
+from services.extraction_service import TaskExtractionService
 from services.pdf_service import DocumentProcessingService
 from services.rag_service import SummaryService
 
@@ -30,7 +33,7 @@ def process_document(
 ) -> ProcessDocumentResponse:
     supabase = SupabaseClient(access_token=user.access_token, user_id=user.user_id)
     service = DocumentProcessingService(supabase=supabase, ollama=ollama_client)
-    pages, _ = service.prepare_processing(payload.document_id)
+    pages, _ = service.prepare_processing(payload.document_id, reprocess=payload.reprocess)
     if config.PROCESS_PDF_SYNC:
         service.process_sync(payload.document_id, pages, user.request_id)
     else:
@@ -59,3 +62,22 @@ def summarize_document(
     supabase = SupabaseClient(access_token=user.access_token, user_id=user.user_id)
     service = SummaryService(supabase=supabase, ollama=ollama_client)
     return service.get_summary(document_id=document_id, regenerate=regenerate)
+
+
+@router.post(
+    "/documents/{document_id}/extract-tasks",
+    response_model=ExtractTasksResponse,
+)
+def extract_tasks_from_document(
+    document_id: UUID,
+    payload: ExtractTasksRequest | None = Body(default=None),
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> ExtractTasksResponse:
+    req: ExtractTasksRequest = payload if payload is not None else ExtractTasksRequest()
+    supabase = SupabaseClient(access_token=user.access_token, user_id=user.user_id)
+    service = TaskExtractionService(supabase=supabase, ollama=ollama_client)
+    return service.extract_tasks(
+        document_id=document_id,
+        today=req.today,
+        timezone_name=req.timezone,
+    )

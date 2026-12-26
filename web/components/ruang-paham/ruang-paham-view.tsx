@@ -7,12 +7,16 @@ import {
   type SidebarDocumentItem,
 } from "@/components/layout/app-sidebar";
 import { ChatWorkspace } from "@/components/ruang-paham/chat-workspace";
+import type { AiModeInfo } from "@/lib/ai/client";
 import { useMatrixRealtime } from "@/lib/hooks/use-matrix-realtime";
+import type { CourseItem, SemesterItem } from "@/lib/schemas/academic";
 import type { MatrixTaskItem } from "@/lib/schemas/matrix";
+import { useAcademicStore } from "@/lib/stores/academic-store";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
 import {
   useRuangPahamStore,
   type ChatMessageItem,
+  type ExplanationMode,
 } from "@/lib/stores/ruang-paham-store";
 
 interface RuangPahamViewProps {
@@ -22,7 +26,13 @@ interface RuangPahamViewProps {
   initialDocuments: SidebarDocumentItem[];
   initialMessages?: ChatMessageItem[];
   initialTasks?: MatrixTaskItem[];
+  initialSemesters?: SemesterItem[];
+  initialCourses?: CourseItem[];
+  initialSelectedDocId?: string | null;
   hasMoreDocuments?: boolean;
+  initialChatStyle?: ExplanationMode;
+  initialAiMode?: AiModeInfo;
+  initialCloudConsentAt?: string | null;
 }
 
 export function RuangPahamView({
@@ -32,7 +42,13 @@ export function RuangPahamView({
   initialDocuments,
   initialMessages,
   initialTasks = [],
+  initialSemesters = [],
+  initialCourses = [],
+  initialSelectedDocId = null,
   hasMoreDocuments = false,
+  initialChatStyle,
+  initialAiMode,
+  initialCloudConsentAt,
 }: RuangPahamViewProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -57,6 +73,8 @@ export function RuangPahamView({
   const resumeSession = useRuangPahamStore((state) => state.resumeSession);
   const deleteDocument = useRuangPahamStore((state) => state.deleteDocument);
   const hydrateTasks = useMatrixStore((state) => state.hydrate);
+  const hydrateAcademic = useAcademicStore((state) => state.hydrate);
+  const selectedDeepLinkRef = useRef<string | null>(null);
 
   const hasProcessingDocs = documents.some((doc) => doc.status === "PROCESSING");
   const resolvingInitialDoc =
@@ -65,8 +83,27 @@ export function RuangPahamView({
     initialDocuments.length > 0;
 
   useEffect(() => {
-    void hydrate(initialDocuments, hasMoreDocuments, initialMessages);
-  }, [hydrate, initialDocuments, hasMoreDocuments, initialMessages]);
+    void hydrate(initialDocuments, hasMoreDocuments, initialMessages, {
+      chatStyle: initialChatStyle,
+      aiMode: initialAiMode,
+      cloudConsentAt: initialCloudConsentAt,
+    });
+  }, [
+    hydrate,
+    initialDocuments,
+    hasMoreDocuments,
+    initialMessages,
+    initialChatStyle,
+    initialAiMode,
+    initialCloudConsentAt,
+  ]);
+
+  useEffect(() => {
+    if (initialSelectedDocId && selectedDeepLinkRef.current !== initialSelectedDocId) {
+      selectedDeepLinkRef.current = initialSelectedDocId;
+      void selectDocument(initialSelectedDocId);
+    }
+  }, [initialSelectedDocId, selectDocument]);
 
   useEffect(() => {
     if (hydratedTasksRef.current) {
@@ -74,7 +111,8 @@ export function RuangPahamView({
     }
     hydratedTasksRef.current = true;
     hydrateTasks(initialTasks);
-  }, [hydrateTasks, initialTasks]);
+    hydrateAcademic(initialSemesters, initialCourses);
+  }, [hydrateTasks, initialTasks, hydrateAcademic, initialSemesters, initialCourses]);
 
   useEffect(() => {
     if (userId === "demo-user" || !hasProcessingDocs) {

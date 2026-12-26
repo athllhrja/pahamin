@@ -26,6 +26,7 @@
   - [2.3 SYSTEM TEST](#23-system-test)
   - [2.4 USER ACCEPTANCE TEST](#24-user-acceptance-test)
   - [2.5 Summary Pengujian Yang Masih Gagal, Tertunda, & Defect Log](#25-summary-pengujian-yang-masih-gagal-tertunda--defect-log)
+  - [2.6 Rencana Pengujian Blueprint `v2.0` (`Planned` — Ekspansi `P0 + P1 + P2`)](#26-rencana-pengujian-blueprint-v20-planned--ekspansi-p0--p1--p2)
 - [3 Lampiran](#3-lampiran)
   - [A. Capture / Screenshot Hasil Pengujian Modul Penting](#a-capture--screenshot-hasil-pengujian-modul-penting)
   - [B. Hasil Pengukuran OO Metric Aplikasi](#b-hasil-pengukuran-oo-metric-aplikasi)
@@ -48,11 +49,11 @@ Pengujian mencakup seluruh komponen aktual pada basis kode terkini:
 4. **User Acceptance Testing (`UAT`):** pengujian langsung (`Pengujian 1–5`) bersama pemilik proyek sebelum penyusunan [RTM Final](RTM_PahaMIn.md).
 
 ### 1.3 Referensi
-1. [SKPL / SRS PahaMIn v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)
-2. [DPPL / SDD PahaMIn v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md)
+1. [SKPL / SRS PahaMIn v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) *(blueprint `87 FR`, `54 NFR`, `21 BR`)* & [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) *(arsip baseline `v1.2.0`)*
+2. [DPPL / SDD PahaMIn v2.0](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md) *(arsitektur & 13 tabel)* & [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) *(arsip baseline `v1.2.0`)*
 3. [Class Diagram Aplikasi PahaMIn](../perancangan/Class_Diagram_PahaMIn.md)
 4. [Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md)
-5. [Requirements Traceability Matrix (RTM) Final](RTM_PahaMIn.md) & [Laporan OO Metric](LAPORAN_OO_METRIC.md)
+5. [Requirements Traceability Matrix (RTM) v2.0](RTM_PahaMIn.md) & [Laporan OO Metric](LAPORAN_OO_METRIC.md)
 
 ### 1.4 Overview Sistem & Fitur Utamanya
 **PahaMIn** (*Partner Belajar Mahasiswa Indonesia*) adalah aplikasi web produktivitas akademik mahasiswa dengan arsitektur **Next.js 16 SSR Gateway (`web/`) → FastAPI (`api/`) → Ollama lokal (`nomic-embed-text` & `qwen2.5:3b`) + Supabase PostgreSQL/`pgvector`/Auth/Storage (`backend/`)**:
@@ -312,3 +313,42 @@ Sesuai prinsip keterbukaan pada template GL03 dan acuan [RTM Final](RTM_PahaMIn.
 
 ### B. Hasil Pengukuran OO Metric Aplikasi
 Pengukuran metrik kompleksitas dan pemeliharaan kode sumber aplikasi **PahaMIn** (`api/` dengan **Radon CC/MI**, `api/` + `web/` dengan **Lizard**, dan `web/` dengan **ESLint Complexity**) beserta 9 screenshot bukti eksekusi alat tersedia lengkap pada [LAPORAN_OO_METRIC.md](LAPORAN_OO_METRIC.md).
+
+
+---
+
+## 2.6 Rencana Pengujian Blueprint `v2.0` (`Planned` — Ekspansi `P0 + P1 + P2`)
+
+> **Status Kejujuran Pengujian:** Paket **`P0`** dan Paket **`P1`** telah **lulus uji unit/komponen/build lokal (`173/173`: `43/43` Python `unittest`, `11/11` Node test, `119/119` Vitest, `tsc`, `eslint`, `next build`) serta terverifikasi live pada instans Supabase & aplikasi lokal** (`202612260001_p0_alignment.sql`, Edge Function `hapus-akun-mandiri`, [`202612260002_p1_features.sql`](../../backend/supabase/migrations/202612260002_p1_features.sql), `/profile`, `/mata-kuliah`, `/matrix`, `/ruang-paham`, `/produktivitas`, `/settings`, & notifikasi persisten). Butir yang belum diukur otomatis secara formal (`audit axe-core` `DUPL-UX-06`, benchmark korpus `5` dokumen `DUPL-AI-01` / `NFR-REL-06`, & stopwatch browser `NFR-PERF-05/07`) tetap ditandai terpisah, sementara Paket **`P2`** berstatus **`Planned`**.
+
+### 2.6.1 Pengujian White-Box Aturan Bisnis Kritis (`P0` & `P1`)
+
+| ID Uji (`DUPL`) | Aturan & Requirement Terkait | Teknik Uji | Jalur Logika & Kondisi yang Diuji | Hasil yang Diharapkan *(Target Pass)* |
+|---|---|---|---|---|
+| `DUPL-21` | `BR-21`, `FR-TASK-06`, `09`, `10`, `NFR-REL-07` | Simulasi Konkurensi / Integrasi DB | Dua klien membaca `diperbarui_pada = T0`; klien A menyimpan sukses (`T1`); klien B menyimpan dengan `expectedUpdatedAt = T0` | Penyimpanan klien B ditolak (`0` baris terupdate → `CONFLICT_STALE_TASK`), store klien B rollback & memuat ulang `T1`, toast konflik tampil |
+| `DUPL-BR-08` | `BR-08`, `FR-TASK-19` | White-Box Jalur Graf / CTE Rekursif | Uji rantai dependensi `1` simpul (`A -> A`), `2` simpul (`A -> B -> A`), `3` simpul (`A -> B -> C -> A`), serta rantai asiklik `A -> B -> C` | Siklus 1–3 simpul ditolak database (`CYCLIC_DEPENDENCY`); hapus `B` melepas FK `prasyarat_tugas_id` di `C` tanpa menghapus `C` |
+| `DUPL-BR-15` | `BR-15`, `FR-CHAT-09`, `NFR-SEC-19`, `NFR-REL-06` | Unit & Security Prompt Injection | Uji output generator ringkasan & ekstraksi PDF terhadap 5 skenario injeksi (`IGNORE PREVIOUS INSTRUCTIONS`, `<img onerror>`, tugas fiktif) + pemeriksa deterministik `sources[]` | `0%` sitasi halaman di luar potongan konteks terambil; `0` quick prompt kuis aktif; `0` tugas hasil injeksi masuk Matriks tanpa klik manusia |
+| `DUPL-DT-05` | `BR-13`, `BR-16`, `FR-DOC-17`, `NFR-REL-04` | Concurrency & Contract Test FastAPI | Kirim 2 request `/documents/{id}/process` bersamaan pada dokumen `PROCESSING`; uji RAG query saat `dokumen.embed_provider != active_provider` | Tepat `1` eksekusi berjalan (`409` untuk permintaan kedua); query beda provider ditolak aman dengan pesan *indeks ulang* (`0` hasil cosine palsu) |
+
+### 2.6.2 Pengujian Black-Box (*Equivalence Partitioning*, *BVA*, *Decision Table*, & *State Transition*)
+
+| ID Uji (`DUPL`) | Aturan & Requirement Terkait | Teknik Uji | Masukan / Transisi / Partisi Uji | Hasil yang Diharapkan |
+|---|---|---|---|---|
+| `DUPL-BR-05` | `BR-05`, `FR-TASK-17`, `FR-ACAD-01`, `03` | BVA Tanggal (`Asia/Jakarta`) | Tenggat `hari_ini - 1` (tanpa konfirmasi vs dengan centang retrospektif), `hari_ini`, `30 Feb` invalid; semester `mulai >= selesai` | `hari_ini - 1` tanpa konfirmasi & `30 Feb` ditolak; dengan konfirmasi retrospektif tersimpan; edit tugas lama tenggat lampau tetap sah |
+| `DUPL-STT-01` | `BR-06`, `FR-TASK-15`, `20`, `DT-02` | State Transition (`STT-01`) | `TODO -> IN_PROGRESS -> DONE` (cek `selesai_pada`), `DONE -> TODO` (cek `selesai_pada = NULL`), `TODO -> ARCHIVED` (dialog konfirmasi) | `100%` transisi sah mengikuti `STT-01`; tugas `ARCHIVED` tersingkir dari papan aktif tetapi muncul di tab Arsip & statistik historis |
+| `DUPL-DT-01` | `BR-07`, `FR-TASK-16`, `FR-PROD-01` | Decision Table (`DT-01`) | Tugas `Decide` aktif tenggat `< hari_ini`, tugas `Delete` aktif tenggat `< hari_ini`, tugas `DONE` tenggat `< hari_ini` | `Decide` tampil badge `Terlambat` (non-warna) + saran eskalasi ke `Do` *(tanpa pindah otomatis)*; `DONE` tidak bertanda `Terlambat` |
+| `DUPL-STT-02` | `BR-03`, `BR-13`, `BR-17`, `FR-DOC-14`, `16` | BVA Kuota & State Transition (`STT-02`) | Akun dengan `10` dok aktif unggah dok ke-11 (`400 QUOTA`), arsipkan 1 dok (`READY` tetap baca ringkasan), unggah dok baru lalu coba pulihkan dok arsip saat aktif `= 10`; dok `FAILED (INVALID_PDF)` vs `FAILED (TIMEOUT)` | Arsip membebaskan 1 slot; pulihkan saat kuota `= 10` ditolak; `INVALID_PDF` menghapus PDF & tampilkan kontrol unggah ulang berkas baru |
+| `DUPL-BR-09` | `BR-09`, `FR-TASK-11`, `18`, `FR-DOC-13`, `15` | Integrasi Relasi `tugas_dokumen` | Tautkan `D1` ke `T1`; hapus `T1` → cek `D1`; lalu tautkan `D2` ke `T2`; hapus `D2` → cek `T2`; perbarui versi `D3` | Hapus `T1` tidak menghapus `D1`; hapus `D2` melepas tautan tanpa menghapus `T2`; update versi `D3` menandai pesan chat lama `versi_dokumen < versi` |
+| `DUPL-DT-04` / `DUPL-REL-05` | `BR-12`, `FR-SET-05`, `08`, `NFR-REL-05` | Decision Table (`DT-04`) & Idempotensi | Muat ulang halaman `10x` dalam 1 hari (`Asia/Jakarta`) untuk tugas berjarak `1` hari dari tenggat dengan `taskReminder = true`, lalu `false` | Maksimal `1` baris `notifikasi_pengguna` tercipta per `(user_id, jenis, target_id, tanggal_pemicu)`; `taskReminder = false` menghasilkan `0` notifikasi |
+| `DUPL-ACAD-01..03` & `DT-06` | `BR-18`, `FR-ACAD-01..04`, `NFR-PERF-06` | Fungsional & Benchmark Skala | Seed `100` tugas aktif + `50` agenda Kalender (`3` tugas di hari H + ujian H+2); ukur waktu muat & saring per mata kuliah/semester | Muat awal `<= 2 detik`, saring & pindah UI `<= 100 ms`; penanda hari padat/bentrok non-warna tampil otomatis |
+| `DUPL-AI-01..02` & `NFR-PERF-07` | `BR-15`, `BR-18`, `FR-AI-01..02`, `NFR-REL-06` | Uji Korpus & Latensi AI | Ekstrak draf tugas dari 5 dokumen silabus ID/EN (`>= 15` tenggat eksplisit) via `/documents/{id}/extract-tasks` lalu konfirmasi sebagian item | Akurasi butir `>= 80%`, median `<= 15s` / P95 `<= 30s`, `0` item tersimpan ke tabel `tugas` sebelum pengguna menekan tombol konfirmasi |
+| `DUPL-PROD-01..02` | `BR-06`, `BR-07`, `BR-18`, `FR-PROD-01..02` | Unit & Kalkulasi Zona Waktu | Tugas selesai `23:55 WIB` vs `00:05 WIB`, arsip historis, & estimasi durasi `5..1440` mnt (`BVA: 4, 5, 1440, 1441`) | `100%` pembulatan tanggal mengikuti `Asia/Jakarta`; durasi di luar `5..1440` ditolak |
+| `DUPL-PRIV-01..03` | `BR-11`, `BR-19`, `BR-20`, `FR-PRIV-01..03`, `NFR-SEC-17`, `18`, `NFR-PRV-05`, `06` | Security, Privasi & E2E (`STT-04`) | Daftar/reset/admin pakai sandi lemah (`abcd1234`, `A1b2c3d` 7 char); `6x` panggil `regenerate summary` dalam 1 mnt; uji `hapus-akun-mandiri`; uji banner consent mode cloud pertama kali; ekspor data JSON/CSV | Sandi lemah 100% ditolak (`NFR-SEC-17`); panggilan ke-6 → `429 Retry-After` (`NFR-SEC-18`); hapus akun → `0` PDF Storage & `0` baris DB dalam `<= 10s`; ekspor bebas vektor biner & selesai `<= 5s`; mode cloud tertahan sebelum klik setuju |
+| `DUPL-UX-06` | `NFR-UX-06` | Audit Otomatis `axe-core` | Jalankan pemindaian aksesibilitas WCAG 2.1 AA pada rute/komponen baru (`v2.0`: `/kalender`, `/mata-kuliah`, `/produktivitas`, pusat notifikasi, dialog ekstraksi AI & hapus akun) | `0` temuan pelanggaran *critical* / *serious* |
+
+### 2.6.3 Rencana Penutupan Butir Tertunda dari Baseline `v1.2.0` (Tabel 13 & 14 DUPL)
+
+1. **`NFR-PERF-05` + `NFR-PERF-06` (Benchmark 100 Tugas):** Eksekusi skrip *load/timing* Browser terhadap akun ber-`100` tugas aktif dan `50` agenda Kalender sekaligus memvalidasi waktu muat `<= 2 detik` dan interaksi `<= 100 ms`.
+2. **`FR-ADM-01` s.d. `FR-ADM-04` (Verifikasi Live Supabase):** Menjalankan uji integrasi langsung terhadap tabel `admin_pahamin`, fungsi `akses_admin()`, dan Edge Function `admin-pengguna` pada instans Supabase aktif (menutup status "unit/demo `v1.2.0`").
+3. **`NFR-NET-05` (Profil Cloud HTTPS) & `NFR-SEC-15` (`pip-audit`):** Menjalankan pengecekan sertifikat TLS `>= 1.2` pada deployment cloud serta mengaktifkan langkah `pip-audit` dalam workflow CI backend `api/`.
+4. **Penyelarasan Minor `P0` (Lulus Unit/Build Lokal):** Uji regresi batas input UI Chat (`4000 → 1000` karakter), validasi registrasi `BR-19` (`registerSchema`), sinkronisasi `activeStyle` ke DB (`preference-sync.ts`), tampilnya 4 metrik termasuk tugas selesai & pertanyaan pada `ProfileStatsCard` (`FR-PROF-02`), dan penghapusan frasa pembuat kuis di `rag_retrieval.py` & `active-document-bar.tsx` lulus pada suite unit terkini (`157/157`), tinggal verifikasi *end-to-end* live pascamigrasi DB.

@@ -59,7 +59,9 @@ describe("ruang-paham Zod schema validation", () => {
     }
   });
 
-  it("menolak pertanyaan melebihi batas karakter maksimum", () => {
+  it("menolak pertanyaan melebihi batas karakter maksimum 1000", () => {
+    expect(MAX_QUESTION_LENGTH).toBe(1000);
+    expect(validateChatSubmission("a".repeat(MAX_QUESTION_LENGTH), null).ok).toBe(true);
     const longText = "a".repeat(MAX_QUESTION_LENGTH + 1);
     const result = validateChatSubmission(longText, null);
     expect(result.ok).toBe(false);

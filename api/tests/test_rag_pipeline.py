@@ -179,7 +179,13 @@ class TestPdfProcessingSequence(unittest.TestCase):
         self.assertEqual(saved_rows[0]["halaman"], 1)
         self.assertEqual(saved_rows[1]["halaman"], 2)
         supabase.update_document.assert_called_with(
-            doc_id, {"status_proses": "READY", "kode_error": None}
+            doc_id,
+            {
+                "status_proses": "READY",
+                "kode_error": None,
+                "embed_provider": "ollama",
+                "embed_model": "nomic-embed-text",
+            },
         )
 
     def test_background_embed_failure_marks_failed_and_clears_chunks(self) -> None:
@@ -343,7 +349,7 @@ class TestRagChatAndRouters(unittest.TestCase):
         for prompt in (
             "Ringkas poin utama dari dokumen ini",
             "Jelaskan istilah penting yang ada di materi",
-            "Buat 3 soal latihan dari dokumen ini",
+            "Berikan gambaran umum dari dokumen ini",
         ):
             with self.subTest(prompt=prompt):
                 result = service.answer_question(doc_id, prompt)

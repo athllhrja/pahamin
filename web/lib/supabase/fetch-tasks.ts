@@ -1,31 +1,56 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MatrixTaskItem } from "@/lib/schemas/matrix";
+import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
 
-function isMissingTenggatColumn(error: {
+function isMissingColumnOrRelation(error: {
   code?: string;
   message?: string;
 }): boolean {
   return (
     error.code === "42703" ||
+    error.code === "42P01" ||
     error.code === "PGRST204" ||
-    Boolean(error.message?.includes("tenggat"))
+    error.code === "PGRST205" ||
+    Boolean(error.message?.includes("tenggat")) ||
+    Boolean(error.message?.includes("status_tugas")) ||
+    Boolean(error.message?.includes("matkul_id")) ||
+    Boolean(error.message?.includes("tugas_dokumen"))
   );
 }
 
+function parseTaskStatus(raw: unknown, selesai: boolean): TaskStatus {
+  if (raw === "TODO" || raw === "IN_PROGRESS" || raw === "DONE" || raw === "ARCHIVED") {
+    return raw;
+  }
+  return selesai ? "DONE" : "TODO";
+}
+
 function mapTaskRows(
-  rows: Array<Record<string, unknown>>
+  rows: Array<Record<string, unknown>>,
+  linksByTask: Map<string, string[]> = new Map()
 ): MatrixTaskItem[] {
-  return rows.map((row, idx) => ({
-    id: String(row.tugas_id),
-    judul: String(row.judul),
-    mendesak: Boolean(row.mendesak),
-    penting: Boolean(row.penting),
-    selesai: Boolean(row.selesai),
-    posisi: typeof row.posisi === "number" ? row.posisi : idx,
-    tenggat: typeof row.tenggat === "string" ? row.tenggat : null,
-  }));
+  return rows.map((row, idx) => {
+    const id = String(row.tugas_id);
+    const selesai = Boolean(row.selesai);
+    const status = parseTaskStatus(row.status_tugas, selesai);
+    return {
+      id,
+      judul: String(row.judul),
+      mendesak: Boolean(row.mendesak),
+      penting: Boolean(row.penting),
+      selesai: status === "DONE" || selesai,
+      posisi: typeof row.posisi === "number" ? row.posisi : idx,
+      tenggat: typeof row.tenggat === "string" ? row.tenggat : null,
+      diperbaruiPada:
+        typeof row.diperbarui_pada === "string" ? row.diperbarui_pada : null,
+      status,
+      selesaiPada:
+        typeof row.selesai_pada === "string" ? row.selesai_pada : null,
+      matkulId: row.matkul_id ? String(row.matkul_id) : null,
+      linkedDocIds: linksByTask.get(id) ?? [],
+    };
+  });
 }
 
 export async function fetchUserTasks(
@@ -33,28 +58,46 @@ export async function fetchUserTasks(
   userId: string
 ): Promise<MatrixTaskItem[]> {
   try {
-    const withDeadline = await supabase
-      .from("tugas")
-      .select("tugas_id, judul, mendesak, penting, selesai, posisi, tenggat")
-      .eq("user_id", userId)
-      .order("posisi", { ascending: true });
+    const [fullRes, linksRes] = await Promise.all([
+      supabase
+        .from("tugas")
+        .select(
+          "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id"
+        )
+        .eq("user_id", userId)
+        .order("posisi", { ascending: true }),
+      supabase.from("tugas_dokumen").select("tugas_id, dokumen_id"),
+    ]);
 
-    if (!withDeadline.error) {
+    const linksByTask = new Map<string, string[]>();
+    if (!linksRes.error && Array.isArray(linksRes.data)) {
+      for (const link of linksRes.data as Array<Record<string, unknown>>) {
+        const tid = String(link.tugas_id);
+        const did = String(link.dokumen_id);
+        const prev = linksByTask.get(tid) ?? [];
+        prev.push(did);
+        linksByTask.set(tid, prev);
+      }
+    }
+
+    if (!fullRes.error) {
       return mapTaskRows(
-        (withDeadline.data ?? []) as Array<Record<string, unknown>>
+        (fullRes.data ?? []) as Array<Record<string, unknown>>,
+        linksByTask
       );
     }
 
-    if (isMissingTenggatColumn(withDeadline.error)) {
+    if (isMissingColumnOrRelation(fullRes.error)) {
       const fallback = await supabase
         .from("tugas")
-        .select("tugas_id, judul, mendesak, penting, selesai, posisi")
+        .select("tugas_id, judul, mendesak, penting, selesai, posisi, diperbarui_pada")
         .eq("user_id", userId)
         .order("posisi", { ascending: true });
 
       if (!fallback.error) {
         return mapTaskRows(
-          (fallback.data ?? []) as Array<Record<string, unknown>>
+          (fallback.data ?? []) as Array<Record<string, unknown>>,
+          linksByTask
         );
       }
 
@@ -62,7 +105,7 @@ export async function fetchUserTasks(
       return [];
     }
 
-    console.error("Gagal memuat daftar tugas:", withDeadline.error);
+    console.error("Gagal memuat daftar tugas:", fullRes.error);
     return [];
   } catch (error: unknown) {
     console.error("Error saat memuat daftar tugas:", error);

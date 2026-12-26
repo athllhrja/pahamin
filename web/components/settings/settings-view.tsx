@@ -8,32 +8,23 @@ import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
 import { applyTextSizePreference } from "@/components/providers/app-preferences-provider";
-import {
-  NotificationToggles,
-  OptionGroupPanel,
-} from "@/components/settings/preference-panels";
-import {
-  LANGUAGE_OPTIONS,
-  TEXT_SIZE_OPTIONS,
-  THEME_OPTIONS,
-} from "@/components/settings/settings-data";
-import { createClient } from "@/lib/supabase/client";
+import { NotificationToggles, OptionGroupPanel } from "@/components/settings/preference-panels";
+import { LANGUAGE_OPTIONS, TEXT_SIZE_OPTIONS, THEME_OPTIONS } from "@/components/settings/settings-data";
+import { persistPreferencePatch } from "@/lib/profile/preference-sync";
+import type { ExplanationMode } from "@/lib/stores/ruang-paham-store";
 import { cn } from "@/lib/utils";
 import type { UserPreferences } from "@/types/domain";
 
-export type SettingsSection =
-  | "theme"
-  | "textSize"
-  | "language"
-  | "notifications"
-  | "chatStyle";
+export type SettingsSection = "theme" | "textSize" | "language" | "notifications" | "chatStyle";
 
 interface SettingsViewProps {
   userId: string;
   userEmail: string;
   displayName: string;
   initialPreferences: UserPreferences;
+  initialChatStyle?: ExplanationMode;
   initialSection?: SettingsSection;
+  initialReminderDays?: number;
 }
 
 export function SettingsView({
@@ -41,40 +32,49 @@ export function SettingsView({
   userEmail,
   displayName,
   initialPreferences,
+  initialChatStyle,
   initialSection = "theme",
+  initialReminderDays = 2,
 }: SettingsViewProps) {
   const { setTheme } = useTheme();
   const [activeSection, setActiveSection] = useState<SettingsSection>(initialSection);
   const [preferences, setPreferences] = useState<UserPreferences>(initialPreferences);
+  const [reminderDays, setReminderDays] = useState<number>(initialReminderDays);
   const [saving, setSaving] = useState(false);
 
-  const persistPreferences = async (nextPrefs: UserPreferences) => {
-    const previous = preferences;
+  const commitPatch = async (patch: Record<string, unknown>, okMsg: string, errMsg: string, rollback: () => void) => {
+    if (userId === "demo-user") return void toast.success("Preferensi diterapkan (mode demo).");
+    setSaving(true);
+    const ok = await persistPreferencePatch(userId, patch);
+    setSaving(false);
+    if (ok) return void toast.success(okMsg);
+    rollback();
+    toast.error(errMsg);
+  };
+
+  const persistPreferences = (nextPrefs: UserPreferences) => {
+    const prev = preferences;
     setPreferences(nextPrefs);
     setTheme(nextPrefs.theme);
     applyTextSizePreference(nextPrefs.textSize);
-    if (userId === "demo-user") {
-      toast.success("Preferensi diterapkan (mode demo).");
-      return;
-    }
-    setSaving(true);
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("profil_pengguna")
-        .update({ preferensi: nextPrefs })
-        .eq("user_id", userId);
-      if (error) throw error;
-      toast.success("Preferensi tersimpan.");
-    } catch (error) {
-      console.error("gagal menyimpan preferensi pengguna", error);
-      setPreferences(previous);
-      setTheme(previous.theme);
-      applyTextSizePreference(previous.textSize);
-      toast.error("Gagal menyimpan preferensi. Pengaturan dikembalikan.");
-    } finally {
-      setSaving(false);
-    }
+    void commitPatch(
+      nextPrefs as unknown as Record<string, unknown>,
+      "Preferensi tersimpan.",
+      "Gagal menyimpan preferensi. Pengaturan dikembalikan.",
+      () => { setPreferences(prev); setTheme(prev.theme); applyTextSizePreference(prev.textSize); }
+    );
+  };
+
+  const persistReminderDays = (days: number) => {
+    const clamped = Math.min(7, Math.max(1, Math.trunc(days)));
+    const prev = reminderDays;
+    setReminderDays(clamped);
+    void commitPatch(
+      { ambangPengingatHari: clamped },
+      `Ambang pengingat ${clamped} hari tersimpan.`,
+      "Gagal menyimpan ambang pengingat.",
+      () => setReminderDays(prev)
+    );
   };
 
   const navItems: Array<{ id: SettingsSection; label: string; icon: typeof Palette }> = [
@@ -168,18 +168,10 @@ export function SettingsView({
                 <NotificationToggles
                   preferences={preferences}
                   disabled={saving}
-                  onToggleTaskReminder={() =>
-                    void persistPreferences({
-                      ...preferences,
-                      taskReminder: !preferences.taskReminder,
-                    })
-                  }
-                  onToggleStreak={() =>
-                    void persistPreferences({
-                      ...preferences,
-                      streakNotification: !preferences.streakNotification,
-                    })
-                  }
+                  reminderDays={reminderDays}
+                  onChangeReminderDays={persistReminderDays}
+                  onToggleTaskReminder={() => void persistPreferences({ ...preferences, taskReminder: !preferences.taskReminder })}
+                  onToggleStreak={() => void persistPreferences({ ...preferences, streakNotification: !preferences.streakNotification })}
                 />
               )}
               {activeSection === "chatStyle" && (
@@ -187,7 +179,7 @@ export function SettingsView({
                   <h2 className="text-base font-bold text-[#111827] dark:text-foreground">
                     Gaya Penjelasan AI
                   </h2>
-                  <ExplanationStyleList />
+                  <ExplanationStyleList userId={userId} initialStyle={initialChatStyle} />
                 </div>
               )}
             </div>

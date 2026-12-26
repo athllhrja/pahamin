@@ -157,7 +157,9 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
             <ProfileStatsCard
               filesUploaded={initialProfile.filesUploaded}
               tasksCompleted={initialProfile.tasksCompleted}
+              chatQuestionsCount={initialProfile.chatQuestionsCount ?? 0}
               streakCount={initialProfile.streakCount}
+              isDemo={userId === "demo-user"}
               onLogout={() => void handleLogout()}
             />
           </div>

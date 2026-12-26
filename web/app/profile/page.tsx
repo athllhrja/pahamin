@@ -27,6 +27,7 @@ export default async function ProfilePage() {
           city: "",
           filesUploaded: 0,
           tasksCompleted: 0,
+          chatQuestionsCount: 0,
           streakCount: 0,
         }}
       />
@@ -43,7 +44,7 @@ export default async function ProfilePage() {
   }
 
   const meta = user.user_metadata ?? {};
-  const [filesRes, tasksRes, profileRes] = await Promise.all([
+  const [filesRes, tasksRes, chatQuestionsRes, profileRes] = await Promise.all([
     supabase
       .from("dokumen")
       .select("*", { count: "exact", head: true })
@@ -55,6 +56,11 @@ export default async function ProfilePage() {
       .eq("user_id", user.id)
       .eq("selesai", true),
     supabase
+      .from("pesan_chat")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("peran", "user"),
+    supabase
       .from("profil_pengguna")
       .select("streak_belajar")
       .eq("user_id", user.id)
@@ -62,6 +68,7 @@ export default async function ProfilePage() {
   ]);
   const filesCount = filesRes.count;
   const tasksCount = tasksRes.count;
+  const chatQuestionsCount = chatQuestionsRes.count;
   const profileRow = profileRes.data;
 
   const initialProfile: ProfileData = {
@@ -79,6 +86,7 @@ export default async function ProfilePage() {
     city: typeof meta.city === "string" ? meta.city : "",
     filesUploaded: filesCount ?? 0,
     tasksCompleted: tasksCount ?? 0,
+    chatQuestionsCount: chatQuestionsCount ?? 0,
     streakCount:
       typeof profileRow?.streak_belajar === "number"
         ? profileRow.streak_belajar

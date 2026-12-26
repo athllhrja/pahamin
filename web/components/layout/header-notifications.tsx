@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Bell } from "lucide-react";
 import {
   INITIAL_NOTIFICATIONS,
@@ -18,9 +19,20 @@ export function HeaderNotifications({
   onToggle,
 }: HeaderNotificationsProps) {
   const readIds = useNotificationStore((state) => state.readIds);
+  const items = useNotificationStore((state) => state.items);
+  const synced = useNotificationStore((state) => state.synced);
   const markAllRead = useNotificationStore((state) => state.markAllRead);
+  const markItemRead = useNotificationStore((state) => state.markItemRead);
+  const syncNotifications = useNotificationStore(
+    (state) => state.syncNotifications
+  );
 
-  const notifications = INITIAL_NOTIFICATIONS.map((item) => ({
+  useEffect(() => {
+    void syncNotifications?.();
+  }, [syncNotifications]);
+
+  const sourceItems = synced ? (items ?? []) : INITIAL_NOTIFICATIONS;
+  const notifications = sourceItems.map((item) => ({
     ...item,
     read: isNotificationRead(item, readIds),
   }));
@@ -63,30 +75,42 @@ export function HeaderNotifications({
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            {notifications.map((item) => (
-              <div
-                key={item.id}
-                className={cn(
-                  "flex items-start gap-3 rounded-xl p-2.5 text-xs",
-                  item.read
-                    ? "bg-white dark:bg-card"
-                    : "bg-[#eff6ff]/70 dark:bg-accent/50"
-                )}
-              >
-                <span className="text-base">{item.icon}</span>
-                <div className="flex flex-1 flex-col">
-                  <span className="font-semibold text-[#111827] dark:text-foreground">
-                    {item.title}
-                  </span>
-                  <span className="mt-0.5 text-[#6b7280] dark:text-muted-foreground">
-                    {item.desc}
-                  </span>
-                  <span className="mt-1 text-[11px] text-[#9ca3af] dark:text-muted-foreground">
-                    {item.time}
-                  </span>
-                </div>
-              </div>
-            ))}
+            {notifications.length === 0 ? (
+              <p className="px-2 py-4 text-center text-xs text-[#6b7280] dark:text-muted-foreground">
+                Belum ada pengingat atau notifikasi aktif.
+              </p>
+            ) : (
+              notifications.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (!item.read) {
+                      void markItemRead?.(item.id);
+                    }
+                  }}
+                  className={cn(
+                    "flex w-full cursor-pointer items-start gap-3 rounded-xl p-2.5 text-left text-xs transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+                    item.read
+                      ? "bg-white dark:bg-card"
+                      : "bg-[#eff6ff]/70 dark:bg-accent/50"
+                  )}
+                >
+                  <span className="text-base">{item.icon}</span>
+                  <div className="flex flex-1 flex-col">
+                    <span className="font-semibold text-[#111827] dark:text-foreground">
+                      {item.title}
+                    </span>
+                    <span className="mt-0.5 text-[#6b7280] dark:text-muted-foreground">
+                      {item.desc}
+                    </span>
+                    <span className="mt-1 text-[11px] text-[#9ca3af] dark:text-muted-foreground">
+                      {item.time}
+                    </span>
+                  </div>
+                </button>
+              ))
+            )}
           </div>
         </div>
       )}

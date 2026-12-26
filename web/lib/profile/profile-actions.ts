@@ -1,3 +1,5 @@
+import { invokeDeleteSelfAccount } from "@/app/profile/actions";
+import { deleteAccountSchema } from "@/lib/schemas/auth";
 import type { ProfileFormInput } from "@/lib/schemas/profile";
 import { createClient } from "@/lib/supabase/client";
 
@@ -51,4 +53,29 @@ export async function signOutAccount(): Promise<{ ok: boolean }> {
     console.error("kendala logout akun", err);
     return { ok: false };
   }
+}
+
+export async function deleteSelfAccount(
+  confirmation: string
+): Promise<{ ok: boolean; message?: string }> {
+  const parsed = deleteAccountSchema.safeParse({ confirmation });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message:
+        parsed.error.issues[0]?.message ??
+        "Ketik HAPUS AKUN untuk mengonfirmasi penghapusan akun.",
+    };
+  }
+  const result = await invokeDeleteSelfAccount(parsed.data.confirmation);
+  if (!result.ok) {
+    return result;
+  }
+  try {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+  } catch {
+    return { ok: true };
+  }
+  return { ok: true };
 }

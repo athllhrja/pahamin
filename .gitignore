@@ -20,6 +20,9 @@ venv/
 # Logs
 *.log
 
+# Tool caches
+.impeccable/hook.cache.json
+
 # Office & OS temporary files
 ~$*
 *.tmp

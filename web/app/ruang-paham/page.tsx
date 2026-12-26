@@ -4,11 +4,15 @@ import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { RuangPahamView } from "@/components/ruang-paham/ruang-paham-view";
 import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
 import { mapChatRows } from "@/lib/ai/ruang-paham-actions";
+import { fetchServerAiMode } from "@/lib/ai/server-limits";
+import { parseChatStylePreference, parseCloudConsentAt } from "@/lib/profile/preference-sync";
+import type { DocumentCategory } from "@/lib/schemas/academic";
 import {
   DOCS_PAGE_SIZE,
   MESSAGES_PAGE_SIZE,
   type ChatMessageItem,
 } from "@/lib/stores/ruang-paham-store";
+import { fetchUserAcademicData } from "@/lib/supabase/fetch-academic";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
@@ -16,7 +20,20 @@ export const metadata: Metadata = {
   title: "Ruang Paham",
 };
 
-export default async function RuangPahamPage() {
+function parseDocCategory(raw: unknown): DocumentCategory {
+  if (raw === "silabus" || raw === "materi" || raw === "referensi" || raw === "tugas") {
+    return raw;
+  }
+  return "materi";
+}
+
+interface RuangPahamPageProps {
+  searchParams?: Promise<{ doc?: string }>;
+}
+
+export default async function RuangPahamPage({ searchParams }: RuangPahamPageProps) {
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const requestedDocId = resolvedParams?.doc?.trim() || null;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -39,17 +56,24 @@ export default async function RuangPahamPage() {
     redirect("/login");
   }
 
-  const [docsResult, initialTasks] = await Promise.all([
+  const [sessionResult, docsResult, initialTasks, academicData, profileResult] = await Promise.all([
+    supabase.auth.getSession(),
     supabase
       .from("dokumen")
       .select(
-        "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+        "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
       )
       .eq("user_id", user.id)
       .order("dibuat_pada", { ascending: false })
       .range(0, DOCS_PAGE_SIZE - 1),
     fetchUserTasks(supabase, user.id),
+    fetchUserAcademicData(supabase, user.id),
+    supabase.from("profil_pengguna").select("preferensi").eq("user_id", user.id).maybeSingle(),
   ]);
+
+  const initialAiMode = await fetchServerAiMode(sessionResult.data.session?.access_token);
+  const initialChatStyle = parseChatStylePreference(profileResult.data?.preferensi);
+  const initialCloudConsentAt = parseCloudConsentAt(profileResult.data?.preferensi);
 
   if (docsResult.error) {
     console.error("gagal memuat daftar dokumen", docsResult.error);
@@ -65,15 +89,22 @@ export default async function RuangPahamPage() {
         typeof row.jumlah_halaman === "number" ? row.jumlah_halaman : null,
       errorCode: typeof row.kode_error === "string" ? row.kode_error : null,
       summary: parseSavedSummary(row.ringkasan, row.ringkasan_dibuat_pada),
+      category: parseDocCategory(row.kategori),
+      matkulId: row.matkul_id ? String(row.matkul_id) : null,
+      archived: row.diarsipkan === true,
     })
   );
 
+  const selectedDoc = requestedDocId
+    ? initialDocuments.find((doc) => doc.id === requestedDocId) ?? initialDocuments[0]
+    : initialDocuments[0];
+
   let initialMessages: ChatMessageItem[] = [];
-  if (initialDocuments.length > 0) {
+  if (selectedDoc) {
     const { data: rows, error: chatError } = await supabase
       .from("pesan_chat")
       .select("pesan_id, peran, isi, sumber")
-      .eq("dokumen_id", initialDocuments[0].id)
+      .eq("dokumen_id", selectedDoc.id)
       .order("urutan", { ascending: false })
       .range(0, MESSAGES_PAGE_SIZE - 1);
 
@@ -92,7 +123,13 @@ export default async function RuangPahamPage() {
       initialDocuments={initialDocuments}
       initialMessages={initialMessages}
       initialTasks={initialTasks}
+      initialSemesters={academicData.semesters}
+      initialCourses={academicData.courses}
+      initialSelectedDocId={requestedDocId}
       hasMoreDocuments={initialDocuments.length === DOCS_PAGE_SIZE}
+      initialChatStyle={initialChatStyle}
+      initialAiMode={initialAiMode}
+      initialCloudConsentAt={initialCloudConsentAt}
     />
   );
 }

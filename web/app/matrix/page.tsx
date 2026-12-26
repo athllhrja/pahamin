@@ -4,6 +4,7 @@ import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { MatrixView } from "@/components/matrix/matrix-view";
 import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
+import { fetchUserAcademicData } from "@/lib/supabase/fetch-academic";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
@@ -33,8 +34,9 @@ export default async function MatrixPage() {
     redirect("/login");
   }
 
-  const [initialTasks, docsResult] = await Promise.all([
+  const [initialTasks, academicData, docsResult] = await Promise.all([
     fetchUserTasks(supabase, user.id),
+    fetchUserAcademicData(supabase, user.id),
     supabase
       .from("dokumen")
       .select(
@@ -69,6 +71,8 @@ export default async function MatrixPage() {
       displayName={user.displayName}
       initialTasks={initialTasks}
       initialDocuments={initialDocuments}
+      initialSemesters={academicData.semesters}
+      initialCourses={academicData.courses}
     />
   );
 }

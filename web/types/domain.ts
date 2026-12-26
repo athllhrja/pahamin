@@ -7,6 +7,8 @@ export interface MatrixTaskItem {
   penting: boolean;
   selesai: boolean;
   posisi?: number;
+  tenggat?: string | null;
+  diperbaruiPada?: string | null;
 }
 
 export interface ProfileData {
@@ -21,6 +23,7 @@ export interface ProfileData {
   city: string;
   filesUploaded: number;
   tasksCompleted: number;
+  chatQuestionsCount?: number;
   streakCount: number;
 }
 

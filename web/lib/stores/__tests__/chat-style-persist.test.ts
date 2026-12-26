@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  parseChatStylePreference,
+  parseCloudConsentAt,
+} from "@/lib/profile/preference-sync";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 
 vi.mock("sonner", () => ({
@@ -82,5 +86,23 @@ describe("activeStyle & Zustand persist", () => {
 
     await useRuangPahamStore.persist.rehydrate();
     expect(useRuangPahamStore.getState().activeStyle).toBe("analogi");
+  });
+
+  it("syncStylePreference menyinkronkan mode demo dan cancelCloudConsent menutup dialog", async () => {
+    const ok = await useRuangPahamStore.getState().syncStylePreference("step-by-step", "demo-user");
+    expect(ok).toBe(true);
+    expect(useRuangPahamStore.getState().activeStyle).toBe("step-by-step");
+
+    useRuangPahamStore.setState({ cloudConsentOpen: true, pendingConsentAction: "upload" });
+    useRuangPahamStore.getState().cancelCloudConsent();
+    expect(useRuangPahamStore.getState().cloudConsentOpen).toBe(false);
+    expect(useRuangPahamStore.getState().pendingConsentAction).toBeNull();
+
+    expect(parseChatStylePreference({ chatStyle: "analogi" })).toBe("analogi");
+    expect(parseChatStylePreference({ chatStyle: "invalid" })).toBe("santai");
+    expect(
+      parseCloudConsentAt({ persetujuanCloudAiPada: "2026-12-26T00:00:00Z" })
+    ).toBe("2026-12-26T00:00:00Z");
+    expect(parseCloudConsentAt({})).toBeNull();
   });
 });

@@ -3,6 +3,8 @@ import {
   classifyTaskText,
   detectDeadlineFromText,
   formatDeadlineBadge,
+  isPastDeadlineDate,
+  validateTaskDeadline,
 } from "@/lib/utils/classify-task";
 
 const FIXED_DATE = new Date(2026, 11, 11);
@@ -79,5 +81,36 @@ describe("classifyTaskText & deadline helpers", () => {
     expect(detectDeadlineFromText("Kumpul 12 Des", FIXED_DATE)).toBe(
       "2026-12-12"
     );
+  });
+
+  it("validateTaskDeadline memvalidasi tanggal kalender dan mewajibkan allowPast untuk tanggal lampau (BR-05)", () => {
+    const wibDec11 = new Date("2026-12-11T08:00:00+07:00");
+    expect(isPastDeadlineDate("2026-12-10", wibDec11)).toBe(true);
+    expect(isPastDeadlineDate("2026-12-11", wibDec11)).toBe(false);
+
+    const invalidCalendar = validateTaskDeadline("2026-02-30", { now: wibDec11 });
+    expect(invalidCalendar.ok).toBe(false);
+    if (!invalidCalendar.ok) {
+      expect(invalidCalendar.reason).toBe("invalid_format");
+    }
+
+    const blockedPast = validateTaskDeadline("2026-12-10", { now: wibDec11 });
+    expect(blockedPast.ok).toBe(false);
+    if (!blockedPast.ok) {
+      expect(blockedPast.reason).toBe("past_date");
+    }
+
+    expect(
+      validateTaskDeadline("2026-12-10", { allowPast: true, now: wibDec11 })
+    ).toEqual({
+      ok: true,
+      deadline: "2026-12-10",
+      isPast: true,
+    });
+    expect(validateTaskDeadline("2026-12-12", { now: wibDec11 })).toEqual({
+      ok: true,
+      deadline: "2026-12-12",
+      isPast: false,
+    });
   });
 });

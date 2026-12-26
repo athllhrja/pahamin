@@ -14,12 +14,12 @@ Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaM
 
 ## Referensi Proyek
 
-- [SKPL / SRS v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md): spesifikasi kebutuhan perangkat lunak, aturan bisnis, use case, log keputusan, dan konfirmasi `TL-01`/`TL-02`.
-- [DPPL / SDD v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md): perancangan arsitektur, deployment lokal, skema 6 tabel & RLS, API, sequence, kalibrasi RAG (`0,65`), keamanan, dan jaringan.
-- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain dan layanan, evaluasi normalisasi, serta pemetaan implementasi login, RAG, Matriks DnD, dan Pengaturan.
-- [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan peta navigasi rute aktual.
-- [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk seluruh 6 tabel.
-- [Requirements Traceability Matrix (`RTM_PahaMIn.md`)](../qa/RTM_PahaMIn.md): keterlacakan final seluruh kebutuhan `FR`/`NFR` `SKPL v1.4` terhadap kode aktual, pengujian, dan bukti live.
+- [SKPL / SRS v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) ([Arsip v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)): spesifikasi kebutuhan perangkat lunak (`5 BG`, `21 BR`, `87 FR`, `54 NFR`, `22 UC`), decision table `DT-01..06`, state transition `STT-01..04`, & keputusan `KD-01..18`.
+- [DPPL / SDD v2.0](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md) ([Arsip v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md)): perancangan arsitektur, Profil Lokal vs Cloud (`NFR-PRV-06`), ERD 13 tabel & RLS, Optimistic Locking, API & Edge Function, serta ADR `DD-01..12`.
+- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain (13 entitas tabel) & layanan `v2.0`, evaluasi normalisasi 1NF–3NF, kerangka deklarasi, serta pemetaan integrasi `v1.2.0`.
+- [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1 (`1.0–8.0`), kamus data, PSPEC, Decision Table `DT-01..06`, dan peta navigasi rute aktual `v1.2.0` + `Planned v2.0`.
+- [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk baseline `v1.2.0`.
+- [Requirements Traceability Matrix (`RTM_PahaMIn.md`)](../qa/RTM_PahaMIn.md): keterlacakan `87 FR` & `54 NFR` terhadap `BG-*`, `BR-*`, `DPPL v2.0`, status terverifikasi `v1.2.0`, dan item `Planned v2.0`.
 - [Dokumentasi QA, Perubahan Matrix, Code Review, OO Metric & DUPL](../qa/README.md): laporan pengujian per sprint, log perubahan Tasks/Matrix, catatan Code Review & Refactoring, laporan OO Metric Week 14, `RTM`, dan Dokumen Uji Perangkat Lunak (`DUPL`).
 - [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)*.
 - [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.

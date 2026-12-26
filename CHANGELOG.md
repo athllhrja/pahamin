@@ -4,7 +4,22 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
-*(Belum ada perubahan tambahan pasca-`v1.2.0`.)*
+*(Belum ada perubahan tambahan pasca-`v1.3.0`; Paket `P2` tercantum dalam blueprint [`SKPL v2.0`](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) & [`DPPL v2.0`](docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md).)*
+
+---
+
+## [1.3.0] — 2026-12-26 (Implementasi & Verifikasi Live Paket `P0` + Paket `P1` Blueprint `v2.0`)
+
+### Paket `P0` — Keamanan, Privasi, Konkurensi Optimistik, & Integritas RAG
+- **Database & Edge Function:** menambahkan migrasi [`202612260001_p0_alignment.sql`](backend/supabase/migrations/202612260001_p0_alignment.sql) (`embed_provider`, `embed_model`, konsistensi metadata RAG) dan Edge Function [`hapus-akun-mandiri`](backend/supabase/functions/hapus-akun-mandiri/index.ts) + Server Action [`web/app/profile/actions.ts`](web/app/profile/actions.ts) untuk penghapusan akun mandiri beserta pembersihan otomatis seluruh PDF di bucket privat `dokumen-pdf`.
+- **Integritas AI & Keamanan (`BR-13`, `BR-15`, `BR-16`, `BR-19`, `BR-20`):** menyeragamkan batas input chat `1000` karakter, validasi kompleksitas kata sandi `BR-19` pada registrasi dan reset password, rate limit `5/menit` pada pembuatan/regenerasi ringkasan tanpa memotong pembacaan cache, penolakan query RAG saat `embed_provider`/`embed_model` tidak cocok (`409 EMBED_PROVIDER_MISMATCH`), sanitasi *prompt injection* ringkasan, verifikasi sitasi deterministik, penghapusan frasa pembuat kuis, pemisahan error gagal PDF permanen (`Unggah ulang PDF valid`) vs sementara (`Coba lagi`), serta dialog persetujuan privasi mode Cloud AI (`Gemini`).
+- **Sinkronisasi Preferensi & Optimistic Locking (`BR-21`):** menyinkronkan gaya penjelasan AI (`chatStyle`) ke `profil_pengguna.preferensi`, memperbarui statistik profil `ProfileStatsCard` (`4` metrik termasuk tugas diselesaikan & pertanyaan chat), validasi tanggal tenggat lampau + dialog konfirmasi retrospektif, serta *Optimistic Locking* mutasi Matriks Tugas memakai `diperbarui_pada`.
+
+### Paket `P1` — Perencanaan Akademik, Siklus Tugas, Ekstraksi PDF AI, Produktivitas, & Pengingat
+- **Database `P1`:** menambahkan migrasi [`202612260002_p1_features.sql`](backend/supabase/migrations/202612260002_p1_features.sql) berisi tabel `periode_semester`, `mata_kuliah`, `tugas_dokumen`, dan `notifikasi_pengguna` ber-RLS + *column-level grant*, kolom `status_tugas`/`selesai_pada`/`matkul_id` pada `tugas` (beserta trigger `selaraskan_status_tugas`), serta `kategori`/`matkul_id`/`diarsipkan` pada `dokumen` (beserta trigger kuota aktif `<= 10` & total arsip `<= 30`).
+- **Backend AI (`api/`):** menambahkan layanan [`extraction_service.py`](api/services/extraction_service.py) dan endpoint `POST /documents/{document_id}/extract-tasks` ber-rate-limit `5/menit` (mengembalikan draf *Human-in-the-Loop* tanpa menulis ke tabel `tugas`), serta guard `BR-03` untuk dokumen terarsip (tetap mengizinkan baca cache ringkasan, memblokir chat/regenerasi/ekstraksi).
+- **Frontend `P1` (`web/`):** menambahkan rute [`/mata-kuliah`](web/app/mata-kuliah/page.tsx) (CRUD periode semester & mata kuliah), [`/produktivitas`](web/app/produktivitas/page.tsx) (statistik ketepatan waktu zona `Asia/Jakarta` & sebaran kuadran), dukungan siklus status `TODO`/`IN_PROGRESS`/`DONE`/`ARCHIVED`, eskalasi manual `Decide → Do` pada tugas terlambat, tautan mata kuliah & dokumen pada Matriks, kategori/arsip dokumen + UI review ekstraksi tugas PDF di Ruang Paham, ambang pengingat `1..7` hari pada Setelan, serta sinkronisasi notifikasi idempoten lintas perangkat (`notifikasi_pengguna`).
+- **Dokumentasi & QA:** menerbitkan blueprint [`SKPL v2.0`](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) & [`DPPL v2.0`](docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md), memperbarui [`RTM_PahaMIn.md`](docs/qa/RTM_PahaMIn.md) (`73/87 FR` terverifikasi live + unit) dan [`DUPL_PahaMIn_INTERCORP.md`](docs/qa/DUPL_PahaMIn_INTERCORP.md), dengan hasil **`173/173`** uji lokal (`43/43` Python `unittest`, `11/11` Node test, `119/119` Vitest, `tsc`, `eslint`, `next build`) serta verifikasi live Supabase & aplikasi web lokal.
 
 ---
 

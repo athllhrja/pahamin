@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import type { MatrixTaskItem } from "@/lib/schemas/matrix";
+import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
 import { createClient } from "@/lib/supabase/client";
+
+function parseRealtimeStatus(raw: unknown, selesai: boolean): TaskStatus {
+  if (raw === "TODO" || raw === "IN_PROGRESS" || raw === "DONE" || raw === "ARCHIVED") {
+    return raw;
+  }
+  return selesai ? "DONE" : "TODO";
+}
 
 function parseRealtimeTask(raw: unknown): MatrixTaskItem | null {
   if (typeof raw !== "object" || raw === null) {
@@ -13,14 +20,21 @@ function parseRealtimeTask(raw: unknown): MatrixTaskItem | null {
   if (!row.tugas_id || !row.judul) {
     return null;
   }
+  const selesai = Boolean(row.selesai);
+  const status = parseRealtimeStatus(row.status_tugas, selesai);
   return {
     id: String(row.tugas_id),
     judul: String(row.judul),
     mendesak: Boolean(row.mendesak),
     penting: Boolean(row.penting),
-    selesai: Boolean(row.selesai),
+    selesai: status === "DONE" || selesai,
     posisi: typeof row.posisi === "number" ? row.posisi : 0,
     tenggat: typeof row.tenggat === "string" ? row.tenggat : null,
+    diperbaruiPada:
+      typeof row.diperbarui_pada === "string" ? row.diperbarui_pada : null,
+    status,
+    selesaiPada: typeof row.selesai_pada === "string" ? row.selesai_pada : null,
+    matkulId: row.matkul_id ? String(row.matkul_id) : null,
   };
 }
 

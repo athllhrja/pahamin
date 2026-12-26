@@ -2,329 +2,177 @@
 
 | Informasi | Nilai |
 |---|---|
-| Produk | PahaMIn |
+| Produk | PahaMIn (*Partner Belajar Mahasiswa Indonesia*) |
 | Tim | INTERCORP |
-| Status dokumen | Rancangan lengkap untuk review tim |
-| Versi | 2.0 (Arsip Awal — Tersinkron ke SKPL/DPPL v1.4) |
-| Terakhir diperbarui | 28 September 2026 *(Catatan Penyelarasan: 25 Desember 2026)* |
-| Sumber utama | Keputusan scope terbaru, [Panduan Persiapan Tim](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md), serta `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar Figma *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)* |
+| Status dokumen | Disetujui Tim & Tersinkron ke `SKPL v2.0` / `DPPL v2.0` |
+| Versi | 2.1 |
+| Terakhir diperbarui | 26 Desember 2026 |
+| Sumber utama | Keputusan scope terbaru, [SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md), [Panduan Persiapan Tim](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md), serta `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar Figma *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)* |
 
 > [!NOTE]
-> Dokumen ini merupakan **Product Requirements Document (PRD) awal** saat perumusan produk (28 September 2026). Seluruh keputusan terbuka (`KD-01`–`KD-15`), penamaan tabel aktual (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), serta penetapan model AI aktual (**`qwen2.5:3b`** + **`nomic-embed-text`**, menggantikan usulan awal `qwen 3.6`) telah difinalkan dalam [SKPL v1.4](SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md).
+> Dokumen ini merupakan **Product Requirements Document (PRD) terbarukan (`v2.1`)** yang menyelaraskan seluruh evolusi rilis `v1.0.0`–`v1.2.0` serta ekspansi cakupan bisnis dan aturan bisnis menuju baseline **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)** dan **[DPPL v2.0](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md)** (`P0`, `P1`, dan `P2`). Ketentuan teknis rinci menjadi tanggung jawab DPPL.
 
-Dokumen ini menjelaskan masalah pengguna, ruang lingkup, kebutuhan fungsional, kualitas layanan, batas sistem, dan keputusan yang masih perlu disepakati. Ketentuan bertanda **Keputusan terbuka** belum boleh dianggap sebagai perilaku produk final.
+---
 
 ## 1. Ringkasan Produk
 
-PahaMIn adalah aplikasi web untuk membantu mahasiswa mengelola prioritas tugas dan memahami materi akademik. Produk menyediakan Matriks Tugas berdasarkan Eisenhower serta Ruang Paham, chatbot RAG yang menjawab pertanyaan berdasarkan dokumen PDF yang diunggah pengguna.
+PahaMIn adalah aplikasi web produktivitas dan asisten belajar akademik untuk mahasiswa Indonesia yang menggabungkan pengelolaan prioritas tugas berbasis **Matriks Eisenhower**, pengorganisasian akademik (**periode semester, mata kuliah, kalender ujian/agenda**), analisis produktivitas serta pengingat aktif, dan **Ruang Paham** — asisten dokumen PDF berbasis *Retrieval-Augmented Generation* (RAG) anti-halusinasi.
 
-Desain UI/UX sudah tersedia di Figma. Ekspor layar yang diberikan tim disimpan di `docs/design-reference/figma-exports/` dan menjadi acuan visual implementasi. Tim membangun antarmuka fungsional yang mengikuti desain tersebut; desain tidak dimulai ulang dari nol. Detail visual dan aturan implementasi dijelaskan di `docs/panduan/UI_DESIGN_REFERENCE.md` dan `docs/panduan/.cursorrules`.
+Desain UI/UX inti tersedia di Figma (`docs/design-reference/figma-exports/`). Implementasi tetap berpegang pada arah visual tersebut sesuai `docs/panduan/UI_DESIGN_REFERENCE.md` dan `docs/panduan/.cursorrules`. Penambahan antarmuka untuk fitur `v2.0` (`ACAD`, `PROD`, kalender, pusat notifikasi, dan kedaulatan privasi) wajib mengikuti token warna, tipografi, dan pola shell Figma yang telah disetujui.
+
+---
 
 ## 2. Masalah dan Tujuan
 
 ### 2.1 Masalah Pengguna
 
-- Mahasiswa memiliki banyak tugas dan kesulitan menentukan prioritas yang perlu dikerjakan lebih dahulu.
-- Mahasiswa perlu memahami materi akademik yang panjang tanpa harus mencari jawaban secara manual di seluruh dokumen.
-- Beban kognitif dan terlalu banyak pilihan dapat membuat pengguna menunda tindakan.
+- Mahasiswa memiliki banyak tugas lintas mata kuliah dan kesulitan menentukan prioritas yang perlu dikerjakan lebih dahulu.
+- Tugas sering menumpuk menjelang ujian karena jadwal kuliah/ujian dan tenggat tugas tidak terhubung dalam satu pandangan beban kerja.
+- Mahasiswa perlu memahami materi akademik PDF yang panjang secara cepat tanpa tersesat pada jawaban AI yang mengarang (halusinasi).
+- Mahasiswa membutuhkan pengingat tenggat, evaluasi progres ketepatan waktu, serta kendali penuh atas privasi dan kepemilikan datanya.
 
-### 2.2 Tujuan Produk
+### 2.2 Tujuan Produk (`BG-01` s.d. `BG-05`)
 
-1. Membantu pengguna mengelompokkan dan mengelola tugas dalam empat kuadran prioritas.
-2. Membantu pengguna memperoleh ringkasan materi dan jawaban berbasis PDF miliknya.
-3. Menampilkan rekam jejak belajar yang membantu pengguna memahami aktivitasnya.
-4. Menyediakan alur yang sederhana, konsisten, aksesibel, dan selaras dengan desain Figma.
+1. **`BG-01` — Prioritasi & Siklus Tugas Efektif:** Membantu mahasiswa mengelompokkan, memantau progres status, menjadwalkan ulang keterlambatan, dan menyelesaikan tugas dalam empat kuadran prioritas Eisenhower tanpa beban kognitif berlebih.
+2. **`BG-02` — Pemahaman Materi Berbasis Bukti:** Membantu mahasiswa memperoleh ringkasan materi, jawaban RAG bersitasi halaman yang terverifikasi, serta ekstraksi draf tugas/jadwal dari dokumen PDF miliknya.
+3. **`BG-03` — Keterpaduan Perencanaan Akademik:** Menghubungkan tugas Matriks dan dokumen materi dengan mata kuliah, periode semester aktif, dan jadwal ujian/kegiatan akademik untuk mendeteksi kepadatan beban waktu.
+4. **`BG-04` — Progres, Pengingat, & Kedaulatan Data:** Menyediakan analitik produktivitas, pengingat tenggat/streak yang aktif dan bebas spam, riwayat aktivitas, ekspor data, serta penghapusan akun mandiri dan transparansi pemrosesan AI lokal vs cloud.
+5. **`BG-05` — Operasional Aman & Terkelola:** Menyediakan otorisasi ketat berbasis kepemilikan data mahasiswa serta panel administrasi operasional (`/admin`) yang hanya mengelola metrik agregat, akun dasar, batas model AI, dan tindak lanjut laporan tanpa pernah mengakses isi dokumen, chat, atau tugas pribadi mahasiswa.
 
-### 2.3 Bukan Tujuan Produk
+### 2.3 Bukan Tujuan Produk (*Non-Goals*)
 
-- Membuat kuis AI. Fitur kuis telah dihapus dari scope.
-- Memberikan jawaban AI yang tidak didasarkan pada dokumen pengguna.
-- Menyediakan mode offline.
-- Menyediakan panel administrasi khusus di dalam aplikasi. Pengelolaan teknis dilakukan melalui dashboard Supabase.
-- Mengandalkan model AI berbayar sebagai provider utama. Provider pengembangan yang diputuskan adalah Ollama lokal.
+- **Generator kuis atau ujian otomatis:** Pembuatan soal latihan otomatis dan penilaian kuis tetap dihapus dari ruang lingkup produk (termasuk penghapusan prompt kuis sisa dari antarmuka maupun retrieval).
+- **Jawaban AI di luar sumber materi:** Asisten dokumen tidak boleh menjawab sebagai chatbot pengetahuan umum bila konteks dokumen pengguna tidak mendukung.
+- **Sistem Informasi Akademik (SIAKAD) penuh:** PahaMIn tidak mengelola pengisian KRS resmi kampus, SKS, presensi kelas, transkrip/IPK, maupun sinkronisasi portal akademik eksternal.
+- **Manajemen proyek kompleks / kolaborasi tim:** Tidak ada *Gantt chart*, *critical path method*, atau ruang kerja berbagi tugas antarmahasiswa.
+- **Mode offline penuh:** Aplikasi memerlukan koneksi jaringan ke layanan data/AI.
+- **Pengawasan isi data pribadi oleh admin:** Administrator operasional dilarang membaca isi PDF, potongan teks, percakapan chat, atau daftar tugas individual mahasiswa.
+
+---
 
 ## 3. Pengguna dan Peran
 
 ### 3.1 Mahasiswa
 
-Pengguna utama yang dapat membuat dan mengelola tugas, mengunggah PDF, membaca ringkasan, bertanya kepada materi, dan melihat statistik profil. Setiap pengguna hanya boleh mengakses datanya sendiri.
+Pengguna utama yang mendaftar/masuk (email/kata sandi atau OAuth PKCE), mengelola tugas Matriks beserta prasyarat/tenggat/status, mengelola periode semester/mata kuliah/kalender akademik, mengunggah serta mengarsipkan PDF, membaca ringkasan, mengekstrak draf jadwal dari dokumen, bertanya kepada materi, memantau statistik produktivitas, menerima pengingat aktif, dan mengendalikan data pribadinya (ekspor & hapus akun mandiri).
 
-### 3.2 Administrator Sistem
+### 3.2 Administrator Operasional (`/admin`)
 
-Developer yang mengelola infrastruktur melalui dashboard Supabase dan lingkungan pengembangan. Tidak ada antarmuka administrator dalam produk.
+Pengelola internal pada panel terpisah dengan autentikasi terverifikasi untuk memantau statistik agregat sistem, memantau batas konfigurasi model LLM aktif, menambah/menghapus akun pengguna secara terkontrol, dan menindaklanjuti status laporan bug/umpan balik (`baru`, `diproses`, `selesai`), tanpa akses terhadap konten belajar pribadi mahasiswa.
 
-### 3.3 Tim Pengembang
+### 3.3 Administrator Teknis (Anggota Tim)
+
+Pengelola infrastruktur deployment, migrasi basis data, secret server, kebijakan privasi mode lokal/cloud, dan observability layanan.
+
+### 3.4 Tim Pengembang
 
 | Anggota | Tanggung jawab |
 |---|---|
 | Calvin Immanuel Lado | Backend aplikasi, database/Supabase, autentikasi, integrasi UI-database, dan deployment. |
 | Krisna Putra Wicaksana | Frontend Next.js, implementasi UI sesuai Figma, Matriks Tugas, dan aksesibilitas. |
-| Andi Athallah Radja | AI backend FastAPI/Python, PyMuPDF, pipeline RAG, dan integrasi Ollama. |
+| Andi Athallah Radja | AI backend FastAPI/Python, PyMuPDF, pipeline RAG, dan integrasi Ollama/Gemini. |
 | Alda | QA lead, koordinasi sprint, prompt testing, sampling data, dokumentasi, dan dukungan UI. |
+
+---
 
 ## 4. Ruang Lingkup dan Prioritas
 
-### 4.1 Ruang Lingkup MVP
+### 4.1 Ruang Lingkup Terimplementasi (`v1.0.0` – `v1.2.0` + Harmonisasi `P0`)
 
-- Autentikasi dan halaman terlindungi.
-- Matriks Eisenhower untuk membuat, mengelompokkan, memindahkan, dan menyelesaikan tugas.
-- Ruang Paham untuk mengunggah PDF, menghasilkan ringkasan, bertanya, dan melihat riwayat percakapan.
-- Profil dengan statistik aktivitas yang bersumber dari data pengguna.
-- Pengaturan dan bantuan yang ditampilkan di desain Figma, dengan perilaku mengikuti keputusan yang disepakati tim.
-- Aksesibilitas dasar, dukungan layar kecil, penanganan error, dan isolasi data antarpengguna.
+- Autentikasi email/kata sandi, pemulihan sandi, proteksi sesi cookie SSR, dan OAuth PKCE (`Google`, `GitHub`, `Discord`).
+- Matriks Eisenhower 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete`) dengan drag-and-drop, kontrol non-drag, pencarian/filter status, input bahasa natural (`Chat | Tugas`), kalender klik `tenggat`, edit/hapus, dan rollback optimistik.
+- Ruang Paham RAG PDF (≤ 5 MB, ≤ 20 halaman, kuota 10 dokumen aktif) dengan ringkasan tersimpan/regenerasi, tanya jawab 3 gaya penjelasan (`Santai`, `Analogi`, `Step-by-step`), sitasi halaman, dan penolakan aman di luar cakupan materi (`threshold 0,65`).
+- Profil biodata & informasi akademik, statistik belajar, pengaturan tema/ukuran teks/bahasa/notifikasi, pusat bantuan FAQ + laporan bug/feedback, dan panel admin operasional (`/admin`).
+- Dukungan dual-provider AI pada backend (`Ollama` lokal sebagai default privasi lokal, serta opsi `Gemini` cloud 24/7 dengan persetujuan transparansi).
 
-### 4.2 Di Luar Scope MVP
+### 4.2 Cakupan Pengembangan Baseline `v2.0` (`P0`–`P2`)
 
-- **Unggah dokumen jadwal pada Matriks Tugas & ekstraksi otomatis oleh AI (rencana pengembangan selanjutnya):** Fitur agar mahasiswa dapat mengunggah dokumen jadwal/kalender akademik di Matriks Tugas dan AI membaca isi dokumen tersebut secara otomatis direncanakan untuk pengembangan berikutnya; **penambahan tugas secara manual** tetap dipertahankan tersedia pada rilis saat ini.
-- **Fitur *voice chat input* / dikte suara penuh & *text-to-speech*:** Belum terimplementasi dengan benar secara penuh/lintas browser (baru berupa *hook* eksperimental browser `use-voice-input.ts` berbasis Web Speech API tanpa *speech-to-text* server maupun TTS), sehingga ditetapkan di luar scope rilis ini sementara input teks penuh tetap aktif (`SKPL Bagian 2.5`).
-- Kuis dan penilaian otomatis.
-- Mode offline.
-- Model AI atau layanan generasi berbayar.
-- Antarmuka administrasi produk.
-- Fitur yang belum tercantum pada spesifikasi atau desain tanpa persetujuan perubahan scope.
+- **Perbaikan Kritis & Konsistensi (`P0`):** Penyelarasan batas input chat `1000` karakter UI–API, pembatasan laju generasi ringkasan & ekstraksi, pemisahan dokumen gagal permanen vs sementara pada alur *retry*, kunci konkurensi pemrosesan PDF, validasi kesesuaian provider/model embedding, verifikasi deterministik sitasi halaman & pembersihan jalur kuis, *optimistic locking* mutasi tugas (`BR-21`), penghapusan akun mandiri mahasiswa, dan transparansi persetujuan mode AI Lokal vs Cloud.
+- **Ekspansi Akademik & Produktivitas Inti (`P1`):** Manajemen periode semester & mata kuliah (`ACAD`), siklus status tugas (`Belum Mulai`, `Sedang Dikerjakan`, `Selesai`, `Diarsipkan`) beserta timestamp selesai, penanganan & penjadwalan ulang tugas terlambat, klasifikasi & arsip dokumen bebas kuota aktif, penautan dokumen↔tugas, ekstraksi draf tugas/jadwal dari dokumen PDF (*Human-in-the-Loop*), pusat notifikasi pengingat aktif (tenggat & streak), dan rekap produktivitas periodik.
+- **Peningkatan Perencanaan & Akuntabilitas Lanjutan (`P2`):** Kalender akademik terpadu + deteksi bentrok beban menjelang ujian, estimasi durasi & pengulangan tugas ringan, prasyarat tunggal antartugas anti-siklus, pembaruan versi dokumen PDF tanpa merusak kejelasan riwayat chat, rekomendasi prioritas/rencana belajar AI (*Human-in-the-Loop*), analisis beban kerja mingguan, riwayat aktivitas & ekspor data pribadi, serta lokalisasi antarmuka Bahasa Inggris (`FR-SET-04` berstatus `Could Have`).
+
+### 4.3 Di Luar Scope Produk (*Out of Scope*)
+
+- **Fitur *voice chat input* / dikte suara penuh & *text-to-speech*:** Belum stabil lintas browser/server (`use-voice-input.ts` masih eksperimental browser) sehingga tetap berada di luar lingkup rilis inti.
+- **Generator kuis dan penilaian otomatis.**
+- **SIAKAD penuh (KRS, transkrip nilai, presensi) dan kolaborasi multi-user.**
+- **Mode offline dan infrastruktur klaster terdistribusi enterprise (Redis/multi-region queue).**
+
+---
 
 ## 5. Perjalanan Utama Pengguna
 
-### 5.1 Mengakses Aplikasi
+### 5.1 Mengakses Aplikasi & Kedaulatan Akun
 
-1. Pengguna membuka aplikasi dan masuk atau membuat akun sesuai metode autentikasi yang disepakati.
-2. Sistem menjaga sesi dan membatasi halaman serta data sesuai identitas pengguna.
-3. Pengguna membuka Matriks Tugas atau Ruang Paham melalui navigasi yang mengikuti desain Figma.
+1. Pengguna masuk melalui email/kata sandi (memenuhi kebijakan kompleksitas `BR-19`) atau OAuth PKCE.
+2. Sistem membatasi halaman serta seluruh data privat sesuai `auth.uid()` dan mengarahkan sesi tak valid ke `/login`.
+3. Pengguna dapat memantau status mode pemrosesan AI aktif (Lokal vs Cloud), meninjau riwayat aktivitas, mengekspor data, atau menghapus akunnya sendiri secara bersih.
 
-Metode pendaftaran, verifikasi email, pemulihan kata sandi, dan penyedia login pihak ketiga masih merupakan keputusan terbuka.
+### 5.2 Mengelola Perencanaan Akademik & Matriks Tugas
 
-### 5.2 Mengelola Tugas
+1. Pengguna (opsional) mendefinisikan periode semester aktif, mata kuliah, dan agenda kuliah/ujian.
+2. Pengguna membuat tugas secara manual, via input bahasa natural, atau via ekstraksi dokumen PDF; sistem meninjau keabsahan tanggal dan meminta persetujuan untuk draf AI sebelum masuk Matriks.
+3. Tugas dikelompokkan otomatis ke empat kuadran (`BR-01`), dipantau siklus progresnya (`Belum Mulai → Sedang Dikerjakan → Selesai → Diarsipkan`), dijaga dari konflik suntingan paralel (`BR-21`), ditandai jika terlambat dengan opsi *reschedule*, serta dimunculkan pengingatnya sesuai preferensi.
 
-1. Pengguna membuat tugas dan mengisi judul, tingkat urgensi, serta tingkat kepentingan.
-2. Sistem menempatkan tugas pada kuadran yang sesuai.
-3. Pengguna dapat memindahkan tugas secara manual dan menandainya selesai.
-4. Perubahan disimpan ke Supabase; bila penyimpanan gagal, tampilan dikembalikan dan pengguna menerima pesan error.
+### 5.3 Memahami Dokumen & Ekstraksi AI di Ruang Paham
 
-### 5.3 Memahami Dokumen
+1. Pengguna mengunggah PDF (≤ 5 MB, ≤ 20 halaman) dan menetapkan kategori/mata kuliah terkait.
+2. FastAPI memvalidasi isi berkas, memecah menjadi chunk (`±500` token, overlap `50`), membuat embedding 768 dimensi (`Ollama` lokal atau `Gemini` cloud), serta mencatat identitas provider embedding.
+3. Pengguna membaca ringkasan tercache/regenerasi, bertanya dengan 3 gaya penjelasan (hanya dari dokumen aktif dengan sitasi halaman terverifikasi, atau penolakan aman bila konteks tidak cukup), mengarsipkan dokumen lama agar kuota tetap lega, atau mengekstrak draf tugas/jadwal dari dokumen RPS/silabus.
 
-1. Pengguna memilih atau mengunggah PDF.
-2. Sistem memvalidasi format dan ukuran, menyimpan dokumen, lalu meminta FastAPI memproses isi dokumen.
-3. FastAPI mengekstrak teks, membuat chunk dan embedding, menyimpan data yang diperlukan, lalu menghasilkan ringkasan.
-4. Pengguna bertanya tentang dokumen. Sistem mengambil potongan yang relevan dan meminta Ollama membuat jawaban berdasarkan potongan tersebut.
-5. Sistem menyimpan riwayat dan menampilkan status proses, jawaban, atau error yang bisa dipahami.
+### 5.4 Administrasi Operasional (`/admin`)
 
-## 6. Kebutuhan Fungsional
+1. Administrator terverifikasi masuk ke `/admin` menggunakan autentikasi terpisah.
+2. Administrator memantau metrik agregat sistem, batas LLM aktif, mengelola daftar akun dasar, dan menindaklanjuti status laporan `umpan_balik` (`baru`, `diproses`, `selesai`) tanpa akses ke isi dokumen, percakapan, atau tugas pribadi mahasiswa.
 
-### 6.1 Autentikasi dan Akses
+---
 
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
+## 6. Ringkasan Kelompok Kebutuhan & Pengukuran Keberhasilan
+
+Seluruh kebutuhan fungsional, nonfungsional, dan aturan bisnis rinci didefinisikan dan dipelihara terpusat pada **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)**:
+
+| Kelompok Kebutuhan | Cakupan pada `SKPL v2.0` | Prioritas Fase |
 |---|---|---|
-| FR-AUTH-01 | Must | Pengguna dapat masuk dan keluar melalui metode autentikasi yang dipilih tim. |
-| FR-AUTH-02 | Must | Halaman yang memuat data pribadi hanya dapat diakses setelah sesi valid. Pengguna tanpa sesi diarahkan ke alur autentikasi. |
-| FR-AUTH-03 | Must | Setelah autentikasi, pengguna hanya dapat membaca atau mengubah data miliknya sendiri. RLS menegakkan aturan ini di database. |
-| FR-AUTH-04 | Must | Kegagalan autentikasi memberi pesan yang jelas tanpa membocorkan detail internal atau rahasia. |
+| `FR-AUTH-01..07` | Autentikasi, pemulihan akun, dan proteksi sesi | Baseline (`v1.x`) + `BR-19` |
+| `FR-TASK-01..20` | Matriks 4 kuadran, input natural, cari/filter, siklus status, terlambat, validasi tenggat, tautan, prasyarat, durasi/ulang | Baseline + `P0`/`P1`/`P2` |
+| `FR-ACAD-01..04` | Periode semester, mata kuliah, kalender akademik terpadu, deteksi kepadatan ujian | `P1` & `P2` |
+| `FR-DOC-01..17` | Unggah/validasi PDF, kategori, arsip bebas kuota, versioning, gagal permanen vs sementara, lock konkurensi & cek provider | Baseline + `P0`/`P1`/`P2` |
+| `FR-SUM-01..05` | Ringkasan tercache & regenerasi terlindungi rate limit | Baseline + `P0` |
+| `FR-CHAT-01..09` | RAG anti-halusinasi (`0,65`), riwayat, gaya adaptif lintas sesi, verifikasi sitasi & bebas jalur kuis | Baseline + `P0` |
+| `FR-AI-01..02` | Ekstraksi tugas/jadwal dari PDF & rekomendasi prioritas/jadwal (*Human-in-the-Loop*) | `P1` & `P2` |
+| `FR-PROF-01..04`, `FR-PROD-01..02` | Profil, biodata akademik, statistik selaras, rekap tepat waktu, & analisis beban mingguan | Baseline + `P0`/`P1`/`P2` |
+| `FR-SET-01..08`, `FR-UI-01..02` | Tema, teks, bahasa (`Could Have`), pengingat aktif (`BR-12`), bantuan, feedback, & state UI aman | Baseline + `P1`/`P2` |
+| `FR-PRIV-01..03`, `FR-ADM-01..04` | Riwayat aktivitas & ekspor data, hapus akun mandiri, transparansi AI cloud, & panel `/admin` | Baseline + `P0`/`P2` |
+| `NFR-*` (`54` item) | Kinerja (`PERF`), Keamanan (`SEC`), Jaringan Profil Lokal/Cloud (`NET`), UX (`UX`), Keandalan & Konkurensi (`REL`), Privasi (`PRV`) | Baseline + `P0`/`P1` |
 
-### 6.2 Matriks Tugas
+### Metrik Keberhasilan Produk
 
-Nama kuadran mengikuti ekspor UI Figma. Maknanya adalah:
+- **Kinerja AI & UI:** Median chat RAG `≤ 10 detik` (`P95 ≤ 20 detik`), ringkasan cached `≤ 2 detik`, ekstraksi jadwal PDF `≤ 15 detik` (median), dan interaksi Matriks 100 tugas `≤ 100 ms`.
+- **Akurasi & Keandalan RAG:** Penolakan luar materi `≥ 9/10`, `0%` sitasi halaman fiktif di luar potongan terambil, akurasi ekstraksi tanggal/tugas eksplisit `≥ 80%`, `0` dokumen `READY` tanpa vektor lengkap.
+- **Keamanan & Privasi:** `0` kebocoran data lintas akun (`RLS`), `0` sisa berkas/baris saat penghapusan akun mandiri/dokumen, `100%` deteksi konflik edit tugas paralel (`Optimistic Locking`), dan `100%` keterbukaan status AI Lokal vs Cloud.
 
-| Kuadran | Label desain | Kondisi |
+---
+
+## 7. Keputusan Produk yang Telah Ditetapkan
+
+Seluruh item `Open` pada PRD `v2.0` sebelumnya telah ditutup melalui `KD-01`–`KD-15`, `TL-01`–`TL-02`, keputusan rilis `v1.2.0`, dan ketetapan baseline `SKPL v2.0`:
+
+| Topik Keputusan | Ketetapan Berlaku | Acuan |
 |---|---|---|
-| 1 | Do | Mendesak dan penting |
-| 2 | Decide | Penting, tidak mendesak |
-| 3 | Delegate | Mendesak, tidak penting |
-| 4 | Delete | Tidak mendesak dan tidak penting |
+| Autentikasi & Sandi | Email/kata sandi (`8..72` char, huruf besar, kecil, angka) + OAuth PKCE opsional; verifikasi email nonaktif di demo lokal; lupa/reset sandi tersedia. | `KD-01`, `BR-19` |
+| Pengelolaan Tugas & Konflik | Edit, hapus berkonfirmasi, tenggat (`FR-TASK-12`), siklus status (`FR-TASK-15`), & **Optimistic Locking** (tolak simpan kedua bila data berubah paralel). | `KD-02`, `BR-06`, `BR-21` |
+| Perencanaan Akademik & Ekstraksi PDF | Periode semester, mata kuliah, kalender akademik, serta ekstraksi jadwal/tugas dari PDF masuk cakupan `SKPL v2.0` (*Human-in-the-Loop*). | `FR-ACAD-*`, `FR-AI-01` |
+| Kuota, Arsip, & Retensi | Maks 10 dokumen aktif per akun; dokumen arsip bebas kuota aktif; hapus dokumen menghapus Storage dulu baru metadata cascade; mahasiswa berhak hapus akun mandiri. | `KD-05`, `KD-06`, `BR-11` |
+| Model AI & Mode Cloud | Lokal default `qwen2.5:3b` + `nomic-embed-text` (`768d`, threshold `0,65`); Cloud opsional `AI_PROVIDER=gemini` (`gemini-embedding-001` + `gemini-2.5-flash`) dengan transparansi & validasi kesesuaian provider per dokumen. | `TL-02`, `BR-16`, `BR-20` |
+| Pengaturan Bahasa & Pengingat | `FR-SET-04` (bahasa `id`/`en`) dipertahankan berprioritas `Could Have` menuju lokalisasi nyata; pengingat tugas/streak berjalan aktif in-app & idempoten. | `FR-SET-04`, `FR-SET-08`, `BR-12` |
+| Panel Admin `/admin` | Panel operasional terpisah untuk ringkasan agregat, batas LLM, kelola akun dasar, dan moderasi laporan `umpan_balik`, tanpa akses ke konten pribadi mahasiswa. | `FR-ADM-01..04`, `BR-10` |
 
-Label `Delete` adalah nama kuadran prioritas sesuai desain, bukan perintah menghapus tugas.
+---
 
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
-|---|---|---|
-| FR-TASK-01 | Must | Pengguna dapat membuat tugas dengan judul, tingkat urgensi, dan tingkat kepentingan. Input divalidasi sebelum disimpan. |
-| FR-TASK-02 | Must | Sistem menentukan kuadran awal sesuai kombinasi urgensi dan kepentingan pada tabel di atas. |
-| FR-TASK-03 | Must | Pengguna dapat melihat tugas pada empat kuadran dan menandai tugas selesai. Status selesai tetap tersimpan setelah halaman dimuat ulang. |
-| FR-TASK-04 | Must | Pada perangkat yang mendukung, pengguna dapat memindahkan tugas antar-kuadran. Tampilan merespons segera; kegagalan penyimpanan mengembalikan posisi sebelumnya dan menampilkan notifikasi. |
-| FR-TASK-05 | Must | Pada layar di bawah 768 px, kuadran tersusun vertikal dan tugas tetap dapat dipindahkan melalui kontrol yang sesuai untuk sentuhan. Detail visual mobile perlu diselaraskan dengan Figma bila belum tersedia. |
-| FR-TASK-06 | Open | Pengeditan judul, penghapusan tugas, tanggal tenggat, prioritas manual, dan perilaku setelah task dipindahkan perlu ditetapkan sebelum menambahkannya ke scope. |
+## 8. Arsitektur dan Batasan Inti
 
-### 6.3 Ruang Paham dan RAG
+PahaMIn mempertahankan arsitektur terpisah sebagai batasan yang tidak dapat dilanggar:
+1. **Frontend & CRUD Data (`Next.js` + TypeScript + Zod + Zustand):** Menangani UI sesuai desain Figma, autentikasi SSR (`@supabase/ssr`), serta operasi CRUD tugas, mata kuliah, semester, kalender, profil, preferensi, notifikasi, dan metadata dokumen **langsung ke Supabase PostgreSQL/Storage** dengan RLS.
+2. **Backend AI (`FastAPI` Python):** Menangani **khusus** pemrosesan PDF (`PyMuPDF`), chunking, embedding, pencarian vektor, ringkasan, tanya jawab RAG, ekstraksi tugas/jadwal dari dokumen, dan rekomendasi prioritas/jadwal menggunakan `Ollama` lokal atau `Gemini` cloud.
 
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
-|---|---|---|
-| FR-RAG-01 | Must | Sistem hanya menerima berkas PDF dengan ukuran maksimal 5 MB. Validasi tidak hanya bergantung pada ekstensi nama file. |
-| FR-RAG-02 | Must | Sistem mengekstrak paling banyak 20 halaman pertama menggunakan PyMuPDF di backend. Pengguna mendapat status yang jelas selama unggah dan pemrosesan. |
-| FR-RAG-03 | Must | Sistem menolak atau menjelaskan dokumen rusak, terenkripsi, kosong, atau tanpa teks yang dapat diekstrak. Kegagalan tidak membuat aplikasi berhenti. |
-| FR-RAG-04 | Must | Teks yang berhasil diekstrak dipecah menjadi chunk sekitar 500 token dengan overlap sekitar 50 token. Setiap chunk diberi relasi ke dokumen dan pengguna pemiliknya. |
-| FR-RAG-05 | Must | Embedding dibuat menggunakan Ollama `nomic-embed-text` dan disimpan pada PostgreSQL Supabase dengan pgvector. |
-| FR-RAG-06 | Must | Saat pertanyaan diajukan, sistem membuat embedding pertanyaan dan mengambil paling banyak lima chunk relevan dari dokumen yang dipilih. Retrieval tidak boleh melintasi dokumen atau akun lain. |
-| FR-RAG-07 | Must | Jawaban chat hanya menggunakan isi dokumen yang berhasil diambil sebagai dasar. Jika isi tidak cukup, sistem menyatakan bahwa dokumen tidak memuat informasi yang cukup dan tidak mengarang jawaban. |
-| FR-RAG-08 | Must | Ollama menghasilkan keluaran JSON sesuai schema Pydantic. FastAPI memvalidasi keluaran sebelum mengembalikannya ke frontend. |
-| FR-RAG-09 | Must | Pengguna dapat membaca ringkasan otomatis dan riwayat percakapan untuk dokumen miliknya. Pesan pengguna dan asisten disimpan dengan urutan yang benar. |
-| FR-RAG-10 | Must | Frontend menampilkan status loading, sukses, dan error. Jika Ollama atau Supabase tidak tersedia, pengguna mendapat pesan yang dapat ditindaklanjuti. |
-| FR-RAG-11 | Open | Panjang dan struktur ringkasan, sumber/citation pada jawaban, jumlah unggahan per akun, pemrosesan ulang, penghapusan dokumen, dan retensi berkas perlu disepakati. |
-
-### 6.4 Profil, Aktivitas, dan Streak
-
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
-|---|---|---|
-| FR-PROFILE-01 | Must | Profil menampilkan statistik aktivitas belajar, riwayat dokumen yang diproses, jumlah percakapan Ruang Paham, dan streak sesuai ekspor UI serta data yang tersedia. |
-| FR-PROFILE-02 | Must | Statistik ditampilkan hanya kepada pemilik akun dan konsisten dengan data sumber. |
-| FR-PROFILE-03 | Open | Definisi aktivitas yang menambah streak, zona waktu, batas pergantian hari, dan aturan ketika satu hari terlewat perlu ditetapkan sebelum streak diimplementasikan. |
-| FR-PROFILE-04 | Open | Sumber angka `total dokumen` perlu dipastikan apakah dihitung dari dokumen yang diunggah atau hanya dokumen yang berhasil diproses. |
-
-### 6.5 Pengaturan dan Bantuan
-
-Ekspor UI memperlihatkan pengaturan tema, ukuran teks, bahasa, notifikasi pengingat tugas, notifikasi streak, FAQ, laporan bug, dan feedback. Fitur-fitur ini perlu diperlakukan sebagai bagian dari rancangan layar, tetapi perilaku dan prioritas fungsionalnya belum seluruhnya didefinisikan.
-
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
-|---|---|---|
-| FR-SET-01 | Must | Implementasi halaman pengaturan dan bantuan mengikuti struktur layar Figma yang tersedia. |
-| FR-SET-02 | Open | Pilihan tema, ukuran teks, bahasa, pengingat, waktu/jadwal notifikasi, FAQ, tujuan laporan bug, dan alur feedback harus ditetapkan oleh tim sebelum perilaku tersebut dibangun. |
-
-### 6.6 Aksesibilitas dan Interaksi Suara
-
-| ID | Prioritas | Kebutuhan dan kriteria penerimaan |
-|---|---|---|
-| FR-ACC-01 | Must | Navigasi dan tindakan utama dapat digunakan dengan keyboard, memiliki label yang dapat dibaca teknologi bantu, dan menunjukkan fokus yang terlihat. |
-| FR-ACC-02 | Must | Antarmuka dapat dibaca pada layar kecil dan tidak bergantung pada drag-and-drop saja untuk memindahkan tugas. |
-| FR-ACC-03 | Should *(Out of Scope penuh di v1.4)* | Sediakan tombol/fallback voice input pada desain; implementasi saat ini baru sebatas eksperimen browser (`SpeechRecognition`) dan belum mendukung STT server maupun text-to-speech penuh sehingga dipindahkan ke **Di Luar Scope (`SKPL Bagian 2.5`)** tanpa menghalangi input/output teks. |
-
-## 7. Aturan Bisnis dan Batas Sistem
-
-1. Hanya format `.pdf` yang diterima; ukuran maksimal 5 MB per berkas.
-2. Maksimal 20 halaman pertama diproses. Perilaku saat dokumen memiliki halaman tambahan perlu dijelaskan kepada pengguna.
-3. Chunking menggunakan target sekitar 500 token dengan overlap sekitar 50 token.
-4. Retrieval mengambil paling banyak lima chunk untuk satu pertanyaan.
-5. Respons ringkasan atau chat memiliki target di bawah 10 detik setelah pengguna memulai aksi. Cara pengukuran, perangkat, kondisi cold start, dan persentil target belum ditetapkan.
-6. Model chat pengembangan: Ollama `qwen 3.6`. Model embedding: Ollama `nomic-embed-text`.
-7. Tidak ada dukungan offline.
-8. Pengguna hanya boleh melihat dan mengubah data yang terkait akunnya.
-
-## 8. Kebutuhan Nonfungsional
-
-### 8.1 Keamanan dan Privasi
-
-- Semua tabel yang menyimpan data pengguna memakai RLS berbasis `auth.uid()`.
-- Kepemilikan `document_chunks` dan `chat_messages` harus dapat diturunkan dan diverifikasi melalui dokumen serta `user_id` yang benar.
-- FastAPI harus mengautentikasi pemanggil dan memverifikasi akses terhadap dokumen sebelum menerima pertanyaan, membaca riwayat, atau menyimpan hasil. `SUPABASE_SERVICE_ROLE_KEY` tidak menggantikan pemeriksaan otorisasi pengguna.
-- Berkas PDF disimpan di Supabase Storage dengan path/izin yang membatasi akses ke pemiliknya. Berkas dan isi PDF diperlakukan sebagai data pengguna.
-- Rahasia server, termasuk `OLLAMA_HOST` dan service role key, tidak pernah dikirim ke browser atau disertakan dalam prompt AI pihak luar.
-- Isi PDF dianggap data yang tidak tepercaya. Instruksi di dalam dokumen tidak boleh mengubah kebijakan sistem atau meminta model mengungkap data di luar konteks dokumen.
-- Proyek tidak mendefinisikan masa retensi, mekanisme penghapusan permanen, atau pemberitahuan privasi. Tim perlu menyepakatinya sebelum penggunaan nyata.
-
-### 8.2 Performa
-
-- Target respons AI kurang dari 10 detik dari aksi pengguna hingga hasil tampil.
-- Frontend memberi umpan balik segera selama pekerjaan asinkron.
-- Definisi metrik performa dan lingkungan ukur harus dicatat sebelum mengklaim target tercapai.
-
-### 8.3 Usability dan Aksesibilitas
-
-- Antarmuka mengikuti desain Figma dan mengurangi kebutuhan pengguna mengingat langkah atau informasi.
-- Tombol utama menggunakan warna brand `#2563EB`; token lain mengikuti `docs/panduan/UI_DESIGN_REFERENCE.md` dan tema di web.
-- Voice input dan text-to-speech disediakan sesuai dukungan browser dan tidak menggantikan penggunaan teks.
-- Warna bukan satu-satunya pembeda status; fokus, status selesai, loading, dan error harus dapat dikenali dengan cara lain.
-
-### 8.4 Responsivitas dan Kompatibilitas
-
-- Aplikasi berbasis web untuk Chrome, Firefox, Safari, dan Edge versi terbaru.
-- Desktop/tablet dengan lebar minimal 1024 px menjadi target optimal untuk Matriks empat kuadran.
-- Di bawah 768 px, rancangan awal menetapkan kuadran tersusun vertikal dan pemindahan tugas melalui tap.
-- Rentang 768–1023 px dan detail desain mobile perlu dikonfirmasi terhadap Figma sebelum UI final ditetapkan.
-
-### 8.5 Keandalan dan Pemeliharaan
-
-- Kegagalan jaringan, autentikasi, database, penyimpanan, atau model AI ditampilkan dengan pesan yang sesuai; error tidak ditelan diam-diam.
-- Perubahan matriks menggunakan optimistic UI dengan rollback jika penyimpanan gagal.
-- Validasi form frontend menggunakan Zod dan react-hook-form; endpoint FastAPI menggunakan Pydantic.
-- Ikuti batas file, TypeScript, Python, styling, komponen, dan ukuran kode pada `docs/panduan/.cursorrules`.
-
-## 9. Data Konseptual
-
-Skema berikut adalah kebutuhan konseptual, bukan migrasi SQL final. Kolom detail, indeks, retensi, dan cascade delete harus disepakati saat SDD dibuat.
-
-| Entitas | Isi dan relasi utama |
-|---|---|
-| `users_profile` | `user_id` terkait ke Supabase Auth, email, statistik profil, dan streak. Definisi streak masih terbuka. |
-| `tasks` | `task_id`, `user_id`, judul, urgensi, kepentingan, kuadran, status selesai, posisi, serta waktu pembuatan/perubahan. Kolom yang belum disetujui harus dikonfirmasi saat desain skema. |
-| `documents` | `doc_id`, `user_id`, nama file, path Storage, jumlah halaman, status pemrosesan, dan waktu pembuatan. |
-| `document_chunks` | `chunk_id`, `doc_id`, urutan, teks, embedding pgvector, dan metadata yang diperlukan untuk retrieval. Kepemilikan diturunkan dari dokumen. |
-| `chat_messages` | `message_id`, `doc_id`, `user_id`, role user/assistant, konten, urutan/waktu, dan relasi ke dokumen. |
-
-## 10. Arsitektur dan Antarmuka
-
-| Bagian | Tanggung jawab |
-|---|---|
-| Web | Next.js, TypeScript, Tailwind CSS v4, shadcn/ui Base UI. Mengelola layar, autentikasi, validasi input, dan CRUD umum melalui Supabase SSR. |
-| Database/Auth/Storage | Supabase PostgreSQL, Supabase Auth, Storage, RLS, dan ekstensi pgvector. |
-| AI API | FastAPI/Python dengan PyMuPDF dan Pydantic. Menangani ekstraksi PDF, chunking, embedding, retrieval, dan permintaan Ollama. |
-| LLM lokal | Ollama menyediakan `qwen 3.6` untuk chat dan `nomic-embed-text` untuk embedding. |
-
-Operasi CRUD umum tugas/profil dilakukan dari frontend ke Supabase. Operasi komputasi dokumen dan AI dilakukan lewat FastAPI. Kontrak endpoint, autentikasi token antar layanan, format error bersama, dan batas retry harus dibuat sebagai rancangan teknis sebelum implementasi.
-
-## 11. Pengukuran Keberhasilan
-
-### 11.1 Metrik Produk yang Sudah Diminta
-
-- Jumlah aktivitas belajar.
-- Jumlah dokumen yang diproses.
-- Jumlah percakapan Ruang Paham.
-- Streak belajar harian.
-- Waktu respons AI dengan target di bawah 10 detik.
-
-### 11.2 Metrik yang Disarankan untuk Diputuskan
-
-- Persentase unggah PDF yang selesai diproses tanpa error.
-- Persentase pertanyaan RAG yang dinilai pengguna relevan dengan isi dokumen.
-- Persentase perubahan tugas yang berhasil tersimpan setelah drag-and-drop.
-- Tingkat penyelesaian alur masuk, membuat tugas, dan mengajukan pertanyaan.
-
-Metrik usulan di atas belum menjadi target rilis sampai definisi, cara pengumpulan, dan ambang keberhasilannya disetujui tim.
-
-## 12. Kriteria Penerimaan MVP
-
-MVP dapat dipertimbangkan siap demo ketika:
-
-1. Pengguna dapat mengakses akun dan hanya melihat datanya sendiri.
-2. Tugas dapat dibuat, ditempatkan dalam empat kuadran, dipindahkan, dan ditandai selesai; kegagalan penyimpanan tidak membuat UI dan database berbeda tanpa pemberitahuan.
-3. PDF yang memenuhi batas dapat diproses, diringkas, dan digunakan untuk bertanya melalui pipeline RAG.
-4. Jawaban berbasis dokumen; bila tidak ada bukti yang cukup, aplikasi menyatakan keterbatasan tersebut.
-5. Profil menampilkan statistik dengan definisi yang disetujui dan sumber data yang konsisten.
-6. Layar dan state yang sudah dirancang mengikuti ekspor Figma; loading, kosong, dan error ditangani tanpa menyimpang dari arah visual.
-7. Kebijakan RLS, otorisasi API AI, batas unggah, serta skenario isolasi dua akun telah ditinjau.
-8. Dokumentasi, batasan yang diketahui, dan hasil pemeriksaan yang benar-benar dijalankan tersedia untuk tim.
-
-## 13. Ketergantungan dan Risiko
-
-- Project Supabase, pgvector, Storage, schema, dan RLS belum disiapkan menurut status proyek terakhir.
-- Ollama beserta kedua model perlu tersedia di lingkungan pengembangan.
-- Performa lokal bergantung pada perangkat dan waktu pemanasan model; target 10 detik perlu diuji pada lingkungan yang ditetapkan.
-- Akses langsung ke file Figma meminta kata sandi; pengembangan menggunakan ekspor layar PNG yang diberikan tim.
-- Ekspor yang tersedia berfokus pada layar yang ada di paket PNG. Desain responsif, state interaksi, dan aturan beberapa kontrol mungkin belum seluruhnya tercakup.
-- Definisi streak, reminder, penghapusan dokumen, format ringkasan, dan sumber jawaban masih dapat mengubah skema atau desain. Putuskan sebelum membangun bagian terkait.
-
-## 14. Keputusan Terbuka untuk Review Tim
-
-| Keputusan | Mengapa perlu dipastikan | Pemilik keputusan yang disarankan |
-|---|---|---|
-| Metode login, verifikasi, dan pemulihan akun | Menentukan layar, alur Auth, dan pengujian. | Calvin dan tim |
-| Apakah kuadran hasil klasifikasi dapat diubah manual dan bagaimana atribut urgensi/kepentingan diselaraskan setelah dipindah | Mencegah inkonsistensi antara posisi kartu dan nilai klasifikasi. | Calvin, Krisna, Alda |
-| Apakah task dapat diedit/dihapus dan apakah ada tenggat/penjadwalan | Menentukan skema tugas dan reminder. | Tim produk |
-| Rumus streak, zona waktu, dan aktivitas pemicu | Menentukan statistik profil yang bermakna. | Alda dan tim |
-| Panjang/format ringkasan, citation/sumber jawaban, dan fallback retrieval kosong | Menentukan pengalaman Ruang Paham serta schema respons AI. | Andi, Krisna, Alda |
-| Batas jumlah dokumen, pemrosesan ulang, penghapusan, dan retensi | Menentukan kebijakan Storage, database, privasi, dan biaya lokal. | Calvin dan tim |
-| Perilaku tema, bahasa, ukuran teks, reminder, FAQ, laporan bug, dan feedback | Layar sudah terlihat di ekspor, tetapi spesifikasi perilakunya belum lengkap. | Krisna dan tim |
-| Arti target AI `<10 detik` dan kondisi pengukurannya | Menentukan cara evaluasi performa yang dapat diulang. | Andi dan Alda |
-| Desain/interaksi ukuran layar mobile dan tablet | Ekspor saat ini tidak cukup untuk menetapkan seluruh variasi responsif. | Krisna dan tim |
-
-## 15. Roadmap yang Tercatat
-
-| Fase | Fokus | Hasil utama |
-|---|---|---|
-| Persiapan | Finalisasi schema/RLS, Supabase, pgvector, Storage, Ollama, kontrak teknis, dan keputusan terbuka yang menjadi dependensi. | Lingkungan dan keputusan dasar siap dipakai tim. |
-| Sprint 1 — Minggu VII | Auth & Login. | Sesi dan halaman terlindungi mengikuti Figma; data terisolasi. |
-| Sprint 2 — Minggu X | Matriks Eisenhower dan Ruang Paham RAG. | Alur tugas dan PDF/chat berfungsi sesuai kebutuhan serta desain. |
-| Sprint 3 — Minggu XIII | Profil, aksesibilitas, QA, dan User Manual. | Statistik, perbaikan kualitas, dokumentasi, dan kesiapan demo. |
-
-Jadwal yang tersedia menggunakan nomor minggu perkuliahan; tanggal kalender belum ditetapkan.
-
-## 16. Riwayat Perubahan Utama
-
-- Kuis AI dihapus dari scope.
-- Ruang Paham ditetapkan sebagai RAG chatbot, bukan sekadar personalisasi penjelasan.
-- Provider chat dan embedding ditetapkan ke Ollama lokal.
-- Desain Figma yang sudah ada dijadikan sumber acuan visual wajib untuk implementasi web.
+> Rincian aturan bisnis lengkap (`BR-01`–`BR-21`), spesifikasi kebutuhan atomik (`87 FR`, `54 NFR`), *Decision Table*, dan *State Transition Table* dimuat pada **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)**.

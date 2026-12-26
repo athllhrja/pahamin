@@ -1,13 +1,13 @@
 # Indeks Quality Assurance (QA) — PahaMIn
 
-Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per sprint untuk proyek **PahaMIn** (Tim INTERCORP), selaras dengan `SKPL v1.4` dan `DPPL v1.4`.
+Folder ini mendokumentasikan hasil pengujian, audit, dan rencana verifikasi per sprint untuk proyek **PahaMIn** (Tim INTERCORP), selaras dengan rilis **`v1.3.0`** (**`v1.2.0` + Paket `P0` + Paket `P1` terverifikasi live**) dan blueprint **`v2.0`** ([`SKPL v2.0`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) & [`DPPL v2.0`](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md)).
 
 ## 1. Dokumen QA & DUPL
 
 | Dokumen | Versi / Sprint | Fokus Pengujian | Status Umum |
 |---|---|---|---|
-| [RTM_PahaMIn.md](RTM_PahaMIn.md) | `v1.2.0` (`SKPL v1.4`) | Requirements Traceability Matrix lengkap (**59** `FR-*`, **42** `NFR-*`, **15** `UC-*`, termasuk modul admin `/admin`, `GET /llm/limits`, & mode cloud AI) menuju berkas kode, uji unit, & bukti UAT | **Final & Terkunci (`59 FR` & `42 NFR`, `142/142` unit test)** |
-| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | `v1.2.0` (Format **GL03 DUPL**) | Dokumen Uji Perangkat Lunak lengkap sesuai **Template GL03** (`Pendahuluan`, `Pengujian Unit/White-Box 142/142`, `Integrasi DUPL-01..06 & State`, `System Test`, `UAT Pengujian 1–5`, `Summary Gagal/Defect Log`, & `Lampiran Capture/OO Metric`) | **Lulus UAT `v1.0.0`, Cloud `v1.1.0`, & Suite Unit `142/142` (`v1.2.0`)** (`QA-S3-01`..`07`, `test_llm_limits`, `/admin`, & live `/admin` menunggu deploy Edge Function `admin-pengguna`) |
+| [RTM_PahaMIn.md](RTM_PahaMIn.md) | `v1.3.0 / v2.0` (`P0 + P1` + Blueprint `P2`) | Requirements Traceability Matrix lengkap (**5** `BG-*`, **21** `BR-*`, **87** `FR-*`, **54** `NFR-*`, **22** `UC-*`) menuju rancangan `DPPL v2.0`, implementasi `v1.3.0`, & `P2` | **Aktif (`73/87 FR` & `47/54 NFR` terverifikasi live + unit; `P2` `Planned`)** |
+| [DUPL_PahaMIn_INTERCORP.md](DUPL_PahaMIn_INTERCORP.md) | `v1.3.0` + Rencana `v2.0` (`GL03 DUPL`) | Dokumen Uji Perangkat Lunak sesuai **Template GL03** (`Unit/White-Box 173/173`, `Integrasi DUPL-01..06`, `System Test`, `UAT 1–5`, `Defect Log`, `OO Metric`, & Subbab `2.6` Rencana Uji `v2.0`) | **`v1.3.0` (`P0 + P1`) Lulus `173/173` tes lokal & uji live** (`P2` `Planned`) |
 | [DOKUMENTASI_PERUBAHAN_TASKS_DAN_MATRIX.md](DOKUMENTASI_PERUBAHAN_TASKS_DAN_MATRIX.md) | Sprint 3 (Integrasi Frontend Tasks & Matrix) | Rincian perubahan input tugas bahasa natural (`/api/tasks/*`), kartu tinjauan draf, `/pengaturan/chat`, *scroll internal* `/matrix`, serta kalibrasi parser tenggat | **Selesai & Disatukan di `main` (Opsi B)** (`59/59` Vitest) |
 | [AUTH_BACKEND_STATUS.md](AUTH_BACKEND_STATUS.md) | Sprint 3 (`main` Pasca-Opsi B) | Status hasil audit keselarasan mekanisme autentikasi (`Supabase Auth` + PKCE OAuth) vs FastAPI RAG | **Selesai** (Tersambung penuh ke Supabase Auth) |
 | [AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md](AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md) | Sprint 3 (`main` Pasca-`5c5ae4a`) | Audit merge frontend (`6c71463` / `5c5ae4a`), penyatuan store Opsi B (RAG + Matrix + `/pengaturan/chat`), migrasi `tenggat`, integrasi `feat/discord-oauth`, & uji live 1–5 | **Selesai & Terverifikasi** (`21/21` Python, `9/9` Node, `59/59` Vitest, `tsc`, `lint`, `next build`, & UAT live 1–5 lulus) |

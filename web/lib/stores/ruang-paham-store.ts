@@ -4,20 +4,25 @@ import { toast } from "sonner";
 import { safeLocalStorage } from "@/lib/stores/safe-storage";
 import {
   AiApiError,
+  extractTasksFromDocument,
   mapDocumentErrorCode,
   normalizeDocumentStatus,
   parseSavedSummary,
   requestDocumentSummary,
   sendChatQuestion,
   triggerProcessDocument,
+  type AiModeInfo,
   type SourceItem,
   type SummaryData,
 } from "@/lib/ai/client";
+import type { DocumentCategory } from "@/lib/schemas/academic";
+import { getJakartaTodayIso } from "@/lib/utils/classify-task";
 import {
   fetchDocumentSnapshots,
   waitUntilDocumentSettled,
   type DocumentStatusSnapshot,
 } from "@/lib/ai/ruang-paham-actions";
+import { persistPreferencePatch } from "@/lib/profile/preference-sync";
 import { createClient } from "@/lib/supabase/client";
 import {
   chatRequestSchema,
@@ -55,6 +60,9 @@ export interface DocumentItem {
   pageCount?: number | null;
   errorCode?: string | null;
   summary?: SummaryData | null;
+  category?: DocumentCategory;
+  matkulId?: string | null;
+  archived?: boolean;
 }
 
 export type ChatSourceItem = SourceItem;
@@ -69,6 +77,12 @@ export interface ChatMessageItem {
   isInsufficientContext?: boolean;
 }
 
+export interface RuangPahamServerMeta {
+  chatStyle?: ExplanationMode;
+  aiMode?: AiModeInfo;
+  cloudConsentAt?: string | null;
+}
+
 interface RuangPahamState {
   documents: DocumentItem[];
   activeDocId: string | null;
@@ -77,10 +91,19 @@ interface RuangPahamState {
   selectedFile: File | null;
   composerMode: ComposerMode;
   activeStyle: ExplanationMode;
+  aiMode: AiModeInfo;
+  cloudConsentAt: string | null;
+  cloudConsentOpen: boolean;
+  pendingConsentAction: "upload" | null;
   loading: boolean;
   uploadingFile: boolean;
+  reuploading: boolean;
   summarizing: boolean;
+  extractingTasks: boolean;
   summaryOpen: boolean;
+  docCategoryFilter: string;
+  docCourseFilter: string;
+  showArchivedDocs: boolean;
   loadingMessages: boolean;
   loadingMoreDocs: boolean;
   loadingOlderMessages: boolean;
@@ -92,14 +115,26 @@ interface RuangPahamState {
   hydrate: (
     initialDocuments: DocumentItem[],
     hasMore?: boolean,
-    initialMessages?: ChatMessageItem[]
+    initialMessages?: ChatMessageItem[],
+    serverMeta?: RuangPahamServerMeta
   ) => Promise<void>;
   loadMoreDocuments: (userId: string) => Promise<void>;
   selectDocument: (docId: string) => Promise<void>;
   loadOlderMessages: () => Promise<void>;
   refreshProcessingDocuments: () => Promise<void>;
-  retryProcessDocument: (docId: string) => Promise<boolean>;
+  retryProcessDocument: (docId: string, reprocess?: boolean) => Promise<boolean>;
+  reuploadFailedDocument: (userId: string, docId: string, file: File) => Promise<boolean>;
+  reindexDocument: (docId: string) => Promise<boolean>;
   summarizeDocument: (docId: string, regenerate: boolean) => Promise<void>;
+  extractDocumentTasks: (docId: string) => Promise<boolean>;
+  updateDocumentMetadata: (
+    docId: string,
+    patch: { category?: DocumentCategory; matkulId?: string | null }
+  ) => Promise<boolean>;
+  toggleArchiveDocument: (docId: string, archive: boolean) => Promise<boolean>;
+  setDocCategoryFilter: (category: string) => void;
+  setDocCourseFilter: (courseId: string) => void;
+  setShowArchivedDocs: (show: boolean) => void;
   toggleSummaryOpen: () => void;
   startNewSession: () => void;
   resumeSession: () => void;
@@ -107,6 +142,9 @@ interface RuangPahamState {
   selectFile: (file: File | null) => void;
   setComposerMode: (mode: ComposerMode) => void;
   setActiveStyle: (style: ExplanationMode) => void;
+  syncStylePreference: (style: ExplanationMode, userId?: string) => Promise<boolean>;
+  acceptCloudConsent: (userId: string) => Promise<void>;
+  cancelCloudConsent: () => void;
   setIsRecording: (recording: boolean) => void;
   cancelRequest: () => void;
   sendMessage: (userId: string, overrideText?: string) => Promise<void>;
@@ -171,6 +209,13 @@ function mapMessageRows(rows: Array<Record<string, unknown>>): ChatMessageItem[]
   });
 }
 
+function normalizeDocCategory(raw: unknown): DocumentCategory {
+  if (raw === "silabus" || raw === "materi" || raw === "referensi" || raw === "tugas") {
+    return raw;
+  }
+  return "materi";
+}
+
 function mapDocumentRow(row: Record<string, unknown>): DocumentItem {
   return {
     id: String(row.dokumen_id),
@@ -181,6 +226,9 @@ function mapDocumentRow(row: Record<string, unknown>): DocumentItem {
       typeof row.jumlah_halaman === "number" ? row.jumlah_halaman : null,
     errorCode: typeof row.kode_error === "string" ? row.kode_error : null,
     summary: parseSavedSummary(row.ringkasan, row.ringkasan_dibuat_pada),
+    category: normalizeDocCategory(row.kategori),
+    matkulId: row.matkul_id ? String(row.matkul_id) : null,
+    archived: row.diarsipkan === true,
   };
 }
 
@@ -256,10 +304,19 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       selectedFile: null,
       composerMode: "chat",
       activeStyle: "santai",
+      aiMode: { provider: "ollama", model: "qwen2.5:3b" },
+      cloudConsentAt: null,
+      cloudConsentOpen: false,
+      pendingConsentAction: null,
       loading: false,
       uploadingFile: false,
+      reuploading: false,
       summarizing: false,
+      extractingTasks: false,
       summaryOpen: true,
+      docCategoryFilter: "all",
+      docCourseFilter: "all",
+      showArchivedDocs: false,
       loadingMessages: false,
       loadingMoreDocs: false,
       loadingOlderMessages: false,
@@ -269,7 +326,22 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       requestToken: 0,
       sessionIntent: "auto",
 
-      hydrate: async (initialDocuments, hasMore = false, initialMessages) => {
+      hydrate: async (
+        initialDocuments,
+        hasMore = false,
+        initialMessages,
+        serverMeta
+      ) => {
+        const metaUpdates: Partial<RuangPahamState> = {};
+        if (serverMeta?.aiMode) {
+          metaUpdates.aiMode = serverMeta.aiMode;
+        }
+        if (serverMeta?.cloudConsentAt !== undefined) {
+          metaUpdates.cloudConsentAt = serverMeta.cloudConsentAt;
+        }
+        if (serverMeta?.chatStyle) {
+          metaUpdates.activeStyle = serverMeta.chatStyle;
+        }
         const { sessionIntent, activeDocId, documents, loadingMessages } =
           get();
         const canUseServerDocs =
@@ -278,6 +350,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
 
         if (sessionIntent === "new") {
           set({
+            ...metaUpdates,
             documents: nextDocuments,
             hasMoreDocuments: hasMore,
             loadingMessages: false,
@@ -300,6 +373,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               initialMessages !== undefined
             ) {
               set({
+                ...metaUpdates,
                 documents: mergedDocs,
                 messages: initialMessages,
                 summaryOpen: initialMessages.length === 0,
@@ -310,6 +384,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               return;
             }
             set({
+              ...metaUpdates,
               documents: mergedDocs,
               hasMoreDocuments: hasMore,
             });
@@ -320,6 +395,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         const firstDocId = nextDocuments[0]?.id ?? null;
         if (initialMessages !== undefined) {
           set({
+            ...metaUpdates,
             documents: nextDocuments,
             activeDocId: firstDocId,
             messages: initialMessages,
@@ -332,6 +408,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           return;
         }
         set({
+          ...metaUpdates,
           documents: nextDocuments,
           activeDocId: firstDocId,
           messages: [],
@@ -359,7 +436,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           const { data, error } = await supabase
             .from("dokumen")
             .select(
-              "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+              "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
             )
             .eq("user_id", userId)
             .order("dibuat_pada", { ascending: false })
@@ -526,9 +603,9 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         });
       },
 
-      retryProcessDocument: async (docId) => {
+      retryProcessDocument: async (docId, reprocess = false) => {
         try {
-          await triggerProcessDocument(docId);
+          await triggerProcessDocument(docId, reprocess);
           set((state) => ({
             documents: state.documents.map((doc) =>
               doc.id === docId
@@ -549,6 +626,113 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             error instanceof AiApiError
               ? error.message
               : "Gagal memulai pemrosesan dokumen."
+          );
+          return false;
+        }
+      },
+
+      reuploadFailedDocument: async (userId, docId, file) => {
+        const validationError = validatePdfFile(file);
+        if (validationError) {
+          toast.error(validationError);
+          return false;
+        }
+        if (get().reuploading) {
+          return false;
+        }
+        if (
+          hasSupabaseConfig() &&
+          get().aiMode.provider === "gemini" &&
+          !get().cloudConsentAt
+        ) {
+          set({ cloudConsentOpen: true });
+          toast.info("Setujui pemberitahuan AI Cloud terlebih dahulu.");
+          return false;
+        }
+
+        set({ reuploading: true });
+        try {
+          if (hasSupabaseConfig()) {
+            const supabase = createClient();
+            const existing = get().documents.find((doc) => doc.id === docId);
+            const storagePath =
+              existing?.storagePath || `${userId}/${docId}.pdf`;
+
+            const { error: uploadError } = await supabase.storage
+              .from("dokumen-pdf")
+              .upload(storagePath, file, {
+                contentType: "application/pdf",
+                upsert: true,
+              });
+            if (uploadError) {
+              console.error("Gagal mengunggah ulang PDF:", uploadError);
+              toast.error("Gagal mengunggah berkas PDF pengganti.");
+              return false;
+            }
+
+            const { error: dbError } = await supabase
+              .from("dokumen")
+              .update({
+                status_proses: "PENDING",
+                kode_error: null,
+                nama_file: file.name,
+                ukuran_file: file.size,
+              })
+              .eq("dokumen_id", docId);
+
+            if (dbError) {
+              console.error("Gagal mereset status dokumen:", dbError);
+              toast.error("Gagal memperbarui data dokumen pengganti.");
+              return false;
+            }
+          }
+
+          set((state) => ({
+            documents: state.documents.map((doc) =>
+              doc.id === docId
+                ? { ...doc, title: file.name, status: "PENDING", errorCode: null }
+                : doc
+            ),
+          }));
+
+          const started = await get().retryProcessDocument(docId);
+          if (started && hasSupabaseConfig() && canCallBrowserApi()) {
+            await waitUntilDocumentSettled(docId, (snapshot) => {
+              set((state) => ({
+                documents: applySnapshotToDocs(state.documents, snapshot),
+              }));
+            });
+          }
+          return started;
+        } catch (error: unknown) {
+          console.error("Error saat mengunggah ulang dokumen:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Gagal memproses berkas PDF pengganti."
+          );
+          return false;
+        } finally {
+          set({ reuploading: false });
+        }
+      },
+
+      reindexDocument: async (docId) => {
+        const started = await get().retryProcessDocument(docId, true);
+        if (!started || !hasSupabaseConfig() || !canCallBrowserApi()) {
+          return started;
+        }
+        try {
+          await waitUntilDocumentSettled(docId, (snapshot) => {
+            set((state) => ({
+              documents: applySnapshotToDocs(state.documents, snapshot),
+            }));
+          });
+          return true;
+        } catch (error: unknown) {
+          console.error("Gagal mengindeks ulang dokumen:", error);
+          toast.error(
+            error instanceof Error ? error.message : "Gagal mengindeks ulang dokumen."
           );
           return false;
         }
@@ -581,6 +765,161 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           set({ summarizing: false });
         }
       },
+
+      extractDocumentTasks: async (docId) => {
+        if (get().extractingTasks) {
+          return false;
+        }
+        const doc = get().documents.find((d) => d.id === docId);
+        if (!doc || doc.status !== "READY") {
+          toast.error("Dokumen harus berstatus Siap sebelum ekstraksi.");
+          return false;
+        }
+        if (doc.archived) {
+          toast.error("Pulihkan dokumen dari arsip terlebih dahulu untuk mengekstrak tugas.");
+          return false;
+        }
+        if (!canCallBrowserApi() || !hasSupabaseConfig()) {
+          const { useTaskDraftStore } = await import("@/lib/stores/task-draft-store");
+          useTaskDraftStore.getState().setExtractedDrafts(
+            [
+              {
+                clientId: crypto.randomUUID(),
+                title: `Ringkas & kerjakan ${doc.title}`,
+                quadrant: "DECIDE",
+                deadline: null,
+                kind: "task",
+                sourcePage: 1,
+              },
+            ],
+            { docId, matkulId: doc.matkulId ?? null }
+          );
+          toast.info("Draf tugas dari PDF siap ditinjau sebelum disimpan.");
+          return true;
+        }
+
+        set({ extractingTasks: true });
+        try {
+          const res = await extractTasksFromDocument(docId, getJakartaTodayIso());
+          if (res.items.length === 0) {
+            toast.info(
+              res.note ??
+                "Tidak ditemukan daftar tugas atau tanggal ujian eksplisit dalam dokumen ini."
+            );
+            return true;
+          }
+          const { useTaskDraftStore } = await import("@/lib/stores/task-draft-store");
+          useTaskDraftStore.getState().setExtractedDrafts(
+            res.items.map((item) => ({
+              clientId: crypto.randomUUID(),
+              title: item.title,
+              quadrant: item.quadrant,
+              deadline: item.deadline,
+              reason: item.reason ?? undefined,
+              kind: item.kind,
+              sourcePage: item.source_page,
+            })),
+            { docId, matkulId: doc.matkulId ?? null }
+          );
+          toast.success(`${res.items.length} draf jadwal/tugas siap ditinjau.`);
+          return true;
+        } catch (error: unknown) {
+          console.error("Gagal mengekstrak tugas dari PDF:", error);
+          toast.error(
+            error instanceof AiApiError
+              ? error.message
+              : "Gagal mengekstrak tugas dari dokumen."
+          );
+          return false;
+        } finally {
+          set({ extractingTasks: false });
+        }
+      },
+
+      updateDocumentMetadata: async (docId, patch) => {
+        const previousDocs = get().documents;
+        set({
+          documents: previousDocs.map((doc) =>
+            doc.id === docId
+              ? {
+                  ...doc,
+                  category: patch.category ?? doc.category,
+                  matkulId:
+                    patch.matkulId !== undefined ? patch.matkulId : doc.matkulId,
+                }
+              : doc
+          ),
+        });
+        if (!hasSupabaseConfig()) {
+          toast.success("Metadata dokumen diperbarui.");
+          return true;
+        }
+        const supabase = createClient();
+        const dbPatch: Record<string, unknown> = {};
+        if (patch.category !== undefined) dbPatch.kategori = patch.category;
+        if (patch.matkulId !== undefined) dbPatch.matkul_id = patch.matkulId;
+        const { error } = await supabase
+          .from("dokumen")
+          .update(dbPatch)
+          .eq("dokumen_id", docId);
+        if (error) {
+          console.error("Gagal memperbarui kategori/matkul dokumen:", error);
+          set({ documents: previousDocs });
+          toast.error("Gagal menyimpan kategori atau mata kuliah dokumen.");
+          return false;
+        }
+        toast.success("Metadata dokumen diperbarui.");
+        return true;
+      },
+
+      toggleArchiveDocument: async (docId, archive) => {
+        const previousDocs = get().documents;
+        const target = previousDocs.find((doc) => doc.id === docId);
+        if (!target) {
+          return false;
+        }
+        if (archive && target.status !== "READY") {
+          toast.error("Hanya dokumen berstatus Siap yang dapat diarsipkan.");
+          return false;
+        }
+        set({
+          documents: previousDocs.map((doc) =>
+            doc.id === docId ? { ...doc, archived: archive } : doc
+          ),
+        });
+        if (!hasSupabaseConfig()) {
+          toast.success(
+            archive ? "Dokumen dipindahkan ke arsip." : "Dokumen dipulihkan ke daftar aktif."
+          );
+          return true;
+        }
+        const supabase = createClient();
+        const { error } = await supabase
+          .from("dokumen")
+          .update({ diarsipkan: archive })
+          .eq("dokumen_id", docId);
+        if (error) {
+          console.error("Gagal mengubah status arsip dokumen:", error);
+          set({ documents: previousDocs });
+          const isQuota =
+            error.code === "P0001" ||
+            error.message?.includes("QUOTA_EXCEEDED");
+          toast.error(
+            isQuota
+              ? "Kuota 10 dokumen aktif sudah penuh. Arsipkan atau hapus dokumen lain sebelum memulihkan."
+              : "Gagal mengubah status arsip dokumen."
+          );
+          return false;
+        }
+        toast.success(
+          archive ? "Dokumen dipindahkan ke arsip." : "Dokumen dipulihkan ke daftar aktif."
+        );
+        return true;
+      },
+
+      setDocCategoryFilter: (category) => set({ docCategoryFilter: category }),
+      setDocCourseFilter: (courseId) => set({ docCourseFilter: courseId }),
+      setShowArchivedDocs: (show) => set({ showArchivedDocs: show }),
 
       toggleSummaryOpen: () => {
         set((state) => ({ summaryOpen: !state.summaryOpen }));
@@ -633,6 +972,45 @@ export const useRuangPahamStore = create<RuangPahamState>()(
 
       setActiveStyle: (style) => set({ activeStyle: style }),
 
+      syncStylePreference: async (style, userId) => {
+        const previousStyle = get().activeStyle;
+        set({ activeStyle: style });
+        if (!userId || userId === "demo-user" || !hasSupabaseConfig()) {
+          return true;
+        }
+        const ok = await persistPreferencePatch(userId, { chatStyle: style });
+        if (!ok) {
+          set({ activeStyle: previousStyle });
+          toast.error("Gagal menyinkronkan gaya penjelasan ke profil.");
+          return false;
+        }
+        return true;
+      },
+
+      acceptCloudConsent: async (userId) => {
+        const consentedAt = new Date().toISOString();
+        const shouldResumeUpload = get().pendingConsentAction === "upload";
+        const ok = await persistPreferencePatch(userId, {
+          persetujuanCloudAiPada: consentedAt,
+        });
+        if (!ok) {
+          toast.error("Gagal menyimpan persetujuan privasi Cloud AI.");
+          return;
+        }
+        set({
+          cloudConsentAt: consentedAt,
+          cloudConsentOpen: false,
+          pendingConsentAction: null,
+        });
+        toast.success("Persetujuan AI Cloud disimpan.");
+        if (shouldResumeUpload) {
+          await get().sendMessage(userId);
+        }
+      },
+
+      cancelCloudConsent: () =>
+        set({ cloudConsentOpen: false, pendingConsentAction: null }),
+
       setIsRecording: (recording) => set({ isRecording: recording }),
 
       cancelRequest: () => {
@@ -665,6 +1043,15 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           sessionIntent: get().sessionIntent,
         };
         const useLiveApi = hasSupabaseConfig() && canCallBrowserApi();
+        if (
+          useLiveApi &&
+          validated.file &&
+          get().aiMode.provider === "gemini" &&
+          !get().cloudConsentAt
+        ) {
+          set({ cloudConsentOpen: true, pendingConsentAction: "upload" });
+          return;
+        }
         const optimisticId = crypto.randomUUID();
         let targetDocId = activeDocId;
         let targetDocTitle =
@@ -907,6 +1294,18 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 uploadingFile: false,
               }));
             } catch (chatError: unknown) {
+              if (
+                chatError instanceof AiApiError &&
+                chatError.code === "EMBED_PROVIDER_MISMATCH"
+              ) {
+                set((state) => ({
+                  documents: state.documents.map((doc) =>
+                    doc.id === targetDocId
+                      ? { ...doc, errorCode: "EMBED_PROVIDER_MISMATCH" }
+                      : doc
+                  ),
+                }));
+              }
               set((state) => ({
                 messages: state.messages.filter((item) => item.id !== optimisticId),
                 inputText: overrideText ? state.inputText : parsed.data.question,
@@ -1005,6 +1404,18 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               return;
             } catch (error: unknown) {
               console.error("Gagal memperbarui jawaban RAG:", error);
+              if (
+                error instanceof AiApiError &&
+                error.code === "EMBED_PROVIDER_MISMATCH"
+              ) {
+                set((state) => ({
+                  documents: state.documents.map((doc) =>
+                    doc.id === activeDocId
+                      ? { ...doc, errorCode: "EMBED_PROVIDER_MISMATCH" }
+                      : doc
+                  ),
+                }));
+              }
               toast.error(
                 error instanceof Error
                   ? error.message
@@ -1079,7 +1490,12 @@ export const useRuangPahamStore = create<RuangPahamState>()(
     {
       name: "pahamin-chat-style",
       storage: createJSONStorage(() => safeLocalStorage),
-      partialize: (state) => ({ activeStyle: state.activeStyle }),
+      partialize: (state) => ({
+        activeStyle: state.activeStyle,
+        docCategoryFilter: state.docCategoryFilter,
+        docCourseFilter: state.docCourseFilter,
+        showArchivedDocs: state.showArchivedDocs,
+      }),
     }
   )
 );

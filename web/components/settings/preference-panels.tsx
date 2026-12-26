@@ -58,6 +58,8 @@ export function OptionGroupPanel<T extends string>({
 interface NotificationTogglesProps {
   preferences: UserPreferences;
   disabled: boolean;
+  reminderDays?: number;
+  onChangeReminderDays?: (days: number) => void;
   onToggleTaskReminder: () => void;
   onToggleStreak: () => void;
 }
@@ -65,6 +67,8 @@ interface NotificationTogglesProps {
 export function NotificationToggles({
   preferences,
   disabled,
+  reminderDays = 2,
+  onChangeReminderDays,
   onToggleTaskReminder,
   onToggleStreak,
 }: NotificationTogglesProps) {
@@ -98,6 +102,35 @@ export function NotificationToggles({
           {preferences.taskReminder ? "Aktif" : "Mati"}
         </span>
       </button>
+      {preferences.taskReminder && onChangeReminderDays && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3 dark:border-border dark:bg-muted/40">
+          <div>
+            <label
+              htmlFor="reminder-days-select"
+              className="block text-sm font-medium text-[#111827] dark:text-foreground"
+            >
+              Ambang Pengingat Tenggat
+            </label>
+            <p className="text-xs text-[#6b7280] dark:text-muted-foreground">
+              Kirim pengingat jika sisa waktu tugas maksimal sekian hari (1–7 hari).
+            </p>
+          </div>
+          <select
+            id="reminder-days-select"
+            aria-label="Ambang pengingat tugas (hari)"
+            disabled={disabled}
+            value={reminderDays}
+            onChange={(event) => onChangeReminderDays(Number(event.target.value))}
+            className="rounded-lg border border-[#d1d5db] bg-white px-3 py-1.5 text-sm font-medium text-[#111827] outline-none focus:border-[#2563eb] dark:border-border dark:bg-card dark:text-foreground"
+          >
+            {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+              <option key={days} value={days}>
+                {days} hari sebelum tenggat
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <button
         type="button"
         disabled={disabled}

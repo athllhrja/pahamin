@@ -3,17 +3,22 @@
 import { type SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
+import type { ExplanationMode } from "@/lib/stores/ruang-paham-store";
 
 interface ChatSettingsViewProps {
+  userId?: string;
   userEmail: string;
   displayName: string;
   initialDocuments?: SidebarDocumentItem[];
+  initialStyle?: ExplanationMode;
 }
 
 export function ChatSettingsView({
+  userId,
   userEmail,
   displayName,
   initialDocuments,
+  initialStyle,
 }: ChatSettingsViewProps) {
   return (
     <WorkspaceShell
@@ -30,7 +35,7 @@ export function ChatSettingsView({
             Pilih cara PahamIn menjelaskan materi untukmu.
           </p>
 
-          <ExplanationStyleList />
+          <ExplanationStyleList userId={userId} initialStyle={initialStyle} />
         </div>
       </main>
     </WorkspaceShell>

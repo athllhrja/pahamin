@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { SettingsView, type SettingsSection } from "@/components/settings/settings-view";
 import {
-  SettingsView,
-  type SettingsSection,
-} from "@/components/settings/settings-view";
-import {
-  DEFAULT_PREFERENCES,
-  parseUserPreferences,
-} from "@/lib/schemas/settings";
+  parseChatStylePreference,
+  parseReminderThresholdDays,
+} from "@/lib/profile/preference-sync";
+import { DEFAULT_PREFERENCES, parseUserPreferences } from "@/lib/schemas/settings";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -64,6 +62,8 @@ export default async function SettingsPage({
     .maybeSingle();
 
   const initialPreferences = parseUserPreferences(profileRow?.preferensi);
+  const initialChatStyle = parseChatStylePreference(profileRow?.preferensi);
+  const initialReminderDays = parseReminderThresholdDays(profileRow?.preferensi);
 
   return (
     <SettingsView
@@ -71,7 +71,9 @@ export default async function SettingsPage({
       userEmail={user.email}
       displayName={user.displayName}
       initialPreferences={initialPreferences}
+      initialChatStyle={initialChatStyle}
       initialSection={initialSection}
+      initialReminderDays={initialReminderDays}
     />
   );
 }

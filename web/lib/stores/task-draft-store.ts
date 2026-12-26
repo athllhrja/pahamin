@@ -25,6 +25,8 @@ export interface DraftTaskItem {
   quadrant: QuadrantKey;
   deadline: string | null;
   reason?: string;
+  kind?: "task" | "exam";
+  sourcePage?: number;
 }
 
 const QUADRANT_ORDER: Record<QuadrantKey, number> = {
@@ -40,10 +42,16 @@ interface TaskDraftState {
   idempotencyKey: string | null;
   issues: Record<string, string[]>;
   suggestions: Record<string, ConfirmTaskSuggestion>;
-  parseSource: "ai" | "local" | null;
+  parseSource: "ai" | "local" | "pdf" | null;
+  sourceDocId: string | null;
+  sourceMatkulId: string | null;
   focusedDraftId: string | null;
   abortController: AbortController | null;
   parseTextToDrafts: (text: string) => Promise<boolean>;
+  setExtractedDrafts: (
+    items: DraftTaskItem[],
+    meta?: { docId?: string | null; matkulId?: string | null }
+  ) => void;
   cancelParsing: () => void;
   cancelConfirming: () => void;
   updateDraftTitle: (clientId: string, title: string) => void;
@@ -56,7 +64,8 @@ interface TaskDraftState {
   clearDrafts: () => void;
   confirmDraft: (
     userId: string,
-    onNavigateMatrix: () => void
+    onNavigateMatrix: () => void,
+    confirmPastDeadline?: boolean
   ) => Promise<boolean>;
 }
 
@@ -85,8 +94,23 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
   issues: {},
   suggestions: {},
   parseSource: null,
+  sourceDocId: null,
+  sourceMatkulId: null,
   focusedDraftId: null,
   abortController: null,
+
+  setExtractedDrafts: (items, meta) =>
+    set({
+      status: items.length > 0 ? "draft" : "idle",
+      draftTasks: sortDraftTasks(items),
+      idempotencyKey: crypto.randomUUID(),
+      issues: {},
+      suggestions: {},
+      parseSource: "pdf",
+      sourceDocId: meta?.docId ?? null,
+      sourceMatkulId: meta?.matkulId ?? null,
+      focusedDraftId: items[0]?.clientId ?? null,
+    }),
 
   parseTextToDrafts: async (text) => {
     const currentStatus = get().status;
@@ -263,13 +287,15 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
       issues: {},
       suggestions: {},
       parseSource: null,
+      sourceDocId: null,
+      sourceMatkulId: null,
       focusedDraftId: null,
       abortController: null,
     });
   },
 
-  confirmDraft: async (userId, onNavigateMatrix) => {
-    const { status, draftTasks, idempotencyKey } = get();
+  confirmDraft: async (userId, onNavigateMatrix, confirmPastDeadline = false) => {
+    const { status, draftTasks, idempotencyKey, sourceDocId, sourceMatkulId } = get();
     if (status === "confirming" || draftTasks.length === 0) {
       return false;
     }
@@ -321,10 +347,19 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
             selesai: false,
             posisi: task.position,
             tenggat: task.deadline,
+            matkulId: sourceMatkulId ?? null,
+            linkedDocIds: sourceDocId ? [sourceDocId] : [],
           };
         });
 
         useMatrixStore.getState().mergeConfirmedTasks(mappedTasks);
+        if (sourceDocId) {
+          await Promise.all(
+            mappedTasks.map((t) =>
+              useMatrixStore.getState().syncTaskLinks(t.id, [sourceDocId])
+            )
+          );
+        }
         useRuangPahamStore.getState().setInputText("");
         set({
           status: "idle",
@@ -333,6 +368,8 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
           issues: {},
           suggestions: {},
           parseSource: null,
+          sourceDocId: null,
+          sourceMatkulId: null,
           focusedDraftId: null,
           abortController: null,
         });
@@ -376,6 +413,8 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
           judul: item.title,
           quadrant: item.quadrant,
           deadline: item.deadline ?? "",
+          confirmPastDeadline,
+          matkulId: sourceMatkulId ?? null,
         });
         if (ok) {
           successCount += 1;
@@ -390,6 +429,13 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
         .map((t) => t.id);
 
       if (failedItems.length === 0) {
+        if (sourceDocId && newlyAddedIds.length > 0) {
+          await Promise.all(
+            newlyAddedIds.map((tid) =>
+              useMatrixStore.getState().syncTaskLinks(tid, [sourceDocId])
+            )
+          );
+        }
         if (newlyAddedIds.length > 0) {
           useMatrixStore.setState({ recentTaskIds: newlyAddedIds });
         }
@@ -401,6 +447,8 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
           issues: {},
           suggestions: {},
           parseSource: null,
+          sourceDocId: null,
+          sourceMatkulId: null,
           focusedDraftId: null,
           abortController: null,
         });

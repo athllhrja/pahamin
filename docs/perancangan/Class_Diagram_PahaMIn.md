@@ -1,18 +1,18 @@
 # Class Diagram Aplikasi PahaMIn
 
-Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (berdasarkan baseline `SKPL`/`DPPL v1.4` hingga Sprint 3).
+Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (diselaraskan dengan baseline `v1.2.0` dan blueprint **`SKPL`/`DPPL v2.0`**).
 
 # 1. Tujuan dan ruang lingkup
 
-Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada SKPL/DPPL v1.4 (diselaraskan dari baseline v1.3 hingga Sprint 3). Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
+Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada **[SKPL v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md)** dan **[DPPL v2.0](DPPL_PahaMIn_INTERCORP_v2.0.md)** (mencakup entitas aktual `v1.2.0` beserta perluasan akademik, produktivitas, notifikasi, dan privasi `v2.0`). Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
 
-PahaMIn membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower dan memahami materi PDF melalui Ruang Paham berbasis RAG. Model mengikuti enam entitas aplikasi yang telah dirancang. Identitas akun dimiliki Supabase Auth; kelas layanan autentikasi ditampilkan sebagai integrasi eksternal.
+PahaMIn membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower, menyusun perencanaan akademik (semester, mata kuliah, kalender ujian), memantau produktivitas dan pengingat, serta memahami materi PDF melalui Ruang Paham berbasis RAG. Model mengikuti **13 entitas tabel aplikasi** pada DPPL `v2.0` (dari sebelumnya 7 entitas pada rilis `v1.2.0`). Identitas akun dimiliki Supabase Auth; kelas layanan autentikasi ditampilkan sebagai integrasi eksternal.
 
 Dokumen ini juga menilai kelengkapan diagram dan normalisasi model relasional, menyediakan kerangka deklarasi kode tanpa isi logika method, serta mendokumentasikan implementasi alur login (`IMK – kode – database`) pada aplikasi web.
 
 ## 1.1 Ruang lingkup dan notasi
 
-Model mencakup identitas pengguna dari Supabase Auth, enam entitas data aplikasi, layanan autentikasi, tugas, dokumen, ringkasan, chat, profil, feedback, serta layanan backend RAG yang sudah dijelaskan DPPL. Kelas antarmuka seperti halaman login dan komponen UI tidak dimasukkan sebagai kelas domain karena merupakan komponen presentasi.
+Model mencakup identitas pengguna dari Supabase Auth, tiga belas entitas data aplikasi (`DPPL v2.0`), layanan autentikasi, tugas, perencanaan akademik, dokumen, ringkasan, chat, ekstraksi jadwal AI, produktivitas, notifikasi, profil, privasi, umpan balik, serta panel administrasi. Kelas antarmuka seperti halaman login dan komponen UI tidak dimasukkan sebagai kelas domain karena merupakan komponen presentasi.
 
 Notasi visibilitas UML:
 
@@ -21,7 +21,7 @@ Notasi visibilitas UML:
 - `#` terlindungi: untuk pewarisan bila diperlukan.
 - `~` package: hanya untuk kelas dalam paket yang sama.
 
-Tipe `UUID`, `DateTime`, `JsonObject`, dan `Vector768` adalah alias konseptual. Pada PostgreSQL, representasinya masing-masing `uuid`, `timestamptz`, `jsonb`, dan `vector(768)`.
+Tipe `UUID`, `DateTime`, `Date`/`DateOnly`, `JsonObject`, dan `Vector768` adalah alias konseptual. Pada PostgreSQL, representasinya masing-masing `uuid`, `timestamptz`, `date`, `jsonb`, dan `vector(768)`.
 
 ## 1.2 Batas model
 
@@ -29,17 +29,24 @@ Diagram memisahkan kelas data domain dari kelas layanan dan tidak memasukkan hal
 
 # 2. Entitas dan tanggung jawab kelas
 
-Enam kelas aplikasi bersesuaian dengan enam tabel pada ERD DPPL. Operasi kelas menjelaskan perilaku domain atau layanan; operasi tersebut tidak berarti setiap method harus menjadi kolom atau fungsi database.
+Tiga belas kelas entitas persistensi bersesuaian dengan 13 tabel pada ERD DPPL `v2.0` (mencakup perbaikan kelengkapan `v1.2.0` berupa `AdminPahaMIn` dan `Feedback.status` yang sempat terlewat pada versi sebelumnya). Operasi kelas menjelaskan perilaku domain atau layanan; operasi tersebut tidak berarti setiap method harus menjadi kolom atau fungsi database.
 
 | Kelas | Tanggung jawab | Persistensi |
 |---|---|---|
 | `SupabaseAuthUser` | Identitas dan email akun yang dikelola layanan autentikasi. | `auth.users` milik Supabase |
-| `UserProfile` | Preferensi dan cache streak belajar per pengguna. | `profil_pengguna` |
-| `Task` | Kartu tugas, klasifikasi Eisenhower, posisi, dan status selesai. | `tugas` |
-| `Document` | Metadata PDF, status pemrosesan, dan ringkasan. | `dokumen` |
-| `DocumentChunk` | Potongan teks, halaman sumber, dan embedding. | `potongan_dokumen` |
-| `ChatMessage` | Pertanyaan/jawaban per dokumen, urutan, dan rujukan sumber. | `pesan_chat` |
-| `Feedback` | Laporan bug atau masukan pengguna. | `umpan_balik` |
+| `AdminPahaMIn` | Daftar identitas Administrator Operasional yang sah mengakses `/admin`. | `admin_pahamin` (`v1.2.0`) |
+| `UserProfile` | Preferensi (termasuk gaya chat, ambang pengingat, persetujuan cloud AI) dan cache streak belajar. | `profil_pengguna` |
+| `AcademicTerm` | Periode semester akademik (`tanggalMulai`, `tanggalSelesai`, `aktif`). | `periode_semester` (`v2.0`) |
+| `Course` | Mata kuliah pengelompok tugas, dokumen, dan agenda akademik. | `mata_kuliah` (`v2.0`) |
+| `AcademicEvent` | Jadwal kuliah, ujian (UTS/UAS), dan kegiatan akademik pada kalender. | `agenda_akademik` (`v2.0`) |
+| `Task` | Kartu tugas Eisenhower, status progres, tenggat, durasi, prasyarat asiklik, pengulangan, & concurrency timestamp. | `tugas` |
+| `Document` | Metadata PDF, kategori akademik, versi, status arsip, status proses, provider embedding, & ringkasan. | `dokumen` |
+| `TaskDocumentLink` | Relasi asosiasi banyak-ke-banyak antara `Task` dan `Document` tanpa ketergantungan hapus induk (`BR-09`). | `tugas_dokumen` (`v2.0`) |
+| `DocumentChunk` | Potongan teks, halaman sumber, dan embedding 768 dimensi. | `potongan_dokumen` |
+| `ChatMessage` | Pertanyaan/jawaban per dokumen, versi dokumen sumber, urutan, dan rujukan halaman. | `pesan_chat` |
+| `Feedback` | Laporan bug atau masukan pengguna beserta status tindak lanjut admin (`baru`, `diproses`, `selesai`). | `umpan_balik` |
+| `UserNotification` | Notifikasi pengingat tenggat, keterlambatan, dan streak harian terdedup (`BR-12`). | `notifikasi_pengguna` (`v2.0`) |
+| `ActivityLog` | Garis waktu riwayat aktivitas perubahan penting akun milik mahasiswa (`FR-PRIV-01`). | `riwayat_aktivitas` (`v2.0`) |
 
 # 3. Class diagram domain
 
@@ -52,6 +59,11 @@ classDiagram
         -UUID id
         -String email
         -DateTime createdAt
+    }
+
+    class AdminPahaMIn {
+        -UUID userId
+        +boolean isAuthorizedAdmin()
     }
 
     class UserProfile {
@@ -67,51 +79,93 @@ classDiagram
         +void updateStreak(int streak)
     }
 
+    class AcademicTerm {
+        -UUID semesterId
+        -UUID userId
+        -String nama
+        -Date tanggalMulai
+        -Date tanggalSelesai
+        -boolean aktif
+        +boolean isRentangValid()
+        +void setAktif(boolean aktif)
+    }
+
+    class Course {
+        -UUID matkulId
+        -UUID userId
+        -UUID semesterId
+        -String kode
+        -String nama
+        -String warna
+        -String ikon
+        +void updateDetail(String kode, String nama, String warna)
+    }
+
+    class AcademicEvent {
+        -UUID agendaId
+        -UUID userId
+        -UUID matkulId
+        -String judul
+        -EventType jenis
+        -DateTime mulaiPada
+        -DateTime selesaiPada
+        +boolean isRentangWaktuValid()
+    }
+
     class Task {
         -UUID taskId
         -UUID userId
+        -UUID matkulId
+        -UUID prasyaratTugasId
         -String judul
         -boolean mendesak
         -boolean penting
-        -Date tenggat
+        -TaskProgressStatus statusTugas
         -boolean selesai
+        -DateTime selesaiPada
+        -Date tenggat
+        -int estimasiMenit
+        -JsonObject aturanUlang
         -int posisi
         -DateTime dibuatPada
         -DateTime diperbaruiPada
-        +UUID getTaskId()
-        +String getJudul()
-        +boolean isMendesak()
-        +boolean isPenting()
-        +Date getTenggat()
-        +boolean isSelesai()
-        +int getPosisi()
-        +void updateJudul(String judul)
-        +void updateTenggat(Date tenggat)
-        +void pindahKeKuadran(boolean mendesak, boolean penting, int posisi)
-        +void tandaiSelesai(boolean selesai)
+        +void updateDetail(UpdateTaskInput input, DateTime expectedUpdatedAt)
+        +void ubahStatus(TaskProgressStatus nextStatus, boolean overridePrasyarat)
+        +void pindahKeKuadran(boolean mendesak, boolean penting, int posisi, DateTime expectedUpdatedAt)
+        +boolean isTerlambat(Date hariIni)
     }
 
     class Document {
         -UUID documentId
         -UUID userId
+        -UUID matkulId
         -String namaFile
         -String lokasiFile
+        -DocumentCategory kategori
         -long ukuranFile
         -int jumlahHalaman
         -DocumentStatus statusProses
         -String kodeError
+        -boolean diarsipkan
+        -int versi
+        -String embedProvider
+        -String embedModel
         -String ringkasan
         -DateTime ringkasanDibuatPada
         -DateTime diprosesPada
         -DateTime dibuatPada
-        +UUID getDocumentId()
-        +String getNamaFile()
-        +DocumentStatus getStatusProses()
-        +String getRingkasan()
         +void mulaiPemrosesan(DateTime waktu)
-        +void tandaiSiap(int jumlahHalaman, DateTime waktu)
+        +void tandaiSiap(int jumlahHalaman, String provider, String model)
         +void tandaiGagal(String kodeError)
+        +void setDiarsipkan(boolean diarsipkan)
+        +void tingkatkanVersi()
         +void simpanRingkasan(String ringkasan, DateTime waktu)
+    }
+
+    class TaskDocumentLink {
+        -UUID taskId
+        -UUID documentId
+        -DateTime dibuatPada
     }
 
     class DocumentChunk {
@@ -121,10 +175,6 @@ classDiagram
         -int halaman
         -String isi
         -Vector768 embedding
-        +UUID getChunkId()
-        +int getHalaman()
-        +String getIsi()
-        +Vector768 getEmbedding()
     }
 
     class ChatMessage {
@@ -134,24 +184,41 @@ classDiagram
         -ChatRole peran
         -String isi
         -SourceReference[] sumber
+        -int versiDokumen
         -int urutan
         -DateTime dibuatPada
-        +UUID getMessageId()
-        +ChatRole getPeran()
-        +String getIsi()
-        +SourceReference[] getSumber()
-        +int getUrutan()
     }
 
     class Feedback {
         -UUID feedbackId
         -UUID userId
         -FeedbackType jenis
+        -FeedbackStatus status
         -String isi
         -DateTime dibuatPada
-        +UUID getFeedbackId()
-        +FeedbackType getJenis()
-        +String getIsi()
+        +void ubahStatus(FeedbackStatus status)
+    }
+
+    class UserNotification {
+        -UUID notifikasiId
+        -UUID userId
+        -NotificationType jenis
+        -UUID targetId
+        -Date tanggalPemicu
+        -String judul
+        -String pesan
+        -boolean dibaca
+        +void tandaiDibaca()
+    }
+
+    class ActivityLog {
+        -UUID aktivitasId
+        -UUID userId
+        -String aksi
+        -String entitasJenis
+        -UUID entitasId
+        -String ringkasan
+        -DateTime dibuatPada
     }
 
     class DocumentStatus {
@@ -160,6 +227,45 @@ classDiagram
         PROCESSING
         READY
         FAILED
+    }
+
+    class TaskProgressStatus {
+        <<enumeration>>
+        TODO
+        IN_PROGRESS
+        DONE
+        ARCHIVED
+    }
+
+    class DocumentCategory {
+        <<enumeration>>
+        SILABUS
+        MATERI
+        REFERENSI
+        TUGAS
+    }
+
+    class EventType {
+        <<enumeration>>
+        KULIAH
+        UTS
+        UAS
+        KEGIATAN
+    }
+
+    class FeedbackStatus {
+        <<enumeration>>
+        BARU
+        DIPROSES
+        SELESAI
+    }
+
+    class NotificationType {
+        <<enumeration>>
+        TASK_DUE
+        TASK_OVERDUE
+        STREAK
+        SYSTEM
     }
 
     class ChatRole {
@@ -181,15 +287,33 @@ classDiagram
     }
 
     SupabaseAuthUser "1" --> "0..1" UserProfile : profil
+    SupabaseAuthUser "1" --> "0..1" AdminPahaMIn : admin
+    SupabaseAuthUser "1" *-- "0..*" AcademicTerm : semester
+    SupabaseAuthUser "1" *-- "0..*" Course : mata kuliah
+    SupabaseAuthUser "1" *-- "0..*" AcademicEvent : agenda
     SupabaseAuthUser "1" *-- "0..*" Task : memiliki
     SupabaseAuthUser "1" *-- "0..*" Document : memiliki
     SupabaseAuthUser "1" *-- "0..*" Feedback : mengirim
+    SupabaseAuthUser "1" *-- "0..*" UserNotification : menerima
+    SupabaseAuthUser "1" *-- "0..*" ActivityLog : mencatat
+    AcademicTerm "0..1" --> "0..*" Course : mengelompokkan
+    Course "0..1" --> "0..*" AcademicEvent : agenda
+    Course "0..1" --> "0..*" Task : mengelompokkan
+    Course "0..1" --> "0..*" Document : mengklasifikasi
+    Task "0..1" --> "0..*" Task : prasyarat
+    Task "1" *-- "0..*" TaskDocumentLink : menautkan
+    Document "1" *-- "0..*" TaskDocumentLink : ditautkan
     Document "1" *-- "0..*" DocumentChunk : terdiri dari
     Document "1" *-- "0..*" ChatMessage : menyimpan riwayat
     ChatMessage "0..*" --> "0..*" SourceReference : merujuk
     Document --> DocumentStatus : status
-    ChatMessage --> ChatRole : peran
+    Document --> DocumentCategory : kategori
+    Task --> TaskProgressStatus : statusTugas
+    AcademicEvent --> EventType : jenis
     Feedback --> FeedbackType : jenis
+    Feedback --> FeedbackStatus : status
+    UserNotification --> NotificationType : jenis
+    ChatMessage --> ChatRole : peran
 ```
 
 `SupabaseAuthUser` adalah kelas eksternal yang dikelola Supabase Auth, bukan tabel buatan aplikasi. Relasi profil ditulis `0..1` untuk mengakomodasi masa pembuatan/backfill profil; DPPL menetapkan trigger untuk membuat profil saat akun baru terdaftar. Tugas, dokumen, dan feedback mengikuti kepemilikan pengguna. Potongan dan pesan mengikuti siklus hidup dokumen, sesuai kebijakan cascade pada DPPL.
@@ -198,7 +322,7 @@ classDiagram
 
 # 4. Class diagram layanan
 
-Diagram ini memperluas diagram layanan backend yang telah ada di DPPL dengan layanan web untuk alur tugas, profil, feedback, dan login. Ini adalah pembagian tanggung jawab logis, bukan klaim bahwa semua kelas layanan sudah tersedia dalam kode.
+Diagram ini memperluas diagram layanan backend dari baseline `v1.4`/`v1.2.0` menuju arsitektur target **`v2.0`** untuk mencakup tata kelola tugas lanjutan (`BR-05`–`BR-09`, `BR-21`), perencanaan akademik (`BR-18`), ekstraksi jadwal AI & fallback provider (`BR-14`–`BR-15`, `BR-20`), produktivitas (`BR-06`–`BR-07`, `BR-18`), notifikasi tenggat (`BR-12`), privasi akun (`BR-11`), dan panel administrasi `/admin` (`BR-10`). Pembagian kelas bersifat konseptual; fitur bertanda `Planned v2.0` belum seluruhnya tersedia pada kode `v1.2.0`.
 
 ```mermaid
 classDiagram
@@ -214,21 +338,36 @@ classDiagram
 
     class TaskService {
         -TaskRepository taskRepository
+        -ActivityLogService activityLogService
         +Task createTask(CreateTaskInput input)
-        +Task[] listTasks(UUID userId)
-        +Task moveTask(UUID taskId, boolean mendesak, boolean penting, int posisi)
-        +Task completeTask(UUID taskId, boolean selesai)
-        +Task updateTask(UUID taskId, UpdateTaskInput input)
+        +Task[] listTasks(UUID userId, TaskFilter filter)
+        +Task moveTask(UUID taskId, boolean mendesak, boolean penting, int posisi, DateTime expectedUpdatedAt)
+        +Task completeTask(UUID taskId, TaskProgressStatus statusTugas, boolean overridePrasyarat, DateTime expectedUpdatedAt)
+        +Task updateTask(UUID taskId, UpdateTaskInput input, DateTime expectedUpdatedAt)
+        +Task rescheduleTask(UUID taskId, Date newDeadline, DateTime expectedUpdatedAt)
         +void deleteTask(UUID taskId)
+    }
+
+    class AcademicPlanningService {
+        -SupabaseClient dbClient
+        +AcademicTerm[] listTerms(UUID userId)
+        +AcademicTerm upsertTerm(UUID userId, TermInput input)
+        +Course[] listCourses(UUID userId, UUID semesterId)
+        +Course upsertCourse(UUID userId, CourseInput input)
+        +AcademicEvent[] listEvents(UUID userId, DateRange range)
+        +AcademicEvent createEvent(UUID userId, EventInput input)
     }
 
     class DocumentProcessingService {
         -DocumentRepository documentRepository
         -ChunkRepository chunkRepository
-        -OllamaClient ollamaClient
+        -AiClient aiClient
         -int maxUploadBytes
         -int maxPages
+        -int maxActiveDocsPerUser
         +void process(UUID userId, UUID documentId)
+        +void setArchived(UUID userId, UUID documentId, boolean diarsipkan)
+        +void retryFailedDocument(UUID userId, UUID documentId)
         -PageText[] extractPages(byte[] pdfBytes)
         -DocumentChunk[] splitIntoChunks(PageText[] pages)
         -void embedAndStore(UUID documentId, DocumentChunk[] chunks)
@@ -237,7 +376,7 @@ classDiagram
     class SummaryService {
         -DocumentRepository documentRepository
         -ChunkRepository chunkRepository
-        -OllamaClient ollamaClient
+        -AiClient aiClient
         +SummaryResult getSummary(UUID userId, UUID documentId, boolean regenerate)
     }
 
@@ -245,7 +384,7 @@ classDiagram
         -DocumentRepository documentRepository
         -ChunkRepository chunkRepository
         -ChatRepository chatRepository
-        -OllamaClient ollamaClient
+        -AiClient aiClient
         -int topK
         -float similarityThreshold
         +ChatAnswer answer(UUID userId, UUID documentId, String question)
@@ -254,11 +393,36 @@ classDiagram
         -void saveConversation(ChatMessage userMessage, ChatMessage assistantMessage)
     }
 
+    class ScheduleExtractionService {
+        -DocumentRepository documentRepository
+        -ChunkRepository chunkRepository
+        -AiClient aiClient
+        -TaskRepository taskRepository
+        +ScheduleTaskSuggestion[] extractSuggestions(UUID userId, UUID documentId)
+        +Task[] confirmAndSaveTasks(UUID userId, UUID documentId, ConfirmedTaskInput[] items)
+    }
+
+    class ProductivityService {
+        -TaskRepository taskRepository
+        -ActivityLogService activityLogService
+        +ProductivitySummary getSummary(UUID userId, DateRange range)
+        +OverdueMetrics getOverdueMetrics(UUID userId)
+        +CourseLoadMetric[] getCourseWorkload(UUID userId)
+    }
+
+    class NotificationService {
+        -SupabaseClient dbClient
+        +UserNotification[] listUnread(UUID userId)
+        +int evaluateDeadlineReminders(UUID userId)
+        +void markAsRead(UUID userId, UUID notifikasiId)
+    }
+
     class ProfileService {
         -SupabaseClient dbClient
         +UserProfile getProfile(UUID userId)
         +UserProfile updatePreferences(UUID userId, JsonObject preferences)
         +LearningStatistics getLearningStatistics(UUID userId)
+        +void requestSelfDeletion(UUID userId, String confirmationText)
     }
 
     class FeedbackService {
@@ -266,18 +430,46 @@ classDiagram
         +Feedback submit(UUID userId, FeedbackType type, String content)
     }
 
-    class OllamaClient {
-        -String baseUrl
+    class AdminService {
+        -SupabaseClient adminDbClient
+        -AiClient aiClient
+        +AdminSummary getSummary()
+        +UserAccountSummary[] listUsers()
+        +void createUser(AdminCreateUserInput input)
+        +void updateFeedbackStatus(UUID feedbackId, FeedbackStatus status)
+        +LlmLimits getActiveLimits()
+    }
+
+    class ActivityLogService {
+        -SupabaseClient dbClient
+        +void record(UUID userId, String aksi, String entitasJenis, UUID entitasId, String ringkasan)
+        +ActivityLog[] listRecent(UUID userId, int limit)
+    }
+
+    class AiClient {
+        <<interface>>
+        -AiMode activeMode
         -String embedModel
         -String chatModel
         +Vector768[] embed(String[] texts, boolean isQuery)
         +String generate(String prompt, GenerationOptions options)
         +JsonObject generateJson(String prompt, JsonObject schema)
+        +LlmLimits getLimits()
+    }
+
+    class OllamaProvider {
+        -String baseUrl
+    }
+
+    class GeminiProvider {
+        -String apiKeyRef
+        -boolean userOptInCloud
     }
 
     class DocumentRepository {
         -SupabaseClient dbClient
         +Document getOwned(UUID userId, UUID documentId)
+        +int countActiveOwned(UUID userId)
         +void updateStatus(UUID documentId, DocumentStatus status, String errorCode)
     }
 
@@ -285,8 +477,9 @@ classDiagram
         -SupabaseClient dbClient
         +Task insert(Task task)
         +Task[] listOwned(UUID userId)
-        +Task update(Task task)
+        +Task updateWithOptimisticLock(Task task, DateTime expectedUpdatedAt)
         +void deleteOwned(UUID userId, UUID taskId)
+        +boolean hasCircularDependency(UUID taskId, UUID prasyaratTugasId)
     }
 
     class ChunkRepository {
@@ -301,60 +494,77 @@ classDiagram
         +ChatMessage[] list(UUID documentId)
     }
 
+    AiClient <|.. OllamaProvider
+    AiClient <|.. GeminiProvider
     AuthService ..> SupabaseAuthUser
     TaskService ..> TaskRepository
     TaskService ..> Task
-    DocumentProcessingService ..> OllamaClient
+    TaskService ..> ActivityLogService
+    AcademicPlanningService ..> AcademicTerm
+    AcademicPlanningService ..> Course
+    AcademicPlanningService ..> AcademicEvent
+    DocumentProcessingService ..> AiClient
     DocumentProcessingService ..> DocumentRepository
     DocumentProcessingService ..> ChunkRepository
-    SummaryService ..> OllamaClient
+    SummaryService ..> AiClient
     SummaryService ..> DocumentRepository
     SummaryService ..> ChunkRepository
-    RagChatService ..> OllamaClient
+    RagChatService ..> AiClient
     RagChatService ..> DocumentRepository
     RagChatService ..> ChunkRepository
     RagChatService ..> ChatRepository
+    ScheduleExtractionService ..> AiClient
+    ScheduleExtractionService ..> DocumentRepository
+    ScheduleExtractionService ..> ChunkRepository
+    ScheduleExtractionService ..> TaskRepository
+    ProductivityService ..> TaskRepository
+    ProductivityService ..> ActivityLogService
+    NotificationService ..> UserNotification
     ProfileService ..> UserProfile
+    ProfileService ..> ActivityLogService
     FeedbackService ..> Feedback
+    AdminService ..> AdminPahaMIn
+    AdminService ..> Feedback
+    AdminService ..> AiClient
 ```
 
-Operasi CRUD dokumen, profil, dan feedback dapat dipanggil dari Next.js ke Supabase sesuai DPPL. Pemrosesan PDF, embedding, ringkasan, dan RAG tetap melalui FastAPI. Validasi otorisasi pemilik harus dilakukan pada setiap layanan yang menangani data pengguna.
+Operasi CRUD tugas, perencanaan akademik, tautan dokumen, notifikasi, riwayat aktivitas, profil, dan umpan balik tetap dilakukan dari Next.js menuju Supabase PostgreSQL sesuai batasan arsitektur utama (`DD-01`–`DD-02`). Pemrosesan PDF, embedding, ringkasan, RAG, dan ekstraksi kandidat tugas dari dokumen (`FR-AI-01`) dijalankan melalui backend FastAPI dan `AiClient`. Validasi otorisasi pemilik (`auth.uid()`) dan Optimistic Locking (`diperbarui_pada`, `BR-21`) diterapkan pada batas service dan basis data.
 
 # 5. Evaluasi kelengkapan class diagram
 
 | Aspek | Hasil evaluasi | Tindak lanjut |
 |---|---|---|
-| Cakupan objek domain | Lengkap untuk enam entitas persistensi PahaMIn (`v1.4`) serta identitas Supabase Auth eksternal. | Pertahankan batas ini; jangan membuat kelas kuadran terpisah karena kuadran dihitung dari `mendesak` dan `penting`. |
-| Atribut dan tipe | Atribut utama telah dipetakan dari kamus data DPPL; tipe UML diberi representasi yang sesuai dengan tipe SQL. | Pastikan perubahan schema tercermin di diagram dan kode. |
-| Access modifier atribut | Atribut domain menggunakan `-` (private) agar perubahan dilakukan melalui operasi kelas. | Jangan membuka atribut langsung; validasi input pada service/API dan database. |
-| Operasi dan access modifier | Operasi domain/service yang terlihat oleh pemanggil menggunakan `+`; operasi internal layanan menggunakan `-`. | Tambahkan operasi hanya ketika use case atau kebutuhan arsitektur membutuhkannya. |
-| Relasi dan multiplicity | Relasi pemilik, dokumen-potongan, serta dokumen-pesan ditampilkan dengan jumlah objek. | Tinjau multiplicity profil bila semua akun lama sudah dijamin memiliki profil. |
-| Relasi siklus hidup | Komposisi dipakai pada data turunan yang dihapus bersama pemilik/induk sesuai cascade dan keputusan retensi. | File Storage tetap memerlukan aksi penghapusan di service; komposisi database saja tidak menghapus objek Storage. |
-| Enum dan nilai terbatas | Status dokumen, peran pesan, dan jenis feedback dimodelkan sebagai enumeration. | Samakan nilai enum aplikasi dengan constraint SQL dan payload API. |
-| Batas lapisan | Kelas domain dipisahkan dari layanan dan repository; autentikasi eksternal diberi label. | Jangan mencampur komponen UI, ORM, dan entitas domain dalam satu kelas besar. |
-| Fitur autentikasi | Alur login/register/logout tercakup melalui `AuthService` dan telah dihubungkan pada jalur IMK (`web/app/login`, `web/app/register`), kode proteksi sesi (`web/proxy.ts`), serta database Supabase (`auth.users` & `profil_pengguna`). | Verifikasi end-to-end dengan kredensial proyek Supabase aktif pada `web/.env.local`. |
+| Cakupan objek domain | Lengkap untuk **13 entitas persistensi PahaMIn (`v2.0`)** (6 tabel inti `v1.4` + `admin_pahamin` `v1.2.0` + 6 tabel perluasan `v2.0`: `periode_semester`, `mata_kuliah`, `agenda_akademik`, `tugas_dokumen`, `notifikasi_pengguna`, `riwayat_aktivitas`) serta identitas `SupabaseAuthUser` eksternal. | Pertahankan pemisahan kelas `v1.2.0` (implementasi aktif) vs `Planned v2.0`; jangan membuat kelas kuadran terpisah karena kuadran selalu diturunkan dari `mendesak` dan `penting`. |
+| Atribut, enum, dan nilai terbatas | Seluruh atribut utama dari kamus data `DPPL v2.0` termodelkan termasuk `Task.statusTugas`, `Task.estimasiMenit`, `Task.tenggat`, `Task.prasyaratTugasId`, `Document.kategori`, `Document.diarsipkan`, `Document.embedProvider`, `Feedback.status` (`baru`, `diproses`, `selesai`), dan `NotificationType`. | Pastikan seluruh migration SQL `v2.0` menyamakan tipe enum dan constraint CHECK (`BR-05`–`BR-09`, `BR-16`, `BR-21`). |
+| Access modifier atribut & operasi | Atribut domain menggunakan `-` (private) agar mutasi melalui metode terkontrol; operasi publik service menggunakan `+`, sedangkan helper internal memakai `-`. | Jangan membuka mutasi langsung tanpa validasi prasyarat (`BR-07`/`BR-08`) maupun pengecekan versi (`BR-21`). |
+| Relasi dan multiplicity | Relasi M:N tugas–dokumen diselesaikan via `TaskDocumentLink`; relasi prasyarat dimodelkan via self-association `Task (0..1) <-- Task (0..*)`; relasi kepemilikan `SupabaseAuthUser` tetap konsisten `0..1` / `0..*`. | Terapkan trigger anti-siklus (`BR-08`) pada basis data dan validasi `ON DELETE CASCADE` untuk tabel anak. |
+| Relasi siklus hidup | Komposisi digunakan pada objek yang terhapus otomatis saat induk/akun dihapus (`BR-11`), sedangkan `tugas_dokumen` menjaga `dokumen` tetap utuh saat tugas dihapus (`BR-09`). | Pembersihan berkas pada Supabase Storage dan eksekusi `hapus-akun-mandiri` harus dijalankan di Edge Function/service karena cascade PostgreSQL tidak menghapus objek Storage. |
+| Batas lapisan & provider AI | `OllamaClient` diperluas menjadi abstraksi `AiClient` (`OllamaProvider` lokal dan `GeminiProvider` cloud opt-in `BR-20`), sementara `TaskService` tetap berkomunikasi langsung ke Supabase tanpa melewati FastAPI. | Jaga aturan isolasi dimensi vektor (`BR-16`): dokumen dengan `embed_provider` berbeda tidak dicampur dalam pencarian vektor yang sama. |
+| Fitur autentikasi | Alur login/register/logout melalui `AuthService` terhubung pada jalur IMK (`web/app/login`, `web/app/register`), proteksi sesi (`web/proxy.ts`), serta PostgreSQL (`auth.users`, `profil_pengguna`, `admin_pahamin`). | Teruskan sinkronisasi kebijakan kompleksitas sandi pada registrasi (`BR-19`, `NFR-SEC-17`) serta eksekusi `hapus-akun-mandiri` (`BR-11`, `FR-PRIV-02`). |
 
 # 6. Evaluasi kenormalan model data
 
-Evaluasi normalisasi pada bagian ini diterapkan terhadap skema relasional basis data yang dirancang dalam DPPL dan direalisasikan melalui SQL. Evaluasi tersebut meninjau struktur atribut dan relasi antartabel, sedangkan class diagram UML digunakan untuk menggambarkan struktur kelas, atribut, operasi, serta hubungan antarkelas.
+Evaluasi normalisasi pada bagian ini diterapkan terhadap **13 tabel relasional basis data** yang dirancang dalam `DPPL v2.0` ([`DPPL_PahaMIn_INTERCORP_v2.0.md`](DPPL_PahaMIn_INTERCORP_v2.0.md)).
 
 ## 6.1 Bentuk Normal Pertama (1NF)
 
-Kolom biasa menyimpan nilai bertipe tunggal. Ada dua pengecualian semi-terstruktur yang disengaja: `profil_pengguna.preferensi` menyimpan sekumpulan preferensi dalam JSONB dan `pesan_chat.sumber` menyimpan daftar rujukan sumber dalam JSONB. Jika setiap preferensi atau rujukan perlu dicari, dihubungkan dengan FK, atau dikelola sebagai baris mandiri, pisahkan menjadi tabel anak. Untuk kebutuhan saat ini, JSONB mengurangi perubahan schema dan integritas rujukan sumber ditangani oleh validasi tambahan.
+Seluruh kolom biasa menyimpan nilai atomik bertipe tunggal (termasuk relasi banyak-ke-banyak `tugas` dan `dokumen` yang dipisahkan ke tabel penghubung `tugas_dokumen` sehingga tidak ada array ID dalam satu kolom). Terdapat tiga pengecualian semi-terstruktur JSONB yang disengaja: `profil_pengguna.preferensi`, `pesan_chat.sumber`, dan `tugas.aturan_ulang` (konfigurasi pengulangan ringkas tugas berkala), sedangkan `riwayat_aktivitas` menyimpan kolom atomik terstruktur (`aksi`, `entitas_jenis`, `entitas_id`, `ringkasan`). Pilihan JSONB pada tiga kolom tersebut mengurangi migrasi berulang untuk variasi konfigurasi ringan dan integritas strukturnya dijaga dengan validasi skema Zod pada batas aplikasi.
 
 ## 6.2 Bentuk Normal Kedua (2NF)
 
-Setiap tabel menggunakan primary key satu kolom. Atribut non-key bergantung pada seluruh primary key, sehingga tidak tampak ketergantungan parsial. Constraint unik seperti `(dokumen_id, urutan)` mengatur identitas urutan tanpa mengubah PK utama.
+Dua belas tabel domain menggunakan primary key tunggal UUID, sedangkan tabel penghubung `tugas_dokumen` menggunakan composite PK `(tugas_id, dokumen_id)` dengan atribut `dibuat_pada` yang bergantung penuh pada kedua kunci tersebut. Constraint unik komposit seperti `(dokumen_id, urutan)` pada `potongan_dokumen` maupun `pesan_chat`, `(user_id, semester_id, lower(nama))` pada `mata_kuliah`, dan `(user_id, jenis, target_id, tanggal_pemicu)` pada `notifikasi_pengguna` mengatur keunikan bisnis tanpa menimbulkan ketergantungan parsial.
 
 ## 6.3 Bentuk Normal Ketiga (3NF)
 
-Data tugas, dokumen, potongan, chat, dan feedback dipisah menurut entitas sehingga tidak terlihat ketergantungan transitif umum di antara atribut non-key. `pesan_chat.user_id` mengulang pemilik yang dapat diturunkan dari `dokumen_id`; pasangan FK `(dokumen_id, user_id)` sengaja menjaga agar pesan hanya terkait dengan dokumen milik pengguna yang sama dan mempermudah kebijakan akses.
-
-`profil_pengguna.streak_belajar` adalah cache yang dihitung dari aktivitas chat, dan `dokumen.ringkasan` adalah hasil turunan yang disimpan agar mudah ditampilkan kembali. Keduanya merupakan denormalisasi yang disengaja demi performa/kemudahan; pembaruannya harus tetap sinkron dengan sumber data. Kuadran tugas tidak disimpan sebagai kolom terpisah karena dapat dihitung dari `mendesak` dan `penting`, sehingga tidak ada duplikasi nilai kuadran.
+Entitas `periode_semester`, `mata_kuliah`, `agenda_akademik`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`, `notifikasi_pengguna`, `riwayat_aktivitas`, dan `admin_pahamin` dipisahkan berdasarkan ketergantungan fungsional pada kuncinya masing-masing. Beberapa denormalisasi terkontrol dipertahankan demi keamanan RLS dan performa query:
+1. `pesan_chat.user_id` menyimpan pemilik bersama `dokumen_id` (via FK komposit `(dokumen_id, user_id)`) agar evaluasi kebijakan RLS (`auth.uid() = user_id`) berlangsung tanpa join bertingkat dan pesan tidak pernah tertaut ke dokumen milik pengguna lain.
+2. `tugas_dokumen` memverifikasi kepemilikan dua sisi via kebijakan RLS atas kedua FK (`tugas_id` dan `dokumen_id`) agar tidak menyimpan `user_id` duplikat berlebih.
+3. `profil_pengguna.streak_belajar` dan `dokumen.ringkasan` adalah cache/hasil turunan yang disinkronkan oleh layanan aplikasi.
+4. Kuadran tugas (`DO_FIRST`, `SCHEDULE`, `DELEGATE`, `ELIMINATE`) tetap **tidak** disimpan sebagai kolom terpisah karena dapat diturunkan langsung secara deterministik dari `(mendesak, penting)`.
 
 ## 6.4 Kesimpulan normalisasi
 
-Model relasional inti secara umum memenuhi 2NF dan 3NF dengan beberapa pilihan semi-terstruktur atau cache yang disengaja. Untuk mendekati 1NF secara ketat dan menguatkan integritas referensial, opsi lanjutan adalah membuat tabel `preferensi_pengguna` dan `sumber_pesan`; perubahan tersebut tidak wajib selama JSONB tetap tervalidasi dan kebutuhan query tidak memerlukan relasi per item.
+Model relasional 13 tabel `PahaMIn v2.0` memenuhi kriteria **2NF dan 3NF** dengan pemisahan tabel referensi akademik (`periode_semester`, `mata_kuliah`), tabel penghubung (`tugas_dokumen`), serta pengecualian JSONB terkontrol (`preferensi`, `sumber`, `aturan_ulang`) dan kolom cache terkelola (`streak_belajar`, `ringkasan`).
 
 ## 7. Kerangka kode implementasi
 
@@ -363,16 +573,85 @@ Kerangka ini menggambarkan model domain frontend. Method sengaja hanya berupa de
 ```typescript
 export type UUID = string;
 export type DateTime = string;
+export type DateOnly = string;
 export type JsonObject = Record<string, unknown>;
 export type Vector768 = readonly number[];
 
 export type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
+export type DocumentCategory = "silabus" | "materi" | "referensi" | "tugas";
+export type AiMode = "local" | "cloud";
+export type TaskProgressStatus = "TODO" | "IN_PROGRESS" | "DONE" | "ARCHIVED";
+export type EventType = "kuliah" | "uts" | "uas" | "kegiatan";
+export type NotificationType = "task_due" | "task_overdue" | "streak" | "system";
 export type ChatRole = "user" | "assistant";
 export type FeedbackType = "bug" | "feedback";
+export type FeedbackStatus = "baru" | "diproses" | "selesai";
 
 export interface SourceReference {
   chunkId: UUID;
   halaman: number;
+}
+
+export interface DateRange {
+  start: DateTime;
+  end: DateTime;
+}
+
+export abstract class AdminPahaMIn {
+  constructor(
+    private readonly userId: UUID,
+    private readonly dibuatPada: DateTime,
+  ) {}
+
+  public abstract getUserId(): UUID;
+  public abstract isAuthorizedAdmin(): Promise<boolean>;
+}
+
+export abstract class AcademicTerm {
+  constructor(
+    private readonly semesterId: UUID,
+    private readonly userId: UUID,
+    private nama: string,
+    private tanggalMulai: DateOnly,
+    private tanggalSelesai: DateOnly,
+    private aktif: boolean,
+  ) {}
+
+  public abstract getSemesterId(): UUID;
+  public abstract isRentangValid(): boolean;
+  public abstract setAktif(aktif: boolean): void;
+}
+
+export abstract class Course {
+  constructor(
+    private readonly matkulId: UUID,
+    private readonly userId: UUID,
+    private readonly semesterId: UUID | null,
+    private kode: string | null,
+    private nama: string,
+    private warna: string | null,
+    private ikon: string | null,
+  ) {}
+
+  public abstract getMatkulId(): UUID;
+  public abstract getNama(): string;
+  public abstract updateDetail(kode: string | null, nama: string, warna: string | null): void;
+}
+
+export abstract class AcademicEvent {
+  constructor(
+    private readonly agendaId: UUID,
+    private readonly userId: UUID,
+    private matkulId: UUID | null,
+    private judul: string,
+    private jenis: EventType,
+    private mulaiPada: DateTime,
+    private selesaiPada: DateTime,
+  ) {}
+
+  public abstract getAgendaId(): UUID;
+  public abstract getJenis(): EventType;
+  public abstract isRentangWaktuValid(): boolean;
 }
 
 export abstract class UserProfile {
@@ -395,10 +674,17 @@ export abstract class Task {
   constructor(
     private readonly taskId: UUID,
     private readonly userId: UUID,
+    private matkulId: UUID | null,
+    private prasyaratTugasId: UUID | null,
     private judul: string,
     private mendesak: boolean,
     private penting: boolean,
+    private statusTugas: TaskProgressStatus,
     private selesai: boolean,
+    private selesaiPada: DateTime | null,
+    private tenggat: DateOnly | null,
+    private estimasiMenit: number | null,
+    private aturanUlang: JsonObject | null,
     private posisi: number,
     private readonly dibuatPada: DateTime,
     private diperbaruiPada: DateTime,
@@ -406,25 +692,40 @@ export abstract class Task {
 
   public abstract getTaskId(): UUID;
   public abstract getJudul(): string;
+  public abstract getStatusTugas(): TaskProgressStatus;
   public abstract isMendesak(): boolean;
   public abstract isPenting(): boolean;
   public abstract isSelesai(): boolean;
+  public abstract isTerlambat(hariIni: DateOnly): boolean;
   public abstract getPosisi(): number;
-  public abstract updateJudul(judul: string): void;
-  public abstract pindahKeKuadran(mendesak: boolean, penting: boolean, posisi: number): void;
-  public abstract tandaiSelesai(selesai: boolean): void;
+  public abstract getTenggat(): DateOnly | null;
+  public abstract getDiperbaruiPada(): DateTime;
+  public abstract updateDetail(input: UpdateTaskInput, expectedUpdatedAt: DateTime): void;
+  public abstract pindahKeKuadran(
+    mendesak: boolean,
+    penting: boolean,
+    posisi: number,
+    expectedUpdatedAt: DateTime,
+  ): void;
+  public abstract ubahStatus(nextStatus: TaskProgressStatus, overridePrasyarat: boolean): void;
 }
 
 export abstract class Document {
   constructor(
     private readonly documentId: UUID,
     private readonly userId: UUID,
+    private matkulId: UUID | null,
     private readonly namaFile: string,
     private readonly lokasiFile: string,
+    private kategori: DocumentCategory,
     private readonly ukuranFile: number,
     private jumlahHalaman: number | null,
     private statusProses: DocumentStatus,
     private kodeError: string | null,
+    private diarsipkan: boolean,
+    private versi: number,
+    private embedProvider: AiMode | null,
+    private embedModel: string | null,
     private ringkasan: string | null,
     private ringkasanDibuatPada: DateTime | null,
     private diprosesPada: DateTime | null,
@@ -434,11 +735,25 @@ export abstract class Document {
   public abstract getDocumentId(): UUID;
   public abstract getNamaFile(): string;
   public abstract getStatusProses(): DocumentStatus;
+  public abstract isDiarsipkan(): boolean;
   public abstract getRingkasan(): string | null;
   public abstract mulaiPemrosesan(waktu: DateTime): void;
-  public abstract tandaiSiap(jumlahHalaman: number, waktu: DateTime): void;
+  public abstract tandaiSiap(jumlahHalaman: number, provider: AiMode, model: string): void;
   public abstract tandaiGagal(kodeError: string): void;
+  public abstract setDiarsipkan(diarsipkan: boolean): void;
+  public abstract tingkatkanVersi(): void;
   public abstract simpanRingkasan(ringkasan: string, waktu: DateTime): void;
+}
+
+export abstract class TaskDocumentLink {
+  constructor(
+    private readonly taskId: UUID,
+    private readonly documentId: UUID,
+    private readonly dibuatPada: DateTime,
+  ) {}
+
+  public abstract getTaskId(): UUID;
+  public abstract getDocumentId(): UUID;
 }
 
 export abstract class DocumentChunk {
@@ -465,6 +780,7 @@ export abstract class ChatMessage {
     private readonly peran: ChatRole,
     private readonly isi: string,
     private readonly sumber: readonly SourceReference[] | null,
+    private readonly versiDokumen: number,
     private readonly urutan: number,
     private readonly dibuatPada: DateTime,
   ) {}
@@ -481,27 +797,139 @@ export abstract class Feedback {
     private readonly feedbackId: UUID,
     private readonly userId: UUID,
     private readonly jenis: FeedbackType,
+    private status: FeedbackStatus,
     private readonly isi: string,
     private readonly dibuatPada: DateTime,
   ) {}
 
   public abstract getFeedbackId(): UUID;
   public abstract getJenis(): FeedbackType;
+  public abstract getStatus(): FeedbackStatus;
   public abstract getIsi(): string;
+  public abstract ubahStatus(status: FeedbackStatus): void;
+}
+
+export abstract class UserNotification {
+  constructor(
+    private readonly notifikasiId: UUID,
+    private readonly userId: UUID,
+    private readonly jenis: NotificationType,
+    private readonly targetId: UUID | null,
+    private readonly tanggalPemicu: DateOnly,
+    private readonly judul: string,
+    private readonly pesan: string,
+    private dibaca: boolean,
+  ) {}
+
+  public abstract getNotifikasiId(): UUID;
+  public abstract tandaiDibaca(): void;
+}
+
+export abstract class ActivityLog {
+  constructor(
+    private readonly aktivitasId: UUID,
+    private readonly userId: UUID,
+    private readonly aksi: string,
+    private readonly entitasJenis: string,
+    private readonly entitasId: UUID | null,
+    private readonly ringkasan: string,
+    private readonly dibuatPada: DateTime,
+  ) {}
+
+  public abstract getAktivitasId(): UUID;
+  public abstract getAksi(): string;
 }
 
 export interface CreateTaskInput {
   judul: string;
   mendesak: boolean;
   penting: boolean;
-  tenggat?: string | null;
+  tenggat?: DateOnly | null;
+  estimasiMenit?: number | null;
+  matkulId?: UUID | null;
+  prasyaratTugasId?: UUID | null;
+  aturanUlang?: JsonObject | null;
 }
 
 export interface UpdateTaskInput {
   judul?: string;
   mendesak?: boolean;
   penting?: boolean;
-  tenggat?: string | null;
+  statusTugas?: TaskProgressStatus;
+  tenggat?: DateOnly | null;
+  estimasiMenit?: number | null;
+  matkulId?: UUID | null;
+  prasyaratTugasId?: UUID | null;
+  aturanUlang?: JsonObject | null;
+}
+
+export interface TaskFilter {
+  statusTugas?: TaskProgressStatus;
+  matkulId?: UUID;
+  overdueOnly?: boolean;
+}
+
+export interface TermInput {
+  nama: string;
+  tanggalMulai: DateOnly;
+  tanggalSelesai: DateOnly;
+  aktif: boolean;
+}
+
+export interface CourseInput {
+  semesterId?: UUID | null;
+  kode?: string | null;
+  nama: string;
+  warna?: string | null;
+  ikon?: string | null;
+}
+
+export interface EventInput {
+  matkulId?: UUID | null;
+  judul: string;
+  jenis: EventType;
+  mulaiPada: DateTime;
+  selesaiPada: DateTime;
+}
+
+export interface ScheduleTaskSuggestion {
+  judul: string;
+  tenggatUsulan: DateOnly | null;
+  mendesakUsulan: boolean;
+  pentingUsulan: boolean;
+  halamanSumber: number;
+  confidence: number;
+}
+
+export interface ConfirmedTaskInput extends CreateTaskInput {
+  dokumenId: UUID;
+}
+
+export interface ProductivitySummary {
+  completedInRange: number;
+  totalActive: number;
+  completionRatePct: number;
+  totalEstimatedMinutes: number;
+}
+
+export interface OverdueMetrics {
+  overdueCount: number;
+  dueNext24hCount: number;
+}
+
+export interface CourseLoadMetric {
+  matkulId: UUID;
+  nama: string;
+  activeTasks: number;
+  totalEstimatedMinutes: number;
+}
+
+export interface LlmLimits {
+  mode: AiMode;
+  chatModel: string;
+  embedModel: string;
+  maxContextTokens: number;
+  maxQuestionLength: number;
 }
 
 export interface PageText {
@@ -533,7 +961,32 @@ export interface GenerationOptions {
   numCtx: number;
 }
 
-export abstract class OllamaClient {
+export interface AdminSummary {
+  totalUsers: number;
+  totalTasks: number;
+  totalDocuments: number;
+  openFeedbackCount: number;
+}
+
+export interface UserAccountSummary {
+  userId: UUID;
+  email: string;
+  dibuatPada: DateTime;
+}
+
+export interface AdminCreateUserInput {
+  email: string;
+  password: string;
+}
+
+export interface AiClient {
+  embed(texts: readonly string[], isQuery: boolean): Promise<readonly Vector768[]>;
+  generate(prompt: string, options: GenerationOptions): Promise<string>;
+  generateJson(prompt: string, schema: JsonObject): Promise<JsonObject>;
+  getLimits(): Promise<LlmLimits>;
+}
+
+export abstract class OllamaProvider implements AiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly embedModel: string,
@@ -543,12 +996,28 @@ export abstract class OllamaClient {
   public abstract embed(texts: readonly string[], isQuery: boolean): Promise<readonly Vector768[]>;
   public abstract generate(prompt: string, options: GenerationOptions): Promise<string>;
   public abstract generateJson(prompt: string, schema: JsonObject): Promise<JsonObject>;
+  public abstract getLimits(): Promise<LlmLimits>;
+}
+
+export abstract class GeminiProvider implements AiClient {
+  constructor(
+    private readonly apiKeyRef: string,
+    private readonly userOptInCloud: boolean,
+    private readonly embedModel: string,
+    private readonly chatModel: string,
+  ) {}
+
+  public abstract embed(texts: readonly string[], isQuery: boolean): Promise<readonly Vector768[]>;
+  public abstract generate(prompt: string, options: GenerationOptions): Promise<string>;
+  public abstract generateJson(prompt: string, schema: JsonObject): Promise<JsonObject>;
+  public abstract getLimits(): Promise<LlmLimits>;
 }
 
 export abstract class DocumentRepository {
   constructor(private readonly dbClient: unknown) {}
 
   public abstract getOwned(userId: UUID, documentId: UUID): Promise<Document>;
+  public abstract countActiveOwned(userId: UUID): Promise<number>;
   public abstract updateStatus(
     documentId: UUID,
     status: DocumentStatus,
@@ -561,8 +1030,9 @@ export abstract class TaskRepository {
 
   public abstract insert(task: Task): Promise<Task>;
   public abstract listOwned(userId: UUID): Promise<readonly Task[]>;
-  public abstract update(task: Task): Promise<Task>;
+  public abstract updateWithOptimisticLock(task: Task, expectedUpdatedAt: DateTime): Promise<Task>;
   public abstract deleteOwned(userId: UUID, taskId: UUID): Promise<void>;
+  public abstract hasCircularDependency(taskId: UUID, prasyaratTugasId: UUID): Promise<boolean>;
 }
 
 export abstract class ChunkRepository {
@@ -593,31 +1063,63 @@ export abstract class AuthService {
 }
 
 export abstract class TaskService {
-  constructor(private readonly taskRepository: TaskRepository) {}
+  constructor(
+    private readonly taskRepository: TaskRepository,
+    private readonly activityLogService: ActivityLogService,
+  ) {}
 
   public abstract createTask(input: CreateTaskInput): Promise<Task>;
-  public abstract listTasks(userId: UUID): Promise<readonly Task[]>;
+  public abstract listTasks(userId: UUID, filter?: TaskFilter): Promise<readonly Task[]>;
   public abstract moveTask(
     taskId: UUID,
     mendesak: boolean,
     penting: boolean,
     posisi: number,
+    expectedUpdatedAt: DateTime,
   ): Promise<Task>;
-  public abstract completeTask(taskId: UUID, selesai: boolean): Promise<Task>;
-  public abstract updateTask(taskId: UUID, input: UpdateTaskInput): Promise<Task>;
+  public abstract completeTask(
+    taskId: UUID,
+    statusTugas: TaskProgressStatus,
+    overridePrasyarat: boolean,
+    expectedUpdatedAt: DateTime,
+  ): Promise<Task>;
+  public abstract updateTask(
+    taskId: UUID,
+    input: UpdateTaskInput,
+    expectedUpdatedAt: DateTime,
+  ): Promise<Task>;
+  public abstract rescheduleTask(
+    taskId: UUID,
+    newDeadline: DateOnly | null,
+    expectedUpdatedAt: DateTime,
+  ): Promise<Task>;
   public abstract deleteTask(taskId: UUID): Promise<void>;
+}
+
+export abstract class AcademicPlanningService {
+  constructor(private readonly dbClient: unknown) {}
+
+  public abstract listTerms(userId: UUID): Promise<readonly AcademicTerm[]>;
+  public abstract upsertTerm(userId: UUID, input: TermInput): Promise<AcademicTerm>;
+  public abstract listCourses(userId: UUID, semesterId: UUID): Promise<readonly Course[]>;
+  public abstract upsertCourse(userId: UUID, input: CourseInput): Promise<Course>;
+  public abstract listEvents(userId: UUID, range: DateRange): Promise<readonly AcademicEvent[]>;
+  public abstract createEvent(userId: UUID, input: EventInput): Promise<AcademicEvent>;
 }
 
 export abstract class DocumentProcessingService {
   constructor(
     private readonly documentRepository: DocumentRepository,
     private readonly chunkRepository: ChunkRepository,
-    private readonly ollamaClient: OllamaClient,
+    private readonly aiClient: AiClient,
     private readonly maxUploadBytes: number,
     private readonly maxPages: number,
+    private readonly maxActiveDocsPerUser: number,
   ) {}
 
   public abstract process(userId: UUID, documentId: UUID): Promise<void>;
+  public abstract setArchived(userId: UUID, documentId: UUID, diarsipkan: boolean): Promise<void>;
+  public abstract retryFailedDocument(userId: UUID, documentId: UUID): Promise<void>;
   protected abstract extractPages(pdfBytes: Uint8Array): readonly PageText[];
   protected abstract splitIntoChunks(pages: readonly PageText[]): readonly DocumentChunk[];
   protected abstract embedAndStore(
@@ -630,7 +1132,7 @@ export abstract class SummaryService {
   constructor(
     private readonly documentRepository: DocumentRepository,
     private readonly chunkRepository: ChunkRepository,
-    private readonly ollamaClient: OllamaClient,
+    private readonly aiClient: AiClient,
   ) {}
 
   public abstract getSummary(
@@ -645,7 +1147,7 @@ export abstract class RagChatService {
     private readonly documentRepository: DocumentRepository,
     private readonly chunkRepository: ChunkRepository,
     private readonly chatRepository: ChatRepository,
-    private readonly ollamaClient: OllamaClient,
+    private readonly aiClient: AiClient,
     private readonly topK: number,
     private readonly similarityThreshold: number,
   ) {}
@@ -662,18 +1164,83 @@ export abstract class RagChatService {
   ): Promise<void>;
 }
 
+export abstract class ScheduleExtractionService {
+  constructor(
+    private readonly documentRepository: DocumentRepository,
+    private readonly chunkRepository: ChunkRepository,
+    private readonly aiClient: AiClient,
+    private readonly taskRepository: TaskRepository,
+  ) {}
+
+  public abstract extractSuggestions(
+    userId: UUID,
+    documentId: UUID,
+  ): Promise<readonly ScheduleTaskSuggestion[]>;
+  public abstract confirmAndSaveTasks(
+    userId: UUID,
+    documentId: UUID,
+    items: readonly ConfirmedTaskInput[],
+  ): Promise<readonly Task[]>;
+}
+
+export abstract class ProductivityService {
+  constructor(
+    private readonly taskRepository: TaskRepository,
+    private readonly activityLogService: ActivityLogService,
+  ) {}
+
+  public abstract getSummary(userId: UUID, range: DateRange): Promise<ProductivitySummary>;
+  public abstract getOverdueMetrics(userId: UUID): Promise<OverdueMetrics>;
+  public abstract getCourseWorkload(userId: UUID): Promise<readonly CourseLoadMetric[]>;
+}
+
+export abstract class NotificationService {
+  constructor(private readonly dbClient: unknown) {}
+
+  public abstract listUnread(userId: UUID): Promise<readonly UserNotification[]>;
+  public abstract evaluateDeadlineReminders(userId: UUID): Promise<number>;
+  public abstract markAsRead(userId: UUID, notifikasiId: UUID): Promise<void>;
+}
+
 export abstract class ProfileService {
   constructor(private readonly dbClient: unknown) {}
 
   public abstract getProfile(userId: UUID): Promise<UserProfile>;
   public abstract updatePreferences(userId: UUID, preferences: JsonObject): Promise<UserProfile>;
   public abstract getLearningStatistics(userId: UUID): Promise<LearningStatistics>;
+  public abstract requestSelfDeletion(userId: UUID, confirmationText: string): Promise<void>;
 }
 
 export abstract class FeedbackService {
   constructor(private readonly dbClient: unknown) {}
 
   public abstract submit(userId: UUID, type: FeedbackType, content: string): Promise<Feedback>;
+}
+
+export abstract class AdminService {
+  constructor(
+    private readonly adminDbClient: unknown,
+    private readonly aiClient: AiClient,
+  ) {}
+
+  public abstract getSummary(): Promise<AdminSummary>;
+  public abstract listUsers(): Promise<readonly UserAccountSummary[]>;
+  public abstract createUser(input: AdminCreateUserInput): Promise<void>;
+  public abstract updateFeedbackStatus(feedbackId: UUID, status: FeedbackStatus): Promise<void>;
+  public abstract getActiveLimits(): Promise<LlmLimits>;
+}
+
+export abstract class ActivityLogService {
+  constructor(private readonly dbClient: unknown) {}
+
+  public abstract record(
+    userId: UUID,
+    aksi: string,
+    entitasJenis: string,
+    entitasId: UUID | null,
+    ringkasan: string,
+  ): Promise<void>;
+  public abstract listRecent(userId: UUID, limit: number): Promise<readonly ActivityLog[]>;
 }
 ```
 
@@ -783,9 +1350,9 @@ Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1
 
 # 9. Sumber acuan
 
-- `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md`: diagram layanan, ERD, kamus data, aturan autentikasi, RLS, sequence diagram `6.1b` & `6.2b`, serta pembagian tanggung jawab frontend/backend.
-- `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`: DFD Level 0/1, PSPEC, Decision Table `BR-01`, dan Webpage Navigation Map aktual.
-- `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md`: aktor, use case, kebutuhan fitur, dan aturan domain.
-- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS seluruh 6 tabel.
-- `docs/qa/DUPL_PahaMIn_INTERCORP.md`: bukti pengujian dan conformance sequence diagram.
-- `docs/panduan/.cursorrules`: standar arsitektur PahaMIn yang menjadi batas implementasi.
+- [`docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md`](DPPL_PahaMIn_INTERCORP_v2.0.md): diagram layanan, ERD 13 tabel, kamus data, aturan autentikasi, RLS, Optimistic Locking, serta pembagian tanggung jawab frontend/backend (`v1.4` dipertahankan sebagai arsip baseline).
+- [`docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`](Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `DT-01`–`DT-06`, dan Webpage Navigation Map `v2.0`.
+- [`docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md): aktor, 22 use case, 87 `FR-*`, 54 `NFR-*`, 21 `BR-*`, dan aturan domain (`v1.4` dipertahankan sebagai arsip baseline).
+- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS basis data (`v1.2.0`).
+- [`docs/qa/DUPL_PahaMIn_INTERCORP.md`](../qa/DUPL_PahaMIn_INTERCORP.md): bukti pengujian aktual `v1.2.0` dan rencana pengujian blueprint `v2.0`.
+- [`docs/panduan/.cursorrules`](../panduan/.cursorrules): standar arsitektur PahaMIn yang menjadi batas implementasi.
