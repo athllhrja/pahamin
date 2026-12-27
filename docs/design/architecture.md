@@ -1,17 +1,17 @@
-# Arsitektur Sistem PahaMIn (`Architecture Design`)
+# Arsitektur Sistem PahaMIn (*Architecture Design*)
 
-**ID Dokumen:** DES-ARC-001  
-**Versi Dokumen:** 2.1.0  
+**ID Dokumen:** `DES-ARC-001`  
+**Versi Dokumen:** `2.1.0`  
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [system-architecture.md](../diagrams/architecture/system-architecture.md)  
-**Terakhir Diperbarui:** 2026-12-27  
-**Status:** Draft (Sesuai Source Code `v1.3.0` + Working Tree `P2`)
+**Terakhir Diperbarui:** `2026-12-27`  
+**Status:** `Draft` *(Sesuai Kode Sumber `v1.3.0` dan Working Tree `P2`)*
 
 ---
 
 ## 1. Gambaran Konteks Sistem (*System Context*)
 
-PahaMIn menggunakan arsitektur **hibrida dua jalur terpisah** yang dihosting sebagai dua aplikasi utama (`web/` Next.js App Router dan `api/` FastAPI Python) dengan *Persistence & Auth Layer* tunggal pada platform Supabase (`PostgreSQL + pgvector + pg_cron`, `Auth`, `Storage`, dan `Deno Edge Functions`), serta *AI Inference Layer* yang dapat bertukar antara **Ollama (Lokal)** dan **Google Gemini API (Cloud)**.
+PahaMIn menggunakan arsitektur **hibrida dua jalur terpisah** yang diterapkan sebagai dua aplikasi utama (`web/` Next.js App Router dan `api/` FastAPI Python) dengan lapisan persistensi dan autentikasi tunggal pada platform Supabase (`PostgreSQL + pgvector + pg_cron`, `Auth`, `Storage`, dan `Deno Edge Functions`), serta lapisan inferensi AI yang dapat bertukar antara **Ollama (Lokal)** dan **Google Gemini API (Cloud)**.
 
 ```mermaid
 flowchart TB
@@ -64,33 +64,33 @@ flowchart TB
 
 ---
 
-## 2. Trust Boundaries & Kontrol Batas Kepercayaan
+## 2. Batas Kepercayaan (*Trust Boundaries*) dan Kontrol Keamanan
 
 | Batas (*Boundary*) | Antarpihak | Mekanisme Pengamanan Aktual di Kode |
 |---|---|---|
-| **TB-1: Browser ↔ Next.js Gateway (`/api/ai/*`, `/api/tasks/*`)** | Browser → Server Next.js | Validasi `Origin === Host` + `Content-Type: application/json` (`validateCsrfRequestHeaders` di `web/lib/ai/csrf.ts`), cookie SSR `httpOnly` (`@supabase/ssr`), dan verifikasi `supabase.auth.getUser()`. *(Catatan audit: `/api/ai/limits` & `task-gateway.ts` melewati `getUser()` apabila env Supabase kosong)*. |
-| **TB-2: Browser/Gateway ↔ Supabase Data & Storage** | Browser / Server → PostgreSQL & Storage | JWT user + `public.sesi_aktif()` + RLS ketat pada seluruh **14 tabel** (termasuk `pengaturan_sistem` read-only) dan bucket `dokumen-pdf`. Tidak ada `SUPABASE_SERVICE_ROLE_KEY` di `web/` atau `api/`. |
-| **TB-3: Next.js Server ↔ FastAPI (`api/`)** | Route Handler Next.js → FastAPI | Browser **tidak pernah** memanggil FastAPI langsung (`DD-01`). Next.js mengirim `Authorization: Bearer <user JWT>` (dan `X-Request-ID` pada `gateway.ts`) ke `FASTAPI_URL`. FastAPI memverifikasi ulang JWT terhadap `/auth/v1/user` (`verify_supabase_token`). |
-| **TB-4: FastAPI ↔ AI Provider (`Ollama` / `Gemini`)** | Backend AI → Model LLM & Embedding | Abstraksi `AiClient` (`api/clients/ai_client.py`). Konteks PDF berada di dalam tag `<konteks>` / `<data>`, dikecualikan dari eksekusi instruksi sistem, dan disanitasi ulang sebelum disimpan/dikembalikan ke UI. |
-| **TB-5: Next.js Admin/Profile ↔ Edge Functions** | Server Action → Edge Function Deno | Hanya `/admin` (`admin-pengguna`) dan aksi hapus akun mandiri (`/profile` → `hapus-akun-mandiri`) yang memanggil Edge Function terisolasi yang memegang `SUPABASE_SERVICE_ROLE_KEY`. |
-| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah cookie `pahamin-admin` (`path=/`, `httpOnly`, `sameSite=strict`), rate limiter `5/15m`, cek `PAHAMIN_ADMIN_EMAIL` + RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat chat, atau tugas mahasiswa. |
+| **TB-1: Browser ↔ Gerbang Layanan Next.js (`/api/ai/*`, `/api/tasks/*`)** | Browser → Server Next.js | Validasi `Origin === Host` dan `Content-Type: application/json` (`validateCsrfRequestHeaders` di `web/lib/ai/csrf.ts`), *cookie* SSR `httpOnly` (`@supabase/ssr`), serta verifikasi `supabase.auth.getUser()`. *(Catatan audit: `/api/ai/limits` dan `task-gateway.ts` melewati `getUser()` apabila env Supabase kosong)*. |
+| **TB-2: Browser/Gateway ↔ Data dan Storage Supabase** | Browser / Server → PostgreSQL dan Storage | JWT pengguna, `public.sesi_aktif()`, dan RLS ketat pada seluruh **14 tabel** (termasuk `pengaturan_sistem` baca-saja) serta bucket `dokumen-pdf`. Tidak ada `SUPABASE_SERVICE_ROLE_KEY` di `web/` atau `api/`. |
+| **TB-3: Server Next.js ↔ FastAPI (`api/`)** | Penangan Rute Next.js → FastAPI | Browser **tidak pernah** memanggil FastAPI langsung (`DD-01`). Next.js mengirim `Authorization: Bearer <user JWT>` (dan `X-Request-ID` pada `gateway.ts`) ke `FASTAPI_URL`. FastAPI memverifikasi ulang JWT terhadap `/auth/v1/user` (`verify_supabase_token`). |
+| **TB-4: FastAPI ↔ Penyedia AI (`Ollama` / `Gemini`)** | Backend AI → Model LLM dan Embedding | Abstraksi `AiClient` (`api/clients/ai_client.py`). Konteks PDF berada di dalam tag `<konteks>` / `<data>`, dikecualikan dari eksekusi instruksi sistem, dan disanitasi ulang sebelum disimpan atau dikembalikan ke antarmuka pengguna. |
+| **TB-5: Next.js Admin/Profil ↔ Edge Functions** | Server Action → Edge Function Deno | Hanya `/admin` (`admin-pengguna`) dan aksi hapus akun mandiri (`/profile` → `hapus-akun-mandiri`) yang memanggil Edge Function terisolasi yang memegang `SUPABASE_SERVICE_ROLE_KEY`. |
+| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah *cookie* `pahamin-admin` (`path=/`, `httpOnly`, `sameSite=strict`), pembatas laju `5/15m`, cek `PAHAMIN_ADMIN_EMAIL`, dan RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat *chat*, atau tugas mahasiswa. |
 
 ---
 
 ## 3. Aliran Data Utama (*Data Flow*)
 
-1. **Alur CRUD Terstruktur (Matriks, Akademik, Kalender, Notifikasi, Profil, Umpan Balik):** Browser memanggil komponen Client/Store Zustand → optimistik update UI → `@supabase/ssr` `createClient()` langsung ke PostgREST/Realtime Supabase (`HTTPS + JWT`) → RLS memvalidasi kepemilikan + trigger DB menjaga konsistensi (`selaraskan_status_tugas`, `cegah_siklus_tugas`, `catat_waktu_perubahan`).
-2. **Alur Pemrosesan Dokumen PDF (`Ruang Paham`):** Browser cek persetujuan Cloud AI (jika `gemini`) → `INSERT` baris `dokumen` (`periksa_kuota_dokumen` cek maks 10 aktif / 30 total) → upload biner ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf` → `POST /api/ai/process` → FastAPI `POST /documents/process` → `prepare_processing` unduh PDF via Storage REST memakai JWT pemilik + validasi `%PDF-` / enkripsi / halaman / minimal 100 char → `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`) chunking per halaman + embedding `768d` → simpan `potongan_dokumen` → `status_proses = 'READY'` + catat `embed_provider`/`embed_model`. Browser memantau perubahan via polling tiap `2 detik`.
-3. **Alur RAG & Asistensi AI (`chat`, `summary`, `extract-tasks`, `parse`, `recommend`):** Browser memanggil Next.js Gateway (`/api/ai/*` atau `/api/tasks/*`) → Gateway validasi CSRF & Zod & JWT → teruskan ke FastAPI → FastAPI validasi Pydantic `StrictModel` + Rate Limit → ambil data pemilik (`dokumen`/`potongan_dokumen`) atau terima DTO tugas aktif → panggil `AiClient` → validasi/sanitasi output + simpan histori chat (jika `/chat`) / cache ringkasan (jika `/summary`) / kembalikan `persisted=false` DTO draf (*Human-in-the-Loop*).
+1. **Alur CRUD Terstruktur (Matriks, Akademik, Kalender, Notifikasi, Profil, Umpan Balik):** Browser memanggil komponen klien atau *store* Zustand → pembaruan UI optimistik → `@supabase/ssr` `createClient()` langsung ke PostgREST/Realtime Supabase (`HTTPS + JWT`) → RLS memvalidasi kepemilikan dan *trigger* basis data menjaga konsistensi (`selaraskan_status_tugas`, `cegah_siklus_tugas`, `catat_waktu_perubahan`).
+2. **Alur Pemrosesan Dokumen PDF (`Ruang Paham`):** Browser memeriksa persetujuan *Cloud AI* (jika `gemini`) → `INSERT` baris `dokumen` (`periksa_kuota_dokumen` memeriksa maks 10 aktif dan 30 total) → unggah biner ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf` → `POST /api/ai/process` → FastAPI `POST /documents/process` → `prepare_processing` mengunduh PDF via Storage REST memakai JWT pemilik serta validasi `%PDF-`, enkripsi, halaman, dan minimal 100 char → `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`) pemecahan teks (*chunking*) per halaman dan vektor semantik (*embedding*) `768d` → simpan `potongan_dokumen` → `status_proses = 'READY'` beserta pencatatan `embed_provider`/`embed_model`. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2 detik`.
+3. **Alur RAG dan Asistensi AI (`chat`, `summary`, `extract-tasks`, `parse`, `recommend`):** Browser memanggil gerbang layanan (*gateway*) Next.js (`/api/ai/*` atau `/api/tasks/*`) → gerbang memvalidasi CSRF, Zod, dan JWT → meneruskan ke FastAPI → FastAPI memvalidasi Pydantic `StrictModel` dan pembatas laju permintaan (*rate limiter*) → mengambil data pemilik (`dokumen`/`potongan_dokumen`) atau menerima DTO tugas aktif → memanggil `AiClient` → memvalidasi dan menyalin/menyanitasi keluaran lalu menyimpan histori *chat* (jika `/chat`), *cache* ringkasan (jika `/summary`), atau mengembalikan DTO draf `persisted=false` (*Human-in-the-Loop*).
 
 ---
 
-## 4. Failure Boundaries & Ketahanan Layanan
+## 4. Batas Kegagalan (*Failure Boundaries*) dan Ketahanan Layanan
 
 | Titik Kegagalan (*Failure Point*) | Dampak Sistem | Batas Isolasi (*Blast Radius*) |
 |---|---|---|
-| **Ollama / Gemini Mati atau Timeout** | `/documents/process`, `/summary` (non-cache), `/chat`, `/extract-tasks`, & LLM parser mengembalikan `503 UPSTREAM_UNAVAILABLE`. | **Terkendali:** Seluruh CRUD Matriks, Akademik, Kalender, Profil, baca ringkasan cache, baca histori chat, parsing tugas fallback lokal (`"Mode lokal"`), & rekomendasi fallback lokal tetap beroperasi 100%. |
-| **FastAPI Backend Tidak Berjalan (`ECONNREFUSED`)** | Gateway `/api/ai/*` & `/api/tasks/*` gagal menjangkau `FASTAPI_URL`. | `/api/tasks/parse`, `/api/tasks/confirm`, & `/api/ai/limits` menyediakan degradasi aman; Matriks, Kalender, Profil, & Admin non-LLM tetap berfungsi. |
-| **Supabase Database / Storage Tidak Terjangkau** | Auth SSR & mutasi DB gagal; store Zustand menjalankan optimistik **rollback** otomatis. | Browser tetap menampilkan state sebelum gagal + toast kesalahan non-teknis tanpa menulis data korup. *(SSR fallback ke demo hanya bila env var tidak terdefinisi)*. |
-| **Kegagalan di Tengah Background Embed PDF** | `DocumentProcessingService.run_processing` menangkap `AppError`/`Exception`. | `replace_document_chunks(id, [])` menghapus seluruh potongan parsial dan menandai dokumen `FAILED` (`INTERNAL_ERROR` / kode aman). `0` dokumen berpotensi menjadi `READY` setengah jadi. |
-| **Konflik Edit Tugas Paralel (2 Tab)** | Pembaruan ke-2 menemukan `diperbarui_pada` di DB sudah berubah. | `runTaskMutationWithLock` menolak pembaruan, memicu reload baris terbaru, dan menjaga perubahan sesi pertama tetap aman (`BR-21`). |
+| **Ollama / Gemini Mati atau Timeout** | `/documents/process`, `/summary` (non-*cache*), `/chat`, `/extract-tasks`, dan parser LLM mengembalikan `503 UPSTREAM_UNAVAILABLE`. | **Terkendali:** Seluruh CRUD Matriks, Akademik, Kalender, Profil, baca ringkasan *cache*, baca histori *chat*, *parsing* tugas cadangan lokal (`"Mode lokal"`), dan rekomendasi cadangan lokal tetap beroperasi 100%. |
+| **FastAPI Backend Tidak Berjalan (`ECONNREFUSED`)** | Gerbang `/api/ai/*` dan `/api/tasks/*` gagal menjangkau `FASTAPI_URL`. | `/api/tasks/parse`, `/api/tasks/confirm`, dan `/api/ai/limits` menyediakan degradasi aman; Matriks, Kalender, Profil, dan Admin non-LLM tetap berfungsi. |
+| **Basis Data atau Storage Supabase Tidak Terjangkau** | Autentikasi SSR dan mutasi basis data gagal; *store* Zustand menjalankan *rollback* optimistik otomatis. | Browser tetap menampilkan *state* sebelum gagal disertai *toast* kesalahan non-teknis tanpa menulis data korup. *(Cadangan mode demo SSR hanya aktif bila env var tidak terdefinisi)*. |
+| **Kegagalan di Tengah Pemrosesan Latar Belakang PDF** | `DocumentProcessingService.run_processing` menangkap `AppError`/`Exception`. | `replace_document_chunks(id, [])` menghapus seluruh potongan parsial dan menandai dokumen `FAILED` (`INTERNAL_ERROR` / kode aman). `0` dokumen berpotensi menjadi `READY` setengah jadi. |
+| **Konflik Suntingan Tugas Paralel (2 Tab)** | Pembaruan kedua menemukan `diperbarui_pada` di basis data sudah berubah. | `runTaskMutationWithLock` menolak pembaruan, memicu muat ulang baris terbaru, dan menjaga perubahan sesi pertama tetap aman (`BR-21`). |

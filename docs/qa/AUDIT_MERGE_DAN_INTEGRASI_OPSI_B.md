@@ -1,4 +1,7 @@
-# Laporan Audit Pasca-Merge, Unifikasi Arsitektur (Opsi B), & Integrasi Discord OAuth
+# Laporan Audit Pasca-Merge, Unifikasi Arsitektur (Opsi B), dan Integrasi Discord OAuth
+
+> [!NOTE]
+> **Status Dokumen:** `Historical Baseline / Archived` *(Catatan audit teknis historis Sprint 3 pada cabang `main` pasca-`5c5ae4a` — dipertahankan utuh tanpa penyuntingan retroaktif sesuai [Kebijakan Bahasa dan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)). Untuk dokumen pengujian dan audit mutakhir, rujuk [`DUPL.md`](../testing/DUPL.md) dan [`repository-documentation-audit.md`](../audit/repository-documentation-audit.md).*
 
 Dokumen ini mencatat hasil audit teknis pada cabang `main` setelah penggabungan fitur tim frontend (`b7595f1` → `5c5ae4a` via merge `6c71463` dan Docker `5c5ae4a`), pelaksanaan rekonsiliasi **Opsi B**, penggabungan cabang `origin/feat/discord-oauth` (`d2f46fc`), serta verifikasi otomatis penuh.
 

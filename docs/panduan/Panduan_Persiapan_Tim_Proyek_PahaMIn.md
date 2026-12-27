@@ -11,7 +11,7 @@
 
 Panduan ini menjelaskan apa yang perlu disiapkan oleh setiap anggota, perangkat yang digunakan, tanggung jawab tiap peran, serta hasil kerja pada setiap milestone. Jadwal proyek yang tersedia menggunakan target **Minggu IV, VII, X, dan XIII**; tanggal kalender harian belum ditetapkan dalam dokumen awal ini.
 
-PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan memahami materi akademik melalui **Ruang Paham** berbasis RAG. Fitur kuis AI sudah dikeluarkan dari scope. Pemrosesan AI memakai Ollama lokal, sedangkan Supabase menangani autentikasi, database, penyimpanan, dan isolasi data. Desain UI/UX sudah dibuat di Figma; ekspor layar tersedia di [docs/design-reference/figma-exports/](../design-reference/figma-exports/README.md). Tugas tim adalah mengimplementasikan desain tersebut, bukan memulai rancangan UI dari awal.
+PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan memahami materi akademik melalui **Ruang Paham** berbasis RAG (*Retrieval-Augmented Generation*). Fitur kuis AI sudah dikeluarkan dari ruang lingkup produk. Pemrosesan AI memakai Ollama lokal, sedangkan Supabase menangani autentikasi, basis data, penyimpanan, dan isolasi data. Desain antarmuka pengguna (UI/UX) sudah dibuat di Figma; ekspor layar tersedia di [docs/design-reference/figma-exports/](../design-reference/figma-exports/README.md). Tugas tim adalah mengimplementasikan desain tersebut, bukan memulai rancangan UI dari awal.
 
 ---
 
@@ -39,7 +39,7 @@ PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan 
 
 ## Panduan per Orang
 
-### Calvin — Backend, Database, Auth, Integrasi UI-Database, Deployment
+### Calvin — Backend, Basis Data, Autentikasi, Integrasi UI–Basis Data, dan Penerapan Sistem (*Deployment*)
 
 **Tools dan akses yang disiapkan:**
 - Supabase project dan dashboard; PostgreSQL SQL Editor; Supabase Auth dan Storage.
@@ -90,7 +90,7 @@ PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan 
 
 **Pekerjaan utama:**
 - Sebelum sprint, pecah target menjadi tugas kecil, dependensi, PIC, dan kriteria selesai; catat hambatan dan keputusan. Tambahkan kriteria visual yang dapat dibandingkan langsung dengan layar Figma.
-- Uji *happy path*, error, batas input, respons AI, sinkronisasi *optimistic UI*, dan akses data lintas akun. Bandingkan setiap halaman dengan ekspor Figma untuk memeriksa layout, warna, tipografi, ikon, dan jarak. Periksa juga respons jaringan/API serta database/RLS.
+- Uji jalur normal (*happy path*), galat, batas input, respons AI, sinkronisasi *optimistic UI*, dan akses data lintas akun. Bandingkan setiap halaman dengan ekspor Figma untuk memeriksa tata letak, warna, tipografi, ikon, dan jarak. Periksa juga respons jaringan/API serta basis data/RLS.
 - Uji prompt agar jawaban bersumber dari dokumen; catat kualitas dan waktu respons. Dokumentasikan hanya perilaku yang benar-benar sudah berjalan; susun user manual dan rangkum hasil QA.
 
 > **Perhatian:** Jadwalkan uji RLS dengan akun pengguna terpisah. Tandai asumsi sebagai pertanyaan keputusan, bukan spesifikasi yang dianggap final.
@@ -102,10 +102,10 @@ PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan 
 | Waktu | Fokus dan Pekerjaan Tim | Keluaran / Kriteria Siap Lanjut |
 |---|---|---|
 | **Persiapan Awal** | Finalisasi skema tabel, RLS, dan prasyarat; buat Supabase dan aktifkan `vector`; siapkan Ollama/model; sepakati kontrak API dan kriteria selesai. Krisna meninjau ekspor Figma; Alda menyiapkan checklist visual QA. Calvin memimpin DB; Andi menyiapkan AI. | Skema dan kebijakan RLS direview; lingkungan terhubung; kontrak data/API tersedia; layar Figma, urutan implementasi, dan kriteria penerimaan tercatat. |
-| **Sprint 0 — Minggu IV** | Pemeriksaan spesifikasi SRS/SKPL dan SDD/rancangan database Supabase; tinjau prototipe UI Figma yang tersedia. | Dokumen spesifikasi dan rancangan database ditinjau; desain Figma serta cakupan layar dikonfirmasi tim; isu dan keputusan terbuka tercatat. |
-| **Sprint 1 — Minggu VII** | **Fokus Auth & Login.** Calvin menyiapkan database, Auth, RLS, dan route terlindungi; Krisna mengimplementasikan login/register; Alda menguji validasi, sesi, dan kesesuaian visual; Andi memastikan kebutuhan AI tidak menghambat auth. | Pengguna dapat daftar/masuk/keluar; route terlindungi; data terisolasi oleh RLS; alur gagal memberi umpan balik jelas. |
-| **Sprint 2 — Minggu X** | **Fitur inti: Matriks Eisenhower dan Ruang Paham.** Krisna membangun layar Matriks dan Ruang Paham; Calvin menghubungkan data tugas/dokumen; Andi membangun pipeline PDF-RAG; Alda menguji alur, batasan file, retrieval, keamanan, & visual. | Empat kuadran berfungsi; tugas dapat dikelola; PDF sesuai batas dapat diproses & ditanya; chat berbasis materi; waktu respons diperiksa. |
-| **Sprint 3 — Minggu XIII** | **Dashboard profil, pengaturan, aksesibilitas, QA akhir, dan User Manual.** Calvin melengkapi profil/migrasi; Krisna merampungkan pengaturan & aksesibilitas; Andi memoles pipeline; Alda menjalankan regresi, DUPL/RTM, dan menyusun User Manual. | Dashboard, pengaturan, & aksesibilitas selesai; temuan QA ditangani; panduan pengguna dan dokumentasi QA/RTM sesuai implementasi; rilis siap. |
+| **Sprint 0 — Minggu IV** | Pemeriksaan spesifikasi SRS/SKPL dan SDD/rancangan basis data Supabase; tinjau prototipe UI Figma yang tersedia. | Dokumen spesifikasi dan rancangan basis data ditinjau; desain Figma serta cakupan layar dikonfirmasi tim; isu dan keputusan terbuka tercatat. |
+| **Sprint 1 — Minggu VII** | **Fokus Autentikasi dan Login.** Calvin menyiapkan basis data, Auth, RLS, dan rute terlindungi; Krisna mengimplementasikan halaman masuk/daftar; Alda menguji validasi, sesi, dan kesesuaian visual; Andi memastikan kebutuhan AI tidak menghambat autentikasi. | Pengguna dapat daftar/masuk/keluar; rute terlindungi; data terisolasi oleh RLS; alur gagal memberi umpan balik jelas. |
+| **Sprint 2 — Minggu X** | **Fitur inti: Matriks Eisenhower dan Ruang Paham.** Krisna membangun layar Matriks dan Ruang Paham; Calvin menghubungkan data tugas/dokumen; Andi membangun pipeline PDF-RAG; Alda menguji alur, batasan berkas, *retrieval*, keamanan, dan kesesuaian visual. | Empat kuadran berfungsi; tugas dapat dikelola; PDF sesuai batas dapat diproses dan ditanya; chat berbasis materi; waktu respons diperiksa. |
+| **Sprint 3 — Minggu XIII** | **Dasbor profil, pengaturan, aksesibilitas, QA akhir, dan Panduan Pengguna.** Calvin melengkapi profil/migrasi; Krisna merampungkan pengaturan dan aksesibilitas; Andi memoles pipeline; Alda menjalankan regresi, DUPL/RTM, dan menyusun Panduan Pengguna. | Dasbor, pengaturan, dan aksesibilitas selesai; temuan QA ditangani; panduan pengguna dan dokumentasi QA/RTM sesuai implementasi; rilis siap. |
 
 ---
 

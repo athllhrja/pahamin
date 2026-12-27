@@ -1,4 +1,7 @@
-# Log Code Review & Refactoring — PahaMIn (Tim INTERCORP)
+# Log Code Review dan Refactoring — PahaMIn (Tim INTERCORP)
+
+> [!NOTE]
+> **Status Dokumen:** `Historical Baseline / Archived` *(Catatan peninjauan kode historis Sprint 0–3 — dipertahankan utuh tanpa penyuntingan retroaktif sesuai [Kebijakan Bahasa dan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)). Rujukan audit repositori mutakhir berada pada [`repository-documentation-audit.md`](../audit/repository-documentation-audit.md).*
 
 Dokumen ini mendokumentasikan praktik **Modern Code Review** (evaluasi *tool-based* dan inspeksi manual berbasis daftar periksa) serta catatan **Refactoring** yang diterapkan sepanjang Sprint 0 hingga Sprint 3 (`main`), selaras dengan materi **Code Review & Refactoring (`CAK3BAB3 #11`)** dan aturan arsitektur [`.cursorrules`](../panduan/.cursorrules).
 

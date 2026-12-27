@@ -1,20 +1,20 @@
-# Kontrak Antarmuka API PahaMIn (`API Contract`)
+# Kontrak Antarmuka API PahaMIn (*API Contract*)
 
-**ID Dokumen:** DES-API-001  
-**Versi Dokumen:** 2.1.0  
+**ID Dokumen:** `DES-API-001`  
+**Versi Dokumen:** `2.1.0`  
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
-**Terakhir Diperbarui:** 2026-12-27  
-**Sumber Kebenaran Kode:** `api/routers/*.py`, `api/schemas.py`, `web/app/api/**`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `backend/supabase/functions/*/index.ts`, & `backend/supabase/migrations/*.sql`
+**Terakhir Diperbarui:** `2026-12-27`  
+**Sumber Kebenaran Kode:** `api/routers/*.py`, `api/schemas.py`, `web/app/api/**`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `backend/supabase/functions/*/index.ts`, dan `backend/supabase/migrations/*.sql`
 
 ---
 
-## 1. Konvensi & Header Lintas-Layanan
+## 1. Konvensi dan Header Lintas-Layanan
 
-1. **Gateway Pattern (`DD-01`):** Browser memanggil `/api/ai/*` atau `/api/tasks/*` di Next.js dengan Cookie SSR, `Content-Type: application/json`, & `Origin` same-origin. Browser **tidak** memanggil FastAPI secara langsung.
-2. **FastAPI Authentication & Schema:** Seluruh endpoint FastAPI (kecuali `GET /health`) mewajibkan `Authorization: Bearer <Supabase JWT>` dan memvalidasi payload JSON melalui Pydantic `StrictModel` (`extra="forbid"`, penamaan field `snake_case`).
-3. **Asimetri Gateway (`gateway.ts` vs `task-gateway.ts` — Temuan Audit):**
-   - `web/lib/ai/gateway.ts` (`/api/ai/*`, timeout `65.000 ms`): menghasilkan & meneruskan `X-Request-ID`, `Retry-After`, serta `Cache-Control: no-store`; mengembalikan amplop `{ status: "error", code, message, request_id }`; wajib konfigurasi env Supabase dan default `FASTAPI_URL` `http://127.0.0.1:8000`.
-   - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, timeout `20.000 ms` parse/confirm dan `45.000 ms` recommend): mewajibkan `FASTAPI_URL` eksplisit; melewatkan `getUser()` jika env Supabase kosong; mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
+1. **Pola Gerbang Layanan (`DD-01`):** Browser memanggil `/api/ai/*` atau `/api/tasks/*` di Next.js dengan *cookie* SSR, `Content-Type: application/json`, dan `Origin` *same-origin*. Browser **tidak** memanggil FastAPI secara langsung.
+2. **Autentikasi dan Skema FastAPI:** Seluruh *endpoint* FastAPI (kecuali `GET /health`) mewajibkan `Authorization: Bearer <Supabase JWT>` dan memvalidasi *payload* JSON melalui Pydantic `StrictModel` (`extra="forbid"`, penamaan *field* `snake_case`).
+3. **Asimetri Gerbang (`gateway.ts` vs `task-gateway.ts` — Temuan Audit):**
+   - `web/lib/ai/gateway.ts` (`/api/ai/*`, *timeout* `65.000 ms`): menghasilkan dan meneruskan `X-Request-ID`, `Retry-After`, serta `Cache-Control: no-store`; mengembalikan amplop `{ status: "error", code, message, request_id }`; wajib konfigurasi env Supabase dan bawaan `FASTAPI_URL` `http://127.0.0.1:8000`.
+   - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, *timeout* `20.000 ms` *parse*/*confirm* dan `45.000 ms` *recommend*): mewajibkan `FASTAPI_URL` eksplisit; melewatkan `getUser()` jika env Supabase kosong; mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
 
 ---
 
@@ -31,9 +31,9 @@
 - **FR / Komponen:** Ops / `api/routers/health.py`.
 
 ### 2.2 `GET /llm/limits`
-- **Tujuan:** Mengembalikan identitas provider AI aktif, model, kapasitas konteks, batas karakter, & kuota rate limit (`FR-ADM-02`, `FR-PRIV-03`).
+- **Tujuan:** Mengembalikan identitas penyedia AI aktif, model, kapasitas konteks, batas karakter, dan kuota pembatas laju permintaan (`FR-ADM-02`, `FR-PRIV-03`).
 - **Auth / Header:** `Authorization: Bearer <JWT>`, opsional `X-Request-ID`.
-- **Rate Limit:** Tidak dibatasi bucket rate limit.
+- **Pembatas Laju:** Tidak dibatasi *bucket* pembatas laju permintaan.
 - **Response (`LlmLimits`, `200 OK`):**
   ```json
   {
@@ -48,20 +48,20 @@
 - **Error:** `401 AUTH_INVALID`. **FR / Komponen:** `FR-ADM-02`, `FR-PRIV-03` / `api/routers/chat.py`, `web/app/api/ai/limits/route.ts`.
 
 ### 2.3 `POST /documents/process`
-- **Tujuan:** Memvalidasi biner PDF dari Storage, mengunci status dokumen (`PROCESSING`), lalu mengekstrak & menanam embedding `768d` (asinkron `202` atau sinkron jika `PROCESS_PDF_SYNC=true`).
-- **Auth / Rate Limit:** `Authorization: Bearer <JWT>`, `require_process_user` (**5/menit** per `user_id`).
-- **Request (`ProcessDocumentRequest`):** `{ "document_id": "UUID", "reprocess": false, "bump_version": false }` *(P2 menambah `bump_version`)*.
-- **Response (`ProcessDocumentResponse`, `202 Accepted`):** `{ "document_id": "UUID", "status": "processing" }`.
-- **Validasi & Error:**
-  - `400 INVALID_PDF` (HTTP seragam untuk bukan `%PDF-`, rusak, terenkripsi, kosong, `< 100` char — sementara DB `dokumen.kode_error` mencatat kode granular `ENCRYPTED`/`EMPTY`/`NO_TEXT`/`INVALID_PDF`).
-  - `401 AUTH_INVALID`, `404 NOT_FOUND` (dokumen/file tidak ada atau milik user lain).
+- **Tujuan:** Memvalidasi biner PDF dari Storage, mengunci status dokumen (`PROCESSING`), lalu mengekstrak dan menanam *embedding* `768d` (asinkron `202` atau sinkron jika `PROCESS_PDF_SYNC=true`).
+- **Auth / Pembatas Laju:** `Authorization: Bearer <JWT>`, `require_process_user` (**5/menit** per `user_id`).
+- **Permintaan (`ProcessDocumentRequest`):** `{ "document_id": "UUID", "reprocess": false, "bump_version": false }` *(P2 menambah `bump_version`)*.
+- **Respons (`ProcessDocumentResponse`, `202 Accepted`):** `{ "document_id": "UUID", "status": "processing" }`.
+- **Validasi dan Galat:**
+  - `400 INVALID_PDF` (HTTP seragam untuk bukan `%PDF-`, rusak, terenkripsi, kosong, `< 100` char — sementara basis data `dokumen.kode_error` mencatat kode granular `ENCRYPTED`/`EMPTY`/`NO_TEXT`/`INVALID_PDF`).
+  - `401 AUTH_INVALID`, `404 NOT_FOUND` (dokumen/berkas tidak ada atau milik pengguna lain).
   - `409 DOCUMENT_ARCHIVED` | `DOCUMENT_ALREADY_PROCESSING` | `FILE_REUPLOAD_REQUIRED`.
   - `413 FILE_TOO_LARGE` (`> 5 MB`), `422 VALIDATION_ERROR`, `429 RATE_LIMITED` + `Retry-After`, `503 UPSTREAM_UNAVAILABLE`.
 - **FR / Komponen:** `FR-DOC-02..08, 11, 15..17` / `DocumentProcessingService`.
 
 ### 2.4 `POST /documents/{document_id}/summary`
-- **Tujuan:** Mengembalikan ringkasan tercache secara instan tanpa memotong kuota rate limit, atau membangkitkan/meregenerasi ringkasan aman injeksi.
-- **Auth / Rate Limit:** `get_current_user` JWT; rate limit **`summary` (`5/menit`)** ditegakkan inside `SummaryService.get_summary()` **hanya saat cache miss / `regenerate=true`**.
+- **Tujuan:** Mengembalikan ringkasan ter-*cache* secara instan tanpa memotong kuota pembatas laju, atau membangkitkan/meregenerasi ringkasan aman injeksi.
+- **Auth / Pembatas Laju:** `get_current_user` JWT; pembatas laju **`summary` (`5/menit`)** ditegakkan di dalam `SummaryService.get_summary()` **hanya saat *cache miss* / `regenerate=true`**.
 - **Path / Body:** `document_id: UUID`; body opsional (`SummaryRequest`): `{ "regenerate": false }`.
 - **Response (`SummaryResponse`, `200 OK`):**
   ```json
@@ -77,8 +77,8 @@
 - **FR / Komponen:** `FR-SUM-01..05` / `SummaryService`.
 
 ### 2.5 `POST /documents/{document_id}/extract-tasks`
-- **Tujuan:** Mengekstrak draf tugas & jadwal ujian eksplisit dari maks `16` potongan pertama dokumen berstatus `READY` (maks `20` item draf HITL).
-- **Auth / Rate Limit:** `get_current_user` JWT + `enforce_rate_limit("extract", ..., 5)` di dalam `TaskExtractionService`.
+- **Tujuan:** Mengekstrak draf tugas dan jadwal ujian eksplisit dari maks `16` potongan pertama dokumen berstatus `READY` (maks `20` item draf HITL).
+- **Auth / Pembatas Laju:** `get_current_user` JWT + `enforce_rate_limit("extract", ..., 5)` di dalam `TaskExtractionService`.
 - **Path / Body:** `document_id: UUID`; body opsional (`ExtractTasksRequest`): `{ "today": "2026-12-27", "timezone": "Asia/Jakarta" }`.
 - **Response (`ExtractTasksResponse`, `200 OK`):**
   ```json
@@ -103,8 +103,8 @@
 - **FR / Komponen:** `FR-AI-01` / `TaskExtractionService`.
 
 ### 2.6 `POST /chat`
-- **Tujuan:** Menjawab pertanyaan pembelajaran berbasis RAG terhadap satu dokumen aktif yang `READY`, tidak diarsipkan, & cocok provider embeddingnya (`BR-16`).
-- **Auth / Rate Limit:** `require_chat_user` (**20/menit** per user).
+- **Tujuan:** Menjawab pertanyaan pembelajaran berbasis RAG terhadap satu dokumen aktif yang `READY`, tidak diarsipkan, dan cocok penyedia *embedding*-nya (`BR-16`).
+- **Auth / Pembatas Laju:** `require_chat_user` (**20/menit** per pengguna).
 - **Request (`ChatRequest`):** `{ "document_id": "UUID", "question": "1..1000 char non-blank", "style": "santai|analogi|step-by-step" }`.
 - **Response (`ChatResponse`, `200 OK`):**
   ```json
@@ -127,49 +127,49 @@
 - **FR / Komponen:** `FR-TASK-13` / `api/routers/tasks.py`.
 
 ### 2.8 `POST /tasks/recommend` *(Paket P2)*
-- **Tujuan:** Menganalisis maksimal `50` tugas aktif & `30` jadwal ujian untuk memberi rekomendasi urutan & penyesuaian kuadran (*Human-in-the-Loop*, `persisted=false`).
-- **Auth / Rate Limit:** `require_recommend_user` (**5/menit** per user).
+- **Tujuan:** Menganalisis maksimal `50` tugas aktif dan `30` jadwal ujian untuk memberi rekomendasi urutan serta penyesuaian kuadran (*Human-in-the-Loop*, `persisted=false`).
+- **Auth / Pembatas Laju:** `require_recommend_user` (**5/menit** per pengguna).
 - **Request (`TaskRecommendRequest`):** `tasks` (`1..50`: `task_id`, `title`, `current_quadrant`, `deadline?`, `estimasi_menit?` `5..1440`, `prerequisite_title?`, `prerequisite_done?`, `status?: "TODO"|"IN_PROGRESS"`), `exams` (`0..30`), `today`, `timezone`.
 - **Response (`TaskRecommendResponse`, `200 OK`):** `{ "status": "draft", "persisted": false, "source": "ai"|"local", "recommendations": [...], "note": "..." }`.
 - **Catatan Audit (`BR-24`):** Jika panggilan LLM gagal/JSON rusak, fungsi mengembalikan `200 OK` dengan `source="local"` (tidak melempar 503).
 - **FR / Komponen:** `FR-AI-02` / `recommend_service.py`.
 
 ### 2.9 `[Planned / Client-Fallback-Only] POST /tasks/confirm`
-- **Status Implementasi Aktual:** `web/app/api/tasks/confirm/route.ts` memanggil `POST ${FASTAPI_URL}/tasks/confirm`, tetapi **endpoint ini BELUM ADA di `api/routers/tasks.py`**. FastAPI merespons `404 Not Found`, gateway meneruskan `404`, dan `useTaskDraftStore.confirmDraft()` mengeksekusi penyimpanan langsung via `useMatrixStore.addTask()` (Next.js → Supabase). Diperlukan ADR P4 untuk menetapkan apakah `/tasks/confirm` diwujudkan di FastAPI atau rute proxy-nya dihapus.
+- **Status Implementasi Aktual:** `web/app/api/tasks/confirm/route.ts` memanggil `POST ${FASTAPI_URL}/tasks/confirm`, tetapi **endpoint ini BELUM ADA di `api/routers/tasks.py`**. FastAPI merespons `404 Not Found`, gerbang meneruskan `404`, dan `useTaskDraftStore.confirmDraft()` mengeksekusi penyimpanan langsung via `useMatrixStore.addTask()` (Next.js → Supabase). Diperlukan ADR P4 untuk menetapkan apakah `/tasks/confirm` diwujudkan di FastAPI atau rute *proxy*-nya dihapus.
 
 ---
 
-## 3. Ringkasan Route Handlers Next.js (`web/app/`)
+## 3. Ringkasan Penangan Rute Next.js (`web/app/`)
 
-| Route | Auth & CSRF | Target Backend | Timeout | Keterangan |
+| Rute | Auth dan CSRF | Target Backend | Timeout | Keterangan |
 |---|---|---|---|---|
-| `GET /auth/callback` | Publik PKCE `code` | Supabase Auth + `profil_pengguna` `UPDATE` | Default | Redirect aman `resolveSafeRedirectPath(next)` |
-| `GET /api/ai/limits` | `getUser()` (kecuali env kosong) | `GET /llm/limits` | `4s` | Fallback default `{provider:"ollama"}`; `Cache-Control: no-store` |
+| `GET /auth/callback` | Publik PKCE `code` | Supabase Auth + `profil_pengguna` `UPDATE` | Bawaan | Pengalihan aman `resolveSafeRedirectPath(next)` |
+| `GET /api/ai/limits` | `getUser()` (kecuali env kosong) | `GET /llm/limits` | `4s` | *Fallback* bawaan `{provider:"ollama"}`; `Cache-Control: no-store` |
 | `POST /api/ai/process` | CSRF + `getUser()` | `POST /documents/process` | `65s` | Zod `processDocumentSchema` (`bump_version`) |
-| `POST /api/ai/summary/[document_id]` | CSRF + `getUser()` | `POST /documents/{id}/summary` | `65s` | UUID path validation; body kosong diizinkan |
-| `POST /api/ai/extract-tasks/[document_id]` | CSRF + `getUser()` | `POST /documents/{id}/extract-tasks` | `65s` | UUID path validation; body kosong diizinkan |
+| `POST /api/ai/summary/[document_id]` | CSRF + `getUser()` | `POST /documents/{id}/summary` | `65s` | Validasi path UUID; *body* kosong diizinkan |
+| `POST /api/ai/extract-tasks/[document_id]` | CSRF + `getUser()` | `POST /documents/{id}/extract-tasks` | `65s` | Validasi path UUID; *body* kosong diizinkan |
 | `POST /api/ai/chat` | CSRF + `getUser()` | `POST /chat` | `65s` | Zod `chatRequestSchema` (`1..1000` char) |
 | `POST /api/tasks/parse` | CSRF + `getUser()`* | `POST /tasks/parse` | `20s` | *Lewati auth bila env Supabase kosong |
-| `POST /api/tasks/confirm` | CSRF + `getUser()`* | `POST /tasks/confirm` (**404**) | `20s` | Memicu fallback `useMatrixStore.addTask()` |
+| `POST /api/tasks/confirm` | CSRF + `getUser()`* | `POST /tasks/confirm` (**404**) | `20s` | Memicu *fallback* `useMatrixStore.addTask()` |
 | `POST /api/tasks/recommend` | CSRF + `getUser()`* | `POST /tasks/recommend` | `45s` | Paket `P2` |
 
 ---
 
-## 4. Supabase Edge Functions & RPC SQL
+## 4. Supabase Edge Functions dan RPC SQL
 
 ### 4.1 Edge Functions (`backend/supabase/functions/`)
-1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) & RPC `akses_admin()` (`403`). Payload diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin & tolak jika punya objek bucket `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
-2. **`POST /functions/v1/hapus-akun-mandiri`:** Auth `Bearer JWT` -> cek `getUser()` & `sesi_aktif()` (`401`), validasi `{ "confirmation": "HAPUS AKUN" }` (`400`), tolak akun admin (`403`), hapus loop objek bucket `dokumen-pdf/{user_id}/*` (`500` jika gagal), lalu `auth.admin.deleteUser(user.id)` -> `200 { "ok": true, "message": null }`.
+1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) dan RPC `akses_admin()` (`403`). *Payload* diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin dan tolak jika punya objek *bucket* `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
+2. **`POST /functions/v1/hapus-akun-mandiri`:** Auth `Bearer JWT` -> cek `getUser()` dan `sesi_aktif()` (`401`), validasi `{ "confirmation": "HAPUS AKUN" }` (`400`), tolak akun admin (`403`), hapus loop objek *bucket* `dokumen-pdf/{user_id}/*` (`500` jika gagal), lalu `auth.admin.deleteUser(user.id)` -> `200 { "ok": true, "message": null }`.
 
 ### 4.2 Fungsi RPC PostgreSQL (`SECURITY DEFINER` / `INVOKER`)
-| Nama RPC | Akses | Parameter & Keluaran | Keterangan |
+| Nama RPC | Akses | Parameter dan Keluaran | Keterangan |
 |---|---|---|---|
 | `cari_potongan(p_dokumen_id, p_embedding, p_limit)` | `authenticated` (`INVOKER`) | `potongan_id`, `halaman`, `isi`, `similarity` (maks 5) | Dipanggil FastAPI `SupabaseClient.search_similar_chunks()` |
-| `akses_admin()` | `authenticated` (`DEFINER`) | `boolean` | Verifikasi `sesi_aktif()` & keanggotaan `admin_pahamin` |
+| `akses_admin()` | `authenticated` (`DEFINER`) | `boolean` | Verifikasi `sesi_aktif()` dan keanggotaan `admin_pahamin` |
 | `ringkasan_admin()` | `authenticated` (`DEFINER`) | `jsonb {pengguna, tugas, selesai, pdfSiap, pdfGagal, bugTerbuka}` | Cek `akses_admin()`, selain itu SQL `42501` |
 | `pengguna_admin(p_cari, p_offset)` | `authenticated` (`DEFINER`) | Tabel `(id, nama, email, terdaftar, tugas, dokumen, isAdmin)` limit `21` | `21` baris dipakai Next.js untuk mendeteksi `hasNextPage` (`PAGE_SIZE = 20`) |
-| `umpan_balik_admin(p_jenis, p_tanggal, p_offset)` | `authenticated` (`DEFINER`) | Tabel `(id, jenis, isi, status, dibuat_pada)` limit `21` | Filter `jenis` & tanggal `Asia/Jakarta` |
+| `umpan_balik_admin(p_jenis, p_tanggal, p_offset)` | `authenticated` (`DEFINER`) | Tabel `(id, jenis, isi, status, dibuat_pada)` limit `21` | Filter `jenis` dan tanggal `Asia/Jakarta` |
 | `ubah_status_admin(p_id, p_status)` | `authenticated` (`DEFINER`) | `void` | Memperbarui `umpan_balik.status` (`baru`/`diproses`/`selesai`) |
-| `monitoring_admin()` | `authenticated` (`DEFINER`) | `jsonb {pdfErrors, totalChat, insufficientChat, totalUkuranPdf, totalPotongan}` | Cek `akses_admin()` (`42501`); rincian `kode_error` PDF `FAILED` & rasio chat |
-| `status_maintenance()` | `anon`, `authenticated` (`DEFINER`) | `jsonb {aktif, pesan, diperbarui_pada}` | Dibaca `web/proxy.ts` (cache TTL `10s`) & `/maintenance` |
+| `monitoring_admin()` | `authenticated` (`DEFINER`) | `jsonb {pdfErrors, totalChat, insufficientChat, totalUkuranPdf, totalPotongan}` | Cek `akses_admin()` (`42501`); rincian `kode_error` PDF `FAILED` dan rasio *chat* |
+| `status_maintenance()` | `anon`, `authenticated` (`DEFINER`) | `jsonb {aktif, pesan, diperbarui_pada}` | Dibaca `web/proxy.ts` (*cache* TTL `10s`) dan `/maintenance` |
 | `ubah_maintenance_admin(p_aktif, p_pesan)` | `authenticated` (`DEFINER`) | `jsonb {aktif, pesan, diperbarui_pada}` | Cek `akses_admin()` (`42501`); validasi pesan `<= 500` non-spasi |

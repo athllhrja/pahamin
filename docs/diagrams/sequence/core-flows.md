@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Unggah, Validasi Biner, & Indeksasi PDF
+## 1. Unggah, Validasi Biner, dan Indeksasi PDF
 
 ```mermaid
 sequenceDiagram
@@ -38,7 +38,7 @@ sequenceDiagram
 
 ---
 
-## 2. Tanya Jawab RAG & Guard Provider Mismatch
+## 2. Tanya Jawab RAG dan Penjaga Ketidakcocokan Penyedia (*Provider Mismatch*)
 
 ```mermaid
 sequenceDiagram
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ---
 
-## 4. Hapus Akun Mandiri (`hapus-akun-mandiri`) & Ekstraksi AI (`FR-AI-01`)
+## 4. Hapus Akun Mandiri (`hapus-akun-mandiri`) dan Ekstraksi AI (`FR-AI-01`)
 
 ```mermaid
 sequenceDiagram

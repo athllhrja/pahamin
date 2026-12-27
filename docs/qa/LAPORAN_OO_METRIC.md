@@ -1,3 +1,8 @@
+# Laporan Pengukuran Metrik Berorientasi Objek (*OO Metric*) — PahaMIn
+
+> [!NOTE]
+> **Status Dokumen:** `Historical Baseline / Archived` *(Catatan pengukuran `v0.3.0` / pasca-Sprint 3 `PR #1` — dipertahankan utuh tanpa penyuntingan retroaktif sesuai [Kebijakan Bahasa dan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)). Metrik `Radon` dan `Lizard` baseline `v2.0.0` tercatat pada [`repository-documentation-audit.md`](../audit/repository-documentation-audit.md).*
+
 ## 1. Tujuan dan Eksplorasi Aplikasi OO Metric
 
 Mengacu pada kerangka **Goal–Question–Metric (GQM)**, pengukuran ini bertujuan menilai kompleksitas, modularitas, serta *maintainability* kode sumber aplikasi **PahaMIn** (snapshot awal Week 14 pada branch `main`, commit `992d604`, baseline `v0.3.0`) sebelum pengerjaan Sprint 3 (`v1.0.0`), dilengkapi pemutakhiran perbandingan metrik pasca-Sprint 3 pada Bagian 6.

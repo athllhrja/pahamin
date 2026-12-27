@@ -1,4 +1,4 @@
-# Diagram Siklus Hidup & Aktivitas (`Task`, `Document`, & `AI Recommendation`)
+# Diagram Siklus Hidup dan Aktivitas (*Task*, *Document*, dan *AI Recommendation*)
 
 **ID Diagram:** DIA-ACT-001  
 **Acuan:** [business-rules.md](../../requirements/business-rules.md) (`STT-01..03`) | [process-design.md](../../design/process-design.md)  

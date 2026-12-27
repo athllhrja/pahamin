@@ -1,24 +1,24 @@
-# ADR-09: *Optimistic Locking* (`diperbarui_pada`) & Anti-Siklus Prasyarat di PostgreSQL (`DD-09`)
+# ADR-09: Penguncian Optimistis (`diperbarui_pada`) dan Anti-Siklus Prasyarat di PostgreSQL (`DD-09`)
 
-- **ADR ID:** `ADR-09` (merujuk `DD-09`)
-- **Status:** `Accepted` *(diimplementasikan di `matrix-store.ts` `v1.3.0` & `202612260003_p2_features.sql`)*
-- **Date:** `2026-12-26`
-- **Related Requirements:** `BR-08`, `BR-21`, `KD-17`, `FR-TASK-06,09,10,19`, `NFR-REL-07`
-- **Related Design:** [database-design.md](../../design/database-design.md), [process-design.md](../../design/process-design.md)
+- **ID ADR:** `ADR-09` (merujuk `DD-09`)
+- **Status:** `Accepted` *(diimplementasikan di `matrix-store.ts` `v1.3.0` dan `202612260003_p2_features.sql`)*
+- **Tanggal:** `2026-12-26`
+- **Kebutuhan Terkait:** `BR-08`, `BR-21`, `KD-17`, `FR-TASK-06,09,10,19`, `NFR-REL-07`
+- **Perancangan Terkait:** [database-design.md](../../design/database-design.md), [process-design.md](../../design/process-design.md)
 
-## Context
+## Konteks
 Pengguna dapat membuka Matriks Tugas di lebih dari satu tab browser, serta menautkan satu prasyarat tunggal (`prasyarat_tugas_id`) pada rilis `P2`.
 
-## Problem
+## Masalah
 Penulisan tanpa kendali konkurensi menyebabkan suntingan kedua menimpa suntingan pertama diam-diam (*lost update*), sedangkan validasi siklus dependensi di browser saja dapat ditembus melalui tab paralel atau API langsung.
 
-## Decision
-1. **Optimistic Locking (`BR-21`):** `setTaskStatus` dan `updateTaskDetails` (`web/lib/stores/matrix-store.ts`) menyertakan `.eq("diperbarui_pada", expectedUpdatedAt)`. Apabila 0 baris terupdate sementara record eksis di DB, store menolak perubahan, melakukan rollback, mengambil data server terbaru, dan memunculkan toast konflik.
-2. **Anti-Siklus Berlapis (`BR-08`):** UI memeriksa siklus lokal (`wouldCreateDependencyCycle`), dan tabel `public.tugas` menegakkan constraint `tugas_tidak_siklus_diri` + trigger rekursif `BEFORE INSERT OR UPDATE` `cegah_siklus_tugas()` (`WITH RECURSIVE rantai` kedalaman `< 50`) serta policy `tugas_milik_pengguna()`.
+## Keputusan
+1. **Penguncian Optimistis (*Optimistic Locking*, `BR-21`):** `setTaskStatus` dan `updateTaskDetails` (`web/lib/stores/matrix-store.ts`) menyertakan `.eq("diperbarui_pada", expectedUpdatedAt)`. Apabila 0 baris terpembaruan sementara rekaman eksis di basis data, *store* menolak perubahan, melakukan *rollback*, mengambil data server terbaru, dan memunculkan *toast* konflik.
+2. **Anti-Siklus Berlapis (`BR-08`):** Antarmuka pengguna memeriksa siklus lokal (`wouldCreateDependencyCycle`), dan tabel `public.tugas` menegakkan *constraint* `tugas_tidak_siklus_diri` serta *trigger* rekursif `BEFORE INSERT OR UPDATE` `cegah_siklus_tugas()` (`WITH RECURSIVE rantai` kedalaman `< 50`) dan *policy* `tugas_milik_pengguna()`.
 
-## Alternatives Considered
-- ***Last-write-wins* atau cek siklus hanya di browser:** Ditolak karena menyebabkan *lost update* dan potensi siklus DB.
+## Alternatif yang Dipertimbangkan
+- ***Last-write-wins* atau cek siklus hanya di browser:** Ditolak karena menyebabkan *lost update* dan potensi siklus di basis data.
 
-## Consequences
-- **Positif:** Menjamin konsistensi paralel untuk sunting/status tugas dan graf dependensi bebas siklus di DB.
-- **Negatif / Celah Teridentifikasi:** Operasi `deleteTask()` di `matrix-store.ts` saat ini belum memakai guard `diperbarui_pada` (diusulkan pada `BR-25`), dan migrasi `P2` masih menunggu verifikasi DB live.
+## Konsekuensi
+- **Positif:** Menjamin konsistensi paralel untuk sunting dan status tugas serta graf dependensi bebas siklus di basis data.
+- **Negatif / Celah Teridentifikasi:** Operasi `deleteTask()` di `matrix-store.ts` saat ini belum memakai penjaga `diperbarui_pada` (diusulkan pada `BR-25`), dan migrasi `P2` masih menunggu verifikasi transaksi *live*.

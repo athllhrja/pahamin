@@ -1,6 +1,9 @@
 # Status Audit Backend Autentikasi (`api/` vs Supabase Auth)
 
 > [!NOTE]
+> **Status Dokumen:** `Historical Baseline / Archived` *(Catatan status transisi historis pasca-Opsi B — dipertahankan utuh tanpa penyuntingan retroaktif sesuai [Kebijakan Bahasa dan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)). Rujukan kontrak API aktif berada pada [`api-contract.md`](../design/api-contract.md).*
+
+> [!NOTE]
 > **Pembaruan Status (`main` Pasca-Opsi B):** Autentikasi PahaMIn pada [web/lib/authApi.ts](../../web/lib/authApi.ts) telah tersambung langsung ke **Supabase Auth** (bukan endpoint `/api/auth/*` FastAPI seperti usulan historis di [BACKEND_REQUIREMENTS.md](../arsip/BACKEND_REQUIREMENTS.md)). Sementara itu, `api/` (FastAPI) menyediakan endpoint RAG penuh (`/health`, `/documents/process`, `/documents/{document_id}/summary`, `/chat`).
 
 | Fitur | Mekanisme Aktif Saat Ini | Berkas Utama | Status |

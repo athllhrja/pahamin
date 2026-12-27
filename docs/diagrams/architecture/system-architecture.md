@@ -1,4 +1,4 @@
-# Diagram Arsitektur & Batas Kepercayaan Sistem PahaMIn
+# Diagram Arsitektur dan Batas Kepercayaan Sistem PahaMIn
 
 **ID Diagram:** DIA-ARC-001  
 **Acuan:** [architecture.md](../../design/architecture.md) | [component-design.md](../../design/component-design.md)  

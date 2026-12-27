@@ -15,6 +15,7 @@ Sebelum meminta AI mengubah proyek, baca:
 - `docs/panduan/.cursorrules` untuk aturan wajib coding dan arsitektur.
 - `docs/requirements/SKPL.md` dan `docs/design/DPPL.md` untuk kebutuhan, aturan bisnis, arsitektur, dan keputusan terakhir (`v1.4` hanya untuk arsip baseline historis `v1.2.0`).
 - `docs/spesifikasi/project-requirements.md` untuk kebutuhan produk.
+- `docs/governance/EDITORIAL_AND_LANGUAGE_POLICY.md` (`GOV-EDT-001`) dan `docs/governance/DOCUMENTATION_REVIEW_CHECKLIST.md` (`GOV-CHK-001`) untuk setiap pembuatan, revisi, audit, dan pemeliharaan dokumentasi aktif.
 - `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor di `docs/design-reference/figma-exports/` jika tugas menyentuh UI.
 - Prompt peran yang paling sesuai dari tabel berikut.
 
@@ -30,7 +31,7 @@ Jika AI yang digunakan bisa membaca repository, berikan path berkas dan minta AI
 | `docs/prompts/qa-tester.md` | Menyusun skenario uji positif, negatif, batas, dan keamanan bagi fitur yang sudah dibuat. | Merancang test case; jangan menyatakan fitur lulus sebelum pengujian benar-benar dijalankan. |
 | `docs/prompts/quality-checker.md` | Mereview perubahan kode terhadap standar PahaMIn dan menemukan pelanggaran. | Review saja; gunakan prompt implementasi terpisah jika ingin AI memperbaiki kode. |
 | `docs/prompts/the-fixer.md` | Mendiagnosis dan memperbaiki bug tertentu menggunakan log/error yang tersedia. | Perbaikan terisolasi; sertakan stack trace atau langkah reproduksi yang spesifik. |
-| `docs/prompts/the-documenter.md` | Mendokumentasikan fitur, komponen, endpoint, atau kode yang sudah benar-benar diimplementasikan. | Dokumentasi faktual; jangan meminta spesifikasi yang belum ada dianggap sudah berjalan. |
+| `docs/prompts/the-documenter.md` | **Master Prompt Dokumentasi:** membuat, merevisi, mengaudit, dan memelihara dokumentasi fitur, komponen, *endpoint*, spesifikasi, atau tata kelola sesuai `GOV-EDT-001` dan `GOV-CHK-001`. | Dokumentasi faktual dan taat `GOV-EDT-001`; jangan menyunting isi historis/arsip atau mengubah ID, kontrak API, skema, maupun teks UI aktual. |
 | `docs/prompts/handoff-scaffolding.md` | Memberi konteks proyek saat memulai sesi/agent baru. | Handoff konteks; bukan prompt untuk satu fitur tertentu. |
 
 ### 4. Siapkan brief tugas
@@ -55,9 +56,9 @@ Gunakan urutan kerja berikut ketika tugas melewati beberapa peran:
 2. **Blueprint:** gunakan `docs/prompts/api-designer.md` sebelum implementasi yang membutuhkan skema/API baru. Minta tim meninjau dan menyetujui kontraknya.
 3. **Implementasi:** kirim tugas kepada AI coding dengan brief yang disepakati, path file yang relevan, `docs/panduan/.cursorrules`, dan acuan UI bila ada. Prompt coder harus menyatakan dengan jelas file/fitur yang boleh diubah dan apa yang tidak boleh dikerjakan.
 4. **Review dan QA:** setelah kode tersedia, gunakan `quality-checker.md` untuk review kode dan `qa-tester.md` untuk merancang langkah pengujian. Jangan menyamakan pembuatan test case dengan pelaksanaan pengujian.
-5. **Perbaikan dan dokumentasi:** gunakan `the-fixer.md` berdasarkan temuan nyata; setelah implementasi terverifikasi, gunakan `the-documenter.md` untuk dokumentasi faktual.
+5. **Perbaikan dan dokumentasi:** gunakan `the-fixer.md` berdasarkan temuan nyata; untuk pembuatan, revisi, audit, atau pemeliharaan dokumentasi, gunakan `the-documenter.md` dengan kepatuhan penuh pada `docs/governance/EDITORIAL_AND_LANGUAGE_POLICY.md` (`GOV-EDT-001`) dan `docs/governance/DOCUMENTATION_REVIEW_CHECKLIST.md` (`GOV-CHK-001`).
 
-Tidak semua tugas membutuhkan semua prompt. Pilih hanya prompt yang relevan. Untuk bug, mulai dari `docs/prompts/the-fixer.md`; untuk dokumentasi, mulai dari `docs/prompts/the-documenter.md` dan berikan kode aktual.
+Tidak semua tugas membutuhkan semua prompt. Pilih hanya prompt yang relevan. Untuk bug, mulai dari `docs/prompts/the-fixer.md`; untuk pembuatan, revisi, audit, atau pemeliharaan dokumentasi, mulai dari `docs/prompts/the-documenter.md` serta rujuk `GOV-EDT-001`.
 
 ## Template Brief untuk AI
 
@@ -95,7 +96,7 @@ Hasilkan urutan micro-task, dependensi, file target, PIC, dan Definition of Done
 ```text
 Baca `docs/panduan/.cursorrules`, `docs/spesifikasi/project-requirements.md`, `docs/design/DPPL.md`, dan `docs/prompts/api-designer.md`.
 Rancang kontrak API untuk upload PDF Ruang Paham. Ikuti batas PDF 5 MB dan ekstraksi maksimal 20 halaman.
-Berikan request/response JSON, error, validasi Pydantic yang dibutuhkan, alur data, dan kebutuhan akses database/RLS.
+Berikan permintaan/respons (*request/response*) JSON, galat, validasi Pydantic yang dibutuhkan, alur data, dan kebutuhan akses basis data/RLS.
 Jangan menulis implementasi kode. Tandai keputusan yang belum ditetapkan sebagai pertanyaan.
 ```
 
@@ -120,14 +121,23 @@ Log/stack trace: [tempel log lengkap, hilangkan token atau rahasia].
 Periksa penyebabnya dan usulkan perbaikan terisolasi. Jangan menulis ulang file yang tidak terkait.
 ```
 
+### Menulis, merevisi, mengaudit, atau memelihara dokumentasi
+
+```text
+Baca `docs/governance/EDITORIAL_AND_LANGUAGE_POLICY.md` (`GOV-EDT-001`), `docs/governance/DOCUMENTATION_REVIEW_CHECKLIST.md` (`GOV-CHK-001`), dan `docs/prompts/the-documenter.md`.
+Tugas: [pembuatan / revisi / audit / pemeliharaan] dokumentasi pada [path berkas target di docs/].
+Gunakan bahasa Indonesia formal, ganti `&` naratif menjadi `dan`, pakai istilah glosarium resmi serta enum status baku, dan verifikasi seluruh tautan serta anchor.
+Dilarang mengubah ID persyaratan, kontrak API, skema basis data, ambang kuantitatif, status uji aktual, teks UI aktual, maupun isi berkas historis/arsip (`docs/arsip/`, `*_v1.4.md`, `docs/qa/sprint-*`).
+```
+
 ## Pemeriksaan Sebelum Mengirim
 
 - Prompt peran yang dipilih sesuai jenis tugas.
-- AI menerima konteks status terbaru dan acuan file yang benar.
-- Scope dan file yang boleh diubah disebutkan secara spesifik.
-- Tugas UI menyebut referensi Figma dan larangan redesign.
-- Kriteria selesai bisa diperiksa; permintaan tidak hanya berbunyi "perbaiki" atau "buat lebih bagus".
-- Kredensial, `.env`, service role key, password, dan data rahasia tidak ditempel ke prompt. Gunakan nama env atau placeholder.
-- Setelah mendapat jawaban, cek apakah AI membedakan asumsi dari fakta, mematuhi scope, dan tidak mengklaim verifikasi yang belum dijalankan.
+- AI menerima konteks status terbaru dan acuan berkas yang benar (termasuk `GOV-EDT-001` dan `GOV-CHK-001` untuk tugas dokumentasi).
+- Ruang lingkup dan berkas yang boleh diubah disebutkan secara spesifik.
+- Tugas UI menyebut referensi Figma dan larangan *redesign*.
+- Kriteria selesai dapat diperiksa; permintaan tidak hanya berbunyi "perbaiki" atau "buat lebih bagus".
+- Kredensial, `.env`, *service role key*, kata sandi, dan data rahasia tidak ditempel ke prompt. Gunakan nama env atau *placeholder*.
+- Setelah mendapat jawaban, periksa apakah AI membedakan asumsi dari fakta, mematuhi ruang lingkup, menjaga kepatuhan `GOV-EDT-001` pada perubahan dokumen, dan tidak mengklaim verifikasi yang belum dijalankan.
 
 Jika hasil AI melenceng, balas dengan bagian yang salah, acuan yang harus dipatuhi, dan perubahan yang Anda inginkan. Jangan mengulang semua konteks kecuali konteks sebelumnya tidak lagi tersedia.

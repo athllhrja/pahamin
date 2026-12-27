@@ -1,5 +1,8 @@
 # Dokumentasi Perubahan Frontend: Ruang Paham, Input Tugas Bahasa Natural, Pengaturan Chat, dan Matriks Eisenhower
 
+> [!NOTE]
+> **Status Dokumen:** `Historical Baseline / Archived` *(Log perubahan historis cabang `Frontend-Auth-Login` commit `a67528f` — dipertahankan utuh tanpa penyuntingan retroaktif sesuai [Kebijakan Bahasa dan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)). Spesifikasi aktif berada pada [`DPPL.md`](../design/DPPL.md) dan [`SKPL.md`](../requirements/SKPL.md).*
+
 - **Branch:** `Frontend-Auth-Login`
 - **Commit:** `a67528f` (`feat(tasks): tambah input tugas bahasa natural, konfirmasi draf, pengaturan chat, dan scroll internal matrix`)
 - **Ruang Lingkup:** Frontend Next.js 16 (App Router, React 19, TypeScript strict, Tailwind CSS v4, Zustand, Zod, shadcn/ui + `@base-ui/react`, `@hello-pangea/dnd`, Sonner, Vitest).
