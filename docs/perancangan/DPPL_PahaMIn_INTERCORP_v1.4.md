@@ -1,3 +1,6 @@
+> [!NOTE]
+> **ARSIP HISTORIS BASELINE (`v1.0.0` – `v1.2.0`) — SUPERSEDED:** Dokumen ini adalah arsip historis DPPL `v1.4` untuk rilis `v1.0.0`–`v1.2.0`. Seluruh perancangan arsitektur, basis data `13` tabel, API, keamanan, error handling, dan deployment mutakhir telah dikonsolidasi pada dokumentasi terstandar di **[`docs/design/DPPL.md`](../design/DPPL.md)** dan **[`docs/decisions/architecture-decision-records/`](../decisions/architecture-decision-records/README.md)**.
+
 # DESKRIPSI PERANCANGAN PERANGKAT LUNAK (DPPL)
 
 ## APLIKASI PAHAMIN

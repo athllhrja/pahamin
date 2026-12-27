@@ -1,0 +1,39 @@
+# Perancangan Keamanan & Privasi (`Security Design`)
+
+**ID Dokumen:** DES-SEC-001  
+**Versi Dokumen:** 2.1.0  
+**Induk Perancangan:** [DPPL.md](DPPL.md)  
+**Terakhir Diperbarui:** 2026-12-27  
+**Status:** Draft (Membedakan Secara Tegas Kontrol yang Sudah Diterapkan vs Rekomendasi Audit)
+
+---
+
+## 1. Kontrol Keamanan yang Sudah Diterapkan (*Implemented Controls*)
+
+| Area Keamanan | Kontrol Aktual di Kode | Lokasi Bukti Aktual |
+|---|---|---|
+| **Autentikasi & Sesi** | Cookie SSR `httpOnly` via `@supabase/ssr`; pemeriksaan sesi di `web/proxy.ts` (`getClaims()`) dan Server Components (`getUser()`). Kebijakan kompleksitas sandi (`8..72` char + huruf besar + kecil + angka) seragam di `registerSchema`, `ResetPasswordForm`, `adminUserSchema`, dan Edge Function `admin-pengguna`. Proteksi open redirect lewat `resolveSafeRedirectPath`. | `web/proxy.ts`, `web/lib/schemas/auth.ts`, `web/lib/validators.ts`, `web/app/auth/callback/route.ts` |
+| **Otorisasi & Row Level Security (RLS)** | Seluruh **14 tabel** (termasuk `pengaturan_sistem` pada `202612270001`, terverifikasi `rls=true` live `2026-12-27`) mengaktifkan `ENABLE ROW LEVEL SECURITY`. Pada tabel data pengguna, akses `anon` dicabut, mensyaratkan `auth.uid() = user_id AND sesi_aktif()`, memverifikasi pemilik relasi, & membatasi column-level grants; `pengaturan_sistem` hanya membuka `SELECT` publik dan mutasi lewat RPC admin. | `backend/supabase/migrations/202611180001..202612270001` |
+| **Anti-Enumerasi & Kepemilikan** | `SupabaseClient.get_owned_document()` menyamakan dokumen milik akun lain dengan `404 NOT_FOUND` (`DD-04`). Bucket Storage `dokumen-pdf` bersifat privat dengan prefix `{auth.uid()}/*` (`pdf_insert/select/update/delete`). | `api/clients/supabase_client.py`, `202611180001_forms.sql`, `202612260003_p2_features.sql` |
+| **Perlindungan Hak Admin (`/admin`)** | Tabel `admin_pahamin` tertutup dari role `anon` dan `authenticated`; semua RPC admin menggunakan `SECURITY DEFINER` + `set search_path = ''` + verifikasi `akses_admin()`. Panel memeriksa `PAHAMIN_ADMIN_EMAIL` + `akses_admin()` paralel (`verifyAdminToken`), memakai rate limiter `5/15m` per IP + `timingSafeSecretEqual` (demo), & menerbitkan cookie `path=/`, `httpOnly`, `sameSite=strict` agar `proxy.ts` mendukung bypass maintenance. | `202612250001_admin.sql`, `202612270001`, `web/lib/supabase/admin.ts`, `web/lib/admin/rate-limit.ts`, `web/app/admin/actions.ts` |
+| **Isolasi Service Role Key** | `SUPABASE_SERVICE_ROLE_KEY` tidak pernah berada di `web/` atau `api/`. Hak administrasi user (`admin-pengguna`) dan hapus akun mandiri (`hapus-akun-mandiri`) diisolasi di `Deno.serve` Edge Functions. | `backend/supabase/functions/*/index.ts` |
+| **CSRF & HTTP Security Headers** | `validateCsrfRequestHeaders` mewajibkan `Content-Type: application/json` + `Origin === expectedOrigin` pada seluruh POST `/api/ai/*` dan `/api/tasks/*`. `web/next.config.ts` menerapkan `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, dan `Permissions-Policy`. | `web/lib/ai/csrf.ts`, `web/next.config.ts` |
+| **Validasi Input & Upload** | Validasi Zod di klien/gateway (`ruang-paham.ts`, `matrix.ts`, dll.) dan Pydantic `StrictModel(extra="forbid")` (`schemas.py`). Batas `5 MB`, header `%PDF-`, enkripsi, & minimal `100` karakter teks diperiksa di PyMuPDF server. | `api/schemas.py`, `api/services/pdf_service.py`, `web/lib/schemas/*` |
+| **Keamanan Data AI & Anti-XSS** | Delimiter `<konteks>` / `<data>`, JSON-escaping tag `<` `>` pada ringkasan, ekstraksi, & rekomendasi, pemfilteran `INJECTION_TITLE_PATTERNS`, penghapusan prompt/phrase kuis (`FR-CHAT-09`), sanitasi HTML (`_sanitize_output_text` + React `MarkdownContent` tanpa raw HTML), serta modal `CloudAiConsentDialog` di mode Gemini (`BR-20`). | `api/services/rag_service.py`, `extraction_service.py`, `recommend_service.py`, `markdown-content.tsx` |
+| **Logging & Privasi Error** | `build_error_response()` & exception handler FastAPI mencatat path/status/`request_id` tanpa token, sandi, isi dokumen, ataupun isi chat. Swagger UI (`/docs`, `/redoc`, `/openapi.json`) nonaktif default (`ENABLE_DOCS=false`). | `api/core/errors.py`, `api/main.py` |
+
+---
+
+## 2. Celah Keamanan & Rekomendasi Penguatan (*Gaps & Recommended Hardening*)
+
+Bagian ini memisahkan secara jujur hal-hal yang **belum diterapkan** atau **hanya sebagian aktif** agar tidak terjadi rasa aman semu:
+
+| Temuan Audit Keamanan | Kondisi Aktual di Kode | Dampak / Risiko | Rekomendasi Perbaikan |
+|---|---|---|---|
+| **G-SEC-01: Audit Dependensi Otomatis (`NFR-SEC-15`)** | `.github/workflows/ci.yml` tidak menjalankan `pip-audit` maupun `npm audit`; `pip-audit` tidak ada di `api/requirements.txt` / `.venv`. | Kerentanan CVE pada library Python/JS tidak terdeteksi otomatis sebelum merge. | Tambahkan step non-interactive `npm audit --omit=dev` & `pip-audit` di CI GitHub Actions. |
+| **G-SEC-02: In-Memory Rate Limiting (`_rate_buckets`)** | `api/core/security.py` menyimpan sliding window bucket di dictionary memori proses Python tunggal. | Jika FastAPI dideploy multi-worker (`gunicorn`) atau serverless (`Vercel`), kuota `20/mnt` dan `5/mnt` berlaku per proses, bukan global. | Dokumentasikan batas ini untuk Profil Lokal/1-worker, dan migrasikan ke Redis/Upstash/PostgreSQL bila multi-worker produksi. |
+| **G-SEC-03: Asimetri `task-gateway.ts` & `/api/ai/limits` Tanpa Env Supabase** | Apabila `NEXT_PUBLIC_SUPABASE_URL` & `ANON_KEY` kosong, `task-gateway.ts` dan `/api/ai/limits` tetap meneruskan request ke `FASTAPI_URL` tanpa `getUser()`, serta `task-gateway.ts` tidak mengirim `X-Request-ID`/`Cache-Control`. | Salah konfigurasi env di deployment server non-dev bisa mengekspos rute tanpa guard sesi Next.js *(FastAPI sendiri tetap menolak tanpa Bearer JWT valid)*. | Terapkan pola `fail-closed` (`503`) di `NODE_ENV=production` ketika env Supabase kosong dan samakan header respons `task-gateway.ts`. |
+| **G-SEC-04: JSON Escaping Konteks RAG Chat** | `SummaryService`, `TaskExtractionService`, dan `recommend_service.py` meng-escape `<`/`>` via `json.dumps`, sedangkan `RagChatService` (`rag_service.py:312-322`) menyisipkan `context_blocks` mentah di dalam `<konteks>...</konteks>`. | Teks PDF yang memuat literal `</konteks>` berpotensi memengaruhi batas blok konteks prompt chat (meski instruksi sistem melarang eksekusinya). | Seragamkan sanitasi `</konteks>` atau gunakan `_format_summary_context` pada prompt chat `RagChatService`. |
+| **G-SEC-05: Header CSP `'unsafe-inline'`** | `web/next.config.ts` mengizinkan `'unsafe-inline'` pada `script-src` dan `style-src` (karena inisialisasi script `RootLayout` dan utilitas Tailwind). | Mengurangi ketahanan CSP terhadap skenario injeksi inline script bila muncul celah XSS baru di masa depan. | Pertimbangkan penerapan *CSP nonce* per request jika kebutuhan deployment menuntut CSP ketat. |
+| **G-SEC-06: Tidak Ada Audit Log Admin, Limit IP In-Memory, & Skrip RLS P1/P2** | `202612250001_admin.sql` belum memiliki tabel audit histori perubahan admin; `rate-limit.ts` (`globalThis` Map) bersifat per-instans & membaca header IP proxy; serta `verifikasi_crud_dan_rls.sql` belum diperbarui untuk mencakup tabel `v1.2–P2` + `pengaturan_sistem`. | Kurangnya bukti forensik aksi admin, rate limit login admin tidak global di multi-worker serverless, & uji transaksi 2-akun pasca-`P2`. | Implementasikan `BR-22` (`audit_admin`), perluas `verifikasi_crud_dan_rls.sql` ke seluruh `14` tabel, & gunakan store terpusat (Redis/DB) bila perlu rate limit lintas worker. |
+| **G-SEC-07: CORS FastAPI (`NFR-NET-06`)** | `api/main.py` sengaja tidak memasang `CORSMiddleware` karena semua traffic berasal dari Next.js server-side. | Aman selama FastAPI tidak dipanggil browser; bila kelak FastAPI diakses lintas origin langsung, wajib konfigurasi origin eksplisit (bukan `*`). | Pertahankan ketiadaan wildcard CORS di `api/main.py` sesuai `DD-01`. |

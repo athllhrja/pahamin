@@ -17,7 +17,9 @@ export const adminLoginSchema = z.object({
 });
 
 export const adminFilterSchema = z.object({
-  menu: z.enum(["ringkasan", "umpan-balik", "pengguna"]).catch("ringkasan"),
+  menu: z
+    .enum(["ringkasan", "umpan-balik", "pengguna", "pemeliharaan"])
+    .catch("ringkasan"),
   cari: z.string().trim().max(255).catch(""),
   jenis: z.enum(["", "bug", "feedback"]).catch(""),
   tanggal: z.union([z.literal(""), z.iso.date()]).catch(""),
@@ -68,9 +70,34 @@ export const llmLimitsSchema = z.object({
   pdf_per_minute: z.number().int().positive(),
 });
 
+export const adminPdfErrorItemSchema = z.object({
+  kode: z.string(),
+  jumlah: z.number().int().nonnegative(),
+});
+
+export const adminMonitoringSchema = z.object({
+  pdfErrors: z.array(adminPdfErrorItemSchema),
+  totalChat: z.number().int().nonnegative(),
+  insufficientChat: z.number().int().nonnegative(),
+  totalUkuranPdf: z.number().nonnegative(),
+  totalPotongan: z.number().int().nonnegative(),
+});
+
+export const adminMaintenanceSchema = z.object({
+  aktif: z.boolean(),
+  pesan: z
+    .string()
+    .trim()
+    .min(1, "Pesan pemeliharaan wajib diisi.")
+    .max(500, "Pesan pemeliharaan maksimal 500 karakter."),
+  diperbarui_pada: z.string().optional(),
+});
+
 export type AdminFilter = z.infer<typeof adminFilterSchema>;
 export type AdminStatus = z.infer<typeof adminStatusSchema>["status"];
 export type AdminSummary = z.infer<typeof adminSummarySchema>;
 export type AdminUser = z.infer<typeof adminUserItemSchema>;
 export type AdminFeedback = z.infer<typeof adminFeedbackItemSchema>;
 export type LlmLimitsData = z.infer<typeof llmLimitsSchema>;
+export type AdminMonitoring = z.infer<typeof adminMonitoringSchema>;
+export type AdminMaintenance = z.infer<typeof adminMaintenanceSchema>;

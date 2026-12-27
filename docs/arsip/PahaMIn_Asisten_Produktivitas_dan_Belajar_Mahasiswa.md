@@ -1,3 +1,6 @@
+> [!NOTE]
+> **ARSIP HISTORIS PRODUK AWAL:** Dokumen ini merekam ringkasan konsep awal PahaMIn sebelum penetapan `OAuth PKCE`, kolom `tenggat`, panel `/admin`, kalibrasi ambang `0,65`, dual-provider `AiClient` (`Ollama` / `Gemini`), serta ekspansi `v1.3.0` (`P0+P1`) dan `P2`. Untuk spesifikasi kebutuhan dan perancangan terkini yang terverifikasi, rujuk **[SKPL.md](../requirements/SKPL.md)** dan **[DPPL.md](../design/DPPL.md)**.
+
 # PahaMIn: Asisten Produktivitas dan Belajar Mahasiswa
 
 ## 1. Deskripsi Produk

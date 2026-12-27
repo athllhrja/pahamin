@@ -93,6 +93,7 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       courses={courses}
       onRetryProcess={() => activeDoc && void storeActions.retryProcessDocument(activeDoc.id)}
       onReuploadPdf={(file) => activeDoc && void storeActions.reuploadFailedDocument(userId, activeDoc.id, file)}
+      onUpdateVersion={(file) => activeDoc && void storeActions.updateDocumentVersion?.(userId, activeDoc.id, file)}
       onReindexDocument={() => activeDoc && void storeActions.reindexDocument(activeDoc.id)}
       onSummarize={(regenerate) => activeDoc && void storeActions.summarizeDocument(activeDoc.id, regenerate)}
       onExtractTasks={() => activeDoc && void storeActions.extractDocumentTasks?.(activeDoc.id)}
@@ -163,6 +164,7 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
           ) : (
             <ChatMessageList
               messages={messages}
+              activeDocVersion={activeDoc?.versi ?? 1}
               loading={loading || loadingMessages || resolvingInitialDoc}
               loadingLabel={loadingLabel}
               hasOlderMessages={hasOlderMessages}

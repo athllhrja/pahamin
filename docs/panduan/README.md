@@ -1,38 +1,32 @@
-# Indeks Panduan PahaMIn
+# Indeks Panduan & Dokumentasi PahaMIn
 
-Folder ini mengumpulkan panduan kerja tim, acuan desain, dan aturan coding PahaMIn. Gunakan daftar berikut untuk menemukan dokumen yang sesuai.
+Folder ini memuat panduan kerja tim, runbook setup lokal, panduan pengguna, aturan coding otoritatif (`.cursorrules`), dan acuan visual Figma. Seluruh dokumen spesifikasi kebutuhan, perancangan, diagram, pengujian, ADR, & tata kelola telah distandarkan ke subfolder terstruktur di bawah `docs/`.
 
-## Isi Folder
+## 1. Isi Folder `docs/panduan/`
 
-- [Panduan Persiapan Tim](Panduan_Persiapan_Tim_Proyek_PahaMIn.md): pembagian tanggung jawab, tools, dan persiapan kerja anggota tim.
-- [Konstruksi, SCM, Pemrograman Defensif & Standar Kode](KONSTRUKSI_SCM_DAN_CODE_STANDARD.md): rangkuman terbuka **Week #1–#2 & #9–#10** (pemilihan tools, *Controlling Works*, manajemen konfigurasi/Git, checklist defensif, & standar penulisan kode).
-- [Panduan Pengguna Akhir (End-User Manual)](USER_MANUAL.md): panduan lengkap fitur aplikasi PahaMIn untuk mahasiswa (*Functional Description*, *Quick Start*, *Reference Manual*, kode error PDF, & ringkasan admin).
-- [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md): panduan setup Supabase, SQL migrations, `.env`, Ollama, dan menjalankan layanan lokal (`v0.3.0`).
+- [Panduan Persiapan Tim](Panduan_Persiapan_Tim_Proyek_PahaMIn.md): pembagian tanggung jawab PIC dan persiapan kerja tim awal.
+- [Konstruksi, SCM, Pemrograman Defensif & Standar Kode](KONSTRUKSI_SCM_DAN_CODE_STANDARD.md): rangkuman materi SCM, pemrograman defensif, & standar kode tim.
+- [Panduan Pengguna Akhir (End-User Manual)](USER_MANUAL.md): panduan fitur aplikasi PahaMIn untuk mahasiswa & administrator.
+- [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md): panduan setup Supabase (`10` migrasi & `2` Edge Functions), `.env`, Ollama/Gemini, dan menjalankan layanan lokal maupun Docker (`v2.0.0`).
 - [Panduan Prompt AI](Panduan_Prompt_AI.md): cara memilih prompt peran, menyusun brief, dan memeriksa hasil AI.
-- [Acuan UI/UX Figma](UI_DESIGN_REFERENCE.md): aturan implementasi berdasarkan desain yang sudah dibuat.
-- [Aturan Coding dan Arsitektur](.cursorrules): sumber lengkap aturan yang wajib diikuti saat mengubah kode.
+- [Acuan UI/UX Figma](UI_DESIGN_REFERENCE.md): aturan penerapan UI sesuai ekspor desain Figma.
+- [Aturan Coding dan Arsitektur](.cursorrules): sumber kebenaran lengkap standar penulisan kode & arsitektur PahaMIn (`AGENTS.md` menunjuk ke berkas ini).
 
-## Referensi Proyek
+## 2. Dokumentasi Terstandar PahaMIn (`docs/`)
 
-- [SKPL / SRS v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) ([Arsip v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md)): spesifikasi kebutuhan perangkat lunak (`5 BG`, `21 BR`, `87 FR`, `54 NFR`, `22 UC`), decision table `DT-01..06`, state transition `STT-01..04`, & keputusan `KD-01..18`.
-- [DPPL / SDD v2.0](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md) ([Arsip v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md)): perancangan arsitektur, Profil Lokal vs Cloud (`NFR-PRV-06`), ERD 13 tabel & RLS, Optimistic Locking, API & Edge Function, serta ADR `DD-01..12`.
-- [Class Diagram](../perancangan/Class_Diagram_PahaMIn.md): model kelas domain (13 entitas tabel) & layanan `v2.0`, evaluasi normalisasi 1NF–3NF, kerangka deklarasi, serta pemetaan integrasi `v1.2.0`.
-- [Pemodelan Prosedural & Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1 (`1.0–8.0`), kamus data, PSPEC, Decision Table `DT-01..06`, dan peta navigasi rute aktual `v1.2.0` + `Planned v2.0`.
-- [Skrip Verifikasi SQL CRUD & RLS](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql): kueri transaksi `INSERT`, `UPDATE`, `SELECT`, RPC, dan isolasi RLS untuk baseline `v1.2.0`.
-- [Requirements Traceability Matrix (`RTM_PahaMIn.md`)](../qa/RTM_PahaMIn.md): keterlacakan `87 FR` & `54 NFR` terhadap `BG-*`, `BR-*`, `DPPL v2.0`, status terverifikasi `v1.2.0`, dan item `Planned v2.0`.
-- [Dokumentasi QA, Perubahan Matrix, Code Review, OO Metric & DUPL](../qa/README.md): laporan pengujian per sprint, log perubahan Tasks/Matrix, catatan Code Review & Refactoring, laporan OO Metric Week 14, `RTM`, dan Dokumen Uji Perangkat Lunak (`DUPL`).
-- [Product Requirements Document](../spesifikasi/project-requirements.md): kebutuhan produk, scope, alur, dan keputusan terbuka *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)*.
-- [Design brief](../design-reference/design-brief.md): prinsip, token visual, layar, komponen, state, responsive behaviour, dan aksesibilitas.
-- [Ekspor layar Figma](../design-reference/figma-exports/README.md): indeks referensi visual yang digunakan saat membangun UI.
-- [Arsip Historis (`docs/arsip/`)](../arsip/Laporan_Responsi_Progress_PahaMIn.md): snapshot laporan responsi 4 Des 2026, ringkasan produk awal, & arsip spesifikasi auth paralel ([BACKEND_REQUIREMENTS.md](../arsip/BACKEND_REQUIREMENTS.md)).
-- [Prompt peran AI](../prompts/): prompt untuk perencanaan, desain API, QA, review, perbaikan, dan dokumentasi.
+- **Audit & Kepatuhan:** [`docs/audit/repository-documentation-audit.md`](../audit/repository-documentation-audit.md)
+- **Tata Kelola & Baseline Rilis:** [`docs/governance/RELEASE_BASELINE.md`](../governance/RELEASE_BASELINE.md), [`DOCUMENTATION_VERSIONING_POLICY.md`](../governance/DOCUMENTATION_VERSIONING_POLICY.md), [`CHANGE_MANAGEMENT_PROCEDURE.md`](../governance/CHANGE_MANAGEMENT_PROCEDURE.md), [`DOCUMENTATION_REVIEW_CHECKLIST.md`](../governance/DOCUMENTATION_REVIEW_CHECKLIST.md), [`RELEASE_DOCUMENTATION_CHECKLIST.md`](../governance/RELEASE_DOCUMENTATION_CHECKLIST.md), [`TRACEABILITY_MAINTENANCE_GUIDELINES.md`](../governance/TRACEABILITY_MAINTENANCE_GUIDELINES.md)
+- **Kebutuhan Sistem (`SKPL v2.1.0`):** [`docs/requirements/SKPL.md`](../requirements/SKPL.md) (`system-scope`, `functional-requirements` [`87 FR`], `non-functional-requirements` [`54 NFR`], `use-case-specification` [`22 UC`], `business-rules` [`25 BR`, `6 DT`, `4 STT`], & `acceptance-criteria`) | Arsip PRD: [project-requirements.md](../spesifikasi/project-requirements.md)
+- **Perancangan Teknis (`DPPL v2.1.0`):** [`docs/design/DPPL.md`](../design/DPPL.md) (`architecture`, `component-design`, `database-design` [`13` tabel], `api-contract`, `process-design`, `security-design`, `ui-design`, `error-handling`, & `deployment-design`)
+- **Diagram Terstruktur:** [`docs/diagrams/`](../diagrams/architecture/system-architecture.md) (`use-case`, `architecture`, `database`, `sequence`, `activity`, `deployment`)
+- **Architecture Decision Records (`ADR-01..15`):** [`docs/decisions/architecture-decision-records/README.md`](../decisions/architecture-decision-records/README.md)
+- **Pengujian & Traceability:** [`docs/testing/DUPL.md`](../testing/DUPL.md), [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md), [`test-plan.md`](../testing/test-plan.md), [`test-case.md`](../testing/test-case.md), & arsip Sprint QA [`docs/qa/README.md`](../qa/README.md)
+- **Skrip Verifikasi SQL:** [`backend/supabase/queries/verifikasi_crud_dan_rls.sql`](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) *(saat ini mencakup 6 tabel awal)*
+- **Acuan UI/UX & Prompt Peran:** [`design-brief.md`](../design-reference/design-brief.md), [`figma-exports`](../design-reference/figma-exports/README.md), [`docs/arsip/`](../arsip/Laporan_Responsi_Progress_PahaMIn.md), & [`docs/prompts/`](../prompts/handoff-scaffolding.md)
 
-## Urutan Membaca
+## 3. Urutan Membaca
 
-1. Baca panduan persiapan tim untuk memahami PIC dan tools.
-2. Baca PRD, SKPL, DPPL, dan dokumentasi panduan proyek untuk memahami scope serta status kerja.
-3. Sebelum mengubah kode, baca aturan coding dan arsitektur.
-4. Untuk pekerjaan UI, baca acuan UI/UX dan design brief, lalu buka ekspor layar yang relevan.
-5. Untuk menggunakan AI, baca panduan prompt dan prompt peran yang sesuai.
-
-`AGENTS.md` dan `.cursorrules` di root repository menunjuk ke aturan coding lengkap di folder ini.
+1. Baca [Panduan Persiapan Tim](Panduan_Persiapan_Tim_Proyek_PahaMIn.md) dan [RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md) untuk memahami pembagian peran dan status rilis terkini.
+2. Baca [SKPL.md](../requirements/SKPL.md) & [DPPL.md](../design/DPPL.md) beserta sub-dokumen terkait fitur yang dikerjakan.
+3. Sebelum mengubah kode, baca `AGENTS.md` serta [.cursorrules](.cursorrules), dan ikuti [Checklist Review Dokumentasi](../governance/DOCUMENTATION_REVIEW_CHECKLIST.md).
+4. Untuk tugas UI, rujuk [UI_DESIGN_REFERENCE.md](UI_DESIGN_REFERENCE.md), [design-brief.md](../design-reference/design-brief.md), & layar di `docs/design-reference/figma-exports/`.

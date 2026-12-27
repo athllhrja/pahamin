@@ -21,6 +21,10 @@ vi.mock("sonner", () => ({
   },
 }));
 
+vi.mock("@/lib/activity/log-activity", () => ({
+  logUserActivity: vi.fn(),
+}));
+
 const mockInsert = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({

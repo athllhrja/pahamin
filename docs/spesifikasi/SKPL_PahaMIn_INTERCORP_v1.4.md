@@ -1,3 +1,6 @@
+> [!NOTE]
+> **ARSIP HISTORIS BASELINE (`v1.0.0` – `v1.2.0`) — SUPERSEDED:** Dokumen ini adalah arsip historis SKPL `v1.4` (`59 FR / 42 NFR / 15 UC`) yang dipertahankan demi keutuhan jejak tag rilis `v1.0.0`–`v1.2.0`. Spesifikasi kebutuhan aktif, aturan bisnis (`BR-01..25`), `87 FR`, `54 NFR`, dan `22 UC` berada pada dokumentasi terstandar di **[`docs/requirements/SKPL.md`](../requirements/SKPL.md)**.
+
 # Spesifikasi Kebutuhan Perangkat Lunak PahaMIn
 
 | Informasi | Nilai |

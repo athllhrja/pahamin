@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { toast } from "sonner";
+import { logUserActivity } from "@/lib/activity/log-activity";
 import { safeLocalStorage } from "@/lib/stores/safe-storage";
 import {
   AiApiError,
@@ -63,6 +64,7 @@ export interface DocumentItem {
   category?: DocumentCategory;
   matkulId?: string | null;
   archived?: boolean;
+  versi?: number;
 }
 
 export type ChatSourceItem = SourceItem;
@@ -74,6 +76,7 @@ export interface ChatMessageItem {
   sources?: ChatSourceItem[];
   fileName?: string;
   style?: ExplanationMode;
+  docVersion?: number;
   isInsufficientContext?: boolean;
 }
 
@@ -122,8 +125,13 @@ interface RuangPahamState {
   selectDocument: (docId: string) => Promise<void>;
   loadOlderMessages: () => Promise<void>;
   refreshProcessingDocuments: () => Promise<void>;
-  retryProcessDocument: (docId: string, reprocess?: boolean) => Promise<boolean>;
+  retryProcessDocument: (
+    docId: string,
+    reprocess?: boolean,
+    bumpVersion?: boolean
+  ) => Promise<boolean>;
   reuploadFailedDocument: (userId: string, docId: string, file: File) => Promise<boolean>;
+  updateDocumentVersion: (userId: string, docId: string, file: File) => Promise<boolean>;
   reindexDocument: (docId: string) => Promise<boolean>;
   summarizeDocument: (docId: string, regenerate: boolean) => Promise<void>;
   extractDocumentTasks: (docId: string) => Promise<boolean>;
@@ -201,6 +209,7 @@ function mapMessageRows(rows: Array<Record<string, unknown>>): ChatMessageItem[]
       role,
       content,
       sources,
+      docVersion: typeof row.versi_dokumen === "number" ? row.versi_dokumen : 1,
       isInsufficientContext:
         role === "assistant" &&
         content === INSUFFICIENT_CONTEXT_TEXT &&
@@ -229,6 +238,7 @@ function mapDocumentRow(row: Record<string, unknown>): DocumentItem {
     category: normalizeDocCategory(row.kategori),
     matkulId: row.matkul_id ? String(row.matkul_id) : null,
     archived: row.diarsipkan === true,
+    versi: typeof row.versi === "number" ? row.versi : 1,
   };
 }
 
@@ -251,8 +261,33 @@ function applySnapshotToDocs(
       pageCount: snapshot.pageCount,
       errorCode: snapshot.errorCode,
       summary: snapshot.summary ?? doc.summary,
+      ...(typeof snapshot.versi === "number" ? { versi: snapshot.versi } : {}),
     };
   });
+}
+
+function fetchMessageRange(docId: string, from: number, to: number) {
+  const supabase = createClient();
+  return supabase
+    .from("pesan_chat")
+    .select("pesan_id, peran, isi, sumber, versi_dokumen")
+    .eq("dokumen_id", docId)
+    .order("urutan", { ascending: false })
+    .range(from, to)
+    .then((primary) => {
+      if (
+        primary.error &&
+        (primary.error.code === "42703" || primary.error.code === "PGRST204")
+      ) {
+        return supabase
+          .from("pesan_chat")
+          .select("pesan_id, peran, isi, sumber")
+          .eq("dokumen_id", docId)
+          .order("urutan", { ascending: false })
+          .range(from, to);
+      }
+      return primary;
+    });
 }
 
 function buildFallbackReply(
@@ -292,6 +327,125 @@ function mergeDocumentsWithMore(
   }
   const extraActive = existingDocs.find((doc) => doc.id === activeDocId);
   return extraActive ? [...serverDocs, extraActive] : serverDocs;
+}
+
+async function replacePdfHelper(
+  userId: string,
+  docId: string,
+  file: File,
+  isVersionBump: boolean
+): Promise<boolean> {
+  const validationError = validatePdfFile(file);
+  if (validationError) {
+    toast.error(validationError);
+    return false;
+  }
+  const store = useRuangPahamStore.getState();
+  if (store.reuploading) {
+    return false;
+  }
+  if (store.aiMode.provider === "gemini" && !store.cloudConsentAt) {
+    toast.error("Setujui persetujuan AI Cloud terlebih dahulu sebelum memproses dokumen.");
+    return false;
+  }
+  const previousDocs = store.documents;
+  const target = previousDocs.find((doc) => doc.id === docId);
+  if (!target) {
+    return false;
+  }
+  const storagePath = target.storagePath || `${userId}/${docId}.pdf`;
+  const nextVersion = isVersionBump ? (target.versi ?? 1) + 1 : (target.versi ?? 1);
+
+  useRuangPahamStore.setState({ reuploading: true });
+  try {
+    if (hasSupabaseConfig()) {
+      const supabase = createClient();
+      const { error: uploadError } = await supabase.storage
+        .from("dokumen-pdf")
+        .upload(storagePath, file, {
+          contentType: "application/pdf",
+          upsert: true,
+        });
+      if (uploadError) {
+        console.error("Gagal memperbarui PDF di storage:", uploadError);
+        toast.error("Gagal mengunggah berkas PDF ke penyimpanan.");
+        return false;
+      }
+
+      const { error: updateError } = await supabase
+        .from("dokumen")
+        .update({
+          nama_file: file.name,
+          ukuran_file: file.size,
+          ...(!isVersionBump ? { status_proses: "PENDING", kode_error: null } : {}),
+        })
+        .eq("dokumen_id", docId);
+      if (updateError) {
+        console.error("Gagal memperbarui metadata dokumen:", updateError);
+        toast.error("Gagal memperbarui metadata dokumen.");
+        return false;
+      }
+    }
+
+    useRuangPahamStore.setState((state) => ({
+      documents: state.documents.map((doc) =>
+        doc.id === docId
+          ? {
+              ...doc,
+              title: file.name,
+              errorCode: null,
+              status: isVersionBump ? "PROCESSING" : "PENDING",
+              versi: nextVersion,
+              summary: isVersionBump ? null : doc.summary,
+            }
+          : doc
+      ),
+    }));
+
+    void logUserActivity({
+      userId,
+      aksi: isVersionBump ? "perbarui_versi" : "unggah_ulang_dokumen",
+      entitasJenis: "dokumen",
+      entitasId: docId,
+      ringkasan: `${isVersionBump ? "Memperbarui versi" : "Mengunggah ulang"} dokumen "${file.name}"`,
+    });
+
+    if (canCallBrowserApi() && hasSupabaseConfig()) {
+      const started = await useRuangPahamStore
+        .getState()
+        .retryProcessDocument(docId, isVersionBump, isVersionBump);
+      if (!started) {
+        return false;
+      }
+      await waitUntilDocumentSettled(docId, (snapshot) => {
+        useRuangPahamStore.setState((state) => ({
+          documents: applySnapshotToDocs(state.documents, snapshot),
+        }));
+      });
+    } else if (isVersionBump) {
+      useRuangPahamStore.setState((state) => ({
+        documents: state.documents.map((doc) =>
+          doc.id === docId ? { ...doc, status: "READY" } : doc
+        ),
+      }));
+    }
+
+    toast.success(
+      isVersionBump
+        ? `Versi v${nextVersion} dokumen "${file.name}" berhasil diperbarui.`
+        : `Dokumen "${file.name}" berhasil diunggah ulang.`
+    );
+    return true;
+  } catch (error: unknown) {
+    console.error("Gagal mengganti berkas PDF dokumen:", error);
+    useRuangPahamStore.setState({ documents: previousDocs });
+    toast.error(
+      error instanceof Error ? error.message : "Gagal memperbarui berkas PDF."
+    );
+    return false;
+  } finally {
+    useRuangPahamStore.setState({ reuploading: false });
+  }
 }
 
 export const useRuangPahamStore = create<RuangPahamState>()(
@@ -433,14 +587,27 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           const supabase = createClient();
           const from = documents.length;
           const to = from + DOCS_PAGE_SIZE - 1;
-          const { data, error } = await supabase
+          let { data, error } = await supabase
             .from("dokumen")
             .select(
-              "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
+              "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan, versi"
             )
             .eq("user_id", userId)
             .order("dibuat_pada", { ascending: false })
             .range(from, to);
+
+          if (error && (error.code === "42703" || error.code === "PGRST204")) {
+            const fb = await supabase
+              .from("dokumen")
+              .select(
+                "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
+              )
+              .eq("user_id", userId)
+              .order("dibuat_pada", { ascending: false })
+              .range(from, to);
+            data = fb.data as typeof data;
+            error = fb.error;
+          }
 
           if (error) {
             console.error("Gagal memuat dokumen tambahan:", error);
@@ -480,13 +647,11 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         }
 
         try {
-          const supabase = createClient();
-          const { data, error } = await supabase
-            .from("pesan_chat")
-            .select("pesan_id, peran, isi, sumber")
-            .eq("dokumen_id", docId)
-            .order("urutan", { ascending: false })
-            .range(0, MESSAGES_PAGE_SIZE - 1);
+          const { data, error } = await fetchMessageRange(
+            docId,
+            0,
+            MESSAGES_PAGE_SIZE - 1
+          );
 
           if (error) {
             console.error("Gagal memuat pesan_chat:", error);
@@ -544,15 +709,9 @@ export const useRuangPahamStore = create<RuangPahamState>()(
 
         set({ loadingOlderMessages: true });
         try {
-          const supabase = createClient();
           const from = messages.length;
           const to = from + MESSAGES_PAGE_SIZE - 1;
-          const { data, error } = await supabase
-            .from("pesan_chat")
-            .select("pesan_id, peran, isi, sumber")
-            .eq("dokumen_id", activeDocId)
-            .order("urutan", { ascending: false })
-            .range(from, to);
+          const { data, error } = await fetchMessageRange(activeDocId, from, to);
 
           if (error) {
             console.error("Gagal memuat pesan sebelumnya:", error);
@@ -603,13 +762,18 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         });
       },
 
-      retryProcessDocument: async (docId, reprocess = false) => {
+      retryProcessDocument: async (docId, reprocess = false, bumpVersion = false) => {
         try {
-          await triggerProcessDocument(docId, reprocess);
+          await triggerProcessDocument(docId, reprocess, bumpVersion);
           set((state) => ({
             documents: state.documents.map((doc) =>
               doc.id === docId
-                ? { ...doc, status: "PROCESSING", errorCode: null }
+                ? {
+                    ...doc,
+                    status: "PROCESSING",
+                    errorCode: null,
+                    ...(bumpVersion ? { summary: null } : {}),
+                  }
                 : doc
             ),
           }));
@@ -631,91 +795,11 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         }
       },
 
-      reuploadFailedDocument: async (userId, docId, file) => {
-        const validationError = validatePdfFile(file);
-        if (validationError) {
-          toast.error(validationError);
-          return false;
-        }
-        if (get().reuploading) {
-          return false;
-        }
-        if (
-          hasSupabaseConfig() &&
-          get().aiMode.provider === "gemini" &&
-          !get().cloudConsentAt
-        ) {
-          set({ cloudConsentOpen: true });
-          toast.info("Setujui pemberitahuan AI Cloud terlebih dahulu.");
-          return false;
-        }
+      reuploadFailedDocument: async (userId, docId, file) =>
+        replacePdfHelper(userId, docId, file, false),
 
-        set({ reuploading: true });
-        try {
-          if (hasSupabaseConfig()) {
-            const supabase = createClient();
-            const existing = get().documents.find((doc) => doc.id === docId);
-            const storagePath =
-              existing?.storagePath || `${userId}/${docId}.pdf`;
-
-            const { error: uploadError } = await supabase.storage
-              .from("dokumen-pdf")
-              .upload(storagePath, file, {
-                contentType: "application/pdf",
-                upsert: true,
-              });
-            if (uploadError) {
-              console.error("Gagal mengunggah ulang PDF:", uploadError);
-              toast.error("Gagal mengunggah berkas PDF pengganti.");
-              return false;
-            }
-
-            const { error: dbError } = await supabase
-              .from("dokumen")
-              .update({
-                status_proses: "PENDING",
-                kode_error: null,
-                nama_file: file.name,
-                ukuran_file: file.size,
-              })
-              .eq("dokumen_id", docId);
-
-            if (dbError) {
-              console.error("Gagal mereset status dokumen:", dbError);
-              toast.error("Gagal memperbarui data dokumen pengganti.");
-              return false;
-            }
-          }
-
-          set((state) => ({
-            documents: state.documents.map((doc) =>
-              doc.id === docId
-                ? { ...doc, title: file.name, status: "PENDING", errorCode: null }
-                : doc
-            ),
-          }));
-
-          const started = await get().retryProcessDocument(docId);
-          if (started && hasSupabaseConfig() && canCallBrowserApi()) {
-            await waitUntilDocumentSettled(docId, (snapshot) => {
-              set((state) => ({
-                documents: applySnapshotToDocs(state.documents, snapshot),
-              }));
-            });
-          }
-          return started;
-        } catch (error: unknown) {
-          console.error("Error saat mengunggah ulang dokumen:", error);
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : "Gagal memproses berkas PDF pengganti."
-          );
-          return false;
-        } finally {
-          set({ reuploading: false });
-        }
-      },
+      updateDocumentVersion: async (userId, docId, file) =>
+        replacePdfHelper(userId, docId, file, true),
 
       reindexDocument: async (docId) => {
         const started = await get().retryProcessDocument(docId, true);
@@ -914,6 +998,12 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         toast.success(
           archive ? "Dokumen dipindahkan ke arsip." : "Dokumen dipulihkan ke daftar aktif."
         );
+        void logUserActivity({
+          aksi: archive ? "arsip_dokumen" : "pulihkan_dokumen",
+          entitasJenis: "dokumen",
+          entitasId: docId,
+          ringkasan: `${archive ? "Mengarsipkan" : "Memulihkan"} dokumen "${target.title}"`,
+        });
         return true;
       },
 
@@ -1175,6 +1265,14 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               sessionIntent: "selected",
             }));
 
+            void logUserActivity({
+              userId,
+              aksi: "unggah_dokumen",
+              entitasJenis: "dokumen",
+              entitasId: newDocId,
+              ringkasan: `Mengunggah dokumen "${validated.file.name}"`,
+            });
+
             if (useLiveApi) {
               const started = await get().retryProcessDocument(newDocId);
               if (!started || get().requestToken !== currentToken) {
@@ -1259,6 +1357,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 id: optimisticId,
                 role: "user",
                 content: parsed.data.question,
+                docVersion: currentDoc?.versi ?? 1,
               };
               set((state) => ({
                 messages: [...state.messages, userBubble],
@@ -1286,6 +1385,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                     content: result.answer,
                     sources: result.sources,
                     style: parsed.data.style,
+                    docVersion: currentDoc?.versi ?? 1,
                     isInsufficientContext:
                       result.status === "insufficient_context",
                   },
@@ -1388,12 +1488,15 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               if (get().requestToken !== currentToken) {
                 return;
               }
+              const activeVersion =
+                documents.find((doc) => doc.id === activeDocId)?.versi ?? 1;
               const refreshed: ChatMessageItem = {
                 id: crypto.randomUUID(),
                 role: "assistant",
                 content: result.answer,
                 sources: result.sources,
                 style: activeStyle,
+                docVersion: activeVersion,
                 isInsufficientContext: result.status === "insufficient_context",
               };
               set((state) => ({
@@ -1481,6 +1584,13 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             };
           });
           toast.success(`Dokumen "${doc.title}" berhasil dihapus.`);
+          void logUserActivity({
+            userId,
+            aksi: "hapus_dokumen",
+            entitasJenis: "dokumen",
+            entitasId: doc.id,
+            ringkasan: `Menghapus dokumen "${doc.title}"`,
+          });
         } catch (error: unknown) {
           console.error("Error saat menghapus dokumen:", error);
           toast.error("Gagal menghapus dokumen. Silakan coba lagi.");

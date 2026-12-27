@@ -4,13 +4,13 @@
 |---|---|
 | Produk | PahaMIn (*Partner Belajar Mahasiswa Indonesia*) |
 | Tim | INTERCORP |
-| Status dokumen | Disetujui Tim & Tersinkron ke `SKPL v2.0` / `DPPL v2.0` |
+| Status dokumen | Tersinkron ke `SKPL v2.1.0` / `DPPL v2.1.0` untuk target rilis aplikasi **`v2.0.0`** (`P0 + P1 + P2`) |
 | Versi | 2.1 |
-| Terakhir diperbarui | 26 Desember 2026 |
-| Sumber utama | Keputusan scope terbaru, [SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md), [Panduan Persiapan Tim](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md), serta `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar Figma *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)* |
+| Terakhir diperbarui | 27 Desember 2026 |
+| Sumber utama | Keputusan scope terbaru, [SKPL PahaMIn](../requirements/SKPL.md), [DPPL PahaMIn](../design/DPPL.md), [Panduan Persiapan Tim](../panduan/Panduan_Persiapan_Tim_Proyek_PahaMIn.md), serta `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor layar Figma *(artefak Project Charter/PMP tersimpan terpisah pada cabang `manajemen-proyek-TIK`)* |
 
 > [!NOTE]
-> Dokumen ini merupakan **Product Requirements Document (PRD) terbarukan (`v2.1`)** yang menyelaraskan seluruh evolusi rilis `v1.0.0`–`v1.2.0` serta ekspansi cakupan bisnis dan aturan bisnis menuju baseline **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)** dan **[DPPL v2.0](../perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md)** (`P0`, `P1`, dan `P2`). Ketentuan teknis rinci menjadi tanggung jawab DPPL.
+> Dokumen ini merupakan **Product Requirements Document (PRD) (`v2.1`)** yang menyelaraskan evolusi rilis `v1.0.0`–`v1.3.0` serta ekspansi cakupan bisnis dan aturan bisnis pada **[SKPL PahaMIn v2.1.0](../requirements/SKPL.md)** dan **[DPPL PahaMIn v2.1.0](../design/DPPL.md)** (`P0`, `P1`, dan `P2`). Spesifikasi kebutuhan rinci (`87 FR`, `54 NFR`), aturan bisnis (`BR-01`–`BR-21` & usulan `BR-22`–`BR-25`), serta desain teknis rinci dikelola pada direktori standar [`docs/requirements/`](../requirements/) dan [`docs/design/`](../design/).
 
 ---
 
@@ -129,7 +129,7 @@ Pengelola infrastruktur deployment, migrasi basis data, secret server, kebijakan
 
 ## 6. Ringkasan Kelompok Kebutuhan & Pengukuran Keberhasilan
 
-Seluruh kebutuhan fungsional, nonfungsional, dan aturan bisnis rinci didefinisikan dan dipelihara terpusat pada **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)**:
+Seluruh kebutuhan fungsional, nonfungsional, dan aturan bisnis rinci didefinisikan dan dipelihara terpusat pada **[SKPL PahaMIn (`docs/requirements/SKPL.md`)](../requirements/SKPL.md)**:
 
 | Kelompok Kebutuhan | Cakupan pada `SKPL v2.0` | Prioritas Fase |
 |---|---|---|
@@ -175,4 +175,4 @@ PahaMIn mempertahankan arsitektur terpisah sebagai batasan yang tidak dapat dila
 1. **Frontend & CRUD Data (`Next.js` + TypeScript + Zod + Zustand):** Menangani UI sesuai desain Figma, autentikasi SSR (`@supabase/ssr`), serta operasi CRUD tugas, mata kuliah, semester, kalender, profil, preferensi, notifikasi, dan metadata dokumen **langsung ke Supabase PostgreSQL/Storage** dengan RLS.
 2. **Backend AI (`FastAPI` Python):** Menangani **khusus** pemrosesan PDF (`PyMuPDF`), chunking, embedding, pencarian vektor, ringkasan, tanya jawab RAG, ekstraksi tugas/jadwal dari dokumen, dan rekomendasi prioritas/jadwal menggunakan `Ollama` lokal atau `Gemini` cloud.
 
-> Rincian aturan bisnis lengkap (`BR-01`–`BR-21`), spesifikasi kebutuhan atomik (`87 FR`, `54 NFR`), *Decision Table*, dan *State Transition Table* dimuat pada **[SKPL v2.0](SKPL_PahaMIn_INTERCORP_v2.0.md)**.
+> Rincian aturan bisnis lengkap (`BR-01`–`BR-21` dan usulan `BR-22`–`BR-25`), spesifikasi kebutuhan atomik (`87 FR`, `54 NFR`), *Decision Table*, dan *State Transition Table* dimuat pada **[SKPL PahaMIn](../requirements/SKPL.md)** dan **[Business Rules](../requirements/business-rules.md)**.

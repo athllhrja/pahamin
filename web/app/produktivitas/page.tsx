@@ -5,6 +5,7 @@ import { ProductivityView } from "@/components/productivity/productivity-view";
 import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
 import { fetchUserAcademicData } from "@/lib/supabase/fetch-academic";
+import { fetchUserAgendas } from "@/lib/supabase/fetch-calendar";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
@@ -34,9 +35,10 @@ export default async function ProduktivitasPage() {
     redirect("/login");
   }
 
-  const [initialTasks, academicData, docsResult] = await Promise.all([
+  const [initialTasks, academicData, initialAgendas, docsResult] = await Promise.all([
     fetchUserTasks(supabase, user.id),
     fetchUserAcademicData(supabase, user.id),
+    fetchUserAgendas(supabase, user.id),
     supabase
       .from("dokumen")
       .select(
@@ -64,6 +66,7 @@ export default async function ProduktivitasPage() {
       initialTasks={initialTasks}
       initialSemesters={academicData.semesters}
       initialCourses={academicData.courses}
+      initialAgendas={initialAgendas}
       initialDocuments={initialDocuments}
     />
   );

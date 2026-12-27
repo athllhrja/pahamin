@@ -4,19 +4,25 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar, type SidebarDocumentItem } from "@/components/layout/app-sidebar";
-import { ArchiveTaskDialog } from "@/components/matrix/archive-task-dialog";
-import { DeleteTaskDialog } from "@/components/matrix/delete-task-dialog";
-import { EditTaskPopover } from "@/components/matrix/edit-task-popover";
-import { ManualTaskForm } from "@/components/matrix/manual-task-form";
+import { MatrixDialogs } from "@/components/matrix/matrix-dialogs";
 import { MatrixComposer } from "@/components/matrix/matrix-composer";
-import { MatrixReviewDialog } from "@/components/matrix/matrix-review-dialog";
 import { MatrixToolbar } from "@/components/matrix/matrix-toolbar";
 import { QuadrantCard } from "@/components/matrix/quadrant-card";
-import { QUADRANT_CONFIG, groupMatrixTasksByQuadrant } from "@/components/matrix/quadrant-config";
+import {
+  QUADRANT_CONFIG,
+  buildBlockedByTitleMap,
+  groupMatrixTasksByQuadrant,
+} from "@/components/matrix/quadrant-config";
 import { useMatrixRealtime } from "@/lib/hooks/use-matrix-realtime";
 import { useWorkspaceSidebarActions } from "@/lib/hooks/use-workspace-sidebar-actions";
 import type { CourseItem, SemesterItem } from "@/lib/schemas/academic";
-import { getNormalizedTaskStatus, type MatrixTaskItem, type QuadrantKey, type TaskStatus } from "@/lib/schemas/matrix";
+import {
+  getNormalizedTaskStatus,
+  hasUnmetPrerequisite,
+  type MatrixTaskItem,
+  type QuadrantKey,
+  type TaskStatus,
+} from "@/lib/schemas/matrix";
 import { useAcademicStore } from "@/lib/stores/academic-store";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
 
@@ -30,6 +36,7 @@ interface MatrixViewProps {
   initialDocuments?: SidebarDocumentItem[];
   initialSemesters?: SemesterItem[];
   initialCourses?: CourseItem[];
+  initialExams?: Array<{ title: string; date: string; courseName?: string | null }>;
 }
 
 export function MatrixView({
@@ -40,14 +47,17 @@ export function MatrixView({
   initialDocuments = [],
   initialSemesters = [],
   initialCourses = [],
+  initialExams = [],
 }: MatrixViewProps) {
   const sidebarActions = useWorkspaceSidebarActions(initialDocuments);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [recommendOpen, setRecommendOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<MatrixTaskItem | null>(null);
   const [pendingArchive, setPendingArchive] = useState<MatrixTaskItem | null>(null);
+  const [pendingOverride, setPendingOverride] = useState<{ task: MatrixTaskItem; prerequisite: MatrixTaskItem } | null>(null);
   const [editingTask, setEditingTask] = useState<MatrixTaskItem | null>(null);
 
   const tasks = useMatrixStore((state) => state.tasks);
@@ -55,6 +65,7 @@ export function MatrixView({
   const statusFilter = useMatrixStore((state) => state.statusFilter);
   const courseFilter = useMatrixStore((state) => state.courseFilter);
   const recentTaskIds = useMatrixStore((state) => state.recentTaskIds);
+  const pendingTaskIds = useMatrixStore((state) => state.pendingTaskIds);
   const hydrate = useMatrixStore((state) => state.hydrate);
   const clearRecentTaskIds = useMatrixStore((state) => state.clearRecentTaskIds);
   const setSearchQuery = useMatrixStore((state) => state.setSearchQuery);
@@ -77,18 +88,30 @@ export function MatrixView({
   useMatrixRealtime(userId);
 
   const courseMap = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
+  const blockedByTitleMap = useMemo(() => buildBlockedByTitleMap(tasks), [tasks]);
   const tasksByQuadrant = useMemo(
     () => groupMatrixTasksByQuadrant(tasks, searchQuery, statusFilter, courseFilter),
     [tasks, searchQuery, statusFilter, courseFilter]
   );
   const completedCount = useMemo(
-    () => tasks.filter((task) => task.selesai && getNormalizedTaskStatus(task) !== "ARCHIVED").length,
+    () => tasks.filter((t) => t.selesai && getNormalizedTaskStatus(t) !== "ARCHIVED").length,
     [tasks]
   );
   const activeBoardTotal = useMemo(
-    () => tasks.filter((task) => getNormalizedTaskStatus(task) !== "ARCHIVED").length,
+    () => tasks.filter((t) => getNormalizedTaskStatus(t) !== "ARCHIVED").length,
     [tasks]
   );
+
+  const guardPrerequisite = useCallback((id: string): boolean => {
+    const all = useMatrixStore.getState().tasks;
+    const target = all.find((t) => t.id === id);
+    const check = hasUnmetPrerequisite(all, id);
+    if (target && !target.selesai && check.blocked && check.prerequisite) {
+      setPendingOverride({ task: target, prerequisite: check.prerequisite });
+      return true;
+    }
+    return false;
+  }, []);
 
   const handleDragEnd = useCallback((result: DropResult) => {
     if (!result.destination) return;
@@ -97,8 +120,15 @@ export function MatrixView({
     void useMatrixStore.getState().reorderTasks(draggableId, destination.droppableId as QuadrantKey, destination.index);
   }, []);
 
-  const handleToggleDone = useCallback((id: string) => void useMatrixStore.getState().toggleTaskDone(id), []);
-  const handleSetStatus = useCallback((id: string, nextStatus: TaskStatus) => void useMatrixStore.getState().setTaskStatus(id, nextStatus), []);
+  const handleToggleDone = useCallback((id: string) => {
+    if (!guardPrerequisite(id)) void useMatrixStore.getState().toggleTaskDone(id);
+  }, [guardPrerequisite]);
+
+  const handleSetStatus = useCallback((id: string, nextStatus: TaskStatus) => {
+    if (nextStatus === "DONE" && guardPrerequisite(id)) return;
+    void useMatrixStore.getState().setTaskStatus(id, nextStatus);
+  }, [guardPrerequisite]);
+
   const handleEscalateDo = useCallback((id: string) => void useMatrixStore.getState().escalateTaskToDo(id), []);
   const handleRequestArchive = useCallback((task: MatrixTaskItem) => {
     const status = getNormalizedTaskStatus(task);
@@ -130,31 +160,20 @@ export function MatrixView({
         <main id="matrix-main-content" className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden">
           <h1 className="sr-only">Matriks Tugas Eisenhower</h1>
           <MatrixToolbar
-            searchQuery={searchQuery}
-            statusFilter={statusFilter}
-            completedCount={completedCount}
-            totalCount={activeBoardTotal}
-            courseFilter={courseFilter}
-            courses={courses}
-            onChangeSearch={setSearchQuery}
-            onChangeFilter={setStatusFilter}
-            onChangeCourseFilter={setCourseFilter}
+            searchQuery={searchQuery} statusFilter={statusFilter} completedCount={completedCount}
+            totalCount={activeBoardTotal} courseFilter={courseFilter} courses={courses}
+            onChangeSearch={setSearchQuery} onChangeFilter={setStatusFilter}
+            onChangeCourseFilter={setCourseFilter} onOpenRecommend={() => setRecommendOpen(true)}
           />
           <DragDropContext onDragEnd={handleDragEnd}>
             <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-3 sm:px-6 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden">
               {QUADRANT_CONFIG.map((meta) => (
                 <QuadrantCard
-                  key={meta.key}
-                  meta={meta}
-                  tasks={tasksByQuadrant[meta.key]}
-                  highlightedIds={recentTaskIds}
-                  courseMap={courseMap}
-                  onToggleDone={handleToggleDone}
-                  onSetStatus={handleSetStatus}
-                  onEscalateDo={handleEscalateDo}
-                  onRequestArchive={handleRequestArchive}
-                  onRequestEdit={setEditingTask}
-                  onRequestDelete={setPendingDelete}
+                  key={meta.key} meta={meta} tasks={tasksByQuadrant[meta.key]}
+                  highlightedIds={recentTaskIds} pendingTaskIds={pendingTaskIds} courseMap={courseMap} blockedByTitleMap={blockedByTitleMap}
+                  onToggleDone={handleToggleDone} onSetStatus={handleSetStatus}
+                  onEscalateDo={handleEscalateDo} onRequestArchive={handleRequestArchive}
+                  onRequestEdit={setEditingTask} onRequestDelete={setPendingDelete}
                 />
               ))}
             </div>
@@ -162,22 +181,16 @@ export function MatrixView({
           <MatrixComposer onOpenManual={() => setManualOpen(true)} onReviewOpen={() => setReviewOpen(true)} />
         </main>
       </div>
-      <ManualTaskForm open={manualOpen} userId={userId} onOpenChange={setManualOpen} />
-      <MatrixReviewDialog userId={userId} open={reviewOpen} onOpenChange={setReviewOpen} />
-      <EditTaskPopover
-        key={editingTask?.id ?? "closed"}
-        task={editingTask}
-        courses={courses}
-        documents={sidebarActions.sidebarDocuments}
-        onClose={() => setEditingTask(null)}
-        onSave={(taskId, payload) => useMatrixStore.getState().updateTaskDetails(taskId, payload)}
+      <MatrixDialogs
+        userId={userId} manualOpen={manualOpen} reviewOpen={reviewOpen} recommendOpen={recommendOpen}
+        editingTask={editingTask} pendingArchive={pendingArchive} pendingDelete={pendingDelete}
+        pendingOverride={pendingOverride} tasks={tasks} courses={courses}
+        documents={sidebarActions.sidebarDocuments} exams={initialExams}
+        onManualOpenChange={setManualOpen} onReviewOpenChange={setReviewOpen}
+        onRecommendOpenChange={setRecommendOpen} onClearEditing={() => setEditingTask(null)}
+        onClearArchive={() => setPendingArchive(null)} onClearDelete={() => setPendingDelete(null)}
+        onClearOverride={() => setPendingOverride(null)}
       />
-      <ArchiveTaskDialog
-        task={pendingArchive}
-        onClose={() => setPendingArchive(null)}
-        onConfirm={(id) => void useMatrixStore.getState().setTaskStatus(id, "ARCHIVED")}
-      />
-      <DeleteTaskDialog task={pendingDelete} onClose={() => setPendingDelete(null)} onConfirm={(id) => void useMatrixStore.getState().deleteTask(id)} />
     </div>
   );
 }

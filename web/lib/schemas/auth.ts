@@ -45,6 +45,8 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type OAuthProvider = "google" | "github" | "discord";
 
+export const POST_LOGIN_NEW_SESSION_PATH = "/ruang-paham?new=1";
+
 export function resolveSafeRedirectPath(nextPath: string | null): string {
   if (!nextPath) {
     return "/ruang-paham";
@@ -54,6 +56,14 @@ export function resolveSafeRedirectPath(nextPath: string | null): string {
     return "/ruang-paham";
   }
   return trimmed;
+}
+
+export function resolvePostAuthDestination(nextPath: string | null): string {
+  const destination = resolveSafeRedirectPath(nextPath);
+  if (destination === "/ruang-paham") {
+    return POST_LOGIN_NEW_SESSION_PATH;
+  }
+  return destination;
 }
 
 export function buildOAuthCallbackUrl(

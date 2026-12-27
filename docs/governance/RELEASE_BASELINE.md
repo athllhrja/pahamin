@@ -1,0 +1,37 @@
+# Pemetaan Baseline Rilis ke Dokumentasi PahaMIn
+
+**ID Dokumen:** GOV-REL-001  
+**Versi Dokumen:** 1.0.0  
+**Tanggal Ditetapkan:** 2026-12-27  
+**Status:** Approved *(Pemilik Proyek — `2026-12-27`; Fakta Git Terverifikasi + Keputusan Rilis `v2.0.0` dengan Backlog Terdokumentasi Pasca-`v2.0.0`)*  
+**Kebijakan Terkait:** [DOCUMENTATION_VERSIONING_POLICY.md](DOCUMENTATION_VERSIONING_POLICY.md)
+
+---
+
+## 1. Tujuan & Batasan Kebenaran
+
+Dokumen ini membedakan tiga jenis baseline secara tegas agar dokumentasi mutakhir tidak pernah diklaim secara keliru sebagai dokumentasi historis suatu tag rilis:
+1. **Historical Baseline:** Isi dokumentasi aktual yang tersimpan tepat pada commit/tag Git historis (diverifikasi melalui `git show` pada masing-masing tag).
+2. **Current Active Candidate (`v2.0.0` Pra-Tag — `v1.3.0` + Working Tree `Paket P2`):** Kondisi repository pada `HEAD` (`397b434`, `v1.3.0`) ditambah implementasi Paket `P2` dan penyamaan nomor versi `2.0.0` di `web/package.json`, `web/package-lock.json`, `api/main.py`, & `CHANGELOG.md` (menunggu commit & pembuatan Git tag `v2.0.0`).
+3. **Target Document Baseline Rilis `v2.0.0`:** Set dokumentasi terstandar di `docs/requirements/`, `docs/design/`, `docs/diagrams/`, `docs/testing/`, `docs/decisions/`, dan `docs/governance/`.
+
+---
+
+## 2. Tabel Pemetaan Rilis Aplikasi terhadap Versi Dokumen
+
+| Release Aplikasi | Commit / Tag Git | Status Verifikasi Historis | SKPL | DPPL | RTM | DUPL | Catatan Kritis dari Audit Git |
+|---|---|---|---|---|---|---|---|
+| **`v0.3.0`** | `478250e` (`aafbf67`, 2026-12-20) | Verified Historical | `docs/SKPL_PahaMIn_INTERCORP_v1.3.md` (`v1.3`, 55 FR / 42 NFR / 14 UC) | `docs/DPPL_PahaMIn_INTERCORP_v1.3.md` (`v1.3`) | *Tidak ada di tag* | `DUPL` `v0.3.0` (`12` Py + `4` Node) | Fase MVP Sprint 2 sebelum pemindahan ke subfolder `docs/spesifikasi/` & `docs/perancangan/`. |
+| **`v1.0.0`** | `da683df` (`631f906`, 2026-12-25) | Verified Historical | `SKPL_PahaMIn_INTERCORP_v1.4.md` (`v1.4`, 55 FR / 42 NFR / 14 UC) | `DPPL_PahaMIn_INTERCORP_v1.4.md` (`v1.4`) | `RTM Final` (keliru menulis `41 FR / 35 NFR`) | `DUPL` `v1.0.0` (tertulis `99/99`; `CHANGELOG` tulis `89/89`) | Rilis perdana 6 tabel; RTM dan DUPL memiliki perbedaan angka unit test terhadap CHANGELOG/README. |
+| **`v1.1.0`** | `2a0d6ee` (`6c65551`, 2026-12-25) | Verified Historical | `SKPL` `v1.4` (*Sinkronisasi Final*, 55 FR / 42 NFR) | `DPPL` `v1.4` (*IEEE 1016*) | `RTM Final` (disinkronkan `55 FR / 42 NFR`, `31` Py + `9` Node + `59` Vitest) | Header masih tertinggal `v1.0.0` (`99/99`) | Penambahan abstraksi `AiClient` (`Ollama` + `Gemini` cloud). DUPL tidak dinaikkan versinya. |
+| **`v1.2.0`** | `def51f0` (`0586e7f`, 2026-12-26) | Verified Historical (`origin/main`) | `SKPL` `v1.4` (*Integrasi Panel Admin*, `59 FR / 42 NFR / 15 UC`) | `DPPL` `v1.4` (`DD-01..08`, `7` tabel) | `RTM Final` (`v1.2.0`, `59 FR / 42 NFR`, `142/142` unit test) | `DUPL` `v1.2.0` (`142/142`: `34` Py + `9` Node + `99` Vitest) | Baseline terakhir di `origin/main` sebelum `P0+P1`. Fitur `/admin` di tag ini berstatus *unit/mocked tested* (verifikasi live `/admin` & `pip-audit` belum lengkap). |
+| **`v1.3.0`** | `397b434` (`d2adbb5`, 2026-12-26) | Verified Historical (`HEAD` lokal) | `SKPL` `v1.4` masih ada + `SKPL` `v2.0` (`87 FR / 54 NFR / 22 UC / 21 BR`) | `DPPL` `v1.4` masih ada + `DPPL` `v2.0` (`13` tabel, `DD-01..12`) | `RTM` `v2.0` (`173/173` P0+P1 + Blueprint P2) | Header masih `v1.2.0` + Sec `2.6` (`173/173` P0+P1) | Mengimplementasikan Paket `P0 + P1` (`11` tabel, `9` migrasi SQL, `hapus-akun-mandiri`). Pada tag ini Paket `P2` masih berstatus *Planned*. |
+| **`v2.0.0`** *(Target Rilis Aktif — Pra-Tag)* | Working Tree pasca-`397b434` + `dashboardAdmin` (`web/package.json` & `api/main.py` = `2.0.0`) | Approved Release Candidate (`2026-12-27`) | [SKPL.md](../requirements/SKPL.md) **`v2.1.0`** (`Approved`) | [DPPL.md](../design/DPPL.md) **`v2.1.0`** (`Approved`) | [traceability-matrix.md](../testing/traceability-matrix.md) **`v2.1.0`** (`Approved`, `46` FR Live Verified) | [DUPL.md](../testing/DUPL.md) **`v2.1.0`** (`Approved`, **`200/200`** unit, `web@2.0.0` build, **`14` tabel `rls=true`**, `2` EF, `/admin` dasar, & `hapus-akun-mandiri` `0`-sisa Live Verified) | Paket `P2` + `Opsi A` (`/ruang-paham?new=1`) + `dashboardAdmin` (`AdminMonitoring`, `/maintenance`, `rate-limit`), seluruh `11` migrasi DB (`14` tabel `rls=true` + 3 RPC `202612270001`) + 2 EF + `/admin` dasar + `/profile` hapus mandiri live (`2026-12-27`), build `web@2.0.0` lulus, dokumen **Approved**; item backlog **`v2.1.0`** (`npm/pip-audit`, `POST /tasks/confirm`, i18n `FR-SET-04`, `axe-core`, uji 2-akun `14` tabel, UAT UI `/maintenance`, Google OAuth, penyatuan `/login` admin `P4-05`) tercatat terbuka. |
+
+---
+
+## 3. Kebijakan Pemeliharaan & Penandaan Status Historis
+
+- Versi historis pada tabel di atas (`v0.3.0` s.d. `v1.3.0`) berasal langsung dari pembacaan objek Git tanpa modifikasi tag.
+- Target rilis berikutnya telah ditetapkan dan disetujui sebagai **`v2.0.0`** sesuai rencana implementasi penuh `P0 + P1 + P2` (`13` tabel), sedangkan dokumen standar membawa versi **`v2.1.0`** (`SKPL`, `DPPL`, `RTM`, `DUPL`) mengikuti kebijakan pemisahan versi dokumentasi.
+- Persetujuan `v2.0.0` pada `2026-12-27` mencatat secara terbuka butir pengecualian pasca-`v2.0.0` (`npm/pip-audit` CVE, `POST /tasks/confirm` FastAPI, perluasan i18n `FR-SET-04`, `axe-core`, uji 2-akun 13 tabel `verifikasi_crud_dan_rls.sql`, dan OAuth Google eksternal) sebagai item tindak lanjut rilis berikutnya. Sebelum menerbitkan tag `v2.0.0`, pastikan commit bersih tanpa file log/cache lokal.

@@ -2,6 +2,9 @@
 
 Dokumen ini disusun untuk memudahkan **pembaca umum, mahasiswa pengembang, maupun penilai mata kuliah** memahami bagaimana PahaMIn direncanakan, dikelola perubahannya, diamankan secara defensif, dan distandarisasi penulisan kodenya sejak Sprint 0 hingga kesiapan rilis `v1.0.0`.
 
+> [!NOTE]
+> **Acuan Dokumentasi Terkini (`Post-Audit Standardisasi`):** Catatan pada dokumen ini mencerminkan catatan historis fase Sprint 0–Sprint 3 (`99` unit test, 6 migrasi awal, `SKPL/DPPL v1.4`). Untuk baseline spesifikasi, arsitektur, pengujian (`191` unit test lokal), dan tata kelola terbaru setelah standardisasi dokumentasi, rujuk [`docs/requirements/SKPL.md`](../requirements/SKPL.md), [`docs/design/DPPL.md`](../design/DPPL.md), [`docs/testing/DUPL.md`](../testing/DUPL.md), [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md), dan [`docs/governance/RELEASE_BASELINE.md`](../governance/RELEASE_BASELINE.md).
+
 > **Cakupan Materi Kuliah yang Terpenuhi di Dokumen Ini:**  
 > **Week #1** (*Software Construction Planning* & tabel *Controlling Works*), **Week #2** (*Managing Software Construction* / SCM), **Week #9** (*Defensive Programming*), serta **Week #10 Bagian 1** (*Code Standard & Comment*). Adapun **Week #10 Bagian 2** (*User Manual* 5 komponen) tersedia pada [USER_MANUAL.md](USER_MANUAL.md) dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md).
 

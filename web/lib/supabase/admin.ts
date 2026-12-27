@@ -22,10 +22,13 @@ export function createAdminClient(token?: string) {
   );
 }
 
-export async function getAdminSession() {
-  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+export async function verifyAdminToken(token: string) {
   const email = process.env.PAHAMIN_ADMIN_EMAIL?.trim().toLowerCase();
-  if (!token || !email) return null;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!token || !email || !supabaseUrl || !supabaseAnonKey) {
+    return null;
+  }
 
   const client = createAdminClient(token);
   const [userResult, access] = await Promise.all([
@@ -41,6 +44,12 @@ export async function getAdminSession() {
 
   if (access.error) console.error("Pemeriksaan admin gagal", access.error.code);
   return access.data === true ? { client, token } : null;
+}
+
+export async function getAdminSession() {
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  if (!token) return null;
+  return verifyAdminToken(token);
 }
 
 export async function getAdminClient() {

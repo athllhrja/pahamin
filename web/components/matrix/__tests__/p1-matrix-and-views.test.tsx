@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AcademicView } from "@/components/academic/academic-view";
+import { CourseColorPicker } from "@/components/academic/course-color-picker";
 import { TaskCard } from "@/components/matrix/task-card";
 import { ProductivityView } from "@/components/productivity/productivity-view";
 import { DocumentMetaControls } from "@/components/ruang-paham/document-meta-controls";
@@ -168,5 +169,28 @@ describe("P1 component views and controls", () => {
       />
     );
     expect(acadHtml).toContain("Semester &amp; Mata Kuliah");
+
+    const colorPickerHtml = renderToStaticMarkup(
+      <CourseColorPicker value="#2563EB" onChange={vi.fn()} />
+    );
+    expect(colorPickerHtml).toContain("Warna (Biru)");
+    expect(colorPickerHtml).toContain('role="radiogroup"');
+    expect(colorPickerHtml).toContain("Pilih warna Biru (#2563EB)");
+    expect(colorPickerHtml).toContain("Pilih warna Hijau (#059669)");
+    expect(colorPickerHtml).toContain("Pilih warna Sian (#0891B2)");
+    expect(colorPickerHtml).toContain("bg-[#2563EB]");
+
+    const updatingCardHtml = renderToStaticMarkup(
+      <TaskCard
+        task={{ id: "t-busy", judul: "Sinkronisasi Tugas", mendesak: true, penting: true, selesai: false, status: "TODO", posisi: 0 }}
+        index={0}
+        quadrantKey="DO"
+        isUpdating={true}
+        onToggleDone={vi.fn()}
+        onRequestEdit={vi.fn()}
+        onRequestDelete={vi.fn()}
+      />
+    );
+    expect(updatingCardHtml).toContain("disabled");
   });
 });

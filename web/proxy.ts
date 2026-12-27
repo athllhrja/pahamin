@@ -1,10 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_COOKIE, hasValidDemoToken } from "@/lib/admin/demo";
+import { getMaintenanceStatus } from "@/lib/admin/maintenance";
+import { POST_LOGIN_NEW_SESSION_PATH } from "@/lib/schemas/auth";
+import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/supabase/admin";
 
 const PROTECTED_PREFIXES = [
   "/ruang-paham",
   "/matrix",
   "/tugas",
+  "/mata-kuliah",
+  "/kalender",
+  "/produktivitas",
+  "/riwayat-aktivitas",
   "/profile",
   "/profil",
   "/settings",
@@ -13,6 +21,7 @@ const PROTECTED_PREFIXES = [
 ];
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/masuk", "/daftar"];
+const MAINTENANCE_BYPASS_PREFIXES = ["/admin", "/maintenance", "/api"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,6 +31,23 @@ export async function proxy(request: NextRequest) {
   }
   if (pathname === "/daftar") {
     return NextResponse.redirect(new URL("/register", request.url));
+  }
+
+  const bypassMaintenance = MAINTENANCE_BYPASS_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
+  if (!bypassMaintenance) {
+    const maintenance = await getMaintenanceStatus();
+    if (maintenance.aktif) {
+      const hasDemoAdmin = hasValidDemoToken(request.cookies.get(DEMO_COOKIE)?.value);
+      const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
+      const isVerifiedAdmin =
+        hasDemoAdmin || (adminToken ? Boolean(await verifyAdminToken(adminToken)) : false);
+      if (!isVerifiedAdmin) {
+        return NextResponse.redirect(new URL("/maintenance", request.url));
+      }
+    }
   }
 
   let supabaseResponse = NextResponse.next({ request });
@@ -65,7 +91,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAuthPage && isAuthenticated) {
-    return NextResponse.redirect(new URL("/ruang-paham", request.url));
+    return NextResponse.redirect(new URL(POST_LOGIN_NEW_SESSION_PATH, request.url));
   }
 
   return supabaseResponse;

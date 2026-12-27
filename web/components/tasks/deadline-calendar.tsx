@@ -3,13 +3,8 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  MONTH_NAMES,
-  QUICK_DEADLINE_PRESETS,
-  SHORT_MONTH_NAMES,
-  WEEKDAY_LABELS,
-  addDaysIso,
-  buildMonthCells,
-  buildYearGrid,
+  MONTH_NAMES, QUICK_DEADLINE_PRESETS, SHORT_MONTH_NAMES, WEEKDAY_LABELS,
+  addDaysIso, buildMonthCells, buildYearGrid,
 } from "@/components/tasks/calendar-grid";
 import { parseLocalIsoDate } from "@/lib/utils/classify-task";
 import { cn } from "@/lib/utils";
@@ -18,16 +13,16 @@ type CalendarViewMode = "days" | "months" | "years";
 
 interface DeadlineCalendarProps {
   value: string | null | undefined;
+  anchorDate?: string | null;
+  showPresets?: boolean;
   onSelect: (nextDate: string) => void;
   onClear: () => void;
 }
 
 export function DeadlineCalendar({
-  value,
-  onSelect,
-  onClear,
+  value, anchorDate, showPresets = true, onSelect, onClear,
 }: DeadlineCalendarProps) {
-  const anchor = parseLocalIsoDate(value) ?? new Date();
+  const anchor = parseLocalIsoDate(value || anchorDate) ?? new Date();
   const [viewYear, setViewYear] = useState(anchor.getFullYear());
   const [viewMonth, setViewMonth] = useState(anchor.getMonth());
   const [viewMode, setViewMode] = useState<CalendarViewMode>("days");
@@ -36,14 +31,8 @@ export function DeadlineCalendar({
   const years = useMemo(() => buildYearGrid(viewYear), [viewYear]);
 
   const handleStep = (delta: number) => {
-    if (viewMode === "years") {
-      setViewYear((prev) => prev + delta * 12);
-      return;
-    }
-    if (viewMode === "months") {
-      setViewYear((prev) => prev + delta);
-      return;
-    }
+    if (viewMode === "years") { setViewYear((prev) => prev + delta * 12); return; }
+    if (viewMode === "months") { setViewYear((prev) => prev + delta); return; }
     const nextDate = new Date(viewYear, viewMonth + delta, 1);
     setViewYear(nextDate.getFullYear());
     setViewMonth(nextDate.getMonth());
@@ -51,18 +40,20 @@ export function DeadlineCalendar({
 
   return (
     <div className="flex w-64 flex-col gap-1.5 select-none">
-      <div className="grid grid-cols-3 gap-1">
-        {QUICK_DEADLINE_PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => onSelect(addDaysIso(preset.offsetDays))}
-            className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-[#f8fafc] px-2 py-1 text-[11px] font-medium text-[#374151] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#2563eb] dark:border-border dark:bg-accent/40 dark:text-foreground"
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
+      {showPresets && (
+        <div className="grid grid-cols-3 gap-1">
+          {QUICK_DEADLINE_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => onSelect(addDaysIso(preset.offsetDays))}
+              className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-[#f8fafc] px-2 py-1 text-[11px] font-medium text-[#374151] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#2563eb] dark:border-border dark:bg-accent/40 dark:text-foreground"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-1">
         <button

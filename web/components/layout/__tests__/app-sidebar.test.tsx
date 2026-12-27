@@ -8,6 +8,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/pengaturan/chat",
 }));
 
+vi.mock("@/components/providers/app-preferences-provider", () => ({
+  useLanguage: () => ({ language: "id", setLanguage: vi.fn() }),
+}));
+
 interface ElementNode {
   type?: unknown;
   props?: {

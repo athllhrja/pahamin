@@ -21,7 +21,7 @@ create trigger periode_semester_diperbarui
 
 alter table public.periode_semester enable row level security;
 revoke all on public.periode_semester from public, anon, authenticated;
-grant select, insert (user_id, nama, tanggal_mulai, tanggal_selesai, aktif),
+grant select, insert (semester_id, user_id, nama, tanggal_mulai, tanggal_selesai, aktif),
   update (nama, tanggal_mulai, tanggal_selesai, aktif),
   delete on public.periode_semester to authenticated;
 
@@ -51,7 +51,7 @@ create unique index if not exists mata_kuliah_unik_umum
 
 alter table public.mata_kuliah enable row level security;
 revoke all on public.mata_kuliah from public, anon, authenticated;
-grant select, insert (user_id, semester_id, kode, nama, warna, ikon),
+grant select, insert (matkul_id, user_id, semester_id, kode, nama, warna, ikon),
   update (semester_id, kode, nama, warna, ikon),
   delete on public.mata_kuliah to authenticated;
 

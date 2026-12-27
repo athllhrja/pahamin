@@ -33,7 +33,11 @@ def process_document(
 ) -> ProcessDocumentResponse:
     supabase = SupabaseClient(access_token=user.access_token, user_id=user.user_id)
     service = DocumentProcessingService(supabase=supabase, ollama=ollama_client)
-    pages, _ = service.prepare_processing(payload.document_id, reprocess=payload.reprocess)
+    pages, _ = service.prepare_processing(
+        payload.document_id,
+        reprocess=payload.reprocess,
+        bump_version=payload.bump_version,
+    )
     if config.PROCESS_PDF_SYNC:
         service.process_sync(payload.document_id, pages, user.request_id)
     else:

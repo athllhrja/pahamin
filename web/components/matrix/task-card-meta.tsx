@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Archive, ArrowUpRight, CalendarClock, FileText, Play } from "lucide-react";
+import { Archive, ArrowUpRight, CalendarClock, Clock3, FileText, Lock, Play, Repeat } from "lucide-react";
 import { CourseBadge } from "@/components/academic/course-badge";
 import type { CourseItem } from "@/lib/schemas/academic";
-import type { TaskStatus } from "@/lib/schemas/matrix";
+import type { RecurrenceRule, TaskStatus } from "@/lib/schemas/matrix";
 import type { DeadlineBadgeInfo } from "@/lib/utils/classify-task";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,9 @@ interface TaskCardMetaRowProps {
   canEscalate: boolean;
   course: CourseItem | null;
   linkedDocIds: string[];
+  estimasiMenit?: number | null;
+  aturanUlang?: RecurrenceRule | null;
+  blockedByTitle?: string | null;
   onEscalateDo?: (taskId: string) => void;
 }
 
@@ -34,6 +37,9 @@ export function TaskCardMetaRow({
   canEscalate,
   course,
   linkedDocIds,
+  estimasiMenit = null,
+  aturanUlang = null,
+  blockedByTitle = null,
   onEscalateDo,
 }: TaskCardMetaRowProps) {
   return (
@@ -59,6 +65,24 @@ export function TaskCardMetaRow({
         >
           <CalendarClock className="h-2.5 w-2.5" />
           <span>{deadlineBadge.label}</span>
+        </span>
+      )}
+      {blockedByTitle && status !== "DONE" && status !== "ARCHIVED" && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+          <Lock className="h-2.5 w-2.5" />
+          <span className="max-w-[130px] truncate">Menunggu: {blockedByTitle}</span>
+        </span>
+      )}
+      {estimasiMenit && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-muted dark:text-muted-foreground">
+          <Clock3 className="h-2.5 w-2.5" />
+          <span>{estimasiMenit} mnt</span>
+        </span>
+      )}
+      {aturanUlang && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+          <Repeat className="h-2.5 w-2.5" />
+          <span>{aturanUlang.frekuensi === "mingguan" ? "Mingguan" : "Bulanan"}</span>
         </span>
       )}
       {canEscalate && (

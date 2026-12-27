@@ -13,6 +13,7 @@ import {
 import { PasswordStrengthChecklist } from "@/components/auth/PasswordStrengthChecklist";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { registerUser } from "@/lib/authApi";
+import { POST_LOGIN_NEW_SESSION_PATH } from "@/lib/schemas/auth";
 import {
   isPasswordValid,
   validateEmail,
@@ -94,7 +95,7 @@ export function RegisterForm() {
       }
       if (result.data.access_token) {
         toast.success("Akun berhasil dibuat! Selamat datang di PahaMIn.");
-        router.push("/ruang-paham");
+        router.push(POST_LOGIN_NEW_SESSION_PATH);
         router.refresh();
         return;
       }

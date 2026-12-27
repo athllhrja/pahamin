@@ -22,12 +22,14 @@ import {
   validateTaskTitle,
   type MatrixTaskItem,
   type QuadrantKey,
+  type RecurrenceRule,
   type TaskStatus,
 } from "@/lib/schemas/matrix";
 import type { UpdateTaskDetailsPayload } from "@/lib/stores/matrix-store";
 
 interface EditTaskPopoverProps {
   task: MatrixTaskItem | null;
+  allTasks?: MatrixTaskItem[];
   courses?: CourseItem[];
   documents?: SidebarDocumentItem[];
   onClose: () => void;
@@ -36,6 +38,7 @@ interface EditTaskPopoverProps {
 
 export function EditTaskPopover({
   task,
+  allTasks = [],
   courses = [],
   documents = [],
   onClose,
@@ -46,6 +49,9 @@ export function EditTaskPopover({
   const [tenggat, setTenggat] = useState<string | null>(task?.tenggat ?? null);
   const [status, setStatus] = useState<TaskStatus>(task ? getNormalizedTaskStatus(task) : "TODO");
   const [matkulId, setMatkulId] = useState<string | null>(task?.matkulId ?? null);
+  const [prasyaratTugasId, setPrasyaratTugasId] = useState<string | null>(task?.prasyaratTugasId ?? null);
+  const [estimasiMenit, setEstimasiMenit] = useState<number | null>(task?.estimasiMenit ?? null);
+  const [aturanUlang, setAturanUlang] = useState<RecurrenceRule | null>(task?.aturanUlang ?? null);
   const [linkedDocIds, setLinkedDocIds] = useState<string[]>(task?.linkedDocIds ?? []);
   const [isSaving, setIsSaving] = useState(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -77,6 +83,9 @@ export function EditTaskPopover({
         tenggat,
         status,
         matkulId,
+        prasyaratTugasId,
+        estimasiMenit,
+        aturanUlang,
         linkedDocIds,
       });
       if (ok) {
@@ -123,14 +132,22 @@ export function EditTaskPopover({
           </div>
 
           <TaskLinksFields
+            currentTaskId={task.id}
             status={status}
             matkulId={matkulId}
+            prasyaratTugasId={prasyaratTugasId}
+            estimasiMenit={estimasiMenit}
+            aturanUlang={aturanUlang}
             linkedDocIds={linkedDocIds}
+            allTasks={allTasks}
             courses={courses}
             documents={documents}
             disabled={isSaving}
             onChangeStatus={setStatus}
             onChangeCourse={setMatkulId}
+            onChangePrereq={setPrasyaratTugasId}
+            onChangeEstimasi={setEstimasiMenit}
+            onChangeRecurrence={setAturanUlang}
             onToggleDocument={handleToggleDocument}
           />
 

@@ -6,8 +6,16 @@ from pydantic import ValidationError
 
 from clients.ai_client import AiClient, create_ai_client
 from core.errors import AppError
-from core.security import AuthenticatedUser, require_chat_user
-from schemas import ParsedTaskItem, QuadrantKey, TaskParseRequest, TaskParseResponse
+from core.security import AuthenticatedUser, require_chat_user, require_recommend_user
+from schemas import (
+    ParsedTaskItem,
+    QuadrantKey,
+    TaskParseRequest,
+    TaskParseResponse,
+    TaskRecommendRequest,
+    TaskRecommendResponse,
+)
+from services.recommend_service import recommend_tasks_with_ai
 
 router = APIRouter()
 ollama_client: AiClient = create_ai_client()
@@ -94,3 +102,11 @@ def parse_natural_tasks(
     _user: AuthenticatedUser = Depends(require_chat_user),
 ) -> TaskParseResponse:
     return parse_tasks_with_ai(ai_client=ollama_client, payload=payload)
+
+
+@router.post("/tasks/recommend", response_model=TaskRecommendResponse)
+def recommend_task_priorities(
+    payload: TaskRecommendRequest,
+    _user: AuthenticatedUser = Depends(require_recommend_user),
+) -> TaskRecommendResponse:
+    return recommend_tasks_with_ai(ai_client=ollama_client, payload=payload)

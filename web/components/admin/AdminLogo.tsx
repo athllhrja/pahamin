@@ -11,7 +11,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { adminLoginSchema } from "@/lib/schemas/admin";
 import { cn } from "@/lib/utils";
 
-function AdminLoginForm() {
+export function AdminLoginForm() {
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(adminLoginSchema),
     defaultValues: { password: "" },

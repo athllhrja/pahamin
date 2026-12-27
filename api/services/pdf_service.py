@@ -111,8 +111,15 @@ class DocumentProcessingService:
         self,
         document_id: UUID,
         reprocess: bool = False,
+        bump_version: bool = False,
     ) -> tuple[list[PageText], int]:
         doc_row: dict[str, Any] = self.supabase.get_owned_document(document_id)
+        if bool(doc_row.get("diarsipkan")):
+            raise AppError(
+                409,
+                "DOCUMENT_ARCHIVED",
+                "Dokumen sedang diarsipkan. Pulihkan dokumen terlebih dahulu sebelum memproses ulang.",
+            )
         current_status: str = str(doc_row.get("status_proses") or "PENDING").upper()
         current_error: str = str(doc_row.get("kode_error") or "").upper()
         if current_status == "PROCESSING":
@@ -127,7 +134,7 @@ class DocumentProcessingService:
                 "DOCUMENT_ALREADY_PROCESSING",
                 "Dokumen sudah selesai diproses.",
             )
-        if current_status == "FAILED" and current_error in PERMANENT_PDF_ERROR_CODES:
+        if current_status == "FAILED" and current_error in PERMANENT_PDF_ERROR_CODES and not bump_version:
             raise AppError(
                 409,
                 "FILE_REUPLOAD_REQUIRED",
@@ -136,15 +143,24 @@ class DocumentProcessingService:
 
         now_iso: str = datetime.now(timezone.utc).isoformat()
         allowed_statuses: tuple[str, ...] = (
-            ("READY",) if (current_status == "READY" and reprocess) else ("PENDING", "FAILED")
+            ("READY", "PENDING", "FAILED")
+            if bump_version
+            else (("READY",) if (current_status == "READY" and reprocess) else ("PENDING", "FAILED"))
         )
+        claim_fields: dict[str, Any] = {
+            "status_proses": "PROCESSING",
+            "kode_error": None,
+            "diproses_pada": now_iso,
+        }
+        if bump_version:
+            current_ver: int = int(doc_row.get("versi") or 1)
+            claim_fields["versi"] = max(1, current_ver) + 1
+            claim_fields["ringkasan"] = None
+            claim_fields["ringkasan_dibuat_pada"] = None
+
         claimed: bool = self.supabase.claim_document_processing(
             document_id,
-            {
-                "status_proses": "PROCESSING",
-                "kode_error": None,
-                "diproses_pada": now_iso,
-            },
+            claim_fields,
             allowed_statuses,
         )
         if not claimed:

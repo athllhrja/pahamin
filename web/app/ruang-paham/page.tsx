@@ -28,12 +28,13 @@ function parseDocCategory(raw: unknown): DocumentCategory {
 }
 
 interface RuangPahamPageProps {
-  searchParams?: Promise<{ doc?: string }>;
+  searchParams?: Promise<{ doc?: string; new?: string }>;
 }
 
 export default async function RuangPahamPage({ searchParams }: RuangPahamPageProps) {
   const resolvedParams = searchParams ? await searchParams : undefined;
   const requestedDocId = resolvedParams?.doc?.trim() || null;
+  const isNewSessionRequested = !requestedDocId && resolvedParams?.new === "1";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -46,6 +47,7 @@ export default async function RuangPahamPage({ searchParams }: RuangPahamPagePro
         initialDocuments={[]}
         initialMessages={[]}
         initialTasks={[]}
+        initialSessionNew={isNewSessionRequested}
       />
     );
   }
@@ -56,12 +58,12 @@ export default async function RuangPahamPage({ searchParams }: RuangPahamPagePro
     redirect("/login");
   }
 
-  const [sessionResult, docsResult, initialTasks, academicData, profileResult] = await Promise.all([
+  const [sessionResult, initialDocsQuery, initialTasks, academicData, profileResult] = await Promise.all([
     supabase.auth.getSession(),
     supabase
       .from("dokumen")
       .select(
-        "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
+        "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan, versi"
       )
       .eq("user_id", user.id)
       .order("dibuat_pada", { ascending: false })
@@ -70,6 +72,21 @@ export default async function RuangPahamPage({ searchParams }: RuangPahamPagePro
     fetchUserAcademicData(supabase, user.id),
     supabase.from("profil_pengguna").select("preferensi").eq("user_id", user.id).maybeSingle(),
   ]);
+
+  let docsResult = initialDocsQuery;
+  if (
+    docsResult.error &&
+    (docsResult.error.code === "42703" || docsResult.error.code === "PGRST204")
+  ) {
+    docsResult = (await supabase
+      .from("dokumen")
+      .select(
+        "dokumen_id, nama_file, status_proses, lokasi_file, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, kategori, matkul_id, diarsipkan"
+      )
+      .eq("user_id", user.id)
+      .order("dibuat_pada", { ascending: false })
+      .range(0, DOCS_PAGE_SIZE - 1)) as unknown as typeof initialDocsQuery;
+  }
 
   const initialAiMode = await fetchServerAiMode(sessionResult.data.session?.access_token);
   const initialChatStyle = parseChatStylePreference(profileResult.data?.preferensi);
@@ -92,26 +109,38 @@ export default async function RuangPahamPage({ searchParams }: RuangPahamPagePro
       category: parseDocCategory(row.kategori),
       matkulId: row.matkul_id ? String(row.matkul_id) : null,
       archived: row.diarsipkan === true,
+      versi: typeof row.versi === "number" ? row.versi : 1,
     })
   );
 
-  const selectedDoc = requestedDocId
-    ? initialDocuments.find((doc) => doc.id === requestedDocId) ?? initialDocuments[0]
-    : initialDocuments[0];
+  const selectedDoc = isNewSessionRequested
+    ? undefined
+    : requestedDocId
+      ? initialDocuments.find((doc) => doc.id === requestedDocId) ?? initialDocuments[0]
+      : initialDocuments[0];
 
   let initialMessages: ChatMessageItem[] = [];
   if (selectedDoc) {
-    const { data: rows, error: chatError } = await supabase
+    let chatRes = await supabase
       .from("pesan_chat")
-      .select("pesan_id, peran, isi, sumber")
+      .select("pesan_id, peran, isi, sumber, versi_dokumen")
       .eq("dokumen_id", selectedDoc.id)
       .order("urutan", { ascending: false })
       .range(0, MESSAGES_PAGE_SIZE - 1);
 
-    if (chatError) {
-      console.error("gagal memuat riwayat chat awal", chatError);
-    } else if (rows) {
-      initialMessages = mapChatRows([...rows].reverse());
+    if (chatRes.error && (chatRes.error.code === "42703" || chatRes.error.code === "PGRST204")) {
+      chatRes = (await supabase
+        .from("pesan_chat")
+        .select("pesan_id, peran, isi, sumber")
+        .eq("dokumen_id", selectedDoc.id)
+        .order("urutan", { ascending: false })
+        .range(0, MESSAGES_PAGE_SIZE - 1)) as unknown as typeof chatRes;
+    }
+
+    if (chatRes.error) {
+      console.error("gagal memuat riwayat chat awal", chatRes.error);
+    } else if (chatRes.data) {
+      initialMessages = mapChatRows([...chatRes.data].reverse());
     }
   }
 
@@ -126,6 +155,7 @@ export default async function RuangPahamPage({ searchParams }: RuangPahamPagePro
       initialSemesters={academicData.semesters}
       initialCourses={academicData.courses}
       initialSelectedDocId={requestedDocId}
+      initialSessionNew={isNewSessionRequested}
       hasMoreDocuments={initialDocuments.length === DOCS_PAGE_SIZE}
       initialChatStyle={initialChatStyle}
       initialAiMode={initialAiMode}

@@ -16,17 +16,32 @@ import {
   summaryRequestSchema,
 } from "../lib/schemas/ruang-paham.ts";
 import {
+  POST_LOGIN_NEW_SESSION_PATH,
   buildOAuthCallbackUrl,
   deleteAccountSchema,
   loginSchema,
   registerSchema,
+  resolvePostAuthDestination,
   resolveSafeRedirectPath,
 } from "../lib/schemas/auth.ts";
 import {
+  computeNextRecurrenceDeadline,
   getNormalizedTaskStatus,
+  hasUnmetPrerequisite,
+  isValidEstimasiMenit,
   moveTaskInList,
   taskFormSchema,
+  wouldCreateDependencyCycle,
 } from "../lib/schemas/matrix.ts";
+import {
+  agendaSchema,
+  computeWeeklyWorkload,
+  detectCalendarWorkloadWarnings,
+} from "../lib/schemas/calendar.ts";
+import {
+  buildPortableCsvExport,
+  buildPortableJsonExport,
+} from "../lib/activity/export-user-data.ts";
 import { courseSchema, semesterSchema } from "../lib/schemas/academic.ts";
 import { profileSchema } from "../lib/schemas/profile.ts";
 import {
@@ -199,6 +214,17 @@ test("auth schema enforces 8-char password and safe redirect path", () => {
   assert.equal(resolveSafeRedirectPath("/\\evil.example"), "/ruang-paham");
   assert.equal(resolveSafeRedirectPath("https://evil.example"), "/ruang-paham");
   assert.equal(resolveSafeRedirectPath(null), "/ruang-paham");
+  assert.equal(resolvePostAuthDestination(null), POST_LOGIN_NEW_SESSION_PATH);
+  assert.equal(resolvePostAuthDestination("/ruang-paham"), POST_LOGIN_NEW_SESSION_PATH);
+  assert.equal(
+    resolvePostAuthDestination("/ruang-paham?doc=abc"),
+    "/ruang-paham?doc=abc"
+  );
+  assert.equal(resolvePostAuthDestination("/matrix"), "/matrix");
+  assert.equal(
+    resolvePostAuthDestination("//evil.example"),
+    POST_LOGIN_NEW_SESSION_PATH
+  );
   assert.equal(
     buildOAuthCallbackUrl("http://127.0.0.1:3000", null),
     "http://127.0.0.1:3000/auth/callback"
@@ -352,6 +378,45 @@ test("academic schemas enforce BR-05 inverted date guard and course validation",
     }).success,
     true
   );
+  const withoutSemester = courseSchema.safeParse({
+    nama: "impal",
+    kode: "IF-0403",
+    semesterId: null,
+    warna: "#2563EB",
+    ikon: "code",
+  });
+  assert.equal(withoutSemester.success, true);
+  if (withoutSemester.success) {
+    assert.equal(withoutSemester.data.semesterId, null);
+    assert.equal(withoutSemester.data.kode, "IF-0403");
+  }
+
+  const allNullableCourse = courseSchema.safeParse({
+    nama: "impal",
+    kode: null,
+    semesterId: null,
+    warna: "#2563EB",
+    ikon: "book",
+  });
+  assert.equal(allNullableCourse.success, true);
+  if (allNullableCourse.success) {
+    assert.equal(allNullableCourse.data.kode, null);
+    assert.equal(allNullableCourse.data.semesterId, null);
+  }
+
+  const emptyCourseFields = courseSchema.safeParse({
+    nama: "impal",
+    kode: "",
+    semesterId: "",
+    warna: "#059669",
+    ikon: "book",
+  });
+  assert.equal(emptyCourseFields.success, true);
+  if (emptyCourseFields.success) {
+    assert.equal(emptyCourseFields.data.kode, null);
+    assert.equal(emptyCourseFields.data.semesterId, null);
+  }
+
   assert.equal(
     courseSchema.safeParse({
       nama: "Basis Data Lanjut",
@@ -406,4 +471,129 @@ test("task lifecycle normalization and NFR-PERF-06 100-task scale stay under 100
   assert.ok(moved);
   assert.equal(moved.nextTasks.length, 100);
   assert.ok(elapsedMs < 100, `Expected <100ms for 100 tasks, got ${elapsedMs.toFixed(2)}ms`);
+});
+
+test("P2 task dependency cycle guard, recurrence dates, and estimasi BVA (FR-TASK-19/20)", () => {
+  const tasks = [
+    { id: "a", judul: "A", mendesak: true, penting: true, selesai: false, posisi: 0, prasyaratTugasId: null },
+    { id: "b", judul: "B", mendesak: true, penting: true, selesai: false, posisi: 1, prasyaratTugasId: "a" },
+    { id: "c", judul: "C", mendesak: true, penting: true, selesai: false, posisi: 2, prasyaratTugasId: "b" },
+  ];
+  assert.equal(wouldCreateDependencyCycle(tasks, "a", "a"), true);
+  assert.equal(wouldCreateDependencyCycle(tasks, "a", "b"), true);
+  assert.equal(wouldCreateDependencyCycle(tasks, "a", "c"), true);
+  assert.equal(wouldCreateDependencyCycle(tasks, "c", "a"), false);
+
+  assert.equal(hasUnmetPrerequisite(tasks, "b").blocked, true);
+  assert.equal(hasUnmetPrerequisite(tasks, "a").blocked, false);
+
+  assert.equal(computeNextRecurrenceDeadline("2026-10-12", { frekuensi: "mingguan", interval: 1 }, "2026-10-12"), "2026-10-19");
+  assert.equal(computeNextRecurrenceDeadline("2026-01-31", { frekuensi: "bulanan", interval: 1 }, "2026-01-31"), "2026-02-28");
+  assert.equal(computeNextRecurrenceDeadline("2024-01-31", { frekuensi: "bulanan", interval: 1 }, "2024-01-31"), "2024-02-29");
+
+  assert.equal(isValidEstimasiMenit(null), true);
+  assert.equal(isValidEstimasiMenit(4), false);
+  assert.equal(isValidEstimasiMenit(5), true);
+  assert.equal(isValidEstimasiMenit(1440), true);
+  assert.equal(isValidEstimasiMenit(1441), false);
+});
+
+test("P2 academic calendar DT-06 workload warnings & NFR-PERF-06 100-task scale (<100ms)", () => {
+  assert.equal(
+    agendaSchema.safeParse({
+      judul: "UTS Aljabar",
+      jenis: "uts",
+      matkulId: "",
+      mulaiPada: "2026-10-15T10:00:00+07:00",
+      selesaiPada: "2026-10-15T09:00:00+07:00",
+    }).success,
+    false
+  );
+
+  const scaleTasks = Array.from({ length: 100 }, (_, i) => ({
+    id: `t-${i}`,
+    judul: `Tugas ${i}`,
+    mendesak: i % 2 === 0,
+    penting: true,
+    selesai: false,
+    status: "TODO",
+    posisi: i,
+    tenggat: i < 3 ? "2026-10-14" : `2026-11-${String((i % 25) + 1).padStart(2, "0")}`,
+    estimasiMenit: 60,
+  }));
+  const scaleAgendas = Array.from({ length: 50 }, (_, i) => ({
+    id: `ag-${i}`,
+    matkulId: null,
+    judul: i === 0 ? "UTS Basis Data" : `Kuliah ${i}`,
+    jenis: i === 0 ? "uts" : "kuliah",
+    mulaiPada: i === 0 ? "2026-10-15T09:00:00+07:00" : `2026-11-${String((i % 25) + 1).padStart(2, "0")}T08:00:00+07:00`,
+    selesaiPada: i === 0 ? "2026-10-15T11:00:00+07:00" : `2026-11-${String((i % 25) + 1).padStart(2, "0")}T10:00:00+07:00`,
+  }));
+
+  const start = performance.now();
+  const warnings = detectCalendarWorkloadWarnings({ tasks: scaleTasks, agendas: scaleAgendas });
+  const elapsedMs = performance.now() - start;
+
+  const warning = warnings.get("2026-10-14");
+  assert.ok(warning);
+  assert.equal(warning.dense, true);
+  assert.equal(warning.examConflict, true);
+  assert.equal(warning.label, "Padat & Dekat Ujian (3 tugas)");
+  assert.ok(elapsedMs < 100, `Expected <100ms, got ${elapsedMs.toFixed(2)}ms`);
+
+  const weekly = computeWeeklyWorkload({
+    tasks: scaleTasks,
+    agendas: scaleAgendas,
+    now: new Date("2026-10-12T08:00:00+07:00"),
+  });
+  assert.equal(weekly.activeTasksInWindow, 3);
+  assert.equal(weekly.nearExamWarning, true);
+  assert.equal(weekly.overloadWarning, true);
+});
+
+test("P2 portable export JSON & CSV exclude embeddings/tokens and complete under 5s (NFR-PRV-05)", () => {
+  const bundle = {
+    exportedAt: "2026-10-12T08:00:00.000Z",
+    app: "PahaMIn",
+    user: { email: "mhs@pahamin.id", displayName: "Budi" },
+    semesters: [{ id: "s1", nama: "Ganjil 2026", tanggalMulai: "2026-09-01", tanggalSelesai: "2027-01-30", aktif: true }],
+    courses: [{ id: "c1", semesterId: "s1", kode: "IF301", nama: "Basis Data" }],
+    tasks: Array.from({ length: 100 }, (_, i) => ({
+      id: `task-${i}`,
+      judul: `Tugas "${i}", Bab 1`,
+      kuadran: "DO",
+      status: "TODO",
+      selesai: false,
+      tenggat: "2026-10-15",
+      estimasiMenit: 45,
+      aturanUlang: null,
+      prasyaratTugasId: null,
+      matkulId: "c1",
+    })),
+    agendas: [{ id: "a1", matkulId: "c1", judul: "UTS Basis Data", jenis: "uts", mulaiPada: "2026-10-16T08:00:00+07:00", selesaiPada: "2026-10-16T10:00:00+07:00" }],
+    documents: Array.from({ length: 10 }, (_, i) => ({
+      id: `d-${i}`,
+      namaFile: `modul-${i}.pdf`,
+      kategori: "materi",
+      statusProses: "READY",
+      jumlahHalaman: 10,
+      versi: 1,
+      ringkasan: "Ringkasan materi",
+      diarsipkan: false,
+      dibuatPada: "2026-10-01T08:00:00.000Z",
+    })),
+    activities: [{ id: "act-1", aksi: "buat_tugas", entitasJenis: "tugas", entitasId: "task-0", ringkasan: "Menambah tugas", dibuatPada: "2026-10-12T08:00:00.000Z" }],
+  };
+
+  const start = performance.now();
+  const jsonText = buildPortableJsonExport(bundle);
+  const csvText = buildPortableCsvExport(bundle);
+  const elapsedMs = performance.now() - start;
+
+  assert.ok(elapsedMs < 5000, `Expected <5000ms export, got ${elapsedMs.toFixed(2)}ms`);
+  assert.ok(jsonText.includes('"namaFile": "modul-0.pdf"'));
+  assert.ok(csvText.includes('"Tugas ""0"", Bab 1"'));
+  assert.equal(jsonText.includes("potongan_dokumen"), false);
+  assert.equal(jsonText.includes("embedding"), false);
+  assert.equal(jsonText.includes("access_token"), false);
 });

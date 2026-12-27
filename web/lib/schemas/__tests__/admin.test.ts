@@ -3,6 +3,8 @@ import {
   adminFeedbacksSchema,
   adminFilterSchema,
   adminLoginSchema,
+  adminMaintenanceSchema,
+  adminMonitoringSchema,
   adminStatusSchema,
   adminSummarySchema,
   adminUserSchema,
@@ -113,6 +115,50 @@ describe("admin Zod schemas", () => {
         question_chars: 1000,
         chat_per_minute: 20,
         pdf_per_minute: 5,
+      }).success
+    ).toBe(false);
+  });
+
+  it("memvalidasi menu pemeliharaan, monitoring_admin, dan status_maintenance", () => {
+    expect(adminFilterSchema.parse({ menu: "pemeliharaan" }).menu).toBe(
+      "pemeliharaan"
+    );
+
+    expect(
+      adminMonitoringSchema.safeParse({
+        pdfErrors: [{ kode: "NO_TEXT", jumlah: 2 }],
+        totalChat: 10,
+        insufficientChat: 1,
+        totalUkuranPdf: 1024,
+        totalPotongan: 15,
+      }).success
+    ).toBe(true);
+    expect(
+      adminMonitoringSchema.safeParse({
+        pdfErrors: [],
+        totalChat: -1,
+        insufficientChat: 0,
+        totalUkuranPdf: 0,
+        totalPotongan: 0,
+      }).success
+    ).toBe(false);
+
+    expect(
+      adminMaintenanceSchema.safeParse({
+        aktif: true,
+        pesan: "Pemeliharaan terjadwal.",
+      }).success
+    ).toBe(true);
+    expect(
+      adminMaintenanceSchema.safeParse({
+        aktif: true,
+        pesan: "   ",
+      }).success
+    ).toBe(false);
+    expect(
+      adminMaintenanceSchema.safeParse({
+        aktif: false,
+        pesan: "a".repeat(501),
       }).success
     ).toBe(false);
   });

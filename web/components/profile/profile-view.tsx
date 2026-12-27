@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GraduationCap, Save, UserRound } from "lucide-react";
+import { GraduationCap, History, Save, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { ProfileStatsCard } from "@/components/profile/profile-stats-card";
@@ -76,10 +77,16 @@ export function ProfileView({ userId, initialProfile }: ProfileViewProps) {
               <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">Edit Profil</h1>
               <p className="text-sm text-[#6b7280] dark:text-muted-foreground">Kelola informasi akun dan preferensi belajarmu</p>
             </div>
-            <button type="submit" disabled={isSubmitting} className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#1d4ed8] active:scale-[0.98] disabled:opacity-60">
-              <Save className="h-4 w-4" />
-              <span>{isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/riwayat-aktivitas" className="flex items-center gap-2 rounded-xl border border-[#e5e7eb] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] shadow-2xs transition hover:bg-[#f3f4f6] dark:border-border dark:bg-card dark:text-foreground">
+                <History className="h-4 w-4 text-[#2563eb]" />
+                <span>Riwayat &amp; Ekspor Data</span>
+              </Link>
+              <button type="submit" disabled={isSubmitting} className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#1d4ed8] active:scale-[0.98] disabled:opacity-60">
+                <Save className="h-4 w-4" />
+                <span>{isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}</span>
+              </button>
+            </div>
           </div>
 
           <div className="ui-enter ui-enter-delay-1 grid grid-cols-1 gap-6 lg:grid-cols-3">

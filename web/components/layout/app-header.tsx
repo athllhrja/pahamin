@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/components/providers/app-preferences-provider";
 import { logoutUser } from "@/lib/authApi";
+import { getTranslation } from "@/lib/i18n/translations";
 
 const HeaderNotifications = dynamic(
   () =>
@@ -32,6 +34,8 @@ export function AppHeader({
   onOpenMobileMenu,
 }: AppHeaderProps) {
   const router = useRouter();
+  const { language } = useLanguage();
+  const dict = getTranslation(language);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -87,7 +91,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            aria-label="Buka menu navigasi"
+            aria-label={dict.header.openMenu}
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:hidden dark:text-foreground dark:hover:bg-accent"
           >
             <Menu className="h-5 w-5" />
@@ -151,7 +155,7 @@ export function AppHeader({
                 className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-foreground dark:hover:bg-accent"
               >
                 <UserRound className="h-4 w-4" />
-                <span>Profil</span>
+                <span>{dict.header.profile}</span>
               </Link>
               <Link
                 href="/settings"
@@ -160,7 +164,7 @@ export function AppHeader({
                 className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#374151] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-foreground dark:hover:bg-accent"
               >
                 <Settings className="h-4 w-4" />
-                <span>Setelan &amp; bantuan</span>
+                <span>{dict.header.settingsHelp}</span>
               </Link>
               <button
                 type="button"
@@ -174,7 +178,7 @@ export function AppHeader({
                 ) : (
                   <LogOut className="h-4 w-4" />
                 )}
-                <span>{isLoggingOut ? "Keluar…" : "Keluar"}</span>
+                <span>{isLoggingOut ? dict.header.loggingOut : dict.header.logout}</span>
               </button>
             </div>
           )}

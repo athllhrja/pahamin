@@ -1,16 +1,23 @@
 import { create } from "zustand";
 import { toast } from "sonner";
+import { logUserActivity } from "@/lib/activity/log-activity";
 import { createClient } from "@/lib/supabase/client";
 import {
+  computeNextRecurrenceDeadline,
   getNormalizedTaskStatus,
   getQuadrantFlags,
   getTaskQuadrant,
+  hasUnmetPrerequisite,
+  isValidEstimasiMenit,
+  parseRecurrenceRule,
   validateTaskTitle,
+  wouldCreateDependencyCycle,
   type MatrixTaskItem,
   type QuadrantKey,
+  type RecurrenceRule,
   type TaskStatus,
 } from "@/lib/schemas/matrix";
-import { validateTaskDeadline } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso, validateTaskDeadline } from "@/lib/utils/classify-task";
 
 export type MatrixStatusFilter = "all" | "active" | "completed" | "archived";
 
@@ -20,6 +27,9 @@ export interface AddTaskOverride {
   deadline?: string;
   confirmPastDeadline?: boolean;
   matkulId?: string | null;
+  prasyaratTugasId?: string | null;
+  estimasiMenit?: number | null;
+  aturanUlang?: RecurrenceRule | null;
 }
 
 export interface UpdateTaskDetailsPayload {
@@ -29,6 +39,9 @@ export interface UpdateTaskDetailsPayload {
   status?: TaskStatus;
   matkulId?: string | null;
   linkedDocIds?: string[];
+  prasyaratTugasId?: string | null;
+  estimasiMenit?: number | null;
+  aturanUlang?: RecurrenceRule | null;
 }
 
 interface MatrixState {
@@ -41,6 +54,7 @@ interface MatrixState {
   courseFilter: string;
   isRecording: boolean;
   recentTaskIds: string[];
+  pendingTaskIds: string[];
   hydrate: (initialTasks: MatrixTaskItem[]) => void;
   mergeConfirmedTasks: (confirmed: MatrixTaskItem[]) => void;
   clearRecentTaskIds: () => void;
@@ -54,8 +68,12 @@ interface MatrixState {
   setCourseFilter: (courseId: string) => void;
   setIsRecording: (recording: boolean) => void;
   addTask: (userId: string, override?: AddTaskOverride) => Promise<boolean>;
-  toggleTaskDone: (taskId: string) => Promise<void>;
-  setTaskStatus: (taskId: string, nextStatus: TaskStatus) => Promise<boolean>;
+  toggleTaskDone: (taskId: string, options?: { confirmOverride?: boolean }) => Promise<boolean>;
+  setTaskStatus: (
+    taskId: string,
+    nextStatus: TaskStatus,
+    options?: { confirmOverride?: boolean }
+  ) => Promise<boolean>;
   escalateTaskToDo: (taskId: string) => Promise<boolean>;
   syncTaskLinks: (taskId: string, linkedDocIds: string[]) => Promise<boolean>;
   editTaskTitle: (taskId: string, nextTitle: string) => Promise<boolean>;
@@ -75,7 +93,11 @@ const CONFLICT_ERROR_MESSAGE =
   "Perubahan ditolak karena tugas baru saja diubah di sesi lain. Data terbaru telah dimuat.";
 const DELETED_CONFLICT_MESSAGE = "Tugas ini sudah dihapus di sesi lain.";
 const TASK_SELECT_COLUMNS =
+  "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id, prasyarat_tugas_id, estimasi_menit, aturan_ulang";
+const TASK_P1_SELECT_COLUMNS =
   "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id";
+const TASK_BASE_SELECT_COLUMNS =
+  "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada";
 
 function hasSupabaseConfig(): boolean {
   return Boolean(
@@ -92,7 +114,10 @@ function isMissingColumnError(error: { code?: string; message?: string }): boole
     Boolean(error.message?.includes("tenggat")) ||
     Boolean(error.message?.includes("status_tugas")) ||
     Boolean(error.message?.includes("selesai_pada")) ||
-    Boolean(error.message?.includes("matkul_id"))
+    Boolean(error.message?.includes("matkul_id")) ||
+    Boolean(error.message?.includes("prasyarat_tugas_id")) ||
+    Boolean(error.message?.includes("estimasi_menit")) ||
+    Boolean(error.message?.includes("aturan_ulang"))
   );
 }
 
@@ -121,6 +146,9 @@ function mapDbTaskRow(row: Record<string, unknown>): MatrixTaskItem {
     status,
     selesaiPada: typeof row.selesai_pada === "string" ? row.selesai_pada : null,
     matkulId: row.matkul_id ? String(row.matkul_id) : null,
+    prasyaratTugasId: row.prasyarat_tugas_id ? String(row.prasyarat_tugas_id) : null,
+    estimasiMenit: typeof row.estimasi_menit === "number" ? row.estimasi_menit : null,
+    aturanUlang: parseRecurrenceRule(row.aturan_ulang),
   };
 }
 
@@ -162,9 +190,22 @@ async function runTaskMutationWithLock(
     return { status: "ok" };
   }
 
-  const lockedRes = await firstStep
+  let lockedRes = await firstStep
     .eq("diperbarui_pada", expectedUpdatedAt)
     .select(TASK_SELECT_COLUMNS);
+
+  if (lockedRes.error && isMissingColumnError(lockedRes.error)) {
+    for (const fallbackCols of [TASK_P1_SELECT_COLUMNS, TASK_BASE_SELECT_COLUMNS]) {
+      const retry = (supabase
+        .from("tugas")
+        .update(fields)
+        .eq("tugas_id", taskId) as unknown as ChainableFilter)
+        .eq?.("diperbarui_pada", expectedUpdatedAt);
+      if (!retry) break;
+      lockedRes = await retry.select(fallbackCols);
+      if (!lockedRes.error || !isMissingColumnError(lockedRes.error)) break;
+    }
+  }
 
   if (lockedRes.error) {
     return { status: "error", error: lockedRes.error };
@@ -174,21 +215,28 @@ async function runTaskMutationWithLock(
     return { status: "ok", updated: mapDbTaskRow(lockedRes.data[0]) };
   }
 
-  const latestRes = await supabase
-    .from("tugas")
-    .select(TASK_SELECT_COLUMNS)
-    .eq("tugas_id", taskId)
-    .maybeSingle();
-
-  if (latestRes.error) {
-    return { status: "error", error: latestRes.error };
+  let latestData: Record<string, unknown> | null = null;
+  let latestError: { code?: string; message?: string } | null = null;
+  for (const selectCols of [TASK_SELECT_COLUMNS, TASK_P1_SELECT_COLUMNS, TASK_BASE_SELECT_COLUMNS]) {
+    const res = await supabase
+      .from("tugas")
+      .select(selectCols)
+      .eq("tugas_id", taskId)
+      .maybeSingle();
+    latestData = (res.data ?? null) as unknown as Record<string, unknown> | null;
+    latestError = res.error;
+    if (!latestError || !isMissingColumnError(latestError)) break;
   }
-  if (!latestRes.data) {
+
+  if (latestError) {
+    return { status: "error", error: latestError };
+  }
+  if (!latestData) {
     return { status: "deleted" };
   }
   return {
     status: "conflict",
-    serverTask: mapDbTaskRow(latestRes.data as Record<string, unknown>),
+    serverTask: mapDbTaskRow(latestData),
   };
 }
 
@@ -203,8 +251,74 @@ function resolveConflictTasks(
   }
   toast.error(CONFLICT_ERROR_MESSAGE);
   return previousTasks.map((task) =>
-    task.id === taskId ? result.serverTask : task
+    task.id === taskId
+      ? { ...result.serverTask, linkedDocIds: task.linkedDocIds }
+      : task
   );
+}
+
+async function updateSiblingTaskPositions(
+  supabase: ReturnType<typeof createClient>,
+  candidates: MatrixTaskItem[],
+  previousTasks: MatrixTaskItem[],
+  includeQuadrantFlags: boolean
+): Promise<{
+  error: { code?: string; message?: string } | null;
+  updatedTimestamps: Map<string, string>;
+}> {
+  const prevById = new Map(previousTasks.map((task) => [task.id, task]));
+  const changed = candidates.filter((task) => {
+    const prev = prevById.get(task.id);
+    if (!prev) return true;
+    if (task.posisi !== prev.posisi) return true;
+    if (
+      includeQuadrantFlags &&
+      (task.mendesak !== prev.mendesak || task.penting !== prev.penting)
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  const updatedTimestamps = new Map<string, string>();
+  if (changed.length === 0) {
+    return { error: null, updatedTimestamps };
+  }
+
+  const results = await Promise.all(
+    changed.map(async (task) => {
+      const payload = includeQuadrantFlags
+        ? { mendesak: task.mendesak, penting: task.penting, posisi: task.posisi }
+        : { posisi: task.posisi };
+      const req = supabase
+        .from("tugas")
+        .update(payload)
+        .eq("tugas_id", task.id) as unknown as {
+        select?: (cols: string) => Promise<{
+          data: Array<Record<string, unknown>> | null;
+          error: { code?: string; message?: string } | null;
+        }>;
+      } & PromiseLike<{ error: { code?: string; message?: string } | null }>;
+
+      if (typeof req.select === "function") {
+        const res = await req.select("tugas_id, diperbarui_pada");
+        if (res.error) return res.error;
+        const ts = res.data?.[0]?.diperbarui_pada;
+        if (typeof ts === "string") {
+          updatedTimestamps.set(task.id, ts);
+        }
+        return null;
+      }
+
+      const plainRes = await req;
+      return plainRes.error ?? null;
+    })
+  );
+
+  return {
+    error: results.find((err) => err !== null) ?? null,
+    updatedTimestamps,
+  };
 }
 
 function getOrderedQuadrantTasks(
@@ -290,8 +404,9 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
   courseFilter: "all",
   isRecording: false,
   recentTaskIds: [],
+  pendingTaskIds: [],
 
-  hydrate: (initialTasks) => set({ tasks: initialTasks }),
+  hydrate: (initialTasks) => set({ tasks: initialTasks, pendingTaskIds: [] }),
 
   mergeConfirmedTasks: (confirmed) =>
     set((state) => {
@@ -325,7 +440,11 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
   applyRealtimeDelete: (taskId) =>
     set((state) => ({
-      tasks: state.tasks.filter((task) => task.id !== taskId),
+      tasks: state.tasks
+        .filter((task) => task.id !== taskId)
+        .map((task) =>
+          task.prasyaratTugasId === taskId ? { ...task, prasyaratTugasId: null } : task
+        ),
     })),
 
   setInputText: (value) => set({ inputText: value }),
@@ -363,6 +482,11 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       return false;
     }
 
+    if (!isValidEstimasiMenit(override?.estimasiMenit)) {
+      toast.error("Estimasi durasi harus antara 5 sampai 1440 menit.");
+      return false;
+    }
+
     const flags = getQuadrantFlags(targetQuadrant);
     const quadrantTasks = getOrderedQuadrantTasks(tasks, targetQuadrant);
     const nextPos =
@@ -383,6 +507,9 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       tenggat: deadlineValue,
       matkulId: override?.matkulId ?? null,
       linkedDocIds: [],
+      prasyaratTugasId: override?.prasyaratTugasId ?? null,
+      estimasiMenit: override?.estimasiMenit ?? null,
+      aturanUlang: override?.aturanUlang ?? null,
       diperbaruiPada: null,
     };
 
@@ -414,13 +541,20 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         ...baseRow,
         ...(deadlineValue ? { tenggat: deadlineValue } : {}),
         ...(newTask.matkulId ? { matkul_id: newTask.matkulId } : {}),
+        ...(newTask.prasyaratTugasId ? { prasyarat_tugas_id: newTask.prasyaratTugasId } : {}),
+        ...(newTask.estimasiMenit ? { estimasi_menit: newTask.estimasiMenit } : {}),
+        ...(newTask.aturanUlang ? { aturan_ulang: newTask.aturanUlang } : {}),
       };
 
       let insertResult = await insertTaskRow(supabase, payload);
 
       if (
         insertResult.error &&
-        deadlineValue &&
+        (deadlineValue ||
+          newTask.matkulId ||
+          newTask.prasyaratTugasId ||
+          newTask.estimasiMenit ||
+          newTask.aturanUlang) &&
         isMissingColumnError(insertResult.error)
       ) {
         insertResult = await insertTaskRow(supabase, baseRow);
@@ -450,6 +584,13 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
           ),
         }));
       }
+      void logUserActivity({
+        userId,
+        aksi: "buat_tugas",
+        entitasJenis: "tugas",
+        entitasId: newTask.id,
+        ringkasan: `Menambahkan tugas "${newTask.judul}"`,
+      });
       return true;
     } catch (error: unknown) {
       console.error("Error saat menambahkan tugas:", error);
@@ -467,50 +608,118 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
     }
   },
 
-  toggleTaskDone: async (taskId) => {
+  toggleTaskDone: async (taskId, options) => {
     const target = get().tasks.find((task) => task.id === taskId);
     if (!target) {
-      return;
+      return false;
     }
     const nextStatus: TaskStatus = target.selesai ? "TODO" : "DONE";
-    await get().setTaskStatus(taskId, nextStatus);
+    return get().setTaskStatus(taskId, nextStatus, options);
   },
 
-  setTaskStatus: async (taskId, nextStatus) => {
+  setTaskStatus: async (taskId, nextStatus, options) => {
+    if (get().pendingTaskIds.includes(taskId)) {
+      return false;
+    }
     const previousTasks = get().tasks;
     const target = previousTasks.find((task) => task.id === taskId);
     if (!target) {
       return false;
     }
 
+    const prevStatus = getNormalizedTaskStatus(target);
+    if (nextStatus === "DONE" && !options?.confirmOverride) {
+      const depCheck = hasUnmetPrerequisite(previousTasks, taskId);
+      if (depCheck.blocked) {
+        toast.error(
+          `Prasyarat "${depCheck.prerequisite?.judul}" belum selesai. Konfirmasi penyelesaian terlebih dahulu.`
+        );
+        return false;
+      }
+    }
+
     const nextDone = nextStatus === "DONE";
     const completedAt = nextDone
       ? target.selesaiPada ?? new Date().toISOString()
       : null;
+    const recurringRule = target.aturanUlang ?? null;
+    const shouldSpawnRecurrence =
+      nextStatus === "DONE" && prevStatus !== "DONE" && Boolean(recurringRule);
+    const spawnedTask: MatrixTaskItem | null =
+      shouldSpawnRecurrence && recurringRule
+        ? {
+            id: crypto.randomUUID(),
+            judul: target.judul,
+            mendesak: target.mendesak,
+            penting: target.penting,
+            selesai: false,
+            status: "TODO",
+            selesaiPada: null,
+            posisi: target.posisi + 1,
+            tenggat: computeNextRecurrenceDeadline(
+              target.tenggat,
+              recurringRule,
+              getJakartaTodayIso()
+            ),
+            matkulId: target.matkulId ?? null,
+            linkedDocIds: target.linkedDocIds ?? [],
+            prasyaratTugasId: null,
+            estimasiMenit: target.estimasiMenit ?? null,
+            aturanUlang: recurringRule,
+            diperbaruiPada: null,
+          }
+        : null;
 
-    set({
-      tasks: previousTasks.map((task) =>
+    if (!hasSupabaseConfig()) {
+      const updatedList = previousTasks.map((task) =>
         task.id === taskId
           ? {
               ...task,
               selesai: nextDone,
               status: nextStatus,
               selesaiPada: completedAt,
+              aturanUlang: shouldSpawnRecurrence ? null : task.aturanUlang,
             }
           : task
-      ),
-    });
-
-    if (!hasSupabaseConfig()) {
+      );
+      set({
+        tasks: spawnedTask ? [...updatedList, spawnedTask] : updatedList,
+      });
       return true;
     }
 
+    const restoreTargetOnly = (tasks: MatrixTaskItem[]) =>
+      tasks
+        .filter((task) => !spawnedTask || task.id !== spawnedTask.id)
+        .map((task) => (task.id === taskId ? target : task));
+
+    set((state) => {
+      const mapped = state.tasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              selesai: nextDone,
+              status: nextStatus,
+              selesaiPada: completedAt,
+              aturanUlang: shouldSpawnRecurrence ? null : task.aturanUlang,
+            }
+          : task
+      );
+      return {
+        pendingTaskIds: state.pendingTaskIds.includes(taskId)
+          ? state.pendingTaskIds
+          : [...state.pendingTaskIds, taskId],
+        tasks: spawnedTask ? [...mapped, spawnedTask] : mapped,
+      };
+    });
+
     try {
       const supabase = createClient();
-      const fullFields = {
+      const fullFields: Record<string, unknown> = {
         selesai: nextDone,
         status_tugas: nextStatus,
         selesai_pada: completedAt,
+        ...(shouldSpawnRecurrence ? { aturan_ulang: null } : {}),
       };
       let result = await runTaskMutationWithLock(
         supabase,
@@ -528,12 +737,14 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       }
 
       if (result.status === "conflict" || result.status === "deleted") {
-        set({ tasks: resolveConflictTasks(previousTasks, taskId, result) });
+        set((state) => ({
+          tasks: resolveConflictTasks(restoreTargetOnly(state.tasks), taskId, result),
+        }));
         return false;
       }
       if (result.status === "error") {
         console.error("Gagal memperbarui status tugas:", result.error);
-        set({ tasks: previousTasks });
+        set((state) => ({ tasks: restoreTargetOnly(state.tasks) }));
         toast.error("Gagal memperbarui status tugas.");
         return false;
       }
@@ -546,12 +757,53 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
           ),
         }));
       }
+      if (spawnedTask) {
+        const authResult = await supabase.auth?.getUser?.();
+        const spawnedUserId = authResult?.data?.user?.id;
+        const spawnPayload: Record<string, unknown> = {
+          tugas_id: spawnedTask.id,
+          ...(spawnedUserId ? { user_id: spawnedUserId } : {}),
+          judul: spawnedTask.judul,
+          mendesak: spawnedTask.mendesak,
+          penting: spawnedTask.penting,
+          selesai: false,
+          status_tugas: "TODO",
+          posisi: spawnedTask.posisi,
+          tenggat: spawnedTask.tenggat,
+          ...(spawnedTask.matkulId ? { matkul_id: spawnedTask.matkulId } : {}),
+          ...(spawnedTask.estimasiMenit ? { estimasi_menit: spawnedTask.estimasiMenit } : {}),
+          ...(spawnedTask.aturanUlang ? { aturan_ulang: spawnedTask.aturanUlang } : {}),
+        };
+        const spawnRes = await insertTaskRow(supabase, spawnPayload);
+        if (!spawnRes.error && spawnRes.diperbaruiPada) {
+          set((state) => ({
+            tasks: state.tasks.map((task) =>
+              task.id === spawnedTask.id
+                ? { ...task, diperbaruiPada: spawnRes.diperbaruiPada }
+                : task
+            ),
+          }));
+        }
+        toast.success(`Tugas berulang periode berikutnya dijadwalkan (${spawnedTask.tenggat}).`);
+      }
+      if (nextStatus === "DONE" || nextStatus === "ARCHIVED") {
+        void logUserActivity({
+          aksi: nextStatus === "DONE" ? "selesai_tugas" : "arsip_tugas",
+          entitasJenis: "tugas",
+          entitasId: taskId,
+          ringkasan: `${nextStatus === "DONE" ? "Menyelesaikan" : "Mengarsipkan"} tugas "${target.judul}"`,
+        });
+      }
       return true;
     } catch (error: unknown) {
       console.error("Error saat memperbarui status tugas:", error);
-      set({ tasks: previousTasks });
+      set((state) => ({ tasks: restoreTargetOnly(state.tasks) }));
       toast.error("Gagal memperbarui status tugas.");
       return false;
+    } finally {
+      set((state) => ({
+        pendingTaskIds: state.pendingTaskIds.filter((id) => id !== taskId),
+      }));
     }
   },
 
@@ -639,9 +891,27 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       return false;
     }
 
+    if (
+      payload.estimasiMenit !== undefined &&
+      !isValidEstimasiMenit(payload.estimasiMenit)
+    ) {
+      toast.error("Estimasi durasi harus antara 5 sampai 1440 menit.");
+      return false;
+    }
+
     const previousTasks = get().tasks;
     const target = previousTasks.find((task) => task.id === taskId);
     if (!target) {
+      return false;
+    }
+
+    const nextPrereqId =
+      payload.prasyaratTugasId !== undefined
+        ? payload.prasyaratTugasId
+        : (target.prasyaratTugasId ?? null);
+
+    if (wouldCreateDependencyCycle(previousTasks, taskId, nextPrereqId)) {
+      toast.error("Ketergantungan melingkar (siklus) antar tugas tidak diizinkan.");
       return false;
     }
 
@@ -658,6 +928,10 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       payload.matkulId !== undefined ? payload.matkulId : (target.matkulId ?? null);
     const nextLinkedDocs =
       payload.linkedDocIds !== undefined ? payload.linkedDocIds : (target.linkedDocIds ?? []);
+    const nextEstimasiMenit =
+      payload.estimasiMenit !== undefined ? payload.estimasiMenit : (target.estimasiMenit ?? null);
+    const nextAturanUlang =
+      payload.aturanUlang !== undefined ? payload.aturanUlang : (target.aturanUlang ?? null);
 
     const changedMap = new Map<string, MatrixTaskItem>();
 
@@ -681,6 +955,9 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         selesaiPada: nextCompletedAt,
         matkulId: nextMatkulId,
         linkedDocIds: nextLinkedDocs,
+        prasyaratTugasId: nextPrereqId,
+        estimasiMenit: nextEstimasiMenit,
+        aturanUlang: nextAturanUlang,
         posisi: destExisting.length,
       };
 
@@ -697,6 +974,9 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         selesaiPada: nextCompletedAt,
         matkulId: nextMatkulId,
         linkedDocIds: nextLinkedDocs,
+        prasyaratTugasId: nextPrereqId,
+        estimasiMenit: nextEstimasiMenit,
+        aturanUlang: nextAturanUlang,
       });
     }
 
@@ -731,14 +1011,28 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
           selesai_pada: nextCompletedAt,
           matkul_id: nextMatkulId,
         };
+        const fieldsWithP2 = {
+          ...fieldsWithP1,
+          prasyarat_tugas_id: nextPrereqId,
+          estimasi_menit: nextEstimasiMenit,
+          aturan_ulang: nextAturanUlang,
+        };
 
         let result = await runTaskMutationWithLock(
           supabase,
           taskId,
-          fieldsWithP1,
+          fieldsWithP2,
           target.diperbaruiPada
         );
 
+        if (result.status === "error" && isMissingColumnError(result.error)) {
+          result = await runTaskMutationWithLock(
+            supabase,
+            taskId,
+            fieldsWithP1,
+            target.diperbaruiPada
+          );
+        }
         if (result.status === "error" && isMissingColumnError(result.error)) {
           result = await runTaskMutationWithLock(
             supabase,
@@ -764,7 +1058,12 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         if (result.status === "error") {
           console.error("Gagal memperbarui detail tugas:", result.error);
           set({ tasks: previousTasks });
-          toast.error("Gagal memperbarui tugas.");
+          const isCycle = Boolean(result.error.message?.includes("CYCLIC_DEPENDENCY"));
+          toast.error(
+            isCycle
+              ? "Ketergantungan melingkar (siklus) antar tugas ditolak."
+              : "Gagal memperbarui tugas."
+          );
           return false;
         }
 
@@ -782,20 +1081,25 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       }
 
       if (otherUpdates.length > 0) {
-        const results = await Promise.all(
-          otherUpdates.map((task) =>
-            supabase
-              .from("tugas")
-              .update({ posisi: task.posisi })
-              .eq("tugas_id", task.id)
-          )
+        const siblingRes = await updateSiblingTaskPositions(
+          supabase,
+          otherUpdates,
+          previousTasks,
+          false
         );
-        const failed = results.find((res) => res.error);
-        if (failed?.error) {
-          console.error("Gagal memperbarui posisi tugas:", failed.error);
+        if (siblingRes.error) {
+          console.error("Gagal memperbarui posisi tugas:", siblingRes.error);
           set({ tasks: previousTasks });
           toast.error("Gagal memindahkan tugas. Perubahan dikembalikan.");
           return false;
+        }
+        if (siblingRes.updatedTimestamps.size > 0) {
+          set((state) => ({
+            tasks: state.tasks.map((task) => {
+              const ts = siblingRes.updatedTimestamps.get(task.id);
+              return ts ? { ...task, diperbaruiPada: ts } : task;
+            }),
+          }));
         }
       }
 
@@ -810,7 +1114,14 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
 
   deleteTask: async (taskId) => {
     const previousTasks = get().tasks;
-    set({ tasks: previousTasks.filter((task) => task.id !== taskId) });
+    const deletedTarget = previousTasks.find((task) => task.id === taskId);
+    set({
+      tasks: previousTasks
+        .filter((task) => task.id !== taskId)
+        .map((task) =>
+          task.prasyaratTugasId === taskId ? { ...task, prasyaratTugasId: null } : task
+        ),
+    });
 
     if (!hasSupabaseConfig()) {
       toast.success("Tugas dihapus.");
@@ -829,6 +1140,14 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         set({ tasks: previousTasks });
         toast.error("Gagal menghapus tugas.");
         return;
+      }
+      if (deletedTarget) {
+        void logUserActivity({
+          aksi: "hapus_tugas",
+          entitasJenis: "tugas",
+          entitasId: taskId,
+          ringkasan: `Menghapus tugas "${deletedTarget.judul}"`,
+        });
       }
       toast.success("Tugas dihapus.");
     } catch (error: unknown) {
@@ -919,31 +1238,36 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
         if (moveRes.updated) {
           set((state) => ({
             tasks: state.tasks.map((task) =>
-              task.id === taskId ? moveRes.updated! : task
+              task.id === taskId
+                ? { ...moveRes.updated!, linkedDocIds: movingTask.linkedDocIds }
+                : task
             ),
           }));
         }
       }
 
-      const remainingUpdates = Array.from(changedMap.values())
-        .filter((task) => task.id !== taskId)
-        .map((task) =>
-          supabase
-            .from("tugas")
-            .update({
-              mendesak: task.mendesak,
-              penting: task.penting,
-              posisi: task.posisi,
-            })
-            .eq("tugas_id", task.id)
-        );
-
-      const results = await Promise.all(remainingUpdates);
-      const failed = results.find((res) => res.error);
-      if (failed?.error) {
-        console.error("Gagal memindahkan/mengurutkan tugas:", failed.error);
+      const remainingUpdates = Array.from(changedMap.values()).filter(
+        (task) => task.id !== taskId
+      );
+      const siblingRes = await updateSiblingTaskPositions(
+        supabase,
+        remainingUpdates,
+        previousTasks,
+        true
+      );
+      if (siblingRes.error) {
+        console.error("Gagal memindahkan/mengurutkan tugas:", siblingRes.error);
         set({ tasks: previousTasks });
         toast.error("Gagal memindahkan tugas. Posisi dikembalikan.");
+        return;
+      }
+      if (siblingRes.updatedTimestamps.size > 0) {
+        set((state) => ({
+          tasks: state.tasks.map((task) => {
+            const ts = siblingRes.updatedTimestamps.get(task.id);
+            return ts ? { ...task, diperbaruiPada: ts } : task;
+          }),
+        }));
       }
     } catch (error: unknown) {
       console.error("Error saat memindahkan tugas:", error);

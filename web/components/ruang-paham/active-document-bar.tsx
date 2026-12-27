@@ -29,6 +29,7 @@ interface ActiveDocumentBarProps {
   courses?: CourseItem[];
   onRetryProcess: () => void;
   onReuploadPdf?: (file: File) => void;
+  onUpdateVersion?: (file: File) => void;
   onReindexDocument?: () => void;
   onSummarize: (regenerate: boolean) => void;
   onExtractTasks?: () => void;
@@ -50,6 +51,7 @@ export function ActiveDocumentBar({
   courses = [],
   onRetryProcess,
   onReuploadPdf,
+  onUpdateVersion,
   onReindexDocument,
   onSummarize,
   onExtractTasks,
@@ -89,9 +91,11 @@ export function ActiveDocumentBar({
         category={document.category}
         matkulId={document.matkulId}
         archived={Boolean(document.archived)}
+        versi={document.versi ?? 1}
         courses={courses}
         onRetryProcess={onRetryProcess}
         onReuploadPdf={onReuploadPdf}
+        onUpdateVersion={onUpdateVersion}
         onReindexDocument={onReindexDocument}
         onSummarize={onSummarize}
         onExtractTasks={onExtractTasks}

@@ -1,16 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  DEMO_COOKIE,
   addDemoUser,
   deleteDemoUser,
   demoData,
+  demoMonitoring,
   demoPassword,
+  getDemoMaintenance,
+  hasValidDemoToken,
+  startDemoSession,
+  updateDemoMaintenance,
   updateDemoStatus,
 } from "@/lib/admin/demo";
 
+const mockCookieStore = new Map<string, string>();
+
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: () => undefined,
-    set: () => {},
+    get: (name: string) => {
+      const value = mockCookieStore.get(name);
+      return value ? { value } : undefined;
+    },
+    set: (name: string, value: string, options?: { maxAge?: number }) => {
+      if (options?.maxAge === 0) {
+        mockCookieStore.delete(name);
+        return;
+      }
+      mockCookieStore.set(name, value);
+    },
   }),
 }));
 
@@ -68,6 +85,33 @@ describe("admin demo store helpers", () => {
     expect(updateDemoStatus(firstReport.id, "selesai")).toBeNull();
     expect(updateDemoStatus("00000000-0000-4000-8000-000000000000", "baru")).toBe(
       "Laporan tidak ditemukan."
+    );
+  });
+
+  it("menyediakan data monitoring, pemeliharaan demo, dan validasi token sesi demo", async () => {
+    mockCookieStore.clear();
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("PAHAMIN_ADMIN_DEMO_PASSWORD", "demo-pass");
+    vi.stubEnv("PAHAMIN_ADMIN_EMAIL", "");
+
+    await startDemoSession();
+    const token = mockCookieStore.get(DEMO_COOKIE);
+    expect(hasValidDemoToken(token)).toBe(true);
+    expect(hasValidDemoToken("token-salah")).toBe(false);
+
+    vi.stubEnv("PAHAMIN_ADMIN_EMAIL", "admin@example.com");
+    expect(hasValidDemoToken(token)).toBe(false);
+
+    const monitoring = demoMonitoring();
+    expect(monitoring.totalChat).toBeGreaterThan(0);
+    expect(monitoring.pdfErrors.length).toBeGreaterThan(0);
+
+    const updated = updateDemoMaintenance(true, "Sedang maintenance uji");
+    expect(updated.aktif).toBe(true);
+    expect(getDemoMaintenance().pesan).toBe("Sedang maintenance uji");
+    updateDemoMaintenance(
+      false,
+      "PahaMIn sedang dalam pemeliharaan terjadwal. Silakan coba beberapa saat lagi."
     );
   });
 });

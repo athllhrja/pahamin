@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import type { SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { MatrixView } from "@/components/matrix/matrix-view";
 import { normalizeDocumentStatus, parseSavedSummary } from "@/lib/ai/client";
+import { toJakartaIsoDate } from "@/lib/schemas/calendar";
 import { DOCS_PAGE_SIZE } from "@/lib/stores/ruang-paham-store";
 import { fetchUserAcademicData } from "@/lib/supabase/fetch-academic";
+import { fetchUserAgendas } from "@/lib/supabase/fetch-calendar";
 import { fetchUserTasks } from "@/lib/supabase/fetch-tasks";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 
@@ -34,9 +36,10 @@ export default async function MatrixPage() {
     redirect("/login");
   }
 
-  const [initialTasks, academicData, docsResult] = await Promise.all([
+  const [initialTasks, academicData, initialAgendas, docsResult] = await Promise.all([
     fetchUserTasks(supabase, user.id),
     fetchUserAcademicData(supabase, user.id),
+    fetchUserAgendas(supabase, user.id),
     supabase
       .from("dokumen")
       .select(
@@ -64,6 +67,19 @@ export default async function MatrixPage() {
     })
   );
 
+  const courseNameMap = new Map(
+    academicData.courses.map((course) => [course.id, course.nama])
+  );
+  const initialExams = initialAgendas
+    .filter((agenda) => agenda.jenis === "uts" || agenda.jenis === "uas")
+    .map((agenda) => ({
+      title: agenda.judul,
+      date: toJakartaIsoDate(agenda.mulaiPada) ?? agenda.mulaiPada.slice(0, 10),
+      courseName: agenda.matkulId
+        ? courseNameMap.get(agenda.matkulId) ?? null
+        : null,
+    }));
+
   return (
     <MatrixView
       userId={user.id}
@@ -73,6 +89,7 @@ export default async function MatrixPage() {
       initialDocuments={initialDocuments}
       initialSemesters={academicData.semesters}
       initialCourses={academicData.courses}
+      initialExams={initialExams}
     />
   );
 }

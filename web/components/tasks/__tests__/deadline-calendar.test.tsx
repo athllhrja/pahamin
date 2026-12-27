@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDaysIso,
   buildMonthCells,
+  formatIndonesianDate,
 } from "@/components/tasks/calendar-grid";
 import { DeadlineCalendar } from "@/components/tasks/deadline-calendar";
 import { DeadlinePicker } from "@/components/tasks/deadline-picker";
@@ -51,5 +52,25 @@ describe("DeadlineCalendar & calendar-grid", () => {
 
     expect(emptyHtml).toContain("Tenggat");
     expect(filledHtml).not.toContain(">Tenggat<");
+  });
+
+  it("mendukung mode kalender semester tanpa preset cepat, anchorDate, dan format tanggal Indonesia", () => {
+    expect(formatIndonesianDate("2027-02-10")).toBe("10 Feb 2027");
+    expect(formatIndonesianDate("2027-05-25")).toBe("25 Mei 2027");
+    expect(formatIndonesianDate("")).toBe("");
+
+    const semesterCalHtml = renderToStaticMarkup(
+      <DeadlineCalendar
+        value={null}
+        anchorDate="2027-05-01"
+        showPresets={false}
+        onSelect={() => {}}
+        onClear={() => {}}
+      />
+    );
+    expect(semesterCalHtml).not.toContain("Hari ini");
+    expect(semesterCalHtml).not.toContain("+7 Hari");
+    expect(semesterCalHtml).toContain("Mei");
+    expect(semesterCalHtml).toContain("2027");
   });
 });

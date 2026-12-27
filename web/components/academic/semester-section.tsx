@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Archive, CalendarRange, CheckCircle2, Pencil, Plus, Trash2 } from "lucide-react";
+import { SemesterDateField } from "@/components/academic/semester-date-field";
+import { formatIndonesianDate } from "@/components/tasks/calendar-grid";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,14 +36,18 @@ export function SemesterSection({ userId }: SemesterSectionProps) {
   const [pendingDelete, setPendingDelete] = useState<SemesterItem | null>(null);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<SemesterInput>({
     resolver: zodResolver(semesterSchema) as never,
     defaultValues: { nama: "", tanggalMulai: "", tanggalSelesai: "", aktif: true },
   });
+  const tanggalMulai = useWatch({ control, name: "tanggalMulai" });
+  const tanggalSelesai = useWatch({ control, name: "tanggalSelesai" });
 
   const openCreate = () => {
     setEditing(null);
@@ -98,16 +104,23 @@ export function SemesterSection({ userId }: SemesterSectionProps) {
             <input id="sem-nama" type="text" placeholder="Ganjil 2026/2027" {...register("nama")} className={inputClass} />
             {errors.nama && <p className="mt-1 text-[11px] text-red-600">{errors.nama.message}</p>}
           </div>
-          <div>
-            <label htmlFor="sem-mulai" className="mb-1 block text-[11px] font-medium text-[#374151] dark:text-foreground">Tanggal Mulai</label>
-            <input id="sem-mulai" type="date" {...register("tanggalMulai")} className={inputClass} />
-            {errors.tanggalMulai && <p className="mt-1 text-[11px] text-red-600">{errors.tanggalMulai.message}</p>}
-          </div>
-          <div>
-            <label htmlFor="sem-selesai" className="mb-1 block text-[11px] font-medium text-[#374151] dark:text-foreground">Tanggal Selesai</label>
-            <input id="sem-selesai" type="date" {...register("tanggalSelesai")} className={inputClass} />
-            {errors.tanggalSelesai && <p className="mt-1 text-[11px] text-red-600">{errors.tanggalSelesai.message}</p>}
-          </div>
+          <SemesterDateField
+            id="sem-mulai"
+            label="Tanggal Mulai"
+            value={tanggalMulai ?? ""}
+            placeholder="Pilih tanggal mulai"
+            error={errors.tanggalMulai?.message}
+            onChange={(nextDate) => setValue("tanggalMulai", nextDate, { shouldDirty: true, shouldValidate: true })}
+          />
+          <SemesterDateField
+            id="sem-selesai"
+            label="Tanggal Selesai"
+            value={tanggalSelesai ?? ""}
+            placeholder="Pilih tanggal selesai"
+            anchorDate={tanggalMulai}
+            error={errors.tanggalSelesai?.message}
+            onChange={(nextDate) => setValue("tanggalSelesai", nextDate, { shouldDirty: true, shouldValidate: true })}
+          />
           <div className="flex items-center justify-end gap-2 sm:col-span-3">
             <button type="button" onClick={() => setFormOpen(false)} className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 text-xs font-medium text-[#4b5563] dark:border-border dark:bg-card dark:text-foreground">
               Batal
@@ -136,7 +149,7 @@ export function SemesterSection({ userId }: SemesterSectionProps) {
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-[#6b7280] dark:text-muted-foreground">
-                  {item.tanggalMulai} s.d. {item.tanggalSelesai}
+                  {formatIndonesianDate(item.tanggalMulai)} – {formatIndonesianDate(item.tanggalSelesai)}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">

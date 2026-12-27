@@ -89,3 +89,15 @@ export function addDaysIso(days: number, baseDate: Date = new Date()): string {
   );
   return formatLocalIsoDate(target);
 }
+
+export function formatIndonesianDate(isoDate: string | null | undefined): string {
+  if (!isoDate) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const monthLabel = SHORT_MONTH_NAMES[month - 1];
+  if (!monthLabel || month < 1 || month > 12 || day < 1 || day > 31) return isoDate;
+  return `${day} ${monthLabel} ${year}`;
+}

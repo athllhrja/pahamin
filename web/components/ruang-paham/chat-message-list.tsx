@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  Copy,
-  FileText,
-  Loader2,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
+import { Check, Copy, FileText, History, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { MarkdownContent } from "@/components/ruang-paham/markdown-content";
 import {
@@ -21,6 +14,7 @@ import type { ChatMessageItem } from "@/lib/stores/ruang-paham-store";
 
 interface ChatMessageListProps {
   messages: ChatMessageItem[];
+  activeDocVersion?: number;
   loading: boolean;
   loadingLabel?: string;
   hasOlderMessages: boolean;
@@ -31,6 +25,7 @@ interface ChatMessageListProps {
 
 export function ChatMessageList({
   messages,
+  activeDocVersion,
   loading,
   loadingLabel = "PahaMIn sedang memproses materi…",
   hasOlderMessages,
@@ -123,6 +118,12 @@ export function ChatMessageList({
           ) : (
             <div key={msg.id} className="ui-enter flex w-full flex-col items-start">
               <div className="w-full max-w-3xl px-1">
+                {activeDocVersion !== undefined && msg.docVersion !== undefined && msg.docVersion < activeDocVersion && (
+                  <div className="mb-1.5 mr-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-muted dark:text-muted-foreground">
+                    <History className="h-3 w-3" />
+                    <span>Riwayat Versi v{msg.docVersion}</span>
+                  </div>
+                )}
                 {msg.isInsufficientContext && (
                   <div className="mb-1.5 inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                     Di luar cakupan materi

@@ -20,6 +20,7 @@ export interface DocumentStatusSnapshot {
   pageCount: number | null;
   errorCode: string | null;
   summary: SummaryData | null;
+  versi?: number;
 }
 
 export function mapChatRows(
@@ -28,6 +29,7 @@ export function mapChatRows(
     peran: unknown;
     isi: unknown;
     sumber: unknown;
+    versi_dokumen?: unknown;
   }>
 ): ChatMessageItem[] {
   return rows.map((row) => {
@@ -41,6 +43,7 @@ export function mapChatRows(
       role,
       content,
       sources,
+      docVersion: typeof row.versi_dokumen === "number" ? row.versi_dokumen : 1,
       isInsufficientContext:
         role === "assistant" &&
         content === INSUFFICIENT_CONTEXT_TEXT &&
@@ -57,12 +60,23 @@ export async function fetchDocumentSnapshots(
   }
 
   const supabase = createClient();
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("dokumen")
     .select(
-      "dokumen_id, status_proses, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+      "dokumen_id, status_proses, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada, versi"
     )
     .in("dokumen_id", docIds);
+
+  if (error && (error.code === "42703" || error.code === "PGRST204")) {
+    const fallback = await supabase
+      .from("dokumen")
+      .select(
+        "dokumen_id, status_proses, jumlah_halaman, kode_error, ringkasan, ringkasan_dibuat_pada"
+      )
+      .in("dokumen_id", docIds);
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error) {
     console.error("gagal memeriksa status dokumen", error);
@@ -76,6 +90,7 @@ export async function fetchDocumentSnapshots(
       typeof row.jumlah_halaman === "number" ? row.jumlah_halaman : null,
     errorCode: typeof row.kode_error === "string" ? row.kode_error : null,
     summary: parseSavedSummary(row.ringkasan, row.ringkasan_dibuat_pada),
+    versi: typeof row.versi === "number" ? row.versi : undefined,
   }));
 }
 

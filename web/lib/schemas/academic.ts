@@ -9,6 +9,22 @@ export const COURSE_COLOR_OPTIONS = [
   "#0891B2",
 ] as const;
 
+export type CourseColorHex = (typeof COURSE_COLOR_OPTIONS)[number];
+
+export const COURSE_COLOR_PRESETS: ReadonlyArray<{
+  hex: CourseColorHex;
+  label: string;
+  dotClass: string;
+  ringClass: string;
+}> = [
+  { hex: "#2563EB", label: "Biru", dotClass: "bg-[#2563EB]", ringClass: "ring-[#2563EB]" },
+  { hex: "#059669", label: "Hijau", dotClass: "bg-[#059669]", ringClass: "ring-[#059669]" },
+  { hex: "#D97706", label: "Oranye", dotClass: "bg-[#D97706]", ringClass: "ring-[#D97706]" },
+  { hex: "#7C3AED", label: "Ungu", dotClass: "bg-[#7C3AED]", ringClass: "ring-[#7C3AED]" },
+  { hex: "#DC2626", label: "Merah", dotClass: "bg-[#DC2626]", ringClass: "ring-[#DC2626]" },
+  { hex: "#0891B2", label: "Sian", dotClass: "bg-[#0891B2]", ringClass: "ring-[#0891B2]" },
+];
+
 export const COURSE_ICON_OPTIONS = [
   { key: "book", label: "Buku" },
   { key: "code", label: "Pemrograman" },
@@ -94,11 +110,13 @@ export const courseSchema = z.object({
     .string()
     .trim()
     .max(20, "Kode mata kuliah maksimal 20 karakter.")
+    .nullable()
     .optional()
     .transform((val) => (val ? val : null)),
   semesterId: z
     .string()
     .trim()
+    .nullable()
     .optional()
     .transform((val) => (val && val.length > 0 ? val : null))
     .refine(

@@ -2,6 +2,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "cn";
+import { SmoothSelect } from "@/components/ui/smooth-select";
 import type { SelectOptionItem } from "@/components/settings/settings-data";
 import type { UserPreferences } from "@/types/domain";
 
@@ -115,20 +116,18 @@ export function NotificationToggles({
               Kirim pengingat jika sisa waktu tugas maksimal sekian hari (1–7 hari).
             </p>
           </div>
-          <select
+          <SmoothSelect
             id="reminder-days-select"
-            aria-label="Ambang pengingat tugas (hari)"
+            ariaLabel="Ambang pengingat tugas (hari)"
             disabled={disabled}
-            value={reminderDays}
-            onChange={(event) => onChangeReminderDays(Number(event.target.value))}
-            className="rounded-lg border border-[#d1d5db] bg-white px-3 py-1.5 text-sm font-medium text-[#111827] outline-none focus:border-[#2563eb] dark:border-border dark:bg-card dark:text-foreground"
-          >
-            {[1, 2, 3, 4, 5, 6, 7].map((days) => (
-              <option key={days} value={days}>
-                {days} hari sebelum tenggat
-              </option>
-            ))}
-          </select>
+            value={String(reminderDays)}
+            onValueChange={(nextVal) => onChangeReminderDays(Number(nextVal))}
+            className="w-auto min-w-[190px] rounded-lg bg-white px-3 py-1.5 text-sm font-medium"
+            options={[1, 2, 3, 4, 5, 6, 7].map((days) => ({
+              value: String(days),
+              label: `${days} hari sebelum tenggat`,
+            }))}
+          />
         </div>
       )}
       <button

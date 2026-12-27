@@ -19,10 +19,12 @@ import {
 } from "@/components/ui/table";
 import type {
   AdminFeedback,
+  AdminMonitoring,
   AdminSummary,
   AdminUser,
 } from "@/lib/schemas/admin";
 import { cn } from "@/lib/utils";
+import { AdminMonitoringSection } from "./AdminMonitoring";
 import { LlmLimitsSkeleton } from "./AdminSkeletons";
 import { FeedbackStatus } from "./FeedbackStatus";
 import { LlmLimits } from "./LlmLimits";
@@ -44,10 +46,14 @@ const CARD_DELAYS = [
 
 export function SummaryPanel({
   summary,
+  monitoring = null,
   token,
+  isDemo = false,
 }: {
   summary: AdminSummary;
+  monitoring?: AdminMonitoring | null;
   token?: string;
+  isDemo?: boolean;
 }) {
   const metrics = [
     { label: "Pengguna terdaftar", value: summary.pengguna, icon: Users },
@@ -84,6 +90,9 @@ export function SummaryPanel({
       </div>
       <Suspense fallback={<LlmLimitsSkeleton />}>
         <LlmLimits token={token} />
+      </Suspense>
+      <Suspense fallback={<LlmLimitsSkeleton />}>
+        <AdminMonitoringSection monitoring={monitoring} isDemo={isDemo} />
       </Suspense>
     </>
   );

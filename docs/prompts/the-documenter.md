@@ -44,3 +44,4 @@ Setiap kali pengguna meminta Anda mendokumentasikan sebuah file, *endpoint* API,
 **Contoh Implementasi:**
 ```tsx
 // Berikan contoh cara melakukan import dan menggunakan komponen ini di file lain
+```

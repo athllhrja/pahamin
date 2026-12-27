@@ -94,3 +94,7 @@ require_chat_user = require_rate_limited_user(
     "chat",
     RATE_LIMIT_CHAT_PER_MIN,
 )
+require_recommend_user = require_rate_limited_user(
+    "recommend",
+    RATE_LIMIT_PROCESS_PER_MIN,
+)

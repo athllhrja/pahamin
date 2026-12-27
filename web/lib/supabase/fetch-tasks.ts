@@ -1,7 +1,11 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
+import {
+  parseRecurrenceRule,
+  type MatrixTaskItem,
+  type TaskStatus,
+} from "@/lib/schemas/matrix";
 
 function isMissingColumnOrRelation(error: {
   code?: string;
@@ -15,6 +19,9 @@ function isMissingColumnOrRelation(error: {
     Boolean(error.message?.includes("tenggat")) ||
     Boolean(error.message?.includes("status_tugas")) ||
     Boolean(error.message?.includes("matkul_id")) ||
+    Boolean(error.message?.includes("prasyarat_tugas_id")) ||
+    Boolean(error.message?.includes("estimasi_menit")) ||
+    Boolean(error.message?.includes("aturan_ulang")) ||
     Boolean(error.message?.includes("tugas_dokumen"))
   );
 }
@@ -49,6 +56,9 @@ function mapTaskRows(
         typeof row.selesai_pada === "string" ? row.selesai_pada : null,
       matkulId: row.matkul_id ? String(row.matkul_id) : null,
       linkedDocIds: linksByTask.get(id) ?? [],
+      prasyaratTugasId: row.prasyarat_tugas_id ? String(row.prasyarat_tugas_id) : null,
+      estimasiMenit: typeof row.estimasi_menit === "number" ? row.estimasi_menit : null,
+      aturanUlang: parseRecurrenceRule(row.aturan_ulang),
     };
   });
 }
@@ -62,7 +72,7 @@ export async function fetchUserTasks(
       supabase
         .from("tugas")
         .select(
-          "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id"
+          "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id, prasyarat_tugas_id, estimasi_menit, aturan_ulang"
         )
         .eq("user_id", userId)
         .order("posisi", { ascending: true }),
@@ -88,6 +98,20 @@ export async function fetchUserTasks(
     }
 
     if (isMissingColumnOrRelation(fullRes.error)) {
+      const p1Fallback = await supabase
+        .from("tugas")
+        .select(
+          "tugas_id, judul, mendesak, penting, selesai, posisi, tenggat, diperbarui_pada, status_tugas, selesai_pada, matkul_id"
+        )
+        .eq("user_id", userId)
+        .order("posisi", { ascending: true });
+      if (!p1Fallback.error) {
+        return mapTaskRows(
+          (p1Fallback.data ?? []) as Array<Record<string, unknown>>,
+          linksByTask
+        );
+      }
+
       const fallback = await supabase
         .from("tugas")
         .select("tugas_id, judul, mendesak, penting, selesai, posisi, diperbarui_pada")

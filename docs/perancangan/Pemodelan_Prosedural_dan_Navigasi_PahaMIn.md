@@ -1,6 +1,6 @@
 # Pemodelan Prosedural (DFD, PSPEC, Decision Table) & Peta Navigasi Web — PahaMIn
 
-Dokumen ini melengkapi **[DPPL PahaMIn v2.0](DPPL_PahaMIn_INTERCORP_v2.0.md)** dan **[SKPL PahaMIn v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md)** untuk pemodelan desain prosedural (*DFD, PSPEC, Decision Table*) serta peta navigasi situs (`v1.2.0` + `v2.0`).
+Dokumen ini melengkapi **[DPPL PahaMIn](../design/DPPL.md)** dan **[SKPL PahaMIn](../requirements/SKPL.md)** untuk pemodelan desain prosedural (*DFD, PSPEC, Decision Table*) serta peta navigasi situs (`v1.3.0` + Working Tree `P2`). *(Tabel keputusan `DT-01..06` selengkapnya berada pada [`business-rules.md`](../requirements/business-rules.md).)*
 
 ---
 
@@ -107,11 +107,11 @@ flowchart TD
 | **1.0 Autentikasi & Kedaulatan Akun** | Daftar/masuk (`BR-19`), PKCE OAuth, lupa/reset sandi, ekspor JSON/CSV, & hapus akun mandiri (`DD-12`). | `authApi.ts`, `web/proxy.ts`, `hapus-akun-mandiri`, `exportAccountData()` | `registerSchema` (`8..72` + kompleksitas) → Session Cookie / Ekspor JSON / Purge Bucket+DB | `auth.users`, `D1`, `D9`, `ST` |
 | **2.0 Kelola Matriks Tugas & Konkurensi** | CRUD 4 kuadran, status progres, terlambat, prasyarat asiklik, *Optimistic Locking* (`BR-21`), & tautan dokumen. | `useMatrixStore`, `moveTaskInList()`, `parseTasksFromText()`, `confirmTasks()` | `UpdateTaskDetailsPayload` + `expectedUpdatedAt` → `MatrixTaskItem` atau `409 TASK_CONFLICT` | `D2` |
 | **3.0 Proses PDF, Arsip, Versi & Ringkasan** | Validasi server, *state guard* konkurensi, kuota non-arsip `10`, versi PDF, `embed_provider`, & ringkasan rate-limited. | `DocumentProcessingService`, `SummaryService`, `require_summary_user` | Biner PDF (`<= 5 MB`) → `ChunkData` (`768d`) + `embed_provider` → `SummaryResponse` | `ST`, `D3`, `D4` |
-| **4.0 Tanya Jawab RAG & Ekstraksi AI** | Cek kompatibilitas provider, retrieval + verifikasi sitasi (`BR-15`), ekstraksi jadwal PDF, & rekomendasi belajar HITL. | `RagChatService`, `ExtractionService`, `TaskAiService`, `rag_retrieval.py` | `ChatRequest` (`1..1000` char, `style`) / `ExtractTasksRequest` → `ChatResponse` / `DraftTaskItem[]` | `D3`, `D4`, `D5`, `D1` |
+| **4.0 Tanya Jawab RAG & Ekstraksi AI** | Cek kompatibilitas provider, retrieval + verifikasi sitasi (`BR-15`), ekstraksi jadwal PDF, & rekomendasi belajar HITL. | `RagChatService`, `TaskExtractionService`, `recommend_tasks_with_ai()`, `rag_retrieval.py` | `ChatRequest` (`1..1000` char, `style`) / `ExtractTasksRequest` → `ChatResponse` / `DraftTaskItem[]` | `D3`, `D4`, `D5`, `D1` |
 | **5.0 Profil, Setelan, Notifikasi & Bantuan** | Biodata akademik, preferensi sinkron DB, persetujuan mode cloud, FAQ, & laporan `umpan_balik`. | `persistProfileChanges()`, `SettingsView`, `HelpView`, `HeaderNotifications` | `profileSchema`, `preferencesSchema`, `feedbackSchema` → `profil_pengguna`, `umpan_balik` | `D1`, `D6`, `D9` |
 | **6.0 Panel Admin Operasional** | Login admin terpisah, metrik agregat, batas LLM, kelola akun, & moderasi laporan (`BR-10`). | `loginAdmin()`, `logoutAdmin()`, `AdminContent`, `LlmLimits`, `admin-pengguna` | `adminFilterSchema`, `adminStatusSchema`, `adminUserSchema` → `AdminSummary`, `LlmLimits` | `D7`, `D6`, `EDGE` |
-| **7.0 Perencanaan Akademik & Kalender** | CRUD semester, mata kuliah, agenda kuliah/ujian, & deteksi kepadatan beban menjelang ujian. | `useAcademicStore`, `/kalender`, `/mata-kuliah` | `semesterSchema`, `courseSchema`, `academicEventSchema` → Kalender Terpadu + penanda bentrok | `D8`, `D2`, `D3` |
-| **8.0 Produktivitas & Evaluasi Pengingat** | Agregasi tepat waktu vs terlambat, analisis beban minggu berjalan, & pemicu notifikasi idempoten. | `useProductivityStore`, `evaluateDailyReminders()` | `tugas`, `pesan_chat`, `preferensi` → Rekap Produktivitas + `notifikasi_pengguna` | `D1`, `D2`, `D5`, `D8`, `D9` |
+| **7.0 Perencanaan Akademik & Kalender** | CRUD semester, mata kuliah, agenda kuliah/ujian, & deteksi kepadatan beban menjelang ujian. | `useAcademicStore`, `useCalendarStore`, `/kalender`, `/mata-kuliah` | `semesterSchema`, `courseSchema`, `agendaSchema` → Kalender Terpadu + penanda bentrok | `D8`, `D2`, `D3` |
+| **8.0 Produktivitas & Evaluasi Pengingat** | Agregasi tepat waktu vs terlambat, analisis beban minggu berjalan, & pemicu notifikasi idempoten. | `stats.ts` + `computeWeeklyWorkload()` + `useNotificationStore` | `tugas`, `pesan_chat`, `preferensi` → Rekap Produktivitas + `notifikasi_pengguna` | `D1`, `D2`, `D5`, `D8`, `D9` |
 
 ---
 
@@ -119,7 +119,7 @@ flowchart TD
 
 ### 2.1 Ringkasan Decision Table (`DT-01` s.d. `DT-06`)
 
-Definisi formal keenam tabel keputusan berada pada **[SKPL v2.0 Bagian 3.2](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md#32-decision-tables-dt-01-sd-dt-06)**:
+Definisi formal keenam tabel keputusan berada pada **[`business-rules.md` Bagian 4 (`DT-01` s.d. `DT-06`)](../requirements/business-rules.md#4-decision-tables-dt-01-sd-dt-06)** (terintegrasi melalui [`SKPL.md`](../requirements/SKPL.md)):
 - **`DT-01`:** Penentuan Kuadran Eisenhower & Rekomendasi Eskalasi Keterlambatan (`BR-01`, `BR-07`).
 - **`DT-02`:** Klasifikasi Kegagalan Dokumen (`FAILED` Permanen vs Sementara), Retensi Storage, & Kelayakan *Retry* (`BR-13`).
 - **`DT-03`:** Pemilihan Jalur Retrieval RAG (*Overview*, Vektor `>= 0,65`, *Keyword Fallback*) & Penolakan `EMBED_MISMATCH` (`BR-04`, `BR-15`, `BR-16`).
@@ -160,21 +160,23 @@ flowchart TD
     LOGIN["/login | /register | /forgot-password | /reset-password"]
     RP["/ruang-paham (Ruang Paham AI, Ekstraksi PDF, Composer Tugas)"]
     MTX["/matrix (Matriks Eisenhower + Filter Matkul/Status + Arsip)"]
-    KAL["/kalender (Kalender Akademik Terpadu & Bentrok Ujian — v2.0)"]
-    MK["/mata-kuliah (Kelola Semester & Mata Kuliah — v2.0)"]
-    PROD["/produktivitas (Rekap Ketepatan Waktu & Beban — v2.0)"]
-    PROF["/profile (Profil, Statistik, Ekspor & Hapus Akun Mandiri)"]
+    KAL["/kalender (Kalender Akademik Terpadu & Bentrok Ujian — P2)"]
+    MK["/mata-kuliah (Kelola Semester & Mata Kuliah — P1)"]
+    PROD["/produktivitas (Rekap Ketepatan Waktu & Beban — P1+P2)"]
+    RIW["/riwayat-aktivitas (Riwayat Aktivitas & Ekspor JSON/CSV — P2)"]
+    PROF["/profile (Profil, Statistik, Tautan Ekspor & Hapus Akun Mandiri)"]
     CHATSET["/pengaturan/chat (Gaya Penjelasan AI — Sinkron Profil)"]
-    SET["/settings (Tema, Teks, Bahasa, Konfigurasi Pengingat, Privasi Cloud)"]
+    SET["/settings (Tema, Teks, Bahasa ID/EN, Konfigurasi Pengingat, Privasi Cloud)"]
     BANT["/bantuan (FAQ Mode AI, Laporkan Bug, Feedback)"]
     ADMIN["/admin (Panel Admin Operasional)"]
 
     ROOT --> LOGIN & RP
     ROOT -.->|"Logo 5x"| ADMIN
     LOGIN --> RP
-    RP <--> MTX & KAL & MK & PROD & PROF & CHATSET & SET
-    MTX <--> KAL & MK & PROD & PROF & SET
+    RP <--> MTX & KAL & MK & PROD & RIW & PROF & CHATSET & SET
+    MTX <--> KAL & MK & PROD & RIW & PROF & SET
+    PROF --> RIW
     SET <--> CHATSET & BANT
 ```
 
-> **Catatan Visual Rute Baru (`v2.0`):** Seluruh rute tambahan (`/kalender`, `/mata-kuliah`, `/produktivitas`) wajib menggunakan `WorkspaceShell`, token warna `#2563EB` / `#F3F4F6` / `#FFFFFF`, serta persetujuan acuan visual terhadap `UI_DESIGN_REFERENCE.md` sebelum kode UI dibuat.
+> **Catatan Visual Rute Baru (`P1` & `P2`):** Rute tambahan (`/kalender`, `/mata-kuliah`, `/produktivitas`, `/riwayat-aktivitas`) telah menggunakan `WorkspaceShell`, token warna `#2563EB` / `#F3F4F6` / `#FFFFFF`, serta penanda non-warna sesuai acuan `UI_DESIGN_REFERENCE.md`.

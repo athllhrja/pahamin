@@ -11,7 +11,9 @@ interface QuadrantCardProps {
   meta: QuadrantMeta;
   tasks: MatrixTaskItem[];
   highlightedIds?: string[];
+  pendingTaskIds?: string[];
   courseMap?: Map<string, CourseItem>;
+  blockedByTitleMap?: Map<string, string>;
   onToggleDone: (taskId: string) => void;
   onSetStatus?: (taskId: string, nextStatus: TaskStatus) => void;
   onEscalateDo?: (taskId: string) => void;
@@ -24,7 +26,9 @@ export function QuadrantCard({
   meta,
   tasks,
   highlightedIds = [],
+  pendingTaskIds = [],
   courseMap,
+  blockedByTitleMap,
   onToggleDone,
   onSetStatus,
   onEscalateDo,
@@ -88,7 +92,9 @@ export function QuadrantCard({
                   index={index}
                   quadrantKey={meta.key}
                   isHighlighted={highlightedIds.includes(task.id)}
+                  isUpdating={pendingTaskIds.includes(task.id)}
                   course={task.matkulId ? courseMap?.get(task.matkulId) ?? null : null}
+                  blockedByTitle={blockedByTitleMap?.get(task.id) ?? null}
                   onToggleDone={onToggleDone}
                   onSetStatus={onSetStatus}
                   onEscalateDo={onEscalateDo}

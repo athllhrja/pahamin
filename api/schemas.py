@@ -27,6 +27,7 @@ class LlmLimits(StrictModel):
 class ProcessDocumentRequest(StrictModel):
     document_id: UUID
     reprocess: bool = False
+    bump_version: bool = False
 
 
 class ProcessDocumentResponse(StrictModel):
@@ -123,4 +124,43 @@ class ExtractTasksResponse(StrictModel):
     status: Literal["draft"] = "draft"
     persisted: Literal[False] = False
     items: list[ExtractedTaskDraft]
+    note: str | None = None
+
+
+class RecommendTaskItemInput(StrictModel):
+    task_id: UUID
+    title: str = Field(min_length=1, max_length=150)
+    current_quadrant: QuadrantKey
+    deadline: str | None = None
+    estimasi_menit: int | None = Field(default=None, ge=5, le=1440)
+    prerequisite_title: str | None = None
+    prerequisite_done: bool = True
+    status: Literal["TODO", "IN_PROGRESS"] = "TODO"
+
+
+class RecommendExamInput(StrictModel):
+    title: str = Field(min_length=1, max_length=150)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    course_name: str | None = None
+
+
+class TaskRecommendRequest(StrictModel):
+    tasks: list[RecommendTaskItemInput] = Field(min_length=1, max_length=50)
+    exams: list[RecommendExamInput] = Field(default_factory=list, max_length=30)
+    today: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    timezone: str = Field(default="Asia/Jakarta", min_length=1, max_length=64)
+
+
+class RecommendedTaskDraft(StrictModel):
+    task_id: UUID
+    recommended_quadrant: QuadrantKey
+    suggested_order: int = Field(ge=1)
+    reason: str = Field(min_length=1, max_length=180)
+
+
+class TaskRecommendResponse(StrictModel):
+    status: Literal["draft"] = "draft"
+    persisted: Literal[False] = False
+    source: Literal["ai", "local"] = "ai"
+    recommendations: list[RecommendedTaskDraft]
     note: str | None = None

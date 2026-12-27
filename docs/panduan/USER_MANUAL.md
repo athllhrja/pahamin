@@ -1,23 +1,21 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v1.2.0` (`main`)  
+**Versi Aplikasi:** `v2.0.0` *(Target Rilis Aktif `P0 + P1 + P2`)*  
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) & Rujukan Cepat Administrator Sistem  
-**Standar Acuan:** Materi Kuliah *Code Standard & User Manual* (Week #10), [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md), dan [RTM Final](../qa/RTM_PahaMIn.md)
+**Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md), [DPPL PahaMIn](../design/DPPL.md), [RTM](../testing/traceability-matrix.md), dan [DUPL](../testing/DUPL.md)
 
 ---
 
 ## Struktur Dokumentasi Rilis
 
-Mengacu pada kerangka dokumentasi produk perangkat lunak (Week #10), panduan ini disusun menjadi lima komponen utama:
-
 | # | Komponen Dokumentasi | Cakupan di Dokumen Ini | Dokumen Terkait |
 |---|---|---|---|
-| **1** | **Functional Description of the Software** | Deskripsi kapabilitas fungsional, alur utama, dan batasan sistem PahaMIn. | [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md), [RTM Final](../qa/RTM_PahaMIn.md) |
+| **1** | **Functional Description of the Software** | Deskripsi kapabilitas fungsional (`P0`, `P1`, `P2`), alur utama, & batasan sistem PahaMIn. | [SKPL.md](../requirements/SKPL.md), [RTM](../testing/traceability-matrix.md) |
 | **2** | **Installation Instructions** | Prasyarat akses pengguna di peramban dan ringkasan instalasi lokal. | [README.md](../../README.md), [Runbook Lokal](RUNBOOK_LOKAL.md) |
-| **3** | **Introductory Manual** | Panduan mulai cepat (*Quick Start*): halaman depan, daftar akun/OAuth, login, mengenal menu utama, dan sesi belajar pertama. | [Peta Navigasi Web](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) |
-| **4** | **Reference Manual** | Rujukan lengkap seluruh halaman beserta tangkapan layar aktual web, tombol, kalender tenggat, kontrol drag-and-drop/keyboard, tampilan mobile `360px`, kode error PDF, dan FAQ. | [Laporan UAT QA](../qa/README.md) |
-| **5** | **System Administrator's Guide** | Ringkasan tugas administrasi (Supabase, migrasi SQL, RLS, OAuth, Ollama, `.env`) dan tautan ke panduan teknis lengkap. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
+| **3** | **Introductory Manual** | Panduan mulai cepat (*Quick Start*): halaman depan, daftar akun/OAuth, login, mengenal menu utama, dan sesi belajar pertama. | [Pemodelan Prosedural & Navigasi](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) |
+| **4** | **Reference Manual** | Rujukan lengkap halaman beserta tangkapan layar web, kalender tenggat, kontrol drag-and-drop/keyboard, tampilan mobile `360px`, kode error PDF, dan FAQ. | [DUPL.md](../testing/DUPL.md) |
+| **5** | **System Administrator's Guide** | Ringkasan tugas administrasi (Supabase `10` migrasi, `2` Edge Functions, RLS `13` tabel, Ollama/Gemini, `.env`) dan tautan ke panduan teknis lengkap. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
 
 ---
 
@@ -28,44 +26,37 @@ Mengacu pada kerangka dokumentasi produk perangkat lunak (Week #10), panduan ini
 ### Kapabilitas Utama
 1. **Halaman Publik & Autentikasi Privat (`/`, `/login`, `/register`, `/forgot-password`, `/reset-password`):**
    - Halaman awal publik memperkenalkan fitur utama sebelum pengguna masuk.
-   - Autentikasi memakai Supabase Auth (email/kata sandi, pemulihan kata sandi, serta login OAuth Google, GitHub, dan Discord). Setiap dokumen, riwayat percakapan, tugas, preferensi, dan umpan balik terisolasi per akun melalui *Row-Level Security* (RLS).
+   - Autentikasi memakai Supabase Auth (email/kata sandi dengan aturan kompleksitas `BR-19`, pemulihan kata sandi, serta login OAuth GitHub, Discord, dan Google PKCE opsional). Data terisolasi per akun melalui *Row-Level Security* (RLS).
 2. **Ruang Paham (`/ruang-paham`):**
-   - Mengunggah materi kuliah berbentuk PDF (maksimal `5 MB` dan `20 halaman` diproses).
-   - Memproses teks PDF menjadi indeks semantik RAG secara lokal melalui layanan AI (*FastAPI + Ollama*).
-   - Membuat ringkasan terstruktur otomatis (**Ringkas Materi**) yang dapat dibuka/tutup manual (**Lihat Ringkasan** / **Tutup**) serta otomatis terlipat begitu Anda mulai bertanya agar area percakapan tetap lega.
-   - Tanya jawab materi kuliah (termasuk *quick prompt* siap klik) dengan 3 pilihan gaya penjelasan yang diatur di **`/pengaturan/chat`** (**Santai**, **Analogi**, **Step-by-step**), lengkap dengan sitasi halaman (`Halaman X` beserta cuplikan saat kursor diarahkan) serta pengaman *anti-halusinasi* (**Di luar cakupan materi**) jika informasi tidak ditemukan di dalam dokumen.
-   - Switch mode komposer (**`Chat` | `Tugas`**) memungkinkan pengguna langsung mengetikkan rencana kegiatan berbahasa natural untuk dipilah menjadi draf tugas sebelum disimpan ke Matriks Tugas.
-3. **Matriks Tugas Eisenhower (`/matrix`):**
-   - Mengelola tugas kuliah pada empat kuadran prioritas (**Do**, **Decide**, **Delegate**, **Delete**) berdasarkan kombinasi status **Mendesak** dan **Penting**, lengkap dengan pencarian, filter status (**`Semua`**, **`Aktif`**, **`Selesai`**), serta penghitung progres selesai.
-   - Mendukung penambahan tugas melalui input bahasa natural (**`Susun`**) maupun tombol **`Tambah manual`** dengan pilihan kuadran dan **jendela kalender klik** (**`Tenggat`**).
-   - Mendukung penandaan selesai, pengubahan detail lewat dialog **Edit Tugas**, penghapusan berkonfirmasi, serta pemindahan tugas antar kuadran via *drag-and-drop* maupun pemilih kuadran (*dropdown* ramah keyboard dan layar sempit).
-4. **Profil & Statistik Aktivitas (`/profile`):**
-   - Menyunting identitas dan informasi akademik mahasiswa serta memantau metrik **File diunggah**, **Tugas dikerjakan**, dan **streak belajar** harian otomatis.
-5. **Pengaturan Chat, Setelan Umum, & Pusat Bantuan (`/pengaturan/chat`, `/settings`, `/pengaturan`, `/bantuan`):**
-   - Memilih gaya penjelasan AI (**Santai**, **Analogi**, **Step-by-step**) pada `/pengaturan/chat`.
-   - Mengatur tema (**Terang (Light)**, **Gelap (Dark)**, **Ikuti Sistem**), ukuran teks (**Kecil**, **Normal**, **Besar**), bahasa tampilan (**Bahasa Indonesia**, **English (Preview)**), dan preferensi notifikasi di `/settings`.
-   - Membaca FAQ interaktif serta mengirim dan memantau riwayat **Laporkan Bug** / **Kirim Feedback** di `/bantuan`.
+   - Mengunggah materi kuliah PDF (maks `5 MB` dan `20` halaman), mengklasifikasikan kategori & mata kuliah, mengarsipkan dokumen bebas kuota `10` aktif (`total maks 30`), maupun memperbarui **versi PDF** (`P2`) tanpa kehilangan kejelasan histori chat versi lama.
+   - Memproses teks PDF menjadi indeks semantik RAG melalui layanan backend AI (**Ollama lokal** default atau **Google Gemini Cloud** opsional dengan modal persetujuan privasi eksplisit pengguna `BR-20`).
+   - Membuat ringkasan terstruktur (**Ringkas Materi** cache/regenerasi `5/mnt`), tanya jawab 3 gaya (**Santai**, **Analogi**, **Step-by-step**), **Ekstrak Tugas & Jadwal PDF** (*Human-in-the-Loop*), serta switch mode **`Chat | Tugas`** untuk memecah uraian kalimat natural menjadi draf tugas.
+3. **Matriks Tugas Eisenhower (`/matrix`), Mata Kuliah (`/mata-kuliah`), & Kalender Akademik (`/kalender`):**
+   - Mengelola tugas kuliah pada empat kuadran (**Do**, **Decide**, **Delegate**, **Delete**), pencarian, filter status (`TODO`, `IN_PROGRESS`, `DONE`, `ARCHIVED`) & mata kuliah, tenggat klik (`DeadlineCalendar`), penanda `Terlambat` non-warna + saran naik ke `Do`, prasyarat tunggal antartugas + override, estimasi durasi, tugas berulang (`P2`), serta rekomendasi urutan AI (`P2`) dengan *Optimistic Locking* (`BR-21`).
+   - Mengelola periode semester & mata kuliah di **`/mata-kuliah`**, serta jadwal kuliah/UTS/UAS & deteksi kepadatan beban di **`/kalender`** (`P2`).
+4. **Profil, Produktivitas, Riwayat & Kedaulatan Data (`/profile`, `/produktivitas`, `/riwayat-aktivitas`):**
+   - Memantau biodata, 4 metrik belajar + *streak* harian `Asia/Jakarta`, serta menghapus akun mandiri secara permanen beserta pembersihan otomatis seluruh PDF via `hapus-akun-mandiri`.
+   - Memantau ketepatan waktu & beban kerja 7 hari di **`/produktivitas`**, serta riwayat aktivitas dan unduhan portabel **JSON/CSV** di **`/riwayat-aktivitas`** (`P2`).
+5. **Pengaturan, Notifikasi Aktif, & Bantuan (`/pengaturan/chat`, `/settings`, `/pengaturan`, `/bantuan`):**
+   - Mengatur gaya AI (`/pengaturan/chat`), tema, ukuran teks, bahasa (`translations.ts` aktif pada navigasi & modul inti `P2`), pengingat tenggat (`1..7` hari) + streak idempoten, membaca FAQ dinamis sesuai mode AI, serta mengirim laporan `umpan_balik`.
 
 ### Batasan Sistem yang Perlu Diketahui Pengguna
 - **Format & ukuran berkas:** Hanya mendukung PDF non-enkripsi dengan ukuran maksimal **`5 MB`**.
-- **Jumlah halaman & isi teks:** Sistem memproses maksimal **`20 halaman`** per dokumen dan mensyaratkan minimal **`100 karakter`** teks terekstrak (PDF hasil pindai gambar murni tanpa lapisan teks akan ditolak).
-- **Kuota dokumen:** Maksimal **`10 dokumen`** aktif per akun. Hapus percakapan/dokumen lama dari sidebar jika kuota sudah penuh.
-- **Batas panjang input:** Pertanyaan chat maksimal **`1000 karakter`**, judul tugas matriks maksimal **`150 karakter`**, bio profil maksimal **`120 karakter`**, dan rincian laporan bug/feedback **`5–2000 karakter`**.
-- **Batas laju (*Rate Limit*):** Maksimal **`20 chat/menit`** dan **`5 proses PDF/menit`** per pengguna.
+- **Jumlah halaman & isi teks:** Sistem memproses maksimal **`20 halaman`** per dokumen dan mensyaratkan minimal **`100 karakter`** teks terekstrak.
+- **Kuota dokumen:** Maksimal **`10 dokumen aktif`** per akun (dokumen yang diarsipkan keluar dari kuota aktif hingga batas gabungan **`30 dokumen`**).
+- **Batas panjang input:** Pertanyaan chat & input tugas natural maksimal **`1000 karakter`**, judul tugas **`150 karakter`**, bio **`120 karakter`**, dan laporan `5–2000 karakter`.
+- **Batas laju (*Rate Limit*):** Maksimal **`20 chat/menit`** (`/chat`, `/tasks/parse`) dan **`5 pemrosesan AI/menit`** (`/documents/process`, regenerasi `/summary`, `/extract-tasks`, `/tasks/recommend`).
 
 ---
 
 ## 2. Petunjuk Instalasi & Akses (*Installation Instructions*)
 
-Untuk **pengguna akhir (mahasiswa)** pada lingkungan yang sudah dijalankan oleh tim atau administrator lokal, Anda tidak perlu menginstal pustaka tambahan di perangkat—cukup gunakan peramban modern (Google Chrome / Microsoft Edge / Mozilla Firefox versi terkini) dengan JavaScript aktif dan buka:
+Untuk **pengguna akhir (mahasiswa)** pada lingkungan yang sudah dijalankan oleh tim atau administrator, gunakan peramban modern (Chrome / Edge / Firefox versi terkini) dan buka aplikasi aktif (`http://127.0.0.1:3000` lokal atau URL Vercel produksi).
 
-- **Aplikasi Web PahaMIn:** `http://127.0.0.1:3000` (atau `http://localhost:3000`)
-
-Jika Anda menjalankan PahaMIn secara mandiri di komputer lokal sebagai pengembang/administrator, ikuti panduan instalasi lengkap di [README.md](../../README.md) dan [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md), yang mencakup:
-1. Menyiapkan proyek Supabase serta menjalankan 7 berkas migrasi SQL berurutan pada `backend/supabase/migrations/` (termasuk `202612240001_tugas_tenggat.sql` dan `202612250001_admin.sql`).
-2. Menyalakan layanan **Ollama** lokal dengan model `nomic-embed-text` dan `qwen2.5:3b`.
-3. Mengisi konfigurasi `web/.env.local` dan `api/.env`.
-4. Menjalankan backend FastAPI (`http://127.0.0.1:8000`) dan frontend Next.js (`http://127.0.0.1:3000`).
+Untuk pengembang/administrator yang menjalankan mandiri, ikuti **[README.md](../../README.md)** dan **[RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)** yang mencakup:
+1. Menjalankan **10 berkas migrasi SQL** (`202611180001` s.d. `202612260003_p2_features.sql`) dan **2 Edge Functions** (`admin-pengguna` & `hapus-akun-mandiri`).
+2. Menyalakan **Ollama** lokal (`nomic-embed-text` & `qwen2.5:3b`) atau mengonfigurasi **Gemini API** di `api/.env`.
+3. Mengisi `web/.env.local` dan `api/.env`, lalu menjalankan FastAPI (`:8000`) dan Next.js (`:3000`).
 
 ---
 
@@ -274,11 +265,11 @@ Di halaman **`Edit Profil`** (`/profile`), Anda dapat:
 
 ## 5. Ringkasan Panduan Administrator Sistem (*System Administrator's Guide*)
 
-Mengacu pada Week #10 Slide 20, dokumentasi untuk **Administrator Sistem** mencakup konfigurasi lingkungan, basis data, layanan AI lokal, keamanan, dan verifikasi sistem. Seluruh langkah operasional teknis PahaMIn dipelihara di [Runbook Instalasi & Administrasi Lokal](RUNBOOK_LOKAL.md) dan diringkas sebagai berikut:
+Mengacu pada standar operasional sistem PahaMIn, dokumentasi untuk **Administrator Sistem** mencakup konfigurasi lingkungan, basis data `13` tabel, layanan AI Lokal (`Ollama`) maupun Cloud (`Gemini`), keamanan, dan verifikasi sistem ([Runbook Lokal](RUNBOOK_LOKAL.md)):
 
 | Area Administrasi | Tanggung Jawab Utama Administrator | Rujukan Teknis |
 |---|---|---|
-| **Basis Data, Edge Function & RLS Supabase** | Menjalankan 7 berkas SQL migration (`202611180001` s.d. `202612250001_admin.sql`), mendeploy Edge Function `admin-pengguna`, memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, & Discord/GitHub/Google OAuth), serta mengeksekusi uji CRUD & isolasi RLS 6 tabel pengguna. | [Runbook Lokal](RUNBOOK_LOKAL.md), [Skrip Verifikasi SQL](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
-| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, & opsional `PAHAMIN_ADMIN_EMAIL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) |
-| **Panel Operasional `/admin` & Layanan AI** | Memantau metrik agregat sistem, batas model aktif (`GET /llm/limits`), moderasi status laporan `umpan_balik`, & akun pengguna lewat `/admin`, serta menyalakan `ollama`, FastAPI (`uvicorn`), dan Next.js. | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
-| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (`34/34`), unit test gateway Node (`9/9`), Vitest (`99/99`), lint/build produksi (`web`), serta memelihara **RTM**, laporan QA/DUPL, Code Review, dan OO Metric sebelum rilis. | [RTM Final](../qa/RTM_PahaMIn.md), [Indeks QA & DUPL](../qa/README.md), [CI Workflow](../../.github/workflows/ci.yml) |
+| **Basis Data, Edge Functions & RLS Supabase** | Menjalankan **11 berkas migrasi SQL** (`202611180001` s.d. `202612270001_admin_monitoring_maintenance.sql`), men-deploy **2 Edge Functions** (`admin-pengguna` & `hapus-akun-mandiri`), memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, & OAuth PKCE), serta memperbarui & menjalankan verifikasi RLS 14 tabel. | [Runbook Lokal](RUNBOOK_LOKAL.md), [database-design.md](../design/database-design.md), [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
+| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, & opsional `PAHAMIN_ADMIN_EMAIL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [deployment-design.md](../design/deployment-design.md) |
+| **Panel Operasional `/admin` & Layanan AI** | Memantau metrik agregat sistem, kesehatan layanan & rasio RAG (`AdminMonitoring`), mode `/maintenance`, batas model aktif (`GET /llm/limits`), moderasi status laporan `umpan_balik`, & akun pengguna lewat `/admin`, serta menyalakan `ollama` (atau `Gemini`), FastAPI (`uvicorn`), dan Next.js. | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
+| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (**46/46**), unit test gateway Node (**14/14**), Vitest (**140/140** pada 36 berkas = **200/200** total lokal), `tsc`, `eslint`, serta memelihara **RTM**, **DUPL**, & checklist rilis. | [RTM](../testing/traceability-matrix.md), [DUPL.md](../testing/DUPL.md), [CI Workflow](../../.github/workflows/ci.yml) |

@@ -54,8 +54,8 @@ export const LANGUAGE_OPTIONS: Array<SelectOptionItem<LanguagePreference>> = [
   },
   {
     value: "en",
-    label: "English (Preview)",
-    description: "Menyimpan preferensi bahasa Inggris untuk pembaruan antarmuka berikutnya.",
+    label: "English",
+    description: "Display PahaMIn navigation, settings, and primary labels in English.",
   },
 ];
 

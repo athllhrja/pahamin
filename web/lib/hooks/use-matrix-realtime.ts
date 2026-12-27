@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
+import {
+  parseRecurrenceRule,
+  type MatrixTaskItem,
+  type TaskStatus,
+} from "@/lib/schemas/matrix";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
 import { createClient } from "@/lib/supabase/client";
 
@@ -35,6 +39,9 @@ function parseRealtimeTask(raw: unknown): MatrixTaskItem | null {
     status,
     selesaiPada: typeof row.selesai_pada === "string" ? row.selesai_pada : null,
     matkulId: row.matkul_id ? String(row.matkul_id) : null,
+    prasyaratTugasId: row.prasyarat_tugas_id ? String(row.prasyarat_tugas_id) : null,
+    estimasiMenit: typeof row.estimasi_menit === "number" ? row.estimasi_menit : null,
+    aturanUlang: parseRecurrenceRule(row.aturan_ulang),
   };
 }
 

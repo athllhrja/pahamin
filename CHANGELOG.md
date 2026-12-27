@@ -4,7 +4,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
-*(Belum ada perubahan tambahan pasca-`v1.3.0`; Paket `P2` tercantum dalam blueprint [`SKPL v2.0`](docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md) & [`DPPL v2.0`](docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md).)*
+- **`v2.1.0` Backlog Candidate (`P4-05`):** Penyatuan pintu masuk `/login` untuk mahasiswa & admin dengan verifikasi server-side `akses_admin()` dan auto-redirect akun administrator langsung ke `/admin` *(sementara `v2.0.0` tetap mempertahankan modal `5x` klik `AdminLogo` terpisah sesuai [`ADR-08`](docs/decisions/architecture-decision-records/ADR-08-admin-panel-isolation.md))*.
+
+---
+
+## [2.0.0] — 2026-12-27 *(Target Rilis Aktif — Menunggu Commit & Git Tag `v2.0.0`)*
+
+### Added, Changed & Documentation (`Paket P2` + `dashboardAdmin` + Standardisasi Dokumentasi)
+- **Sinkronisasi Versi Aplikasi (`web/` & `api/`):** memutakhirkan versi [`web/package.json`](web/package.json), [`web/package-lock.json`](web/package-lock.json), dan [`api/main.py`](api/main.py) ke `2.0.0` agar selaras dengan lingkup ekspansi `14` tabel (`P0 + P1 + P2` + `dashboardAdmin`).
+- **Database `P2` & `dashboardAdmin`:** [`202612260003_p2_features.sql`](backend/supabase/migrations/202612260003_p2_features.sql) menambahkan kolom `prasyarat_tugas_id` (trigger anti-siklus `cegah_siklus_tugas`), `estimasi_menit`, `aturan_ulang` pada `tugas`; tabel `agenda_akademik` & `riwayat_aktivitas`; kolom `dokumen.versi` + policy Storage `pdf_update`; serta `pesan_chat.versi_dokumen`. Ditambah [`202612270001_admin_monitoring_maintenance.sql`](backend/supabase/migrations/202612270001_admin_monitoring_maintenance.sql) (*tabel `pengaturan_sistem rls=true`, `monitoring_admin()`, `status_maintenance()`, & `ubah_maintenance_admin()` terverifikasi live di Supabase `2026-12-27`*).
+- **Backend AI (`api/`):** menambahkan layanan [`recommend_service.py`](api/services/recommend_service.py), endpoint `POST /tasks/recommend` (ber-rate-limit `5/menit` dengan fallback lokal), dan dukungan `bump_version` pada `/documents/process`.
+- **Frontend (`web/`):** menambahkan rute [`/kalender`](web/app/kalender/page.tsx) (Kalender Akademik & peringatan bentrok ujian `DT-06`), [`/riwayat-aktivitas`](web/app/riwayat-aktivitas/page.tsx) (riwayat aktivitas & ekspor portabel JSON/CSV), [`/api/tasks/recommend`](web/app/api/tasks/recommend/route.ts), kartu beban mingguan (`WeeklyWorkloadCard`), dependensi + pengulangan tugas + estimasi durasi di Matriks, pembaruan versi PDF & badge histori chat versi sebelumnya, pembukaan langsung kondisi **Notebook baru** pasca-login melalui [`/ruang-paham?new=1`](web/app/ruang-paham/page.tsx) (`resolvePostAuthDestination` di [`web/lib/schemas/auth.ts`](web/lib/schemas/auth.ts) & [`RuangPahamView`](web/components/ruang-paham/ruang-paham-view.tsx)) sembari menjaga daftar dokumen sidebar tetap utuh, perluasan `/admin` (`AdminMonitoring.tsx`, `MaintenancePanel.tsx`, halaman publik [`/maintenance`](web/app/maintenance/page.tsx), guard `proxy.ts` ber-cache TTL `10s`, & rate limiter login `5/15m` + `timingSafeSecretEqual` di [`rate-limit.ts`](web/lib/admin/rate-limit.ts)), serta kamus lokalisasi ID/EN parsial ([`translations.ts`](web/lib/i18n/translations.ts)) pada 8 berkas UI inti (`200/200` unit test otomatis lulus lokal).
+- **Governance & Standardisasi Dokumentasi (`2026-12-27`):** menyusun laporan audit [`repository-documentation-audit.md`](docs/audit/repository-documentation-audit.md), menstandarkan struktur `docs/requirements/` (`SKPL v2.1.0`), `docs/design/` (`DPPL v2.1.0`), `docs/diagrams/`, `docs/testing/` (`RTM v2.1.0`, `DUPL v2.1.0`), `docs/decisions/architecture-decision-records/` (`ADR-01..15`), dan `docs/governance/`, serta mencatat jujur status *Developer-Reported Local Run* dan item *Pending Archived Live Evidence*.
 
 ---
 
@@ -105,4 +116,4 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ### Added
 - **Scaffolding Awal (`9749856`, `e5f7413` / tag `VersiAwal`):** kerangka monorepo `web/` (Next.js, Tailwind CSS v4, shadcn/ui, Supabase client) dan `api/` (FastAPI `GET /health`), `.cursorrules`, serta 31 ekspor layar Figma (`docs/design-reference/figma-exports/`).
-- **Spesifikasi & Perancangan (`9bb7d8c`–`fdd2a69`):** `docs/spesifikasi/project-requirements.md` (PRD v2.0), `docs/design-reference/design-brief.md`, `docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.3.md`, `docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.3.md`, dan temuan audit keamanan/cleanup awal (`3abcee7`).
+- **Spesifikasi & Perancangan (`9bb7d8c`–`fdd2a69`):** `docs/spesifikasi/project-requirements.md` (PRD v2.0), `docs/design-reference/design-brief.md`, `SKPL_PahaMIn_INTERCORP_v1.3.md` & `DPPL_PahaMIn_INTERCORP_v1.3.md` (historis pada root `docs/` di tag `v0.3.0`), dan temuan audit keamanan/cleanup awal (`3abcee7`).

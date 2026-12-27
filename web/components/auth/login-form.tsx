@@ -15,7 +15,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { loginWithEmail } from "@/lib/authApi";
 import {
   buildOAuthCallbackUrl,
-  resolveSafeRedirectPath,
+  resolvePostAuthDestination,
   type OAuthProvider,
 } from "@/lib/schemas/auth";
 import { createClient } from "@/lib/supabase/client";
@@ -57,7 +57,7 @@ export function LoginForm() {
       }
 
       toast.success("Berhasil masuk ke PahaMIn!");
-      router.push(resolveSafeRedirectPath(searchParams.get("next")));
+      router.push(resolvePostAuthDestination(searchParams.get("next")));
       router.refresh();
     } catch (err) {
       console.error("gagal menghubungi layanan autentikasi", err);

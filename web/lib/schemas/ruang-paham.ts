@@ -12,6 +12,7 @@ export type ExplanationMode = z.infer<typeof explanationModeSchema>;
 export const processDocumentSchema = z.object({
   document_id: z.string().uuid("ID dokumen tidak valid."),
   reprocess: z.boolean().optional().default(false),
+  bump_version: z.boolean().optional().default(false),
 });
 
 export const summaryRequestSchema = z.object({

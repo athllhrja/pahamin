@@ -1,22 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BookMarked, Pencil, Plus, Trash2 } from "lucide-react";
 import { CourseBadge } from "@/components/academic/course-badge";
+import { CourseColorPicker } from "@/components/academic/course-color-picker";
+import { SmoothSelect } from "@/components/ui/smooth-select";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  COURSE_COLOR_OPTIONS, COURSE_ICON_OPTIONS, courseSchema,
+  COURSE_ICON_OPTIONS, courseSchema,
   type CourseInput, type CourseItem,
 } from "@/lib/schemas/academic";
 import { useAcademicStore } from "@/lib/stores/academic-store";
 
 const DEFAULT_COURSE_FORM: CourseInput = {
-  nama: "", kode: null, semesterId: null, warna: "#2563EB", ikon: "book",
+  nama: "", kode: "", semesterId: "", warna: "#2563EB", ikon: "book",
 };
 
 interface CourseSectionProps {
@@ -34,10 +36,11 @@ export function CourseSection({ userId }: CourseSectionProps) {
   const [editing, setEditing] = useState<CourseItem | null>(null);
   const [pendingDelete, setPendingDelete] = useState<CourseItem | null>(null);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<CourseInput>({
+  const { control, register, handleSubmit, reset, setValue, formState: { errors, isSubmitting } } = useForm<CourseInput>({
     resolver: zodResolver(courseSchema) as never,
     defaultValues: DEFAULT_COURSE_FORM,
   });
+  const preview = useWatch({ control });
 
   const activeSemesterIds = useMemo(
     () => new Set(semesters.filter((s) => s.aktif).map((s) => s.id)),
@@ -55,7 +58,7 @@ export function CourseSection({ userId }: CourseSectionProps) {
 
   const openEdit = (item: CourseItem) => {
     setEditing(item);
-    reset({ nama: item.nama, kode: item.kode, semesterId: item.semesterId, warna: item.warna, ikon: item.ikon });
+    reset({ nama: item.nama, kode: item.kode ?? "", semesterId: item.semesterId ?? "", warna: item.warna, ikon: item.ikon });
     setFormOpen(true);
   };
 
@@ -75,19 +78,18 @@ export function CourseSection({ userId }: CourseSectionProps) {
           <h2 className="text-sm font-bold text-[#111827] dark:text-foreground">Daftar Mata Kuliah</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter semester mata kuliah"
+          <SmoothSelect
+            ariaLabel="Filter semester mata kuliah"
             value={semesterFilter}
-            onChange={(event) => setSemesterFilter(event.target.value)}
-            className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-2.5 py-1.5 text-xs text-[#111827] dark:border-border dark:bg-background dark:text-foreground"
-          >
-            <option value="active">Semester Aktif &amp; Umum</option>
-            <option value="all">Semua Semester</option>
-            <option value="none">Tanpa Semester</option>
-            {semesters.map((s) => (
-              <option key={s.id} value={s.id}>{s.nama}</option>
-            ))}
-          </select>
+            onValueChange={setSemesterFilter}
+            className="w-auto min-w-[175px] px-2.5 py-1.5"
+            options={[
+              { value: "active", label: "Semester Aktif & Umum" },
+              { value: "all", label: "Semua Semester" },
+              { value: "none", label: "Tanpa Semester" },
+              ...semesters.map((s) => ({ value: s.id, label: s.nama })),
+            ]}
+          />
           <button type="button" onClick={openCreate} className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1d4ed8]">
             <Plus className="h-3.5 w-3.5" />
             <span>Tambah Mata Kuliah</span>
@@ -109,32 +111,50 @@ export function CourseSection({ userId }: CourseSectionProps) {
           </div>
           <div>
             <label htmlFor="mk-semester" className="mb-1 block text-[11px] font-medium text-[#374151] dark:text-foreground">Periode Semester</label>
-            <select id="mk-semester" {...register("semesterId")} className={inputClass}>
-              <option value="">Umum (tanpa semester)</option>
-              {semesters.filter((s) => s.aktif || editing?.semesterId === s.id).map((s) => (
-                <option key={s.id} value={s.id}>{s.nama}</option>
-              ))}
-            </select>
+            <SmoothSelect
+              id="mk-semester"
+              ariaLabel="Periode Semester"
+              value={preview.semesterId ?? ""}
+              onValueChange={(nextVal) => setValue("semesterId", nextVal, { shouldDirty: true, shouldValidate: true })}
+              options={[
+                { value: "", label: "Umum (tanpa semester)" },
+                ...semesters.filter((s) => s.aktif || editing?.semesterId === s.id).map((s) => ({ value: s.id, label: s.nama })),
+              ]}
+            />
+            {errors.semesterId && <p className="mt-1 text-[11px] text-red-600">{errors.semesterId.message}</p>}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
               <label htmlFor="mk-ikon" className="mb-1 block text-[11px] font-medium text-[#374151] dark:text-foreground">Ikon Non-Warna</label>
-              <select id="mk-ikon" {...register("ikon")} className={inputClass}>
-                {COURSE_ICON_OPTIONS.map((opt) => <option key={opt.key} value={opt.key}>{opt.label}</option>)}
-              </select>
+              <SmoothSelect
+                id="mk-ikon"
+                ariaLabel="Ikon Non-Warna"
+                value={preview.ikon ?? "book"}
+                onValueChange={(nextVal) => setValue("ikon", nextVal as CourseInput["ikon"], { shouldDirty: true, shouldValidate: true })}
+                options={COURSE_ICON_OPTIONS.map((opt) => ({ value: opt.key, label: opt.label }))}
+              />
             </div>
-            <div>
-              <label htmlFor="mk-warna" className="mb-1 block text-[11px] font-medium text-[#374151] dark:text-foreground">Warna</label>
-              <select id="mk-warna" {...register("warna")} className={inputClass}>
-                {COURSE_COLOR_OPTIONS.map((hex) => <option key={hex} value={hex}>{hex}</option>)}
-              </select>
-            </div>
+            <CourseColorPicker
+              value={preview.warna || "#2563EB"}
+              error={errors.warna?.message}
+              onChange={(hex) => setValue("warna", hex, { shouldDirty: true, shouldValidate: true })}
+            />
           </div>
-          <div className="flex items-center justify-end gap-2 sm:col-span-2">
-            <button type="button" onClick={() => setFormOpen(false)} className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 text-xs font-medium text-[#4b5563] dark:border-border dark:bg-card dark:text-foreground">Batal</button>
-            <button type="submit" disabled={isSubmitting} className="cursor-pointer rounded-lg bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">
-              {isSubmitting ? "Menyimpan..." : editing ? "Perbarui" : "Simpan"}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+            <div className="flex items-center gap-2 text-[11px] text-[#6b7280] dark:text-muted-foreground">
+              <span>Pratinjau:</span>
+              <CourseBadge course={{
+                id: "preview", semesterId: null,
+                nama: preview.nama?.trim() || "Contoh Mata Kuliah", kode: preview.kode?.trim() || null,
+                warna: preview.warna || "#2563EB", ikon: preview.ikon || "book",
+              }} />
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setFormOpen(false)} className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 text-xs font-medium text-[#4b5563] dark:border-border dark:bg-card dark:text-foreground">Batal</button>
+              <button type="submit" disabled={isSubmitting} className="cursor-pointer rounded-lg bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">
+                {isSubmitting ? "Menyimpan..." : editing ? "Perbarui" : "Simpan"}
+              </button>
+            </div>
           </div>
         </form>
       )}
@@ -165,15 +185,11 @@ export function CourseSection({ userId }: CourseSectionProps) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus mata kuliah?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tugas dan dokumen yang tertaut ke {pendingDelete?.nama} akan tetap tersimpan tanpa asosiasi mata kuliah.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Tugas dan dokumen yang tertaut ke {pendingDelete?.nama} akan tetap tersimpan tanpa asosiasi mata kuliah.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={() => { if (pendingDelete) { void deleteCourse(pendingDelete.id); setPendingDelete(null); } }}>
-              Hapus
-            </AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={() => { if (pendingDelete) { void deleteCourse(pendingDelete.id); setPendingDelete(null); } }}>Hapus</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

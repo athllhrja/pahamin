@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { resolveSafeRedirectPath } from "@/lib/schemas/auth";
+import { resolvePostAuthDestination } from "@/lib/schemas/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const oauthError = searchParams.get("error");
-  const destination = resolveSafeRedirectPath(searchParams.get("next"));
+  const destination = resolvePostAuthDestination(searchParams.get("next"));
 
   if (oauthError || !code) {
     if (oauthError) {

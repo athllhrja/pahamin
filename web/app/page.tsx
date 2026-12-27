@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { POST_LOGIN_NEW_SESSION_PATH } from "@/lib/schemas/auth";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 import { fetchLandingContent } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
@@ -16,7 +17,7 @@ export default async function Home() {
   ) {
     const { user } = await getAuthenticatedServerUser();
     if (user) {
-      redirect("/ruang-paham");
+      redirect(POST_LOGIN_NEW_SESSION_PATH);
     }
   }
 

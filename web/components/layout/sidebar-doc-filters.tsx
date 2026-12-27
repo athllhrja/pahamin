@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothSelect } from "@/components/ui/smooth-select";
 import { DOCUMENT_CATEGORIES } from "@/lib/schemas/academic";
 import { useAcademicStore } from "@/lib/stores/academic-store";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
@@ -43,33 +44,27 @@ export function SidebarDocFilters() {
         </button>
       </div>
       <div className="flex gap-1">
-        <select
-          aria-label="Filter kategori dokumen"
+        <SmoothSelect
+          ariaLabel="Filter kategori dokumen"
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter?.(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] px-1.5 py-1 text-[10px] text-[#374151] dark:border-border dark:bg-background dark:text-foreground"
-        >
-          <option value="all">Semua Kategori</option>
-          {DOCUMENT_CATEGORIES.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={(nextVal) => setCategoryFilter?.(nextVal)}
+          className="min-w-0 flex-1 rounded-lg bg-[#f8fafc] px-2 py-1 text-[10px] font-medium"
+          options={[
+            { value: "all", label: "Semua Kategori" },
+            ...DOCUMENT_CATEGORIES.map((c) => ({ value: c.key, label: c.label })),
+          ]}
+        />
         {courses.length > 0 && (
-          <select
-            aria-label="Filter mata kuliah dokumen"
+          <SmoothSelect
+            ariaLabel="Filter mata kuliah dokumen"
             value={courseFilter}
-            onChange={(e) => setCourseFilter?.(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] px-1.5 py-1 text-[10px] text-[#374151] dark:border-border dark:bg-background dark:text-foreground"
-          >
-            <option value="all">Semua Matkul</option>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.kode ? c.kode : c.nama}
-              </option>
-            ))}
-          </select>
+            onValueChange={(nextVal) => setCourseFilter?.(nextVal)}
+            className="min-w-0 flex-1 rounded-lg bg-[#f8fafc] px-2 py-1 text-[10px] font-medium"
+            options={[
+              { value: "all", label: "Semua Matkul" },
+              ...courses.map((c) => ({ value: c.id, label: c.kode ? c.kode : c.nama })),
+            ]}
+          />
         )}
       </div>
     </div>

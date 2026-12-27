@@ -1,16 +1,19 @@
-# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v1.2.0`)
+# Runbook Instalasi & Administrasi Sistem Lokal — PahaMIn (`v2.0.0`)
 
-Dokumen ini disusun sebagai acuan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn pada lingkungan Windows (`localhost` / `127.0.0.1`), termasuk integrasi panel admin operasional (`/admin`) serta opsi hosting cloud.
+**Terakhir Diperbarui:** 2026-12-27  
+**Acuan Teknis Lengkap:** [deployment-design.md](../design/deployment-design.md) & [database-design.md](../design/database-design.md)
+
+Dokumen ini disusun sebagai panduan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn target **`v2.0.0`** (`P0 + P1 + P2`), termasuk panel `/admin`, Edge Functions, & opsi hosting cloud 24/7.
 
 ---
 
 ## 1. Installation Instructions (Prasyarat & Instalasi)
 
 ### 1.1 Prasyarat Perangkat Lunak
-- **Node.js** (`v20+`, teruji di `v24.19.0`) & **npm**
-- **Python** (`3.10+`, teruji di `3.10.4`)
-- **Ollama** (runtime LLM & embedding lokal di `http://127.0.0.1:11434`)
-- **Proyek Supabase** aktif (Cloud atau lokal)
+- **Node.js** (`v20+`) & **npm**
+- **Python** (`3.10+`)
+- **Ollama** (`http://127.0.0.1:11434`) untuk Profil Lokal (`AI_PROVIDER=ollama`)
+- **Proyek Supabase** aktif (ekstensi `vector` & `pg_cron`)
 
 ### 1.2 Instalasi Dependency Aplikasi
 Dari root repositori (`pahamin/`):
@@ -25,10 +28,7 @@ api\.venv\Scripts\python.exe -m pip install -r api\requirements.txt
 ```
 
 ### 1.3 Instalasi Ollama & Model AI Lokal
-```powershell
-winget install Ollama.Ollama
-```
-Buka terminal PowerShell baru setelah instalasi selesai (agar `PATH` diperbarui), pastikan service Ollama berjalan (`ollama serve` atau buka aplikasi desktop Ollama), lalu tarik dua model wajib:
+Pastikan service Ollama aktif (`ollama serve`), lalu tarik model standar (`TL-02`):
 
 ```powershell
 ollama pull nomic-embed-text
@@ -38,32 +38,35 @@ ollama list
 
 ---
 
-## 2. System Administrator's Guide (Database, Env, & Operasional)
+## 2. System Administrator's Guide (Database, Edge Functions, & Env)
 
-### 2.1 Setup Proyek Supabase & Auth
+### 2.1 Setup Proyek Supabase, 11 Migrasi SQL, & 2 Edge Functions
 1. Pada **Supabase Dashboard → Authentication → Sign In / Providers → Email**:
-   - Pastikan **Enable Email provider** tetap **ON**.
-   - **Matikan (OFF)** opsi **Confirm email** sesuai keputusan `KD-01` agar akun baru pada `/register` langsung memperoleh sesi aktif tanpa menunggu email konfirmasi, lalu klik **Save**.
-   - *(Opsional — untuk login sosial Google, GitHub, dan Discord):* aktifkan masing-masing provider dengan Client ID & Client Secret di **Sign In / Providers**, lalu tambahkan `http://127.0.0.1:3000/auth/callback` dan `http://localhost:3000/auth/callback` pada **Authentication → URL Configuration → Redirect URLs**. Pada Discord Developer Portal, buat aplikasi dan masukkan URL callback Supabase `https://<project-ref>.supabase.co/auth/v1/callback` di menu OAuth2 → Redirects.
-2. Pada **Supabase Dashboard → SQL Editor**, jalankan ketujuh berkas migrasi di `backend/supabase/migrations/` **secara berurutan**:
+   - Pastikan **Enable Email provider** **ON** dan matikan **Confirm email** (**OFF**, sesuai `KD-01` demo cepat).
+   - *(Opsional OAuth PKCE)* Aktifkan Discord/GitHub/Google dengan redirect `http://127.0.0.1:3000/auth/callback` dan `http://localhost:3000/auth/callback`.
+2. Pada **Supabase Dashboard → SQL Editor**, jalankan **11 berkas migrasi** di `backend/supabase/migrations/` **secara berurutan**:
    1. [202611180001_forms.sql](../../backend/supabase/migrations/202611180001_forms.sql)
    2. [202611180002_upload_receipts.sql](../../backend/supabase/migrations/202611180002_upload_receipts.sql)
    3. [202612040001_ruang_paham.sql](../../backend/supabase/migrations/202612040001_ruang_paham.sql)
    4. [202612040002_profil_tugas_umpan_balik.sql](../../backend/supabase/migrations/202612040002_profil_tugas_umpan_balik.sql)
-   5. [202612040003_timeout_dokumen.sql](../../backend/supabase/migrations/202612040003_timeout_dokumen.sql)
-   6. [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql) *(menambah kolom `tenggat` dan `GRANT UPDATE(tenggat)` pada `public.tugas`)*
-   7. [202612250001_admin.sql](../../backend/supabase/migrations/202612250001_admin.sql) *(menambah tabel `public.admin_pahamin`, kolom `umpan_balik.status`, serta RPC `akses_admin()`, `ringkasan_admin()`, `pengguna_admin()`, `umpan_balik_admin()`, dan `ubah_status_admin()`)*
-   - *(Opsional untuk Panel Admin `/admin` di produksi/live):* deploy **Supabase Edge Function** [`admin-pengguna`](../../backend/supabase/functions/admin-pengguna/index.ts), lalu tambahkan `user_id` akun admin ke tabel `public.admin_pahamin` lewat **SQL Editor** (`insert into public.admin_pahamin (user_id) values ('<uuid-akun-admin>');`). Pada mode `development` lokal tanpa `PAHAMIN_ADMIN_EMAIL`, `/admin` juga menyediakan store demo terisolasi.
-   - *Catatan:* jika `202612040003_timeout_dokumen.sql` gagal karena ekstensi `pg_cron` belum aktif, aktifkan dulu **`pg_cron`** di **Database → Extensions**, lalu jalankan ulang file ke-5.
-   - *Catatan:* jika pada `storage.objects` muncul error izin `must be owner of table objects`, jalankan DDL tabel/trigger terlebih dahulu lalu buat 3 policy (`INSERT`, `SELECT`, `DELETE`) untuk bucket privat `dokumen-pdf` melalui **Storage → Policies**.
+   5. [202612040003_timeout_dokumen.sql](../../backend/supabase/migrations/202612040003_timeout_dokumen.sql) *(aktifkan ekstensi `pg_cron` terlebih dahulu bila gagal)*
+   6. [202612240001_tugas_tenggat.sql](../../backend/supabase/migrations/202612240001_tugas_tenggat.sql)
+   7. [202612250001_admin.sql](../../backend/supabase/migrations/202612250001_admin.sql) (`admin_pahamin`, 5 RPC admin)
+   8. [202612260001_p0_alignment.sql](../../backend/supabase/migrations/202612260001_p0_alignment.sql) (`embed_provider`, `embed_model`)
+   9. [202612260002_p1_features.sql](../../backend/supabase/migrations/202612260002_p1_features.sql) (`periode_semester`, `mata_kuliah`, `tugas_dokumen`, `notifikasi_pengguna`, status/arsip)
+   10. [202612260003_p2_features.sql](../../backend/supabase/migrations/202612260003_p2_features.sql) *(Terverifikasi live `2026-12-27`: `agenda_akademik`, `riwayat_aktivitas`, dependensi tugas anti-siklus, durasi/ulang, versi PDF/chat, `pdf_update` Storage policy)*
+   11. [202612270001_admin_monitoring_maintenance.sql](../../backend/supabase/migrations/202612270001_admin_monitoring_maintenance.sql) *(Terverifikasi live `2026-12-27`: `pengaturan_sistem rls=true`, `monitoring_admin()`, `status_maintenance()`, & `ubah_maintenance_admin()`)*
+3. Deploy **2 Supabase Edge Functions** dengan secret Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`):
+   - [`admin-pengguna`](../../backend/supabase/functions/admin-pengguna/index.ts) (manajemen user di `/admin` — tambahkan UUID admin awal ke `public.admin_pahamin`).
+   - [`hapus-akun-mandiri`](../../backend/supabase/functions/hapus-akun-mandiri/index.ts) (pembersihan Storage & penghapusan akun mandiri di `/profile`).
 
 ### 2.2 Konfigurasi Environment Variables
-Ambil **Project URL** (`https://<project-ref>.supabase.co` — **tanpa akhiran `/rest/v1/`**) dan **Anon / Publishable Key** dari **Project Settings → Data API & API Keys**. Jangan pernah memasukkan `SUPABASE_SERVICE_ROLE_KEY` ke `web/.env.local` maupun `api/.env` (`DD-02`; secret service role hanya digunakan otomatis di runtime Supabase Edge Function `admin-pengguna`).
+Jangan pernah meletakkan `SUPABASE_SERVICE_ROLE_KEY` atau `GEMINI_API_KEY` ke `web/.env.local` maupun kode klien (`DD-02`).
 
 **`web/.env.local`** *(disalin dari [web/.env.example](../../web/.env.example))*:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 FASTAPI_URL=http://127.0.0.1:8000
 PAHAMIN_ADMIN_EMAIL=
 PAHAMIN_ADMIN_DEMO_PASSWORD=
@@ -72,14 +75,13 @@ PAHAMIN_ADMIN_DEMO_PASSWORD=
 **`api/.env`** *(disalin dari [api/.env.example](../../api/.env.example))*:
 ```env
 SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_ANON_KEY=<anon-atau-publishable-key>
+SUPABASE_ANON_KEY=<anon-key>
 SUPABASE_STORAGE_BUCKET=dokumen-pdf
 AI_PROVIDER=ollama
 OLLAMA_URL=http://127.0.0.1:11434
 OLLAMA_EMBED_MODEL=nomic-embed-text
 OLLAMA_CHAT_MODEL=qwen2.5:3b
 OLLAMA_KEEP_ALIVE=30m
-LLM_CONTEXT_TOKENS=4096
 GEMINI_API_KEY=
 GEMINI_EMBED_MODEL=gemini-embedding-001
 GEMINI_CHAT_MODEL=gemini-2.5-flash
@@ -88,77 +90,27 @@ PROCESS_PDF_SYNC=false
 ENABLE_DOCS=false
 ```
 
-*Catatan konfigurasi aplikasi:* batas ukuran/halaman PDF (`5 MB` / `20` halaman), batas konteks Ollama (`LLM_CONTEXT_TOKENS = 4096`), ambang kemiripan RAG terkalibrasi (`SIMILARITY_THRESHOLD = 0.65`), dan *rate limit* (`20` chat/menit, `5` proses PDF/menit) terpusat di [api/core/config.py](../../api/core/config.py) serta diekspos terautentikasi JWT lewat `GET /llm/limits`.
-
 ### 2.3 Menjalankan Layanan & Verifikasi Cepat
-Jalankan pada dua terminal terpisah dari root `pahamin/`:
 
 ```powershell
-# Terminal 1: Backend AI FastAPI
-api\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000
+# Terminal 1: Backend AI FastAPI (http://127.0.0.1:8000/health)
+api\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000 --reload
 
-# Terminal 2: Frontend Next.js
+# Terminal 2: Frontend Next.js (http://127.0.0.1:3000)
 npm --prefix web run dev -- -H 127.0.0.1 -p 3000
 ```
 
-Verifikasi kesehatan layanan:
-- Backend health check: `http://127.0.0.1:8000/health` harus mengembalikan `{"status":"ok","ollama":"up"}`.
-- Aplikasi web: `http://127.0.0.1:3000` (panduan lengkap fitur untuk pengguna akhir tersedia di [USER_MANUAL.md](USER_MANUAL.md)).
-- Verifikasi transaksi SQL 6 tabel & isolasi RLS: jalankan [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) di **Supabase Dashboard → SQL Editor** sebelum rilis final `v1.0.0`.
+- Health check: `GET http://127.0.0.1:8000/health` → `{"status":"ok","ollama":"up"}`.
+- Verifikasi SQL awal: [`verifikasi_crud_dan_rls.sql`](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) menguji `6` tabel inti (`7` tabel tambahan `v1.2–P2` perlu ditambah saat audit live SQL — lihat [AUD-PAHAMIN-001](../audit/repository-documentation-audit.md)).
 
-### 2.4 Troubleshooting Umum
-- **Error `404` pada `/auth/v1/*` atau REST:** pastikan `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` hanya berisi base URL `https://<project-ref>.supabase.co` tanpa akhiran `/rest/v1/`.
-- **Error `42501` saat unggah dokumen:** pastikan klien tidak mengirim kolom `status_proses` saat `INSERT` ke `dokumen`, karena SQL migration hanya memberi hak `INSERT` pada `(dokumen_id, user_id, nama_file, lokasi_file, ukuran_file, diunggah_pada)` dan memakai `DEFAULT 'PENDING'`.
-- **Login gagal setelah `/register`:** pastikan **Confirm email** pada Supabase Email Provider dimatikan (**OFF**) dan **Enable Email provider** tetap **ON**.
-- **Mode demo aktif (`/ruang-paham` tidak menyimpan data):** pastikan `web/.env.local` ada dan berisi URL & key Supabase yang valid, lalu restart server Next.js. Bila menjalankan lewat `docker compose up`, pastikan `web/.env` tersedia sesuai konfigurasi `docker-compose.yml`.
+### 2.4 Troubleshooting Ringkas
+- **`404` pada `/auth/v1/*`:** pastikan `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` hanya base URL tanpa akhiran `/rest/v1/`.
+- **`409 EMBED_PROVIDER_MISMATCH` saat chat:** dokumen diindeks oleh provider berbeda (`ollama` vs `gemini`); klik indeks ulang / perbarui PDF.
+- **`42501` saat insert dokumen:** pastikan migrasi `202611180001..202612260002` sudah dijalankan berurutan dan user telah login aktif.
+- **Mode demo aktif (`/ruang-paham` tidak menyimpan DB):** periksa `.env.local` (atau `.env` di root `web/` jika memakai Docker Compose).
 
 ---
 
-## 3. Opsi Hosting Cloud Gratis 24/7 (Vercel Penuh Tanpa Kartu Kredit / Render Free + Gemini API)
+## 3. Opsi Cloud 24/7, Backup, & Rollback
 
-Secara default (`v1.0.0`), PahaMIn berjalan dengan `AI_PROVIDER=ollama` secara lokal. Apabila aplikasi ingin diakses publik **24/7 tanpa menyalakan komputer/Ollama lokal** dan **tanpa kartu kredit**, gunakan dua project **Vercel (Hobby Free)** (`api/` + `web/`) atau kombinasikan dengan **Render Free** / **Hugging Face Spaces**:
-
-| Komponen | Opsi 1 (Vercel Penuh, 0 Kartu Kredit) | Opsi 2 (Render Free / HF Spaces) | Catatan Penting |
-|---|---|---|---|
-| **Frontend + SSR Gateway (`web/`)** | **Vercel (Hobby Free)** (`Root Directory`: `web`) | **Vercel (Hobby Free)** (`Root Directory`: `web`) | Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `FASTAPI_URL` (`https://<domain-api>` tanpa `/`). |
-| **Backend AI Engine (`api/`)** | **Vercel (Hobby Free)** (`Root Directory`: `api`, [api/vercel.json](../../api/vercel.json)) | **Render Free Web Service** (`uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`) | Di Vercel serverless, wajib set **`PROCESS_PDF_SYNC=true`** (`maxDuration: 300s`). Di Render/HF Spaces, pakai `PROCESS_PDF_SYNC=false`. |
-| **LLM & Embedding (`768d`)** | **Google Gemini API (Google AI Studio Free Tier)** | **Google Gemini API (Google AI Studio Free Tier)** | `AI_PROVIDER=gemini`, `GEMINI_EMBED_MODEL=gemini-embedding-001` (`768` dimensi L2 norm), `GEMINI_CHAT_MODEL=gemini-2.5-flash`. |
-| **Database, Auth & Storage** | **Supabase Free** | **Supabase Free** | Skema `vector(768)` tetap sama (`0` migrasi SQL tambahan). |
-
-### 3.1 Daftar Environment Variables Produksi Cloud
-- **Vercel — Project Frontend (`Root Directory: web`):**
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-  NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-atau-publishable-key>
-  FASTAPI_URL=https://<nama-project-api>.vercel.app
-  PAHAMIN_ADMIN_EMAIL=<email-admin-di-admin_pahamin>
-  ```
-  *(Atau isi `FASTAPI_URL` dengan URL Render `https://<service-api>.onrender.com` bila memakai Render; jangan mengatur `PAHAMIN_ADMIN_DEMO_PASSWORD` di produksi.)*
-- **Vercel — Project Backend (`Root Directory: api`):**
-  ```env
-  SUPABASE_URL=https://<project-ref>.supabase.co
-  SUPABASE_ANON_KEY=<anon-atau-publishable-key>
-  SUPABASE_STORAGE_BUCKET=dokumen-pdf
-  AI_PROVIDER=gemini
-  GEMINI_API_KEY=<api-key-google-ai-studio>
-  GEMINI_EMBED_MODEL=gemini-embedding-001
-  GEMINI_CHAT_MODEL=gemini-2.5-flash
-  LLM_CONTEXT_TOKENS=4096
-  SIMILARITY_THRESHOLD=0.65
-  PROCESS_PDF_SYNC=true
-  ENABLE_DOCS=false
-  ```
-  *(Jika memakai Render Free Python 3, tambahkan `PYTHON_VERSION=3.12.8` dan ubah `PROCESS_PDF_SYNC=false`.)*
-- **Supabase Edge Function Secrets (`admin-pengguna`):** deploy [backend/supabase/functions/admin-pengguna/index.ts](../../backend/supabase/functions/admin-pengguna/index.ts) dengan secret standar Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
-
-### 3.2 Konfigurasi Auth, Privasi & Konsistensi Vektor
-1. **Supabase Auth Redirect URLs:** tambahkan `https://<domain-vercel-web>.vercel.app/auth/callback` ke **Authentication → URL Configuration → Redirect URLs** (serta sesuaikan **Site URL**) agar login Email, Discord, dan GitHub kembali ke URL produksi.
-2. **Keamanan Kunci API:** `GEMINI_API_KEY` **hanya** boleh ditaruh di variabel environment backend `api/` dan `SUPABASE_SERVICE_ROLE_KEY` **hanya** di secret Edge Function Supabase — jangan pernah dimasukkan ke variabel `NEXT_PUBLIC_*` atau project frontend `web/`.
-3. **Catatan Privasi Data:** berbeda dari mode bawaan lokal `v1.0.0` (`AI_PROVIDER=ollama`), mengaktifkan `AI_PROVIDER=gemini` mengirim potongan teks PDF dan pertanyaan pengguna ke Google Gemini API.
-4. **Konsistensi Ruang Vektor:** jangan mencampur dokumen yang diindeks oleh `nomic-embed-text` dan `gemini-embedding-001` dalam query yang sama. Jika akun Anda sebelumnya mengunggah PDF di mode Ollama lokal dan beralih ke `gemini`, unggah ulang PDF tersebut agar vektor `potongan_dokumen` dihitung ulang dengan `gemini-embedding-001`.
-5. **Mode Sinkron (`PROCESS_PDF_SYNC=true`):** wajib bernilai `true` apabila `api/` dijalankan di **Vercel Serverless** agar pemrosesan PDF selesai sebelum respons HTTP ditutup; di host persisten seperti Render, biarkan `false`.
-
-### 3.3 Strategi Backup, Recovery, & Rollback
-- **Backup Skema & Infrastruktur:** seluruh DDL 7 tabel (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`, `admin_pahamin`), kebijakan RLS, fungsi RPC (`cari_potongan`, `akses_admin`, dll.), trigger `streak_setelah_chat`, Edge Function `admin-pengguna`, dan job `pg_cron` tersimpan terversi di `backend/supabase/` untuk rekonstruksi ulang kapan saja, dilengkapi backup/snapshot otomatis proyek pada **Supabase Dashboard → Database → Backups**.
-- **Pemulihan Dokumen Macet (`NFR-REL-03`):** ekstensi `pg_cron` menandai dokumen `PROCESSING > 10 menit` menjadi `FAILED (TIMEOUT)` sehingga pengguna dapat memproses ulang langsung lewat tombol **Coba lagi**.
-- **Prosedur Rollback Aplikasi:** kembalikan versi kode lokal ke tag rilis `v1.0.0`, gunakan *Instant Rollback* di Vercel (`web/`), dan gunakan *Rollback to Previous Deploy* di Render (`api/`). Untuk mengembalikan mode AI cloud ke mode lokal `v1.0.0`, cukup ubah `AI_PROVIDER=ollama` di `api/.env` tanpa migrasi SQL ulang (unggah ulang PDF bila sebelumnya diindeks oleh provider yang berbeda).
+Rincian penuh deployment Profil Lokal (`Ollama`) vs Profil Cloud 24/7 (`Vercel` + `Render`/`Vercel Python` + `Gemini API`), prosedur backup PostgreSQL/Storage, & langkah rollback aplikasi ke tag stabil (`v1.3.0` atau `v1.2.0`) mengacu penuh kepada **[deployment-design.md](../design/deployment-design.md)**.

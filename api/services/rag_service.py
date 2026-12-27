@@ -296,9 +296,12 @@ class RagChatService:
         _require_not_archived(doc_row)
         _require_matching_embed_provider(doc_row)
 
+        doc_version: int | None = (
+            max(1, int(doc_row["versi"] or 1)) if "versi" in doc_row else None
+        )
         relevant, is_overview = self._select_relevant_chunks(document_id, question)
         if not relevant:
-            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
+            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [], doc_version)
             return ChatResponse(
                 status="insufficient_context",
                 answer=INSUFFICIENT_CONTEXT_MESSAGE,
@@ -323,7 +326,7 @@ class RagChatService:
             json_format=False,
         )
         if INSUFFICIENT_CONTEXT_MESSAGE.lower() in raw_answer.lower():
-            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
+            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [], doc_version)
             return ChatResponse(
                 status="insufficient_context",
                 answer=INSUFFICIENT_CONTEXT_MESSAGE,
@@ -338,7 +341,7 @@ class RagChatService:
             allowed_pages,
         )
         if not answer:
-            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [])
+            self._save_conversation(document_id, question, INSUFFICIENT_CONTEXT_MESSAGE, [], doc_version)
             return ChatResponse(
                 status="insufficient_context",
                 answer=INSUFFICIENT_CONTEXT_MESSAGE,
@@ -349,7 +352,7 @@ class RagChatService:
             SourceItem(potongan_id=UUID(str(c["potongan_id"])), halaman=int(c["halaman"]))
             for c in relevant
         ]
-        self._save_conversation(document_id, question, answer, sources)
+        self._save_conversation(document_id, question, answer, sources, doc_version)
         return ChatResponse(status="success", answer=answer, sources=sources)
 
     def _save_conversation(
@@ -358,6 +361,7 @@ class RagChatService:
         question: str,
         answer: str,
         sources: list[SourceItem],
+        doc_version: int | None = None,
     ) -> None:
         base_seq: int = self.supabase.next_chat_sequence(document_id)
         serialized: list[dict[str, Any]] = [
@@ -365,9 +369,23 @@ class RagChatService:
         ]
         uid: str = str(self.supabase.user_id)
         doc_id: str = str(document_id)
-        self.supabase.insert_chat_messages(
-            [
-                {"dokumen_id": doc_id, "user_id": uid, "peran": "user", "isi": question, "sumber": None, "urutan": base_seq},
-                {"dokumen_id": doc_id, "user_id": uid, "peran": "assistant", "isi": answer, "sumber": serialized, "urutan": base_seq + 1},
-            ]
-        )
+        user_msg: dict[str, Any] = {
+            "dokumen_id": doc_id,
+            "user_id": uid,
+            "peran": "user",
+            "isi": question,
+            "sumber": None,
+            "urutan": base_seq,
+        }
+        assistant_msg: dict[str, Any] = {
+            "dokumen_id": doc_id,
+            "user_id": uid,
+            "peran": "assistant",
+            "isi": answer,
+            "sumber": serialized,
+            "urutan": base_seq + 1,
+        }
+        if doc_version is not None:
+            user_msg["versi_dokumen"] = doc_version
+            assistant_msg["versi_dokumen"] = doc_version
+        self.supabase.insert_chat_messages([user_msg, assistant_msg])

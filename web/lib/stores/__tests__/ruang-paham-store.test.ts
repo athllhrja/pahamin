@@ -336,8 +336,8 @@ describe("useRuangPahamStore", () => {
 
     await vi.waitFor(() => {
       expect(useRuangPahamStore.getState().activeDocId).toBe("doc-1");
+      expect(useRuangPahamStore.getState().messages.map((m) => m.id)).toEqual(["m-1"]);
     });
-    expect(useRuangPahamStore.getState().messages.map((m) => m.id)).toEqual(["m-1"]);
   });
 
   it("langsung masuk percakapan baru dengan bubble PDF saat mengunggah file ke-2 dan melakukan rollback jika gagal", async () => {
@@ -428,5 +428,31 @@ describe("useRuangPahamStore", () => {
     expect(state.messages[1]?.content).toContain("12 halaman terindeks");
     expect(state.loading).toBe(false);
     expect(state.uploadingFile).toBe(false);
+  });
+
+  it("membuka Notebook baru dengan daftar dokumen utuh saat login ulang dan tetap mengizinkan memilih dokumen dari sidebar", async () => {
+    const initialDocs: DocumentItem[] = [
+      { id: "doc-1", title: "Basis Data.pdf", status: "READY" },
+      { id: "doc-2", title: "Algoritma.pdf", status: "READY" },
+    ];
+    useRuangPahamStore.getState().startNewSession();
+    await useRuangPahamStore.getState().hydrate(initialDocs, false, []);
+
+    const afterLoginState = useRuangPahamStore.getState();
+    expect(afterLoginState.sessionIntent).toBe("new");
+    expect(afterLoginState.activeDocId).toBeNull();
+    expect(afterLoginState.messages).toEqual([]);
+    expect(afterLoginState.documents.map((doc) => doc.id)).toEqual(["doc-1", "doc-2"]);
+
+    mockSelectRange.mockResolvedValueOnce({
+      data: [{ pesan_id: "m-2", peran: "assistant", isi: "Ringkasan doc-2", sumber: [] }],
+      error: null,
+    });
+    await useRuangPahamStore.getState().selectDocument("doc-2");
+
+    const afterPickState = useRuangPahamStore.getState();
+    expect(afterPickState.sessionIntent).toBe("selected");
+    expect(afterPickState.activeDocId).toBe("doc-2");
+    expect(afterPickState.messages.map((msg) => msg.id)).toEqual(["m-2"]);
   });
 });

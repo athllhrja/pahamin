@@ -170,10 +170,14 @@ async function postAiEndpoint<T>(path: string, body: unknown): Promise<T> {
   return payload as T;
 }
 
-export function triggerProcessDocument(documentId: string, reprocess = false) {
+export function triggerProcessDocument(
+  documentId: string,
+  reprocess = false,
+  bumpVersion = false
+) {
   return postAiEndpoint<{ document_id: string; status: string }>(
     "/api/ai/process",
-    { document_id: documentId, reprocess }
+    { document_id: documentId, reprocess, bump_version: bumpVersion }
   );
 }
 
@@ -220,4 +224,39 @@ export function extractTasksFromDocument(documentId: string, today?: string) {
     `/api/ai/extract-tasks/${documentId}`,
     today ? { today, timezone: "Asia/Jakarta" } : {}
   );
+}
+
+export interface TaskRecommendDraft {
+  task_id: string;
+  recommended_quadrant: "DO" | "DECIDE" | "DELEGATE" | "DELETE";
+  suggested_order: number;
+  reason: string;
+}
+
+export interface TaskRecommendApiResponse {
+  status: "draft";
+  persisted: false;
+  source: "ai" | "local";
+  recommendations: TaskRecommendDraft[];
+  note?: string | null;
+}
+
+export function requestTaskRecommendations(payload: {
+  tasks: Array<{
+    task_id: string;
+    title: string;
+    current_quadrant: "DO" | "DECIDE" | "DELEGATE" | "DELETE";
+    deadline: string | null;
+    estimasi_menit?: number | null;
+    prerequisite_title?: string | null;
+    prerequisite_done?: boolean;
+    status?: "TODO" | "IN_PROGRESS";
+  }>;
+  exams: Array<{ title: string; date: string; course_name?: string | null }>;
+  today: string;
+}) {
+  return postAiEndpoint<TaskRecommendApiResponse>("/api/tasks/recommend", {
+    ...payload,
+    timezone: "Asia/Jakarta",
+  });
 }

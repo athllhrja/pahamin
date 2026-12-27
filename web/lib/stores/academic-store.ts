@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { toast } from "sonner";
+import { logUserActivity } from "@/lib/activity/log-activity";
 import {
   courseSchema,
   semesterSchema,
@@ -82,6 +83,13 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
       return false;
     }
     toast.success("Semester ditambahkan.");
+    void logUserActivity({
+      userId,
+      aksi: "tambah_semester",
+      entitasJenis: "semester",
+      entitasId: nextItem.id,
+      ringkasan: `Menambah semester "${nextItem.nama}"`,
+    });
     return true;
   },
 
@@ -195,6 +203,13 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
       return false;
     }
     toast.success("Mata kuliah ditambahkan.");
+    void logUserActivity({
+      userId,
+      aksi: "tambah_matkul",
+      entitasJenis: "mata_kuliah",
+      entitasId: nextItem.id,
+      ringkasan: `Menambah mata kuliah "${nextItem.nama}"`,
+    });
     return true;
   },
 
@@ -255,7 +270,16 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
       toast.error("Gagal menghapus mata kuliah.");
       return false;
     }
+    const targetCourse = previous.find((c) => c.id === id);
     toast.success("Mata kuliah dihapus.");
+    void logUserActivity({
+      aksi: "hapus_matkul",
+      entitasJenis: "mata_kuliah",
+      entitasId: id,
+      ringkasan: targetCourse
+        ? `Menghapus mata kuliah "${targetCourse.nama}"`
+        : "Menghapus mata kuliah",
+    });
     return true;
   },
 }));

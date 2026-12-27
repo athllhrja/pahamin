@@ -5,14 +5,22 @@ import { cookies } from "next/headers";
 import type {
   AdminFeedback,
   AdminFilter,
+  AdminMaintenance,
+  AdminMonitoring,
   AdminStatus,
   AdminUser,
 } from "@/lib/schemas/admin";
 import type { RegisterInput } from "@/lib/schemas/auth";
 
-const DEMO_COOKIE = "pahamin-admin-demo";
+export const DEMO_COOKIE = "pahamin-admin-demo";
 const SESSION_SECONDS = 3600;
-const sessions = new Map<string, number>();
+const globalDemo = globalThis as unknown as {
+  __pahaminAdminDemoSessions?: Map<string, number>;
+  __pahaminAdminDemoMaintenance?: AdminMaintenance;
+};
+const sessions =
+  globalDemo.__pahaminAdminDemoSessions ??
+  (globalDemo.__pahaminAdminDemoSessions = new Map<string, number>());
 const users: (AdminUser & { selesai: number; pdfSiap: number })[] = [
   {
     id: randomUUID(),
@@ -54,6 +62,15 @@ const reports: (AdminFeedback & { userId: string })[] = [
   },
 ];
 
+const maintenanceState: AdminMaintenance =
+  globalDemo.__pahaminAdminDemoMaintenance ??
+  (globalDemo.__pahaminAdminDemoMaintenance = {
+    aktif: false,
+    pesan:
+      "PahaMIn sedang dalam pemeliharaan terjadwal. Silakan coba beberapa saat lagi.",
+    diperbarui_pada: "2026-12-27T09:00:00.000Z",
+  });
+
 export function demoPassword() {
   if (
     process.env.NODE_ENV !== "development" ||
@@ -70,7 +87,7 @@ export async function startDemoSession() {
   (await cookies()).set(DEMO_COOKIE, token, {
     httpOnly: true,
     sameSite: "strict",
-    path: "/admin",
+    path: "/",
     maxAge: SESSION_SECONDS,
   });
 }
@@ -79,17 +96,19 @@ export async function endDemoSession() {
   const store = await cookies();
   const token = store.get(DEMO_COOKIE)?.value;
   if (token) sessions.delete(token);
-  store.set(DEMO_COOKIE, "", { path: "/admin", maxAge: 0 });
+  store.set(DEMO_COOKIE, "", { path: "/", maxAge: 0 });
 }
 
-export async function hasDemoSession() {
-  if (!demoPassword()) return false;
-  const token = (await cookies()).get(DEMO_COOKIE)?.value;
-  if (!token) return false;
+export function hasValidDemoToken(token?: string): boolean {
+  if (!demoPassword() || !token) return false;
   const expires = sessions.get(token);
   if (expires && expires > Date.now()) return true;
   sessions.delete(token);
   return false;
+}
+
+export async function hasDemoSession() {
+  return hasValidDemoToken((await cookies()).get(DEMO_COOKIE)?.value);
 }
 
 export function demoData(filter: AdminFilter) {
@@ -155,4 +174,28 @@ export function updateDemoStatus(id: string, status: AdminStatus) {
   if (!report) return "Laporan tidak ditemukan.";
   report.status = status;
   return null;
+}
+
+export function demoMonitoring(): AdminMonitoring {
+  return {
+    pdfErrors: [{ kode: "NO_TEXT", jumlah: 1 }],
+    totalChat: 24,
+    insufficientChat: 3,
+    totalUkuranPdf: 3_670_016,
+    totalPotongan: 42,
+  };
+}
+
+export function getDemoMaintenance(): AdminMaintenance {
+  return { ...maintenanceState };
+}
+
+export function updateDemoMaintenance(
+  aktif: boolean,
+  pesan: string
+): AdminMaintenance {
+  maintenanceState.aktif = aktif;
+  maintenanceState.pesan = pesan;
+  maintenanceState.diperbarui_pada = new Date().toISOString();
+  return { ...maintenanceState };
 }

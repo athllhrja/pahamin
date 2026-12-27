@@ -1,10 +1,10 @@
 # Class Diagram Aplikasi PahaMIn
 
-Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (diselaraskan dengan baseline `v1.2.0` dan blueprint **`SKPL`/`DPPL v2.0`**).
+Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (diselaraskan dengan **[`SKPL.md`](../requirements/SKPL.md)** dan **[`DPPL.md`](../design/DPPL.md)** pada `v1.3.0` + Working Tree `P2`).
 
 # 1. Tujuan dan ruang lingkup
 
-Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada **[SKPL v2.0](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md)** dan **[DPPL v2.0](DPPL_PahaMIn_INTERCORP_v2.0.md)** (mencakup entitas aktual `v1.2.0` beserta perluasan akademik, produktivitas, notifikasi, dan privasi `v2.0`). Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
+Laporan ini menyajikan class diagram PahaMIn berdasarkan model data dan rancangan layanan pada **[SKPL PahaMIn](../requirements/SKPL.md)** dan **[DPPL PahaMIn](../design/DPPL.md)** (`13` entitas tabel + perluasan `P0/P1/P2`). Tujuannya adalah memperlihatkan kelas yang dikelola aplikasi, relasi antarkelas, multiplicity, atribut beserta tipe dan visibility, serta operasi yang disediakan kelas.
 
 PahaMIn membantu mahasiswa mengelola prioritas tugas dengan Matriks Eisenhower, menyusun perencanaan akademik (semester, mata kuliah, kalender ujian), memantau produktivitas dan pengingat, serta memahami materi PDF melalui Ruang Paham berbasis RAG. Model mengikuti **13 entitas tabel aplikasi** pada DPPL `v2.0` (dari sebelumnya 7 entitas pada rilis `v1.2.0`). Identitas akun dimiliki Supabase Auth; kelas layanan autentikasi ditampilkan sebagai integrasi eksternal.
 
@@ -1246,20 +1246,19 @@ export abstract class ActivityLogService {
 
 Kelas domain dan signature di atas belum mengimplementasikan validasi, persistence, atau aturan bisnis. Implementasi kelak harus menggunakan pola validasi frontend proyek dan kontrak Supabase/FastAPI; tipe data dan aturan tabel tetap diverifikasi pada batas backend/database.
 
-# 8. Implementasi dan integrasi alur login (IMK – kode – database)
+# 8. Implementasi dan integrasi alur autentikasi & RAG (IMK – kode – database)
 
-Alur autentikasi PahaMIn telah diimplementasikan secara menyeluruh menghubungkan lapisan antarmuka pengguna (IMK), kode aplikasi Next.js App Router, dan database Supabase (`auth.users` serta 7 tabel domain `public` termasuk `admin_pahamin`):
+Alur autentikasi dan inti aplikasi PahaMIn menghubungkan lapisan antarmuka pengguna (IMK), kode Next.js App Router + FastAPI, dan database Supabase (`auth.users` serta **13 tabel** domain `public` pada baseline terkini, diperluas dari `7` tabel pada `v1.2.0`):
 
 1. **Lapisan IMK / Antarmuka (`web/app/login/page.tsx`, `web/app/register/page.tsx`, `web/components/auth/`):**
-   - Mengikuti acuan visual ekspor Figma (`LOGIN.png`, `SIGN IN.png`) dan komponen modal autentikasi berbahasa Indonesia (`"Masuk"`, `"Selamat datang kembali!"`, `"Daftar"`, `"Ingat saya"`, `"Lupa password?"`, `"atau lanjutkan dengan"`) di atas latar belakang *shell* Ruang Paham yang diburamkan (`AuthShellBackdrop`).
-   - Memakai validasi `react-hook-form` + `zodResolver` (`web/lib/schemas/auth.ts`) dan `validators.ts` dengan pesan gagal masuk yang netral (`"Email atau password salah"`) sesuai `NFR-SEC-05` agar tidak membocorkan keberadaan email pengguna, serta indikator kekuatan kata sandi (`PasswordStrengthChecklist`) yang tampil saat mengetik sandi pada `/register`.
+   - Mengikuti acuan visual ekspor Figma (`LOGIN.png`, `SIGN IN.png`) dan komponen modal autentikasi berbahasa Indonesia di atas `AuthShellBackdrop`.
+   - Memakai validasi `react-hook-form` + `zodResolver` (`web/lib/schemas/auth.ts`) dan `validators.ts` (`BR-19`) dengan pesan gagal netral serta `PasswordStrengthChecklist` pada `/register`.
 2. **Lapisan Kode & Proteksi Sesi (`web/proxy.ts`, `web/lib/supabase/client.ts`, `web/lib/supabase/server.ts`):**
-   - Form `LoginForm` memanggil `supabase.auth.signInWithPassword({ email, password })` dan `RegisterForm` memanggil `supabase.auth.signUp({ email, password, options: { data: { full_name, username } } })`.
-   - `web/proxy.ts` (Next.js 16 Proxy) memverifikasi identitas pengguna pada sisi server melalui `supabase.auth.getUser()`, menyegarkan cookie sesi HTTP-only, mengalihkan pengguna tanpa sesi dari rute terlindungi (`/ruang-paham`, `/matrix`, `/profile`, `/settings`, `/pengaturan/chat`, `/bantuan`) ke `/login`, serta mengalihkan pengguna yang sudah masuk dari `/login` dan `/register` ke `/ruang-paham`.
-   - Aksi keluar pada `AppHeader` dan `ProfileView` memanggil `supabase.auth.signOut()`, membersihkan sesi, dan mengarahkan pengguna kembali ke `/login`.
-3. **Lapisan Database (`auth.users` & `public.profil_pengguna`, `dokumen`, `tugas`, `pesan_chat`, `umpan_balik`, `admin_pahamin`):**
-   - Identitas `auth.users.id` menjadi kunci relasi `user_id` pada seluruh tabel domain dengan kebijakan *Row Level Security* (`auth.uid() = user_id`), sedangkan panel `/admin` diverifikasi lewat fungsi `akses_admin()` terhadap tabel `admin_pahamin`.
-   - Saat pengguna masuk atau mendaftar, baris `profil_pengguna` disinkronkan (`upsert` pada `user_id`), dan halaman `/ruang-paham`, `/matrix`, serta `/profile` memuat data milik pengguna yang sedang aktif langsung dari Supabase PostgreSQL.
+   - Form `LoginForm` memanggil `supabase.auth.signInWithPassword` dan `RegisterForm` memanggil `supabase.auth.signUp`.
+   - `web/proxy.ts` memverifikasi klaim sesi lewat `supabase.auth.getClaims()` (dan SSR pages memakai `getAuthenticatedServerUser()` / `getUser()`) pada seluruh rute terlindungi (`/ruang-paham`, `/matrix`, `/mata-kuliah`, `/kalender`, `/produktivitas`, `/riwayat-aktivitas`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`), sementara `/admin` diverifikasi lewat `PAHAMIN_ADMIN_EMAIL` + `akses_admin()`.
+3. **Lapisan Database (`auth.users` & `13 tabel public`):**
+   - Identitas `auth.users.id` menjadi kunci `user_id` dengan *Row Level Security* (`auth.uid() = user_id AND sesi_aktif()`).
+   - Saat login atau callback OAuth, `touchUserProfile()` (`web/lib/authApi.ts`) dan `/auth/callback` menyinkronkan `profil_pengguna` melalui **`UPDATE` kolom `diperbarui_pada`** (sesuai column-level `GRANT`, bukan `UPSERT`).
 
 ## 8.1 Sequence diagram alur login dan proteksi sesi (IMK – kode – database)
 
@@ -1286,21 +1285,21 @@ sequenceDiagram
             ZOD-->>UI: Tangkap error
             UI-->>M: Tampilkan pesan netral "Email atau password salah" (NFR-SEC-05)
         else Kredensial valid
-            AUTH-->>ZOD: Kembalikan session (JWT access_token + refresh_token) & user
-            ZOD->>DB: UPSERT public.profil_pengguna (user_id = auth.uid())
-            DB-->>ZOD: Baris profil_pengguna tersinkronisasi (RLS: auth.uid() = user_id)
+            AUTH-->>ZOD: Kembalikan session & user
+            ZOD->>DB: UPDATE public.profil_pengguna SET diperbarui_pada = now() WHERE user_id = auth.uid()
+            DB-->>ZOD: Profil tersinkronisasi (RLS + GRANT update(diperbarui_pada))
             ZOD-->>UI: Login sukses, simpan cookie sesi SSR
             UI->>PRX: Navigasi ke /ruang-paham + router.refresh()
         end
     end
 
     Note over M,DB: B. Verifikasi Sesi Server & Muat Data Terlindungi
-    PRX->>AUTH: supabase.auth.getUser() (verifikasi JWT dari cookie)
+    PRX->>AUTH: supabase.auth.getClaims() / SSR getUser()
     alt Sesi tidak ada / kedaluwarsa
-        AUTH-->>PRX: user = null
+        AUTH-->>PRX: tidak terautentikasi
         PRX-->>M: Redirect 307 ke /login?next=/ruang-paham
     else Sesi valid
-        AUTH-->>PRX: user terverifikasi (id, email, user_metadata)
+        AUTH-->>PRX: user terverifikasi
         PRX->>DB: SELECT dokumen_id, nama_file, status_proses FROM dokumen WHERE user_id = user.id
         DB-->>PRX: Daftar dokumen milik pengguna (difilter RLS)
         PRX-->>M: Render halaman Ruang Paham (/ruang-paham)
@@ -1348,11 +1347,20 @@ Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1
 | **Pengaturan, Gaya Chat & Bantuan (`FeedbackService`)** | `web/lib/schemas/settings.ts`, `web/components/providers/app-preferences-provider.tsx`, `web/app/pengaturan/chat/page.tsx`, `web/app/settings/page.tsx`, `web/app/bantuan/page.tsx`, `web/components/pengaturan/*`, `web/components/settings/*` | `preferencesSchema`, `parseUserPreferences()`, `feedbackSchema`, `ChatSettingsView`, `SettingsView`, `HelpView` | Mengelola gaya penjelasan `activeStyle` (`localStorage` sinkron ke Ruang Paham), `profil_pengguna.preferensi` (tema `next-themes`, ukuran teks, bahasa, notifikasi), FAQ statis, dan `umpan_balik` (`bug`/`feedback`) |
 | **Keamanan & Pemodelan** | `web/next.config.ts`, `web/lib/schemas/auth.ts`, `api/core/security.py`, `docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`, `backend/supabase/queries/verifikasi_crud_dan_rls.sql`, `docs/qa/AUDIT_MERGE_DAN_INTEGRASI_OPSI_B.md` | `resolveSafeRedirectPath()`, `_prune_empty_buckets()`, `forwardTaskRequest()` | Menutup celah `nextPath`, CSRF `/api/tasks/*` + `getUser()`, security headers (`microphone=(self)`), membersihkan bucket rate limit, serta melengkapi DFD/PSPEC/Navigation Map & hasil audit Opsi B |
 
+## 8.5 Pemetaan modul ekspansi `v2.0` (Paket `P0`, `P1`, & `P2`)
+
+| Lapisan / Area | Berkas Implementasi Aktual | Kelas / Simbol Utama | Kesesuaian dengan Diagram |
+|---|---|---|---|
+| **Migrasi SQL `v2.0` (`P0`, `P1`, `P2`)** | `backend/supabase/migrations/202612260001_p0_alignment.sql`, `202612260002_p1_features.sql`, `202612260003_p2_features.sql` | `periode_semester`, `mata_kuliah`, `tugas_dokumen`, `notifikasi_pengguna`, `agenda_akademik`, `riwayat_aktivitas`, `cegah_siklus_tugas()` | Mewujudkan seluruh 13 entitas DPPL `v2.0` + kebijakan RLS pemilik dan pencegah siklus prasyarat |
+| **Akademik, Kalender & Beban Mingguan** | `web/app/mata-kuliah/`, `web/app/kalender/`, `web/app/produktivitas/`, `web/lib/stores/academic-store.ts`, `calendar-store.ts`, `web/lib/schemas/calendar.ts`, `web/components/calendar/*`, `web/components/productivity/weekly-workload-card.tsx` | `AcademicView`, `CalendarView`, `CalendarDayPanel`, `CalendarAgendaDialog`, `ProductivityView`, `WeeklyWorkloadCard`, `useAcademicStore`, `useCalendarStore`, `detectCalendarWorkloadWarnings()`, `computeWeeklyWorkload()` | Memetakan `AcademicTerm`, `Course`, & `AcademicEvent` beserta deteksi kepadatan/ujian non-warna (`DT-06`) dan analisis beban 7 hari (`Asia/Jakarta`) |
+| **Matriks Tugas, Prasyarat, Pengulangan & Saran AI** | `web/lib/schemas/matrix.ts`, `web/lib/stores/matrix-store.ts`, `web/app/api/tasks/recommend/route.ts`, `web/components/matrix/ai-recommend-dialog.tsx`, `prerequisite-override-dialog.tsx`, `api/services/recommend_service.py` | `wouldCreateDependencyCycle()`, `hasUnmetPrerequisite()`, `computeNextRecurrenceDeadline()`, `RecommendTasksService`, `AiRecommendDialog`, `PrerequisiteOverrideDialog` | Memetakan dependensi asiklik `Task`, override konfirmasi eksplisit, pengulangan periodik, & rekomendasi AI berprinsip HITL (`5/mnt`) |
+| **Versi PDF, Riwayat Aktivitas, Ekspor & i18n** | `api/services/pdf_service.py`, `rag_service.py`, `web/lib/activity/log-activity.ts`, `export-user-data.ts`, `web/lib/supabase/fetch-export-data.ts`, `web/app/riwayat-aktivitas/`, `web/lib/i18n/translations.ts`, `web/components/providers/app-preferences-provider.tsx` | `bump_version`, `versi_dokumen`, `logUserActivity()`, `buildPortableJsonExport()`, `buildPortableCsvExport()`, `ActivityExportView`, `getTranslation()`, `useLanguage()` | Menandai riwayat chat versi lama (`Document` & `ChatMessage`), menyimpan `ActivityLog`, mengekspor data portabel bebas vektor/rahasia, & melayani terjemahan `id`/`en` |
+
 # 9. Sumber acuan
 
-- [`docs/perancangan/DPPL_PahaMIn_INTERCORP_v2.0.md`](DPPL_PahaMIn_INTERCORP_v2.0.md): diagram layanan, ERD 13 tabel, kamus data, aturan autentikasi, RLS, Optimistic Locking, serta pembagian tanggung jawab frontend/backend (`v1.4` dipertahankan sebagai arsip baseline).
+- [`docs/design/DPPL.md`](../design/DPPL.md): diagram layanan, ERD 13 tabel, kamus data, aturan autentikasi, RLS, Optimistic Locking, serta pembagian tanggung jawab frontend/backend (`SKPL/DPPL v1.4` dipertahankan sebagai arsip historis `v1.2.0`).
 - [`docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`](Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `DT-01`–`DT-06`, dan Webpage Navigation Map `v2.0`.
-- [`docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md`](../spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md): aktor, 22 use case, 87 `FR-*`, 54 `NFR-*`, 21 `BR-*`, dan aturan domain (`v1.4` dipertahankan sebagai arsip baseline).
-- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS basis data (`v1.2.0`).
-- [`docs/qa/DUPL_PahaMIn_INTERCORP.md`](../qa/DUPL_PahaMIn_INTERCORP.md): bukti pengujian aktual `v1.2.0` dan rencana pengujian blueprint `v2.0`.
+- [`docs/requirements/SKPL.md`](../requirements/SKPL.md): aktor, 22 use case, 87 `FR-*`, 54 `NFR-*`, `BR-01`–`BR-21` (dan usulan `BR-22`–`BR-25`), serta aturan domain.
+- `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS basis data (`v1.2.0`, mencakup 6 tabel awal).
+- [`docs/testing/DUPL.md`](../testing/DUPL.md) & [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md): bukti pengujian lokal aktual (`200` unit test) dan status verifikasi live yang masih *Pending*.
 - [`docs/panduan/.cursorrules`](../panduan/.cursorrules): standar arsitektur PahaMIn yang menjadi batas implementasi.

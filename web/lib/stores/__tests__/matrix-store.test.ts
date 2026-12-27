@@ -12,6 +12,10 @@ vi.mock("sonner", () => ({
   },
 }));
 
+vi.mock("@/lib/activity/log-activity", () => ({
+  logUserActivity: vi.fn(),
+}));
+
 const mockInsert = vi.fn();
 const mockUpdateEq = vi.fn();
 const mockDeleteEq = vi.fn();
@@ -71,6 +75,7 @@ describe("useMatrixStore", () => {
       inputText: "",
       selectedQuadrant: "DO",
       isRecording: false,
+      pendingTaskIds: [],
     });
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-test-key";
@@ -384,5 +389,164 @@ describe("useMatrixStore", () => {
     expect(mockInsert).toHaveBeenCalledWith("tugas_dokumen", [
       { tugas_id: "t-3", dokumen_id: docA },
     ]);
+  });
+
+  it("menolak siklus dependensi, mewajibkan override prasyarat aktif, memicu tugas berulang, dan melepas prasyarat anak saat hapus (P2)", async () => {
+    useMatrixStore.setState({
+      tasks: [
+        {
+          id: "t-parent",
+          judul: "Baca Modul",
+          mendesak: true,
+          penting: true,
+          selesai: false,
+          status: "TODO",
+          posisi: 0,
+          tenggat: "2026-10-12",
+          aturanUlang: { frekuensi: "mingguan", interval: 1 },
+        },
+        {
+          id: "t-child",
+          judul: "Buat Ringkasan",
+          mendesak: true,
+          penting: true,
+          selesai: false,
+          status: "TODO",
+          posisi: 1,
+          prasyaratTugasId: "t-parent",
+        },
+      ],
+    });
+
+    const cycleBlocked = await useMatrixStore.getState().updateTaskDetails("t-parent", {
+      judul: "Baca Modul",
+      quadrant: "DO",
+      tenggat: "2026-10-12",
+      prasyaratTugasId: "t-child",
+    });
+    expect(cycleBlocked).toBe(false);
+    expect(mockUpdateEq).not.toHaveBeenCalled();
+
+    const blockedDone = await useMatrixStore.getState().setTaskStatus("t-child", "DONE");
+    expect(blockedDone).toBe(false);
+
+    mockUpdateEq.mockResolvedValue({ error: null });
+    const overrideDone = await useMatrixStore
+      .getState()
+      .setTaskStatus("t-child", "DONE", { confirmOverride: true });
+    expect(overrideDone).toBe(true);
+    expect(useMatrixStore.getState().tasks.find((t) => t.id === "t-child")?.selesai).toBe(true);
+
+    mockInsert.mockResolvedValueOnce({ error: null });
+    const parentDone = await useMatrixStore.getState().setTaskStatus("t-parent", "DONE");
+    expect(parentDone).toBe(true);
+    const allTasks = useMatrixStore.getState().tasks;
+    expect(allTasks.find((t) => t.id === "t-parent")?.aturanUlang).toBeNull();
+    const spawned = allTasks.find((t) => t.id !== "t-parent" && t.id !== "t-child");
+    expect(spawned).toBeTruthy();
+    expect(spawned?.tenggat).toBe("2026-10-19");
+    expect(spawned?.aturanUlang).toEqual({ frekuensi: "mingguan", interval: 1 });
+    expect(spawned?.status).toBe("TODO");
+
+    useMatrixStore.setState({
+      tasks: [
+        { id: "p-del", judul: "Induk", mendesak: true, penting: true, selesai: false, posisi: 0 },
+        { id: "c-dep", judul: "Anak", mendesak: true, penting: true, selesai: false, posisi: 1, prasyaratTugasId: "p-del" },
+      ],
+    });
+    mockDeleteEq.mockResolvedValueOnce({ error: null });
+    await useMatrixStore.getState().deleteTask("p-del");
+    expect(useMatrixStore.getState().tasks.find((t) => t.id === "c-dep")?.prasyaratTugasId).toBeNull();
+  });
+
+  it("menyelaraskan diperbaruiPada tugas tetangga saat reorderTasks dan melewati tugas yang posisinya tetap", async () => {
+    useMatrixStore.setState({
+      tasks: [
+        { id: "do-1", judul: "Revisi bab 2", mendesak: true, penting: true, selesai: false, posisi: 0, diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+        { id: "dec-stay", judul: "Kuis basis data", mendesak: false, penting: true, selesai: false, posisi: 0, diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+        { id: "dec-move", judul: "Presentasi", mendesak: false, penting: true, selesai: false, posisi: 1, linkedDocIds: ["doc-1"], diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+        { id: "dec-shift", judul: "LPJ", mendesak: false, penting: true, selesai: false, posisi: 2, diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+      ],
+    });
+
+    mockUpdateEq.mockImplementation((_table: string, _col: string, id: string) => {
+      if (id === "dec-move") {
+        return {
+          eq: () => ({
+            select: async () => ({
+              data: [{ tugas_id: "dec-move", judul: "Presentasi", mendesak: true, penting: true, selesai: false, posisi: 1, diperbarui_pada: "2026-12-26T02:00:00.000Z" }],
+              error: null,
+            }),
+          }),
+        };
+      }
+      return {
+        select: async () => ({
+          data: [{ tugas_id: id, diperbarui_pada: "2026-12-26T02:00:05.000Z" }],
+          error: null,
+        }),
+      };
+    });
+
+    await useMatrixStore.getState().reorderTasks("dec-move", "DO", 1);
+
+    const updatedIds = mockUpdateEq.mock.calls.map((call) => call[2]);
+    expect(updatedIds).toEqual(["dec-move", "dec-shift"]);
+    const stateTasks = useMatrixStore.getState().tasks;
+    expect(stateTasks.find((t) => t.id === "dec-move")?.diperbaruiPada).toBe("2026-12-26T02:00:00.000Z");
+    expect(stateTasks.find((t) => t.id === "dec-move")?.linkedDocIds).toEqual(["doc-1"]);
+    expect(stateTasks.find((t) => t.id === "dec-shift")?.diperbaruiPada).toBe("2026-12-26T02:00:05.000Z");
+    expect(stateTasks.find((t) => t.id === "dec-stay")?.diperbaruiPada).toBe("2026-12-26T01:00:00.000Z");
+  });
+
+  it("mencegah klik ganda pada tugas in-flight dan mengisolasi rollback antartugas paralel", async () => {
+    useMatrixStore.setState({
+      tasks: [
+        { id: "t-1", judul: "Tugas 1", mendesak: true, penting: true, selesai: false, posisi: 0, diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+        { id: "t-2", judul: "Tugas 2", mendesak: false, penting: true, selesai: false, posisi: 0, diperbaruiPada: "2026-12-26T01:00:00.000Z" },
+      ],
+      pendingTaskIds: [],
+    });
+
+    let resolveTask1!: (val: { data: Array<Record<string, unknown>>; error: null }) => void;
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    mockUpdateEq.mockImplementation((_table: string, _col: string, id: string) => {
+      if (id === "t-1") {
+        return {
+          eq: () => ({
+            select: () =>
+              new Promise((resolve) => {
+                resolveTask1 = resolve;
+              }),
+          }),
+        };
+      }
+      return {
+        eq: () => ({
+          select: async () => ({ data: null, error: { message: "Temporary failure" } }),
+        }),
+      };
+    });
+
+    const firstAttempt = useMatrixStore.getState().toggleTaskDone("t-1");
+    const duplicateClick = await useMatrixStore.getState().toggleTaskDone("t-1");
+    expect(duplicateClick).toBe(false);
+
+    const secondTask = await useMatrixStore.getState().toggleTaskDone("t-2");
+    expect(secondTask).toBe(false);
+    expect(useMatrixStore.getState().tasks.find((t) => t.id === "t-2")?.selesai).toBe(false);
+    expect(useMatrixStore.getState().tasks.find((t) => t.id === "t-1")?.selesai).toBe(true);
+
+    resolveTask1({
+      data: [{ tugas_id: "t-1", judul: "Tugas 1", mendesak: true, penting: true, selesai: true, status_tugas: "DONE", posisi: 0, diperbarui_pada: "2026-12-26T02:00:00.000Z" }],
+      error: null,
+    });
+    const firstDone = await firstAttempt;
+    expect(firstDone).toBe(true);
+    expect(mockUpdateEq).toHaveBeenCalledTimes(2);
+    expect(useMatrixStore.getState().pendingTaskIds).toEqual([]);
+    expect(useMatrixStore.getState().tasks.find((t) => t.id === "t-1")?.diperbaruiPada).toBe("2026-12-26T02:00:00.000Z");
+    consoleSpy.mockRestore();
   });
 });

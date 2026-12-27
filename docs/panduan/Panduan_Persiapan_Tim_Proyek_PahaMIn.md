@@ -3,7 +3,7 @@
 **INTERCORP** — *Pembagian peran, perangkat kerja, dan rencana sprint*
 
 > [!NOTE]
-> **Catatan Penyelarasan (`main` Sprint 3):** Dokumen ini dikonversi dari berkas persiapan awal tim (`Panduan_Persiapan_Tim_Proyek_PahaMIn.docx`) agar terbaca langsung di repositori. Penamaan tabel akhir (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), penetapan model AI aktual (**`qwen2.5:3b`** menggantikan usulan awal `qwen 3.6`), keputusan akses Supabase tanpa `SUPABASE_SERVICE_ROLE_KEY` di aplikasi (`DD-02`), serta lingkup rilis final mengacu pada [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) dan [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md).
+> **Catatan Penyelarasan (`main` Sprint 3 → Standar Terkini):** Dokumen ini merupakan arsip konversi berkas persiapan awal tim (`Panduan_Persiapan_Tim_Proyek_PahaMIn.docx`) agar terbaca langsung di repositori. Penamaan tabel awal (`profil_pengguna`, `tugas`, `dokumen`, `potongan_dokumen`, `pesan_chat`, `umpan_balik`), penetapan model AI aktual (`qwen2.5:3b` menggantikan usulan awal `qwen 3.6`), keputusan akses Supabase tanpa `SUPABASE_SERVICE_ROLE_KEY` di aplikasi (`DD-02`), dan lingkup rilis awal mengacu pada baseline historis [SKPL v1.4](../spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md) dan [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md) (`v1.2.0`). Untuk spesifikasi kebutuhan, desain 13 entitas, dan arsitektur aktif saat ini, lihat [`docs/requirements/SKPL.md`](../requirements/SKPL.md) dan [`docs/design/DPPL.md`](../design/DPPL.md).
 
 ---
 

@@ -1,16 +1,12 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Search, Sparkles, X } from "lucide-react";
+import { SmoothSelect } from "@/components/ui/smooth-select";
+import { useLanguage } from "@/components/providers/app-preferences-provider";
+import { getTranslation } from "@/lib/i18n/translations";
 import type { CourseItem } from "@/lib/schemas/academic";
 import type { MatrixStatusFilter } from "@/lib/stores/matrix-store";
 import { cn } from "@/lib/utils";
-
-const FILTER_OPTIONS: Array<{ key: MatrixStatusFilter; label: string }> = [
-  { key: "all", label: "Semua" },
-  { key: "active", label: "Aktif" },
-  { key: "completed", label: "Selesai" },
-  { key: "archived", label: "Arsip" },
-];
 
 interface MatrixToolbarProps {
   searchQuery: string;
@@ -22,6 +18,7 @@ interface MatrixToolbarProps {
   onChangeSearch: (query: string) => void;
   onChangeFilter: (filter: MatrixStatusFilter) => void;
   onChangeCourseFilter?: (courseId: string) => void;
+  onOpenRecommend?: () => void;
 }
 
 export function MatrixToolbar({
@@ -34,7 +31,16 @@ export function MatrixToolbar({
   onChangeSearch,
   onChangeFilter,
   onChangeCourseFilter,
+  onOpenRecommend,
 }: MatrixToolbarProps) {
+  const { language } = useLanguage();
+  const dict = getTranslation(language);
+  const filterOptions: Array<{ key: MatrixStatusFilter; label: string }> = [
+    { key: "all", label: dict.common.all },
+    { key: "active", label: dict.common.active },
+    { key: "completed", label: dict.common.completed },
+    { key: "archived", label: dict.common.archived },
+  ];
   return (
     <div className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-1 sm:px-6">
       <div className="flex flex-wrap items-center gap-2">
@@ -48,7 +54,7 @@ export function MatrixToolbar({
             type="text"
             value={searchQuery}
             onChange={(event) => onChangeSearch(event.target.value)}
-            placeholder="Cari tugas…"
+            placeholder={dict.matrix.searchPlaceholder}
             className="min-w-0 flex-1 bg-transparent text-xs text-[#111827] placeholder-[#9ca3af] outline-none sm:text-sm dark:text-foreground dark:placeholder:text-muted-foreground"
           />
           {searchQuery && (
@@ -64,20 +70,17 @@ export function MatrixToolbar({
         </div>
 
         {onChangeCourseFilter && courses.length > 0 && (
-          <select
-            aria-label="Filter mata kuliah"
+          <SmoothSelect
+            ariaLabel="Filter mata kuliah"
             value={courseFilter}
-            onChange={(event) => onChangeCourseFilter(event.target.value)}
-            className="rounded-xl border border-[#e5e7eb] bg-white px-3 py-2 text-xs text-[#111827] shadow-2xs dark:border-border dark:bg-card dark:text-foreground"
-          >
-            <option value="all">Semua Mata Kuliah</option>
-            <option value="none">Tanpa Mata Kuliah</option>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.kode ? `${c.kode} · ${c.nama}` : c.nama}
-              </option>
-            ))}
-          </select>
+            onValueChange={onChangeCourseFilter}
+            className="w-auto min-w-[170px] bg-white px-3 py-2 text-xs font-normal"
+            options={[
+              { value: "all", label: dict.matrix.allCourses },
+              { value: "none", label: dict.matrix.noCourse },
+              ...courses.map((c) => ({ value: c.id, label: c.kode ? `${c.kode} · ${c.nama}` : c.nama })),
+            ]}
+          />
         )}
       </div>
 
@@ -87,7 +90,7 @@ export function MatrixToolbar({
           aria-label="Filter status tugas"
           className="inline-flex items-center gap-1 rounded-full bg-[#eef4ff] p-1 dark:bg-muted"
         >
-          {FILTER_OPTIONS.map((option) => (
+          {filterOptions.map((option) => (
             <button
               key={option.key}
               type="button"
@@ -106,8 +109,18 @@ export function MatrixToolbar({
         </div>
 
         <span className="hidden text-xs font-medium text-[#6b7280] tabular-nums sm:inline dark:text-muted-foreground">
-          {completedCount}/{totalCount} selesai
+          {completedCount}/{totalCount} {dict.matrix.doneSuffix}
         </span>
+        {onOpenRecommend && (
+          <button
+            type="button"
+            onClick={onOpenRecommend}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#dbeafe] bg-[#eff6ff] px-2.5 py-1.5 text-xs font-semibold text-[#2563eb] transition hover:bg-[#dbeafe] dark:border-border dark:bg-accent"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{dict.matrix.aiRecommend}</span>
+          </button>
+        )}
       </div>
     </div>
   );

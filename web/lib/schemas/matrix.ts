@@ -10,6 +10,13 @@ export const TASK_STATUS_KEYS = ["TODO", "IN_PROGRESS", "DONE", "ARCHIVED"] as c
 
 export type TaskStatus = (typeof TASK_STATUS_KEYS)[number];
 
+export type RecurrenceFrequency = "mingguan" | "bulanan";
+
+export interface RecurrenceRule {
+  frekuensi: RecurrenceFrequency;
+  interval: number;
+}
+
 export interface MatrixTaskItem {
   id: string;
   judul: string;
@@ -23,6 +30,98 @@ export interface MatrixTaskItem {
   selesaiPada?: string | null;
   matkulId?: string | null;
   linkedDocIds?: string[];
+  prasyaratTugasId?: string | null;
+  estimasiMenit?: number | null;
+  aturanUlang?: RecurrenceRule | null;
+}
+
+export function parseRecurrenceRule(raw: unknown): RecurrenceRule | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  const freq = obj.frekuensi;
+  if (freq !== "mingguan" && freq !== "bulanan") {
+    return null;
+  }
+  const rawInterval = typeof obj.interval === "number" ? Math.trunc(obj.interval) : 1;
+  return {
+    frekuensi: freq,
+    interval: Math.min(12, Math.max(1, Number.isFinite(rawInterval) ? rawInterval : 1)),
+  };
+}
+
+export function isValidEstimasiMenit(minutes: number | null | undefined): boolean {
+  if (minutes === null || minutes === undefined) {
+    return true;
+  }
+  return Number.isInteger(minutes) && minutes >= 5 && minutes <= 1440;
+}
+
+export function wouldCreateDependencyCycle(
+  tasks: Array<Pick<MatrixTaskItem, "id" | "prasyaratTugasId">>,
+  taskId: string,
+  candidatePrereqId: string | null | undefined
+): boolean {
+  if (!candidatePrereqId) {
+    return false;
+  }
+  if (candidatePrereqId === taskId) {
+    return true;
+  }
+  const byId = new Map(tasks.map((item) => [item.id, item.prasyaratTugasId ?? null]));
+  let cursor: string | null = candidatePrereqId;
+  let steps = 0;
+  while (cursor && steps <= tasks.length + 1) {
+    const next: string | null = byId.get(cursor) ?? null;
+    if (next === taskId) {
+      return true;
+    }
+    cursor = next;
+    steps += 1;
+  }
+  return false;
+}
+
+export function hasUnmetPrerequisite<
+  T extends Pick<MatrixTaskItem, "id" | "judul" | "status" | "selesai" | "prasyaratTugasId">,
+>(tasks: T[], taskId: string): { blocked: boolean; prerequisite: T | null } {
+  const target = tasks.find((item) => item.id === taskId);
+  if (!target?.prasyaratTugasId) {
+    return { blocked: false, prerequisite: null };
+  }
+  const prereq = tasks.find((item) => item.id === target.prasyaratTugasId) ?? null;
+  if (!prereq) {
+    return { blocked: false, prerequisite: null };
+  }
+  const status = getNormalizedTaskStatus(prereq);
+  const blocked = status === "TODO" || status === "IN_PROGRESS";
+  return { blocked, prerequisite: blocked ? prereq : null };
+}
+
+export function computeNextRecurrenceDeadline(
+  currentDeadline: string | null | undefined,
+  rule: RecurrenceRule,
+  todayIso: string
+): string {
+  const interval =
+    typeof rule.interval === "number" && Number.isFinite(rule.interval)
+      ? Math.max(1, Math.trunc(rule.interval))
+      : 1;
+  const baseStr =
+    currentDeadline && /^\d{4}-\d{2}-\d{2}$/.test(currentDeadline) ? currentDeadline : todayIso;
+  const [y, m, d] = baseStr.split("-").map(Number);
+  if (rule.frekuensi === "mingguan") {
+    const dt = new Date(Date.UTC(y, m - 1, d + 7 * interval));
+    return dt.toISOString().slice(0, 10);
+  }
+  const totalMonths = m - 1 + interval;
+  const targetYear = y + Math.floor(totalMonths / 12);
+  const targetMonth = totalMonths % 12;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(d, lastDayOfTargetMonth);
+  const dt = new Date(Date.UTC(targetYear, targetMonth, clampedDay));
+  return dt.toISOString().slice(0, 10);
 }
 
 export function getNormalizedTaskStatus(

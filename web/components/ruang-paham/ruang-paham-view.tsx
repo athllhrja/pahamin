@@ -29,6 +29,7 @@ interface RuangPahamViewProps {
   initialSemesters?: SemesterItem[];
   initialCourses?: CourseItem[];
   initialSelectedDocId?: string | null;
+  initialSessionNew?: boolean;
   hasMoreDocuments?: boolean;
   initialChatStyle?: ExplanationMode;
   initialAiMode?: AiModeInfo;
@@ -45,6 +46,7 @@ export function RuangPahamView({
   initialSemesters = [],
   initialCourses = [],
   initialSelectedDocId = null,
+  initialSessionNew = false,
   hasMoreDocuments = false,
   initialChatStyle,
   initialAiMode,
@@ -53,6 +55,7 @@ export function RuangPahamView({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const hydratedTasksRef = useRef(false);
+  const handledNewSessionRef = useRef(false);
 
   const documents = useRuangPahamStore((state) => state.documents);
   const activeDocId = useRuangPahamStore((state) => state.activeDocId);
@@ -78,11 +81,19 @@ export function RuangPahamView({
 
   const hasProcessingDocs = documents.some((doc) => doc.status === "PROCESSING");
   const resolvingInitialDoc =
+    !initialSessionNew &&
     sessionIntent === "auto" &&
     activeDocId === null &&
     initialDocuments.length > 0;
 
   useEffect(() => {
+    if (initialSessionNew && !handledNewSessionRef.current) {
+      handledNewSessionRef.current = true;
+      startNewSession();
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", "/ruang-paham");
+      }
+    }
     void hydrate(initialDocuments, hasMoreDocuments, initialMessages, {
       chatStyle: initialChatStyle,
       aiMode: initialAiMode,
@@ -90,6 +101,8 @@ export function RuangPahamView({
     });
   }, [
     hydrate,
+    startNewSession,
+    initialSessionNew,
     initialDocuments,
     hasMoreDocuments,
     initialMessages,

@@ -28,3 +28,6 @@ venv/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Supabase CLI
+backend/supabase/.temp/

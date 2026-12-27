@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import { AppPreferencesProvider } from "@/components/providers/app-preferences-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -17,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const TEXT_SIZE_INIT_SCRIPT =
-  '(function(){try{var s=localStorage.getItem("pahamin-text-size");if(s==="small"||s==="normal"||s==="large"){document.documentElement.dataset.textSize=s;}}catch(e){console.error(e);}})();';
+  '(function(){try{var s=localStorage.getItem("pahamin-text-size");if(s==="small"||s==="normal"||s==="large"){document.documentElement.dataset.textSize=s;}var l=localStorage.getItem("pahamin-language");if(l==="id"||l==="en"){document.documentElement.lang=l;}}catch(e){console.error(e);}})();';
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
@@ -57,10 +58,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }} />
-      </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <Script id="pahamin-prefs-init" strategy="beforeInteractive">
+          {TEXT_SIZE_INIT_SCRIPT}
+        </Script>
         <AppPreferencesProvider>
           {children}
           <Toaster position="top-center" richColors />

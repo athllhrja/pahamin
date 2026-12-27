@@ -2,6 +2,7 @@ import { AlertCircle, Calendar, Trash2, Users } from "lucide-react";
 import {
   getNormalizedTaskStatus,
   getTaskQuadrant,
+  hasUnmetPrerequisite,
   type MatrixTaskItem,
   type QuadrantKey,
 } from "@/lib/schemas/matrix";
@@ -110,4 +111,15 @@ export function groupMatrixTasksByQuadrant(
   }
 
   return grouped;
+}
+
+export function buildBlockedByTitleMap(tasks: MatrixTaskItem[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const task of tasks) {
+    const check = hasUnmetPrerequisite(tasks, task.id);
+    if (check.blocked && check.prerequisite) {
+      map.set(task.id, check.prerequisite.judul);
+    }
+  }
+  return map;
 }

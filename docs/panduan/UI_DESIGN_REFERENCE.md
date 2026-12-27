@@ -21,4 +21,4 @@ Desain UI/UX PahaMIn sudah tersedia di Figma dan layar-layar utamanya telah diek
 
 ## Catatan Implementasi
 
-Frontend saat ini masih berupa scaffolding dengan landing page sementara. Halaman berikutnya harus dibangun dengan mencocokkan ekspor yang relevan, bukan memperluas placeholder menjadi desain baru. Periksa keadaan kosong, loading, error, dan layar kecil tanpa menyimpang dari pola desain yang tersedia.
+Seluruh rute utama aplikasi (`17` halaman App Router dan `122` komponen non-test di `web/components/`) telah dibangun mengacu pada ekspor layar Figma dan token sistem desain pada `design-brief.md` serta `web/app/globals.css`. Untuk pengembangan fitur lanjutan maupun pemeliharaan UI, tetap periksa keadaan loading (`loading.tsx`), kosong, error, tema gelap, dan lebar layar sempit (`360px`) tanpa menyimpang dari pola desain yang tersedia.

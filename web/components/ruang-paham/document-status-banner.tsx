@@ -35,9 +35,11 @@ interface DocumentStatusBannerProps {
   category?: DocumentCategory;
   matkulId?: string | null;
   archived?: boolean;
+  versi?: number;
   courses?: CourseItem[];
   onRetryProcess: () => void;
   onReuploadPdf?: (file: File) => void;
+  onUpdateVersion?: (file: File) => void;
   onReindexDocument?: () => void;
   onSummarize: (regenerate: boolean) => void;
   onExtractTasks?: () => void;
@@ -47,28 +49,11 @@ interface DocumentStatusBannerProps {
 }
 
 export function DocumentStatusBanner({
-  title,
-  status,
-  pageCount,
-  errorCode,
-  summary,
-  summarizing,
-  reuploading = false,
-  extractingTasks = false,
-  summaryOpen: controlledSummaryOpen,
-  compactMode = false,
-  category = "materi",
-  matkulId = null,
-  archived = false,
-  courses = [],
-  onRetryProcess,
-  onReuploadPdf,
-  onReindexDocument,
-  onSummarize,
-  onExtractTasks,
-  onUpdateMeta,
-  onToggleArchive,
-  onToggleSummary,
+  title, status, pageCount, errorCode, summary, summarizing,
+  reuploading = false, extractingTasks = false, summaryOpen: controlledSummaryOpen,
+  compactMode = false, category = "materi", matkulId = null, archived = false,
+  versi = 1, courses = [], onRetryProcess, onReuploadPdf, onUpdateVersion,
+  onReindexDocument, onSummarize, onExtractTasks, onUpdateMeta, onToggleArchive, onToggleSummary,
 }: DocumentStatusBannerProps) {
   const [localSummaryOpen, setLocalSummaryOpen] = useState(true);
   const reuploadInputRef = useRef<HTMLInputElement>(null);
@@ -163,15 +148,12 @@ export function DocumentStatusBanner({
         </div>
         {(onUpdateMeta || onToggleArchive) && (
           <DocumentMetaControls
-            category={category}
-            matkulId={matkulId}
-            archived={archived}
-            isReady={status === "READY"}
-            extractingTasks={extractingTasks}
-            courses={courses}
+            category={category} matkulId={matkulId} archived={archived}
+            isReady={status === "READY"} extractingTasks={extractingTasks}
+            versi={versi} reuploading={reuploading} courses={courses}
             onUpdateMeta={(patch) => onUpdateMeta?.(patch)}
             onToggleArchive={(nextArchive) => onToggleArchive?.(nextArchive)}
-            onExtractTasks={onExtractTasks}
+            onExtractTasks={onExtractTasks} onUpdateVersion={onUpdateVersion}
           />
         )}
       </div>

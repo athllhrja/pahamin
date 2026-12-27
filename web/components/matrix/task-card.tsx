@@ -27,7 +27,9 @@ interface TaskCardProps {
   index: number;
   quadrantKey: QuadrantKey;
   isHighlighted?: boolean;
+  isUpdating?: boolean;
   course?: CourseItem | null;
+  blockedByTitle?: string | null;
   onToggleDone: (taskId: string) => void;
   onSetStatus?: (taskId: string, nextStatus: TaskStatus) => void;
   onEscalateDo?: (taskId: string) => void;
@@ -37,27 +39,14 @@ interface TaskCardProps {
 }
 
 export function TaskCard({
-  task,
-  index,
-  quadrantKey,
-  isHighlighted = false,
-  course = null,
-  onToggleDone,
-  onSetStatus,
-  onEscalateDo,
-  onRequestArchive,
-  onRequestEdit,
-  onRequestDelete,
+  task, index, quadrantKey, isHighlighted = false, isUpdating = false, course = null, blockedByTitle = null,
+  onToggleDone, onSetStatus, onEscalateDo, onRequestArchive, onRequestEdit, onRequestDelete,
 }: TaskCardProps) {
   const status = getNormalizedTaskStatus(task);
   const isActive = status === "TODO" || status === "IN_PROGRESS";
   const deadlineBadge = formatDeadlineBadge(task.tenggat);
   const showDeadline = Boolean(deadlineBadge && isActive);
-  const canEscalate =
-    quadrantKey === "DECIDE" &&
-    isActive &&
-    deadlineBadge?.tone === "overdue" &&
-    Boolean(onEscalateDo);
+  const canEscalate = quadrantKey === "DECIDE" && isActive && deadlineBadge?.tone === "overdue" && Boolean(onEscalateDo);
   const linkedDocIds = task.linkedDocIds ?? [];
   const itemElementRef = useRef<HTMLDivElement | null>(null);
 
@@ -71,6 +60,9 @@ export function TaskCard({
     Boolean(course) ||
     showDeadline ||
     canEscalate ||
+    Boolean(blockedByTitle && isActive) ||
+    Boolean(task.estimasiMenit) ||
+    Boolean(task.aturanUlang) ||
     status === "IN_PROGRESS" ||
     status === "ARCHIVED" ||
     linkedDocIds.length > 0;
@@ -106,10 +98,11 @@ export function TaskCard({
 
               <button
                 type="button"
+                disabled={isUpdating}
                 onClick={() => onToggleDone(task.id)}
                 aria-label={`Tandai ${task.judul} ${task.selesai ? "belum selesai" : "selesai"}`}
                 className={cn(
-                  "flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition-[background-color,border-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-90",
+                  "flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition-[background-color,border-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-90 disabled:cursor-wait disabled:opacity-60",
                   task.selesai
                     ? "border-[#2563eb] bg-[#2563eb] text-white"
                     : "border-[#d1d5db] bg-white hover:border-[#2563eb] dark:border-border dark:bg-card"
@@ -120,9 +113,10 @@ export function TaskCard({
 
               <button
                 type="button"
+                disabled={isUpdating}
                 onClick={() => onToggleDone(task.id)}
                 className={cn(
-                  "min-w-0 flex-1 cursor-pointer truncate rounded text-left text-sm focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+                  "min-w-0 flex-1 cursor-pointer truncate rounded text-left text-sm focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-wait disabled:opacity-60",
                   task.selesai || quadrantKey === "DELETE"
                     ? "text-[#9ca3af] line-through dark:text-muted-foreground"
                     : "text-[#111827] dark:text-foreground"
@@ -136,11 +130,12 @@ export function TaskCard({
               {onSetStatus && isActive && (
                 <button
                   type="button"
+                  disabled={isUpdating}
                   onClick={() => onSetStatus(task.id, status === "TODO" ? "IN_PROGRESS" : "TODO")}
                   aria-label={`Ubah progres ${task.judul}`}
                   title={status === "TODO" ? "Tandai Sedang Dikerjakan" : "Kembalikan ke Belum Mulai"}
                   className={cn(
-                    "cursor-pointer rounded p-1.5 opacity-100 transition focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
+                    "cursor-pointer rounded p-1.5 opacity-100 transition focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-wait disabled:opacity-50 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
                     status === "IN_PROGRESS"
                       ? "bg-[#eff6ff] text-[#2563eb] opacity-100 dark:bg-accent"
                       : "text-[#9ca3af] hover:bg-white hover:text-[#2563eb] dark:hover:bg-accent"
@@ -160,9 +155,10 @@ export function TaskCard({
               {onRequestArchive && (
                 <button
                   type="button"
+                  disabled={isUpdating}
                   onClick={() => (status === "ARCHIVED" ? onSetStatus?.(task.id, "TODO") : onRequestArchive(task))}
                   aria-label={status === "ARCHIVED" ? `Pulihkan ${task.judul}` : `Arsipkan ${task.judul}`}
-                  className="cursor-pointer rounded p-1.5 text-[#9ca3af] opacity-100 transition hover:bg-white hover:text-[#2563eb] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-muted-foreground dark:hover:bg-accent"
+                  className="cursor-pointer rounded p-1.5 text-[#9ca3af] opacity-100 transition hover:bg-white hover:text-[#2563eb] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-wait disabled:opacity-50 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-muted-foreground dark:hover:bg-accent"
                 >
                   {status === "ARCHIVED" ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                 </button>
@@ -180,14 +176,11 @@ export function TaskCard({
 
           {hasMetaRow && (
             <TaskCardMetaRow
-              taskId={task.id}
-              status={status}
-              showDeadline={showDeadline}
-              deadlineBadge={deadlineBadge}
-              canEscalate={canEscalate}
-              course={course}
-              linkedDocIds={linkedDocIds}
-              onEscalateDo={onEscalateDo}
+              taskId={task.id} status={status} showDeadline={showDeadline}
+              deadlineBadge={deadlineBadge} canEscalate={canEscalate}
+              course={course} linkedDocIds={linkedDocIds}
+              estimasiMenit={task.estimasiMenit} aturanUlang={task.aturanUlang}
+              blockedByTitle={blockedByTitle} onEscalateDo={onEscalateDo}
             />
           )}
         </div>
