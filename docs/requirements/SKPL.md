@@ -42,7 +42,7 @@ Dokumen ini menjadi titik masuk utama (*single entry point*) untuk seluruh spesi
 | **Tujuan Bisnis (`BG-*`)** | 5 | Aktif dan tervalidasi terhadap implementasi `v1.3.0` dan `P2` | [system-scope.md](system-scope.md) |
 | **Aturan Bisnis (`BR-*`)** | 25 | `21` berasal dari baseline (`BR-01..21`) dan `4` usulan atau identifikasi celah (`BR-22..25`); terklasifikasi tegas terhadap kode | [business-rules.md](business-rules.md) |
 | **Tabel Keputusan dan Status** | 10 | `6` *Decision Table* (`DT-01..06`) dan `4` *State Transition Table* (`STT-01..04`) terkalibrasi terhadap SQL dan FastAPI | [business-rules.md](business-rules.md) |
-| **Kebutuhan Fungsional (`FR-*`)** | 87 | Seluruh `87` ID (`v1.4` `59` dan `v2.0` `28`) dipertahankan; dibedakan status rilis `v1.3.0`, *uncommitted* `P2`, dan `Partial` | [functional-requirements.md](functional-requirements.md) |
+| **Kebutuhan Fungsional (`FR-*`)** | 87 | Seluruh `87` ID (`v1.4` `59` dan `v2.0` `28`) dipertahankan; dibedakan status rilis `v1.3.0`, `P2` (`v2.0.0`), dan `Partial` | [functional-requirements.md](functional-requirements.md) |
 | **Kebutuhan Nonfungsional (`NFR-*`)** | 54 | Seluruh `54` ID dilengkapi target, kondisi ukur, dan status bukti aktual (`Pending Live Verification` ditandai jujur) | [non-functional-requirements.md](non-functional-requirements.md) |
 | **Kasus Penggunaan (`UC-*`)** | 22 | Spesifikasi penuh `UC-01..22` (mengisi kekurangan `v2.0` yang sebelumnya hanya merujuk `UC-01..15` di arsip `v1.4`) | [use-case-specification.md](use-case-specification.md) |
 | **Kriteria Penerimaan** | 19 grup | Kriteria penerimaan per domain serta pemetaan metode verifikasi (`Unit` vs `Integration` vs `Live`) | [acceptance-criteria.md](acceptance-criteria.md) |
@@ -55,7 +55,7 @@ Dokumen ini menjadi titik masuk utama (*single entry point*) untuk seluruh spesi
 2. **Prioritas MoSCoW:** `Must Have`, `Should Have`, `Could Have`, `Won't Have`.
 3. **Status Realisasi Repositori Aktual (Membedakan Kode vs Verifikasi Live):**
    - `Implemented (v1.3.0 Live-Tag Base)` — kode dan pengujian unit tersedia serta diberi tag pada `v1.3.0`; detail *runtime live* tertentu tetap merujuk `DUPL.md`.
-   - `Implemented (Uncommitted P2 — Unit Tested)` — implementasi lengkap di *working tree* pasca-`v1.3.0` (`web/`, `api/`, `202612260003_p2_features.sql`), belum di-*commit* dan belum diverifikasi pada basis data *live*.
+   - `Implemented (P2)` — implementasi lengkap dalam rilis `v2.0.0` (`37d39cf`: `web/`, `api/`, `202612260003_p2_features.sql`); bukti verifikasi basis data *live* vs UAT antarmuka per item dirinci pada `DUPL.md` dan `RTM`.
    - `Implemented (Partial)` — sebagian fungsionalitas tersedia dengan keterbatasan faktual tercatat (contoh: `FR-SET-04` bahasa Inggris pada 8 berkas UI, `POST /tasks/confirm` menggunakan mekanisme cadangan lokal).
    - `Pending Live Verification` — kode, skema, dan pengujian *mock* tersedia, sedangkan pembuktian di lingkungan produksi/*live* (misalnya `/admin`, OAuth Google, `pip-audit`, WCAG, dan *benchmark* 100 tugas/5 dokumen) belum dijalankan.
 4. **Diagram Konseptual Terkait:**
