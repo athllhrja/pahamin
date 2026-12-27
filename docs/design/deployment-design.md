@@ -33,7 +33,7 @@ PahaMIn memisahkan profil deployment lokal privat dari profil cloud 24/7 menggun
 | `NEXT_PUBLIC_SUPABASE_URL` | Publik Browser/SSR | Ya (non-demo) | URL endpoint proyek Supabase (`https://...supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publik Browser/SSR | Ya (non-demo) | Anon public key Supabase yang dibatasi ketat oleh RLS |
 | `FASTAPI_URL` | **Server-Only** | Ya | URL server backend FastAPI (mis. `http://127.0.0.1:8000` lokal, `http://api:8000` Docker Compose, atau HTTPS cloud) |
-| `PAHAMIN_ADMIN_EMAIL` | **Server-Only** | Opsional (Wajib untuk `/admin` live) | Email resmi admin operasional; jika kosong di `development`, mode demo `/admin` aktif |
+| `PAHAMIN_ADMIN_EMAIL` | **Server-Only** | Opsional (Wajib untuk `/admin` & auto-redirect admin dari `/login` live) | Email resmi admin operasional (`isConfiguredAdminEmail`); mengaktifkan verifikasi admin di `/login`, `/auth/callback`, & `/admin`. Jika kosong di `development`, mode demo `/admin` aktif |
 | `PAHAMIN_ADMIN_DEMO_PASSWORD` | **Server-Only** | Khusus dev lokal | Sandi demo `/admin` bila `NODE_ENV=development` dan `PAHAMIN_ADMIN_EMAIL` kosong |
 | `NEXT_PUBLIC_SITE_URL` | Publik SSR | Opsional | Canonical URL untuk OpenGraph metadata (`RootLayout`, default `VERCEL_PROJECT_PRODUCTION_URL`) |
 

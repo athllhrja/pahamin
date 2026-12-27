@@ -143,7 +143,7 @@ describe("AppSidebar", () => {
     expect(html).toContain("focus-visible:opacity-100");
   });
 
-  it("merender tombol pemicu logo admin dan tombol Buka sidebar saat collapsed", () => {
+  it("merender logo PahaMIn tanpa dialog admin dan tombol Buka sidebar saat collapsed", () => {
     const html = renderToStaticMarkup(
       <AppSidebar
         isCollapsed
@@ -157,5 +157,6 @@ describe("AppSidebar", () => {
 
     expect(html).toContain('aria-label="Logo PahaMIn"');
     expect(html).toContain('aria-label="Buka sidebar"');
+    expect(html).not.toContain("Masuk sebagai admin");
   });
 });

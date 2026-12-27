@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { AdminLogo } from "@/components/admin/AdminLogo";
 import { LANDING_CONTENT, type LandingContent } from "@/content/landing";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +31,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
   return (
     <header className="relative z-30 flex w-full items-center justify-between px-6 py-6 md:px-10 lg:px-14">
       <div className="flex items-center gap-3">
-        <AdminLogo className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] shadow-xs">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] shadow-xs">
           <Image
             src={logoSrc}
             alt={logoAlt}
@@ -41,7 +40,7 @@ export function Navbar({ content = LANDING_CONTENT.nav }: NavbarProps) {
             priority
             className="h-11 w-11 object-cover"
           />
-        </AdminLogo>
+        </div>
         <Link
           href="/"
           className="rounded-xl text-[32px] leading-none font-bold tracking-tight text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"

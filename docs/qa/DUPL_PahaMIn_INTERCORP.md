@@ -1,7 +1,7 @@
 # [Dipindahkan] Dokumen Uji Perangkat Lunak (DUPL) PahaMIn Terstandar
 
 > [!IMPORTANT]
-> **Lokasi Standar Baru (`2026-12-27`):** `DUPL_PahaMIn_INTERCORP.md` telah direkonsiliasi penuh terhadap hasil eksekusi aktual **`200/200`** unit test lokal (`46` Python + `14` Node + `140` Vitest pada `36` file), memisahkan verifikasi unit lokal dari item `Pending Live Verification`, serta dipindahkan ke **`docs/testing/`**.
+> **Lokasi Standar Baru (`2026-12-27`):** `DUPL_PahaMIn_INTERCORP.md` telah direkonsiliasi penuh terhadap hasil eksekusi aktual **`205/205`** unit test lokal (`46` Python + `14` Node + `145` Vitest pada `36` file), memisahkan verifikasi unit lokal dari item `Pending Live Verification`, serta dipindahkan ke **`docs/testing/`**.
 
 - **DUPL GL03 Mutakhir (`v2.1.0`):** [`docs/testing/DUPL.md`](../testing/DUPL.md)
 - **Test Plan:** [`docs/testing/test-plan.md`](../testing/test-plan.md)

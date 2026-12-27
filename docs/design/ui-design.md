@@ -38,13 +38,13 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 | `/riwayat-aktivitas` | Riwayat & Ekspor JSON/CSV (Protected) | `ActivityExportView` | Ya | **Uncommitted `P2`** |
 | `/profile` | Profil & Hapus Akun Mandiri (Protected) | `ProfileView`, `ProfileStatsCard`, `DeleteAccountDialog` | — | `v1.0.0+` + `v1.3.0` `P0` |
 | `/settings`, `/pengaturan`, `/pengaturan/chat`, `/bantuan` | Pengaturan & Bantuan (Protected; `/pengaturan` redirect ke `/settings`) | `SettingsView`, `PreferencePanels` (`SmoothSelect`), `ChatSettingsView`, `ExplanationStyleList`, `HelpView`, `FaqAccordionItem`, `FeedbackHistoryPanel` | Ya (`/settings`, `/pengaturan/chat`) | `v1.0.0+` + `P1/P2` |
-| `/admin` | Panel Admin Terisolasi (Cookie `/admin`) | `AdminLogo`, `AdminContent`, `AdminFilters`, `AdminPanels` (`SummaryPanel`, `UsersPanel`, `FeedbackPanel`), `LlmLimits`, `UserActions`, `FeedbackStatus` | Ya | `v1.2.0` (`Live Pending`) |
+| `/admin` | Panel Admin Terisolasi (Cookie `/`) | `AdminLoginForm`, `AdminContent`, `AdminFilters`, `AdminPanels` (`SummaryPanel`, `UsersPanel`, `FeedbackPanel`), `AdminMonitoring`, `MaintenancePanel`, `LlmLimits`, `UserActions`, `FeedbackStatus` | Ya | `v1.2.0` + `dashboardAdmin` *(akses via `/login` auto-redirect & `/admin`)* |
 
 ---
 
 ## 3. Tata Letak Responsif, Aksesibilitas & Lokalisasi (`FR-UX-*`, `FR-SET-04`)
 
-1. **Grid Responsif Matriks & Workspace (`NFR-UX-03`):** `MatrixView` merender grid `2x2` (`grid-cols-1 md:grid-cols-2`) dengan daftar tugas internal `overflow-y-auto` dan header `shrink-0` agar papan muat di desktop sambil menyusun 1 kolom di `< 768 px` tanpa gulir horizontal pada `360 px`. Sidebar `AppSidebar` mendukung collapse desktop & drawer fokus mobile (`useMobileDrawerFocus`).
+1. **Grid Responsif Matriks & Tinggi Viewport Dinamis Mobile (`NFR-UX-03`):** `WorkspaceShell`, `CalendarView`, `AcademicView`, `ProductivityView`, serta skeleton `settings/loading.tsx` dan `pengaturan/chat/loading.tsx` menggunakan `h-dvh` + `min-h-0` (menggantikan `h-screen`) agar `<main className="min-h-0 flex-1 overflow-y-auto">` tidak mengalami jeda gulir dua tahap akibat *dynamic toolbar* browser mobile (`verified via DOM unit test`; re-check visual live menyusul). `MatrixView` merender grid `2x2` (`grid-cols-1 md:grid-cols-2`) dengan daftar tugas internal `overflow-y-auto` dan header `shrink-0` pada desktop sambil menyusun 1 kolom di `< 768 px` tanpa gulir horizontal pada `360 px`. Sidebar `AppSidebar` mendukung collapse desktop & drawer fokus mobile (`useMobileDrawerFocus`), sedangkan `Navbar` & `SidebarBrand` tidak lagi menyisipkan dialog `5x` klik logo.
 2. **Aksesibilitas & Penanda Non-Warna (`NFR-UX-01, 04`):**
    - Seluruh aksi drag memiliki alternatif klik/tombol (`QuadrantPicker`, `"Naikkan ke Do"`, tab order drag-handle terlihat pada `:focus-within`).
    - Status kuadran, status tugas (`TODO`/`IN_PROGRESS`/`DONE`/`Terlambat`/`Terkunci prasyarat`), status dokumen, pesan error, dan peringatan kepadatan jadwal selalu menggabungkan **ikon + teks**, tidak mengandalkan warna semata.

@@ -34,7 +34,7 @@ flowchart TB
 
     subgraph SupabaseTier["Trust Zone 4 — Supabase Platform"]
         AUTH["Supabase Auth (Email/Sandi + OAuth PKCE)"]
-        DB["PostgreSQL + pgvector + RLS (13 Tabel) + pg_cron"]
+        DB["PostgreSQL + pgvector + RLS (14 Tabel) + pg_cron"]
         STG["Private Bucket (dokumen-pdf)"]
         EF["Edge Functions (admin-pengguna, hapus-akun-mandiri)"]
     end
@@ -69,11 +69,11 @@ flowchart TB
 | Batas (*Boundary*) | Antarpihak | Mekanisme Pengamanan Aktual di Kode |
 |---|---|---|
 | **TB-1: Browser ↔ Next.js Gateway (`/api/ai/*`, `/api/tasks/*`)** | Browser → Server Next.js | Validasi `Origin === Host` + `Content-Type: application/json` (`validateCsrfRequestHeaders` di `web/lib/ai/csrf.ts`), cookie SSR `httpOnly` (`@supabase/ssr`), dan verifikasi `supabase.auth.getUser()`. *(Catatan audit: `/api/ai/limits` & `task-gateway.ts` melewati `getUser()` apabila env Supabase kosong)*. |
-| **TB-2: Browser/Gateway ↔ Supabase Data & Storage** | Browser / Server → PostgreSQL & Storage | JWT user + `public.sesi_aktif()` + RLS ketat pada seluruh **13 tabel** dan bucket `dokumen-pdf`. Tidak ada `SUPABASE_SERVICE_ROLE_KEY` di `web/` atau `api/`. |
+| **TB-2: Browser/Gateway ↔ Supabase Data & Storage** | Browser / Server → PostgreSQL & Storage | JWT user + `public.sesi_aktif()` + RLS ketat pada seluruh **14 tabel** (termasuk `pengaturan_sistem` read-only) dan bucket `dokumen-pdf`. Tidak ada `SUPABASE_SERVICE_ROLE_KEY` di `web/` atau `api/`. |
 | **TB-3: Next.js Server ↔ FastAPI (`api/`)** | Route Handler Next.js → FastAPI | Browser **tidak pernah** memanggil FastAPI langsung (`DD-01`). Next.js mengirim `Authorization: Bearer <user JWT>` (dan `X-Request-ID` pada `gateway.ts`) ke `FASTAPI_URL`. FastAPI memverifikasi ulang JWT terhadap `/auth/v1/user` (`verify_supabase_token`). |
 | **TB-4: FastAPI ↔ AI Provider (`Ollama` / `Gemini`)** | Backend AI → Model LLM & Embedding | Abstraksi `AiClient` (`api/clients/ai_client.py`). Konteks PDF berada di dalam tag `<konteks>` / `<data>`, dikecualikan dari eksekusi instruksi sistem, dan disanitasi ulang sebelum disimpan/dikembalikan ke UI. |
 | **TB-5: Next.js Admin/Profile ↔ Edge Functions** | Server Action → Edge Function Deno | Hanya `/admin` (`admin-pengguna`) dan aksi hapus akun mandiri (`/profile` → `hapus-akun-mandiri`) yang memanggil Edge Function terisolasi yang memegang `SUPABASE_SERVICE_ROLE_KEY`. |
-| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah cookie `pahamin-admin` (`path=/admin`, `sameSite=strict`), cek `PAHAMIN_ADMIN_EMAIL` + RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat chat, atau tugas mahasiswa. |
+| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah cookie `pahamin-admin` (`path=/`, `httpOnly`, `sameSite=strict`), rate limiter `5/15m`, cek `PAHAMIN_ADMIN_EMAIL` + RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat chat, atau tugas mahasiswa. |
 
 ---
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
+import { establishAdminSessionFromLogin } from "@/app/admin/actions";
 import {
   AuthErrorAlert,
   AuthField,
@@ -53,6 +54,14 @@ export function LoginForm() {
         else if (result.status === 429) setAuthError("Terlalu banyak percobaan, coba lagi nanti");
         else if (result.isNetworkError) setAuthError("Tidak dapat terhubung ke server");
         else setAuthError(result.message);
+        return;
+      }
+
+      const isAdmin = await establishAdminSessionFromLogin();
+      if (isAdmin) {
+        toast.success("Berhasil masuk sebagai Admin!");
+        router.push("/admin");
+        router.refresh();
         return;
       }
 

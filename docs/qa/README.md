@@ -7,9 +7,9 @@ Folder ini menyimpan artefak catatan pengujian historis Sprint 0–Sprint 3, aud
 | Dokumen | Lokasi Standar | Cakupan |
 |---|---|---|
 | **Test Plan** | [`docs/testing/test-plan.md`](../testing/test-plan.md) | Rencana, lingkungan (`ENV-01..03`), `8` jenis pengujian, & kriteria masuk/keluar |
-| **Test Cases** | [`docs/testing/test-case.md`](../testing/test-case.md) | Pemetaan seluruh `44` berkas test (`200` kasus uji unit/lokal) + `TC-LIVE-01..09` |
+| **Test Cases** | [`docs/testing/test-case.md`](../testing/test-case.md) | Pemetaan seluruh `44` berkas test (`205` kasus uji unit/lokal) + `TC-LIVE-01..09` |
 | **RTM (Traceability Matrix)** | [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md) | Traceability penuh **`87 FR` + `54 NFR`** ke kode & berkas uji riil |
-| **DUPL (GL03)** | [`docs/testing/DUPL.md`](../testing/DUPL.md) | Eksekusi **`200/200`** unit test lokal (`46` Py + `14` Node + `140` Vitest), Sprint 3 benchmark, `DEF-01..15`, & register pending live |
+| **DUPL (GL03)** | [`docs/testing/DUPL.md`](../testing/DUPL.md) | Eksekusi **`205/205`** unit test lokal (`46` Py + `14` Node + `145` Vitest), Sprint 3 benchmark, `DEF-01..15`, & register pending live |
 | **Audit Repository** | [`docs/audit/repository-documentation-audit.md`](../audit/repository-documentation-audit.md) | Audit konsistensi implementasi vs dokumentasi, metrik `Radon`/`Lizard`, & daftar remediasi |
 
 ## 2. Catatan Kompatibilitas & Arsip QA Historis (`docs/qa/`)
@@ -39,7 +39,7 @@ Folder ini menyimpan artefak catatan pengujian historis Sprint 0–Sprint 3, aud
 - [v2_admin_umpan_balik.png](assets/v2_admin_umpan_balik.png): Panel `/admin` live — ubah status laporan umpan balik (`2026-12-27`).
 - [v2_admin_pengguna.png](assets/v2_admin_pengguna.png): Panel `/admin` live — kelola pengguna via `admin-pengguna` *(email telah di-blur)* (`2026-12-27`).
 
-## 4. Perintah Uji Otomatis Lokal (`200/200` Lulus per `2026-12-27`)
+## 4. Perintah Uji Otomatis Lokal (`205/205` Lulus per `2026-12-27`)
 
 ```powershell
 api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v

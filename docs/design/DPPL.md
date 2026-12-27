@@ -3,7 +3,7 @@
 **ID Dokumen:** DES-DPPL-001  
 **Judul:** Deskripsi Perancangan Perangkat Lunak PahaMIn (*Master SDD Document — IEEE 1016*)  
 **Versi Dokumen:** 2.1.0  
-**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Target Rilis Aktif `P0+P1+P2` — pra-commit/pra-tag dari `HEAD v1.3.0`)*  
+**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Commit & Tag `v2.0.0` dari `37d39cf`: `P0+P1+P2`, `Opsi A`, & `dashboardAdmin`)*  
 **Status:** Approved *(Disetujui Pemilik Proyek untuk Target Rilis `v2.0.0` pada `2026-12-27`, dengan Pengecualian Backlog Terdokumentasi Pasca-`v2.0.0`)*  
 **Peran Penanggung Jawab:** Senior Software Architect  
 **Terakhir Diperbarui:** 2026-12-27  
@@ -31,7 +31,7 @@
 | `1.0` – `1.3` | 6–7 Okt 2026 | Tim INTERCORP | Rancangan awal pemisahan CRUD vs AI, `DD-01..05`, ERD & RLS dasar. |
 | `1.4` | 20–26 Des 2026 | Tim INTERCORP | Baseline historis `v1.0.0`–`v1.2.0` (`DD-01..08`, `7` tabel, dual-provider `AiClient`, panel `/admin`). Diarsipkan di [DPPL v1.4](../perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md). |
 | `2.0` | 26 Des 2026 | Tim INTERCORP | Blueprint delta `v2.0` (`P0+P1+P2`, `DD-09..12`, `13` tabel, `/tasks/*`, `extract-tasks`, `hapus-akun-mandiri`). |
-| **`2.1.0`** | **27 Des 2026** | **Senior Software Architect / Auditor & Pemilik Proyek** | **Konsolidasi Mandiri, Rekonsiliasi Kode, & Sign-Off `v2.0.0`:** (1) menggabungkan desain inti `v1.4` + `v2.0` ke 10 dokumen terstruktur di `docs/design/`; (2) menyinkronkan DDL verbatim dari `10` migrasi SQL aktual (terbukti aktif `13` tabel `rls=true`, `17` policy, `12` trigger, `9` RPC, `pg_cron` di Supabase live); (3) mengoreksi dokumen API terhadap kode aktual (`POST /tasks/confirm` *Planned / Client-Fallback-Only*, `recommend_service.py`, `estimator int(words * 1.3)`, ketiadaan `useProductivityStore` & `CORSMiddleware` di FastAPI); (4) mendokumentasikan `error-handling.md` 12 kondisi, `deployment-design.md`, `docs/diagrams/`, & `ADR-01..15`; serta (5) menetapkan status **Approved untuk `v2.0.0`** dengan pengecualian backlog pasca-`v2.0.0` (`npm/pip-audit` CVE, `POST /tasks/confirm` FastAPI, i18n penuh `FR-SET-04`, `axe-core`, uji 2-akun 13 tabel, & Google OAuth). |
+| **`2.1.0`** | **27 Des 2026** | **Senior Software Architect / Auditor & Pemilik Proyek** | **Konsolidasi Mandiri, Rekonsiliasi Kode, & Sign-Off `v2.0.0`:** (1) menggabungkan desain inti `v1.4` + `v2.0` ke 10 dokumen terstruktur di `docs/design/`; (2) menyinkronkan DDL verbatim dari `11` migrasi SQL aktual (terbukti aktif `14` tabel `rls=true`, `18` policy `public`, `12` trigger, `12` RPC, `pg_cron` di Supabase live); (3) mengoreksi dokumen API terhadap kode aktual (`POST /tasks/confirm` *Planned / Client-Fallback-Only*, `recommend_service.py`, `estimator int(words * 1.3)`, ketiadaan `useProductivityStore` & `CORSMiddleware` di FastAPI); (4) mendokumentasikan `dashboardAdmin` (`pengaturan_sistem`, `/maintenance`, `AdminMonitoring`), `error-handling.md` 12 kondisi, `deployment-design.md`, `docs/diagrams/`, & `ADR-01..15`; serta (5) menetapkan status **Approved untuk `v2.0.0`** dengan pengecualian backlog pasca-`v2.0.0`. |
 
 ---
 

@@ -45,6 +45,9 @@ describe("P2 UI views and badges", () => {
     expect(html).toContain("Kalender Akademik");
     expect(html).toContain("UTS Basis Data");
     expect(html).toContain("Padat &amp; Dekat Ujian (3 tugas)");
+    expect(html).toContain("h-dvh");
+    expect(html).toContain("min-h-0 flex-1 overflow-y-auto");
+    expect(html).not.toContain("h-screen");
 
     const hariIniIdx = html.indexOf(">Hari Ini<");
     const prevIdx = html.indexOf('aria-label="Bulan sebelumnya"');

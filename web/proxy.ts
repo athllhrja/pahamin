@@ -91,7 +91,11 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAuthPage && isAuthenticated) {
-    return NextResponse.redirect(new URL(POST_LOGIN_NEW_SESSION_PATH, request.url));
+    const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
+    const isAdmin = adminToken ? Boolean(await verifyAdminToken(adminToken)) : false;
+    return NextResponse.redirect(
+      new URL(isAdmin ? "/admin" : POST_LOGIN_NEW_SESSION_PATH, request.url)
+    );
   }
 
   return supabaseResponse;

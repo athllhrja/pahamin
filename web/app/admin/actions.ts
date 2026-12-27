@@ -25,9 +25,13 @@ import {
 } from "@/lib/schemas/admin";
 import {
   ADMIN_COOKIE,
+  ADMIN_COOKIE_OPTIONS,
   createAdminClient,
   getAdminClient,
+  isConfiguredAdminEmail,
+  verifyAdminToken,
 } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 async function resolveAdminClientKey(): Promise<string> {
   const headerStore = await headers();
@@ -90,13 +94,46 @@ export async function loginAdmin(input: FormData) {
 
   clearAdminLoginFailures(clientKey);
   (await cookies()).set(ADMIN_COOKIE, data.session.access_token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
+    ...ADMIN_COOKIE_OPTIONS,
     maxAge: data.session.expires_in,
   });
   redirect("/admin", RedirectType.replace);
+}
+
+export async function establishAdminSessionFromLogin(): Promise<boolean> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (
+    !supabaseUrl ||
+    !supabaseAnonKey ||
+    !process.env.PAHAMIN_ADMIN_EMAIL?.trim()
+  ) {
+    return false;
+  }
+  try {
+    const supabase = await createClient();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !isConfiguredAdminEmail(userData.user?.email)) {
+      return false;
+    }
+    const { data: sessionData } = await supabase.auth.getSession();
+    const session = sessionData.session;
+    if (!session?.access_token) {
+      return false;
+    }
+    const verified = await verifyAdminToken(session.access_token);
+    if (!verified) {
+      return false;
+    }
+    (await cookies()).set(ADMIN_COOKIE, session.access_token, {
+      ...ADMIN_COOKIE_OPTIONS,
+      maxAge: session.expires_in,
+    });
+    return true;
+  } catch (error: unknown) {
+    console.error("Gagal menyelaraskan sesi admin saat masuk", error);
+    return false;
+  }
 }
 
 export async function logoutAdmin() {
@@ -105,14 +142,24 @@ export async function logoutAdmin() {
   const token = store.get(ADMIN_COOKIE)?.value;
   store.set(ADMIN_COOKIE, "", { path: "/", maxAge: 0 });
   if (
-    token &&
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
-    const { error } = await createAdminClient(token).auth.signOut({
-      scope: "local",
-    });
-    if (error) console.error("Gagal mengakhiri sesi admin", error.code);
+    if (token) {
+      const { error } = await createAdminClient(token).auth.signOut({
+        scope: "local",
+      });
+      if (error) console.error("Gagal mengakhiri sesi admin", error.code);
+    }
+    try {
+      const ssrClient = await createClient();
+      const { error: ssrError } = await ssrClient.auth.signOut({
+        scope: "local",
+      });
+      if (ssrError) console.error("Gagal mengakhiri sesi SSR admin", ssrError.code);
+    } catch (error: unknown) {
+      console.error("Gagal membersihkan sesi SSR admin", error);
+    }
   }
   redirect("/", RedirectType.replace);
 }

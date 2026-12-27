@@ -1,7 +1,7 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v2.0.0` *(Target Rilis Aktif `P0 + P1 + P2`)*  
+**Versi Aplikasi:** `v2.0.0` *(Commit & Tag `v2.0.0` dari `37d39cf` — `P0 + P1 + P2 + Opsi A + dashboardAdmin`)*  
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) & Rujukan Cepat Administrator Sistem  
 **Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md), [DPPL PahaMIn](../design/DPPL.md), [RTM](../testing/traceability-matrix.md), dan [DUPL](../testing/DUPL.md)
 
@@ -15,7 +15,7 @@
 | **2** | **Installation Instructions** | Prasyarat akses pengguna di peramban dan ringkasan instalasi lokal. | [README.md](../../README.md), [Runbook Lokal](RUNBOOK_LOKAL.md) |
 | **3** | **Introductory Manual** | Panduan mulai cepat (*Quick Start*): halaman depan, daftar akun/OAuth, login, mengenal menu utama, dan sesi belajar pertama. | [Pemodelan Prosedural & Navigasi](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) |
 | **4** | **Reference Manual** | Rujukan lengkap halaman beserta tangkapan layar web, kalender tenggat, kontrol drag-and-drop/keyboard, tampilan mobile `360px`, kode error PDF, dan FAQ. | [DUPL.md](../testing/DUPL.md) |
-| **5** | **System Administrator's Guide** | Ringkasan tugas administrasi (Supabase `10` migrasi, `2` Edge Functions, RLS `13` tabel, Ollama/Gemini, `.env`) dan tautan ke panduan teknis lengkap. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
+| **5** | **System Administrator's Guide** | Ringkasan tugas administrasi (Supabase `11` migrasi, `2` Edge Functions, RLS `14` tabel, Ollama/Gemini, `.env`) dan tautan ke panduan teknis lengkap. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
 
 ---
 
@@ -54,7 +54,7 @@
 Untuk **pengguna akhir (mahasiswa)** pada lingkungan yang sudah dijalankan oleh tim atau administrator, gunakan peramban modern (Chrome / Edge / Firefox versi terkini) dan buka aplikasi aktif (`http://127.0.0.1:3000` lokal atau URL Vercel produksi).
 
 Untuk pengembang/administrator yang menjalankan mandiri, ikuti **[README.md](../../README.md)** dan **[RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)** yang mencakup:
-1. Menjalankan **10 berkas migrasi SQL** (`202611180001` s.d. `202612260003_p2_features.sql`) dan **2 Edge Functions** (`admin-pengguna` & `hapus-akun-mandiri`).
+1. Menjalankan **11 berkas migrasi SQL** (`202611180001` s.d. `202612270001_admin_monitoring_maintenance.sql`) dan **2 Edge Functions** (`admin-pengguna` & `hapus-akun-mandiri`).
 2. Menyalakan **Ollama** lokal (`nomic-embed-text` & `qwen2.5:3b`) atau mengonfigurasi **Gemini API** di `api/.env`.
 3. Mengisi `web/.env.local` dan `api/.env`, lalu menjalankan FastAPI (`:8000`) dan Next.js (`:3000`).
 
@@ -71,7 +71,7 @@ Ikuti langkah berikut untuk memulai sesi belajar pertama Anda:
 2. Jika baru pertama kali menggunakan aplikasi:
    - Klik **`Daftar`** di `/login` (atau buka `/register`).
    - Isi **Nama Lengkap**, **Email**, dan **Password (min. 8 karakter)** sesuai indikator syarat sandi, lalu klik **`Daftar`**.
-3. Jika sudah punya akun, masuk lewat `/login` (email + password atau tombol sosial **Discord** / **GitHub** / **Google** sesuai konfigurasi proyek). Anda langsung diarahkan ke `/ruang-paham`.
+3. Jika sudah punya akun, masuk lewat `/login` (email + password atau tombol sosial **Discord** / **GitHub** / **Google** sesuai konfigurasi proyek). Akun mahasiswa langsung diarahkan ke `/ruang-paham` dalam kondisi Notebook baru, sedangkan akun administrator terverifikasi (`PAHAMIN_ADMIN_EMAIL` + `akses_admin()`) langsung diarahkan ke `/admin`.
 
 ### Langkah 2 — Kenali Tata Letak Aplikasi
 - **Sidebar Kiri (Desktop) / Drawer (Mobile):**
@@ -265,11 +265,11 @@ Di halaman **`Edit Profil`** (`/profile`), Anda dapat:
 
 ## 5. Ringkasan Panduan Administrator Sistem (*System Administrator's Guide*)
 
-Mengacu pada standar operasional sistem PahaMIn, dokumentasi untuk **Administrator Sistem** mencakup konfigurasi lingkungan, basis data `13` tabel, layanan AI Lokal (`Ollama`) maupun Cloud (`Gemini`), keamanan, dan verifikasi sistem ([Runbook Lokal](RUNBOOK_LOKAL.md)):
+Mengacu pada standar operasional sistem PahaMIn, dokumentasi untuk **Administrator Sistem** mencakup konfigurasi lingkungan, basis data `14` tabel, layanan AI Lokal (`Ollama`) maupun Cloud (`Gemini`), keamanan, dan verifikasi sistem ([Runbook Lokal](RUNBOOK_LOKAL.md)):
 
 | Area Administrasi | Tanggung Jawab Utama Administrator | Rujukan Teknis |
 |---|---|---|
 | **Basis Data, Edge Functions & RLS Supabase** | Menjalankan **11 berkas migrasi SQL** (`202611180001` s.d. `202612270001_admin_monitoring_maintenance.sql`), men-deploy **2 Edge Functions** (`admin-pengguna` & `hapus-akun-mandiri`), memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, & OAuth PKCE), serta memperbarui & menjalankan verifikasi RLS 14 tabel. | [Runbook Lokal](RUNBOOK_LOKAL.md), [database-design.md](../design/database-design.md), [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
-| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, & opsional `PAHAMIN_ADMIN_EMAIL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [deployment-design.md](../design/deployment-design.md) |
+| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, & `PAHAMIN_ADMIN_EMAIL` di `web/.env.local` (atau env hosting agar login admin lewat `/login` auto-redirect ke `/admin`); serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [deployment-design.md](../design/deployment-design.md) |
 | **Panel Operasional `/admin` & Layanan AI** | Memantau metrik agregat sistem, kesehatan layanan & rasio RAG (`AdminMonitoring`), mode `/maintenance`, batas model aktif (`GET /llm/limits`), moderasi status laporan `umpan_balik`, & akun pengguna lewat `/admin`, serta menyalakan `ollama` (atau `Gemini`), FastAPI (`uvicorn`), dan Next.js. | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
-| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (**46/46**), unit test gateway Node (**14/14**), Vitest (**140/140** pada 36 berkas = **200/200** total lokal), `tsc`, `eslint`, serta memelihara **RTM**, **DUPL**, & checklist rilis. | [RTM](../testing/traceability-matrix.md), [DUPL.md](../testing/DUPL.md), [CI Workflow](../../.github/workflows/ci.yml) |
+| **Pengujian, RTM & Jaminan Mutu** | Menjalankan unit test Python (**46/46**), unit test gateway Node (**14/14**), Vitest (**145/145** pada 36 berkas = **205/205** total lokal), `tsc`, `eslint`, serta memelihara **RTM**, **DUPL**, & checklist rilis. | [RTM](../testing/traceability-matrix.md), [DUPL.md](../testing/DUPL.md), [CI Workflow](../../.github/workflows/ci.yml) |

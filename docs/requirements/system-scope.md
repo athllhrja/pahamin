@@ -58,7 +58,7 @@ flowchart LR
 | Layanan Eksternal | Sifat | Fungsi Sistem | Bukti Implementasi |
 |---|---|---|---|
 | **Supabase Auth** | Wajib (kecuali mode demo lokal tanpa env) | Registrasi, login email/sandi, reset sandi, OAuth PKCE (`Google`, `GitHub`, `Discord`), dan sesi cookie SSR | `web/lib/authApi.ts`, `web/app/auth/callback/route.ts` |
-| **Supabase PostgreSQL + `pgvector` + `pg_cron`** | Wajib | Penyimpanan **13 tabel**, pencarian vektor cosine `vector(768)` via `cari_potongan()`, trigger kuota/anti-siklus/status/streak, dan timeout pemrosesan via cron | `backend/supabase/migrations/202611180001..202612260003` |
+| **Supabase PostgreSQL + `pgvector` + `pg_cron`** | Wajib | Penyimpanan **14 tabel**, pencarian vektor cosine `vector(768)` via `cari_potongan()`, trigger kuota/anti-siklus/status/streak, timeout cron, serta `pengaturan_sistem` & monitoring admin | `backend/supabase/migrations/202611180001..202612270001` |
 | **Supabase Storage (`dokumen-pdf`)** | Wajib untuk fitur dokumen | Penyimpanan berkas PDF privat `{user_id}/{dokumen_id}.pdf` dengan RLS prefix folder | `202611180001_forms.sql`, `202612260003_p2_features.sql` |
 | **Supabase Edge Functions** | Wajib untuk admin CRUD akun & hapus akun mandiri | Eksekusi `auth.admin.*` & pembersihan bucket otomatis terisolasi memakai `SUPABASE_SERVICE_ROLE_KEY` | `admin-pengguna/index.ts`, `hapus-akun-mandiri/index.ts` |
 | **Ollama** | Default Profil Lokal | Model `nomic-embed-text` (768d) + `qwen2.5:3b` berjalan lokal di host | `api/clients/ollama_client.py` |
@@ -68,7 +68,7 @@ flowchart LR
 
 ## 4. Ruang Lingkup Fungsional (*In-Scope* vs *Out-of-Scope*)
 
-### 4.1 In-Scope (Selaras Implementasi `v1.3.0` + Working Tree `P2`)
+### 4.1 In-Scope (Selaras Rilis `v2.0.0` `37d39cf`: `P0 + P1 + P2 + Opsi A + dashboardAdmin`)
 - **Autentikasi & Sesi (`FR-AUTH-01..07`):** Daftar akun, masuk, keluar, proteksi middleware proxy + SSR (`getClaims()` / `getUser()`), lupa/atur ulang sandi, dan OAuth PKCE.
 - **Matriks Tugas & Perencanaan Lanjutan (`FR-TASK-01..20`):** CRUD 4 kuadran Eisenhower, drag-and-drop & kontrol non-drag, optimistik rollback + Optimistic Locking (`diperbarui_pada`), tenggat & konfirmasi tanggal lampau, filter keyword/status/mata kuliah, siklus status 4 tahap + eskalasi terlambat, tautan dokumen/mata kuliah, prasyarat tunggal asiklik + dialog override, serta estimasi durasi & pengulangan mingguan/bulanan.
 - **Akademik & Kalender (`FR-ACAD-01..04`):** Manajemen periode semester (`/mata-kuliah`), mata kuliah (kode, warna, ikon), serta Kalender Akademik terpadu (`/kalender`) dengan deteksi kepadatan tugas menjelang UTS/UAS (`DT-06`).
@@ -94,7 +94,7 @@ flowchart LR
 | `BAT-03` | Parameter chunking teks | Target `500` token (`int(words*1.3)`), overlap `50`, per batas halaman | `CHUNK_TOKENS`, `CHUNK_OVERLAP`, `pdf_service.py` |
 | `BAT-04` | Kapasitas retrieval konteks RAG | Maksimal `5` potongan (`TOP_K = 5`), threshold cosine `0,65` | `TOP_K`, `SIMILARITY_THRESHOLD = 0.65` |
 | `BAT-05` | Privasi penyedia AI | Profil Lokal: `0` data keluar ke LLM eksternal; Profil Cloud: HTTPS + modal persetujuan pertama (`persetujuanCloudAiPada`) | `cloud-ai-consent-dialog.tsx`, `gemini_client.py` |
-| `BAT-06` | Isolasi pemilik data | RLS `auth.uid() = user_id` + `sesi_aktif()` di semua tabel domain; admin terpisah di `admin_pahamin` | Migrasi SQL `0001..202612260003` |
+| `BAT-06` | Isolasi pemilik data | RLS `auth.uid() = user_id` + `sesi_aktif()` di tabel domain; admin terpisah di `admin_pahamin` | Migrasi SQL `0001..202612270001` |
 | `BAT-07` | Ketersediaan jaringan | Tidak mendukung mode offline penuh (hanya fallback demo terisolasi lokal saat env Supabase kosong) | `server.ts`, `proxy.ts` |
 | `BAT-08` | Batas input teks tanya/tugas natural | `1..1000` karakter non-spasi | `MAX_QUESTION_CHARS = 1000` |
 | `BAT-09` | Kuota dokumen per akun | Maks `10` dokumen aktif (`not diarsipkan`), batas gabungan total `30` dokumen per akun | `periksa_kuota_dokumen()` & `periksa_arsip_dokumen()` |
@@ -112,7 +112,7 @@ flowchart LR
 
 Seluruh keputusan **`KD-01` s.d. `KD-18`** dan delegasi rancangan **`DD-01` s.d. `DD-12`** dari baseline `SKPL v2.0` dipertahankan utuh dengan klarifikasi status implementasi aktual:
 - `KD-01..15` (autentikasi email/sandi + OAuth PKCE, tenggat tugas, kuadran, ringkasan, batas 10 dokumen, streak WIB, model Ollama `qwen2.5:3b` + `nomic-embed-text`, mesin uji `TL-01`) berstatus **Active in Codebase**.
-- `KD-16` (adopsi bertahap `P0+P1+P2`) berstatus **P0+P1 Committed (`v1.3.0`); P2 Uncommitted Working Tree (`2026-12-27`)**.
+- `KD-16` (adopsi bertahap `P0+P1+P2`) berstatus **Committed & Live DB Verified (`v2.0.0` `37d39cf` — `14` tabel `rls=true`)**.
 - `KD-17` (*Optimistic Locking* tugas) berstatus **Implemented (`matrix-store.ts`) — Pengecualian pada `deleteTask()` tanpa guard timestamp dicatat di Audit**.
 - `KD-18` (Lokalisasi Bahasa Inggris `Could Have` di `P2`) berstatus **Partially Implemented** (`web/lib/i18n/translations.ts` terpasang pada **8** berkas navigasi/kalender/produktivitas/riwayat/toolbar/setelan; halaman lain tetap berbahasa Indonesia).
 

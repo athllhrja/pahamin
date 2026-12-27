@@ -3,7 +3,7 @@
 **ID Dokumen:** REQ-SKPL-001  
 **Judul:** Spesifikasi Kebutuhan Perangkat Lunak PahaMIn (*Master SRS Document*)  
 **Versi Dokumen:** 2.1.0  
-**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Target Rilis Aktif `P0+P1+P2` — pra-commit/pra-tag dari `HEAD v1.3.0`)*  
+**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Commit & Tag `v2.0.0` dari `37d39cf`: `P0+P1+P2`, `Opsi A`, & `dashboardAdmin`)*  
 **Status:** Approved *(Disetujui Pemilik Proyek untuk Target Rilis `v2.0.0` pada `2026-12-27`, dengan Pengecualian Backlog Pasca-`v2.0.0` pada Catatan Revisi)*  
 **Peran Penanggung Jawab:** Requirements Engineer & Senior Software Architect  
 **Terakhir Diperbarui:** 2026-12-27  

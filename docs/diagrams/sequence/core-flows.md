@@ -104,7 +104,7 @@ sequenceDiagram
     actor M as "Mahasiswa"
     participant UI as "ProfileView / ActiveDocumentBar"
     participant EF as "Edge Function hapus-akun-mandiri"
-    participant SB as "Supabase Auth, Storage, & 13 Tabel"
+    participant SB as "Supabase Auth, Storage, & 14 Tabel"
 
     M->>UI: "Ketik HAPUS AKUN lalu konfirmasi"
     UI->>EF: "POST /functions/v1/hapus-akun-mandiri (Bearer JWT)"

@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePostAuthDestination } from "@/lib/schemas/auth";
+import {
+  ADMIN_COOKIE,
+  ADMIN_COOKIE_OPTIONS,
+  isConfiguredAdminEmail,
+  verifyAdminToken,
+} from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -30,6 +36,18 @@ export async function GET(request: NextRequest) {
       .eq("user_id", data.user.id);
     if (profileError) {
       console.error("gagal menyinkronkan profil pengguna oauth", profileError);
+    }
+
+    if (data.session?.access_token && isConfiguredAdminEmail(data.user.email)) {
+      const verifiedAdmin = await verifyAdminToken(data.session.access_token);
+      if (verifiedAdmin) {
+        const response = NextResponse.redirect(new URL("/admin", origin));
+        response.cookies.set(ADMIN_COOKIE, data.session.access_token, {
+          ...ADMIN_COOKIE_OPTIONS,
+          maxAge: data.session.expires_in,
+        });
+        return response;
+      }
     }
 
     return NextResponse.redirect(new URL(destination, origin));

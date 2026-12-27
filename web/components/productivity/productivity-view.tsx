@@ -82,7 +82,7 @@ export function ProductivityView({
 
   return (
     <WorkspaceShell userEmail={userEmail} displayName={displayName} documents={initialDocuments}>
-      <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
         <div className="ui-enter mx-auto flex max-w-5xl flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

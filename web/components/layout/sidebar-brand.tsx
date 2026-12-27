@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
-import { AdminLogo } from "@/components/admin/AdminLogo";
 import { cn } from "@/lib/utils";
 
 interface SidebarBrandProps {
@@ -28,7 +27,15 @@ export function SidebarBrand({
       )}
     >
       <div className="flex items-center gap-2.5">
-        <AdminLogo className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#2563eb]">
+        <button
+          type="button"
+          onClick={() => {
+            onNewSession();
+            onCloseMobile?.();
+          }}
+          aria-label="Logo PahaMIn"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#2563eb] transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none"
+        >
           <Image
             src="/logo_pahamin.png"
             alt="PahaMIn Logo"
@@ -36,7 +43,7 @@ export function SidebarBrand({
             height={36}
             className="h-full w-full object-contain"
           />
-        </AdminLogo>
+        </button>
         {!collapsed && (
           <button
             type="button"

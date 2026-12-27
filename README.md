@@ -17,11 +17,11 @@
   <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
   <img src="https://img.shields.io/badge/AI-Ollama%20Lokal%20%2B%20Gemini%20Cloud-111111?style=flat-square&logo=ollama" alt="Ollama Lokal + Gemini Cloud">
   <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%2014%20Tabel-111111?style=flat-square" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-200%2F200%20PASS-16a34a?style=flat-square" alt="200/200 Unit Tests Pass">
+  <img src="https://img.shields.io/badge/Unit%20Tests-205%2F205%20PASS-16a34a?style=flat-square" alt="205/205 Unit Tests Pass">
 </p>
 
 <p align="center">
-  <strong>Target Rilis <code>v2.0.0</code> (<code>P0 + P1 + P2</code>) &middot; 200/200 Unit Test Lokal &middot; Isolasi RLS 14 Tabel</strong><br>
+  <strong>Target Rilis <code>v2.0.0</code> (<code>P0 + P1 + P2</code>) &middot; 205/205 Unit Test Lokal &middot; Isolasi RLS 14 Tabel</strong><br>
   <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#akses-webapp">Akses WebApp</a> &middot; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
 </p>
 
@@ -33,7 +33,7 @@
 
 > [!TIP]
 > **Gunakan Langsung atau Jalankan Mandiri:** Buka **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** untuk mode Cloud 24/7 (`Gemini` dengan persetujuan privasi eksplisit pengguna), atau jalankan mandiri secara privat menggunakan **Ollama lokal** (default `AI_PROVIDER=ollama`, `0` data keluar ke LLM pihak ketiga) lewat panduan di bawah.
-> *(Catatan rilis: tag Git historis terakhir adalah `v1.3.0` (`P0 + P1`, 11 tabel); working tree saat ini telah diselaraskan ke target **`v2.0.0`** (`Paket P2`, `13` tabel, `10` migrasi SQL) dan menunggu commit + penandaan tag `v2.0.0` serta pengarsipan bukti uji live — lihat [RELEASE_BASELINE.md](docs/governance/RELEASE_BASELINE.md).)*
+> *(Catatan rilis: tag Git historis **`v1.3.0`** mencakup `P0 + P1`; rilis aktif **`v2.0.0`** (`P0 + P1 + P2`, `Opsi A`, & perluasan `dashboardAdmin`) mencakup **`14` tabel ber-RLS**, **`11` migrasi SQL**, **`205/205` unit test**, & verifikasi DB live — lihat [RELEASE_BASELINE.md](docs/governance/RELEASE_BASELINE.md).)*
 
 ---
 
@@ -98,7 +98,7 @@ flowchart LR
     GW["Next.js Server Gateway &amp; Admin<br/>(/api/ai/*, /api/tasks/*, /admin, proxy.ts)"]
     API["FastAPI AI Engine<br/>(PyMuPDF, Pydantic StrictModel, RAG, Recommend)"]
     OL["AiClient Protocol<br/>(Ollama Lokal / Gemini Cloud 768d)"]
-    SB["Supabase Cloud / PostgreSQL<br/>(Auth, pgvector 13 Tabel RLS, pg_cron, Storage, 2 Edge Functions)"]
+    SB["Supabase Cloud / PostgreSQL<br/>(Auth, pgvector 14 Tabel RLS, pg_cron, Storage, 2 Edge Functions)"]
 
     U <-->|"HTTPS / Cookies SSR / Realtime"| GW
     U <-->|"CRUD Tugas, Akademik, Kalender, Profil, Notif, Upload PDF (RLS JWT)"| SB
@@ -117,7 +117,7 @@ flowchart LR
 | **Backend AI Engine (`api/`)** | Python `3.10+`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic `2.13.5` | `8` endpoint aktif: validasi PDF, chunking berhalaman, embedding, RAG + sanitasi sitasi, ringkasan, ekstraksi PDF, parsing & rekomendasi tugas, dan `/llm/limits`. |
 | **Model AI (`AiClient`)** | Lokal default: Ollama `nomic-embed-text` (`768d`) + `qwen2.5:3b` · Cloud opsional: Gemini `gemini-embedding-001` (`768d` L2-norm) + `gemini-2.5-flash` | Antarmuka terabstraksi tanpa transmisi data keluar pada Profil Lokal (`NFR-PRV-01`) dan TLS + consent pada Profil Cloud (`NFR-PRV-06`). |
 | **Database, Storage & Edge (`backend/`)** | Supabase Auth, PostgreSQL + `pgvector` HNSW, `pg_cron`, Storage (`dokumen-pdf`), Edge Functions (`admin-pengguna`, `hapus-akun-mandiri`) | **`14` tabel ber-RLS** melalui **`11` berkas migrasi** (`202611180001` s.d. `202612270001`), trigger kuota/anti-siklus/status/streak, monitoring layanan/maintenance, dan operasi auth privileged terisolasi. |
-| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon `6.0.1`, Lizard `1.26.2` | **`200/200`** unit test lokal lulus (`46` Python + `14` Node + **`140` Vitest pada `36` file**), CI workflow, dan pelacakan kompleksitas kode. |
+| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon `6.0.1`, Lizard `1.26.2` | **`205/205`** unit test lokal lulus (`46` Python + `14` Node + **`145` Vitest pada `36` file**), CI workflow, dan pelacakan kompleksitas kode. |
 
 ---
 
@@ -169,7 +169,7 @@ api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
 # 2. Kontrak Zod, CSRF & Benchmark Sintetis (14/14 Node test)
 node --test web\tests\ruang-paham.test.mjs
 
-# 3. Frontend Store, Parser, Admin & UI (140/140 Vitest pada 36 berkas)
+# 3. Frontend Store, Parser, Admin & UI (145/145 Vitest pada 36 berkas)
 npm --prefix web test
 
 # 4. Typecheck, ESLint & Compile Python
@@ -191,7 +191,7 @@ pahamin/
 ├── backend/                      # Database & serverless functions Supabase
 │   └── supabase/
 │       ├── functions/            # Edge Functions terisolasi: admin-pengguna & hapus-akun-mandiri
-│       ├── migrations/           # 10 berkas migrasi SQL DDL, RLS 13 tabel, pgvector, triggers, pg_cron
+│       ├── migrations/           # 11 berkas migrasi SQL DDL, RLS 14 tabel, pgvector, triggers, pg_cron
 │       └── queries/              # verifikasi_crud_dan_rls.sql (cakupan awal 6 tabel)
 ├── docs/                         # Dokumentasi Rekayasa Perangkat Lunak Terstandar
 │   ├── audit/                    # Laporan Audit Dokumentasi & Konsistensi Kode (AUD-PAHAMIN-001)
@@ -206,7 +206,7 @@ pahamin/
 │   ├── design-reference/         # Design brief & 31 ekspor layar Figma
 │   ├── spesifikasi/, perancangan/, arsip/, prompts/  # Arsip historis & template prompt peran AI
 ├── web/                          # Frontend Next.js 16, Tailwind v4, Zustand, Zod, Vitest, /admin, & Server Gateways
-├── CHANGELOG.md                  # Catatan rilis v0.1.0 – v2.0.0 (kandidat pra-tag)
+├── CHANGELOG.md                  # Catatan rilis v0.1.0 – v2.0.0 (tag rilis 37d39cf)
 ├── docker-compose.yml            # Orkestrasi container api + web lokal
 ├── .cursorrules & AGENTS.md      # Otoritas aturan proyek (merujuk docs/panduan/.cursorrules)
 └── README.md                     # Dokumen utama repository
@@ -221,5 +221,5 @@ pahamin/
 | **Audit & Tata Kelola** | [Laporan Audit](docs/audit/repository-documentation-audit.md) · [Baseline Rilis](docs/governance/RELEASE_BASELINE.md) · [Kebijakan Versioning](docs/governance/DOCUMENTATION_VERSIONING_POLICY.md) · [Prosedur Perubahan & Checklist](docs/governance/CHANGE_MANAGEMENT_PROCEDURE.md) | Audit menyeluruh kode vs dokumen, matriks konsistensi, pemetaan versi `v0.3.0`–`P2`, & panduan tata kelola PR/rilis. |
 | **Spesifikasi (`SKPL v2.1`)** | [SKPL.md](docs/requirements/SKPL.md) · [Business Rules](docs/requirements/business-rules.md) · [FR (`87`)](docs/requirements/functional-requirements.md) · [NFR (`54`)](docs/requirements/non-functional-requirements.md) · [Use Cases (`22`)](docs/requirements/use-case-specification.md) | `5 BG`, `25 BR` + 15 analisis edge case + `6 DT` + `4 STT`, `87 FR`, `54 NFR`, `22 UC`, dan kriteria penerimaan terukur. |
 | **Perancangan (`DPPL v2.1`)** | [DPPL.md](docs/design/DPPL.md) · [Database (`14` Tabel)](docs/design/database-design.md) · [API Contract](docs/design/api-contract.md) · [Security](docs/design/security-design.md) · [Error Handling](docs/design/error-handling.md) · [ADRs](docs/decisions/architecture-decision-records/README.md) | Arsitektur terpadu, skema 11 migrasi SQL, kontrak API aktual (`+` catatan `/tasks/confirm`), penanganan 12 kondisi error, diagram Mermaid, & `ADR-01..15`. |
-| **Pengujian (`QA`)** | [DUPL.md](docs/testing/DUPL.md) · [RTM (`traceability-matrix.md`)](docs/testing/traceability-matrix.md) · [Test Plan](docs/testing/test-plan.md) · [Test Case](docs/testing/test-case.md) · [Arsip Sprint QA](docs/qa/README.md) | Hasil nyata **`200/200`** uji unit lokal, benchmark Sprint 3, pemisahan tegas bukti unit vs verifikasi live tertunda, & laporan metrik `Radon`/`Lizard`. |
+| **Pengujian (`QA`)** | [DUPL.md](docs/testing/DUPL.md) · [RTM (`traceability-matrix.md`)](docs/testing/traceability-matrix.md) · [Test Plan](docs/testing/test-plan.md) · [Test Case](docs/testing/test-case.md) · [Arsip Sprint QA](docs/qa/README.md) | Hasil nyata **`205/205`** uji unit lokal, benchmark Sprint 3, pemisahan tegas bukti unit vs verifikasi live tertunda, & laporan metrik `Radon`/`Lizard`. |
 | **Panduan Pengguna & Ops** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [UI Reference](docs/panduan/UI_DESIGN_REFERENCE.md) · [Standar Kode (`.cursorrules`)](docs/panduan/.cursorrules) | Panduan pengguna akhir, runbook setup lokal/Docker/Cloud `11` migrasi + `2` Edge Functions, & standar coding proyek. |

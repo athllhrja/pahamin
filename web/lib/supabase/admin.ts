@@ -5,6 +5,18 @@ import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE = "pahamin-admin";
 
+export const ADMIN_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict" as const,
+  path: "/",
+};
+
+export function isConfiguredAdminEmail(email?: string | null): boolean {
+  const expected = process.env.PAHAMIN_ADMIN_EMAIL?.trim().toLowerCase();
+  return Boolean(expected && email && email.trim().toLowerCase() === expected);
+}
+
 export function createAdminClient(token?: string) {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,7 +49,7 @@ export async function verifyAdminToken(token: string) {
   ]);
   if (
     userResult.error ||
-    userResult.data.user?.email?.toLowerCase() !== email
+    !isConfiguredAdminEmail(userResult.data.user?.email)
   ) {
     return null;
   }

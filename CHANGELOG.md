@@ -4,11 +4,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
-- **`v2.1.0` Backlog Candidate (`P4-05`):** Penyatuan pintu masuk `/login` untuk mahasiswa & admin dengan verifikasi server-side `akses_admin()` dan auto-redirect akun administrator langsung ke `/admin` *(sementara `v2.0.0` tetap mempertahankan modal `5x` klik `AdminLogo` terpisah sesuai [`ADR-08`](docs/decisions/architecture-decision-records/ADR-08-admin-panel-isolation.md))*.
+- **Penyatuan Login Admin di `/login` (`P4-05`), Pencabutan Pemicu Logo `5×`, & Perbaikan Scroll Mobile (`h-dvh`):**
+  - **Login Admin Terpadu (`/login` & `/auth/callback`):** [`login-form.tsx`](web/components/auth/login-form.tsx) kini memanggil [`establishAdminSessionFromLogin()`](web/app/admin/actions.ts) setelah masuk via email/sandi (dan [`/auth/callback`](web/app/auth/callback/route.ts) untuk OAuth PKCE); bila email cocok dengan `PAHAMIN_ADMIN_EMAIL` dan RPC `akses_admin()` valid, sistem menyetel cookie `pahamin-admin` (`ADMIN_COOKIE_OPTIONS`, `httpOnly`, `sameSite=strict`, `path=/`) dan mengarahkan langsung ke `/admin`. [`proxy.ts`](web/proxy.ts) dan [`web/app/page.tsx`](web/app/page.tsx) ikut mengarahkan sesi admin aktif ke `/admin`, dan `logoutAdmin()` memanggil `signOut({ scope: "local" })` pada client admin maupun `@supabase/ssr` client agar sesi tidak tersisa saat keluar.
+  - **Pencabutan Pintasan `5×` Klik Logo:** menghapus komponen pemicu dialog tersembunyi `AdminLogo` dari [`Navbar.tsx`](web/components/layout/Navbar.tsx) dan [`sidebar-brand.tsx`](web/components/layout/sidebar-brand.tsx) agar mahasiswa/publik tidak melihat atau memicu modal login admin, sementara [`AdminLoginForm`](web/components/admin/AdminLogo.tsx) tetap tersedia langsung di rute `/admin`.
+  - **Perbaikan Scroll Mobile Kalender Akademik & Shell:** mengganti `h-screen` menjadi `h-dvh` + `min-h-0` pada [`workspace-shell.tsx`](web/components/layout/workspace-shell.tsx), [`calendar-view.tsx`](web/components/calendar/calendar-view.tsx), [`academic-view.tsx`](web/components/academic/academic-view.tsx), [`productivity-view.tsx`](web/components/productivity/productivity-view.tsx), serta [`settings/loading.tsx`](web/app/settings/loading.tsx) & [`pengaturan/chat/loading.tsx`](web/app/pengaturan/chat/loading.tsx) untuk mencegah jeda gulir dua tahap akibat tinggi viewport dinamis browser mobile (`205/205` unit test otomatis lulus lokal).
 
 ---
 
-## [2.0.0] — 2026-12-27 *(Target Rilis Aktif — Menunggu Commit & Git Tag `v2.0.0`)*
+## [2.0.0] — 2026-12-27 *(Tag Awal `v2.0.0` — Commit `37d39cf`)*
 
 ### Added, Changed & Documentation (`Paket P2` + `dashboardAdmin` + Standardisasi Dokumentasi)
 - **Sinkronisasi Versi Aplikasi (`web/` & `api/`):** memutakhirkan versi [`web/package.json`](web/package.json), [`web/package-lock.json`](web/package-lock.json), dan [`api/main.py`](api/main.py) ke `2.0.0` agar selaras dengan lingkup ekspansi `14` tabel (`P0 + P1 + P2` + `dashboardAdmin`).

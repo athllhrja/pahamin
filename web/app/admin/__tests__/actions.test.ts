@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  establishAdminSessionFromLogin,
   loginAdmin,
   logoutAdmin,
   updateMaintenanceSettings,
@@ -35,8 +36,33 @@ vi.mock("@/lib/admin/maintenance", () => ({
   clearMaintenanceCache: () => mockClearMaintenanceCache(),
 }));
 
+const mockServerGetUser = vi.fn();
+const mockServerGetSession = vi.fn();
+const mockServerSignOut = vi.fn();
+const mockIsConfiguredAdminEmail = vi.fn();
+const mockVerifyAdminToken = vi.fn();
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: {
+      getUser: (...args: unknown[]) => mockServerGetUser(...args),
+      getSession: (...args: unknown[]) => mockServerGetSession(...args),
+      signOut: (...args: unknown[]) => mockServerSignOut(...args),
+    },
+  }),
+}));
+
 vi.mock("@/lib/supabase/admin", () => ({
   ADMIN_COOKIE: "pahamin-admin",
+  ADMIN_COOKIE_OPTIONS: {
+    httpOnly: true,
+    secure: false,
+    sameSite: "strict",
+    path: "/",
+  },
+  isConfiguredAdminEmail: (email?: string | null) =>
+    mockIsConfiguredAdminEmail(email),
+  verifyAdminToken: (token: string) => mockVerifyAdminToken(token),
   createAdminClient: (token?: string) => mockCreateAdminClient(token),
   getAdminClient: async () => ({ rpc: mockRpc }),
 }));
@@ -49,8 +75,64 @@ describe("admin actions", () => {
         signOut: mockSignOut,
       },
     });
+    mockServerSignOut.mockResolvedValue({ error: null });
+    mockServerGetUser.mockResolvedValue({ data: { user: null } });
+    mockServerGetSession.mockResolvedValue({ data: { session: null } });
+    mockIsConfiguredAdminEmail.mockReturnValue(false);
+    mockVerifyAdminToken.mockResolvedValue(null);
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key";
+  });
+
+  it("establishAdminSessionFromLogin mengembalikan false jika user bukan admin", async () => {
+    vi.stubEnv("PAHAMIN_ADMIN_EMAIL", "adminpahamin@gmail.com");
+    mockServerGetUser.mockResolvedValueOnce({
+      data: { user: { id: "user-1", email: "mhs@example.com" } },
+    });
+    mockIsConfiguredAdminEmail.mockReturnValueOnce(false);
+
+    const result = await establishAdminSessionFromLogin();
+    vi.unstubAllEnvs();
+
+    expect(result).toBe(false);
+    expect(mockIsConfiguredAdminEmail).toHaveBeenCalledWith("mhs@example.com");
+    expect(mockVerifyAdminToken).not.toHaveBeenCalled();
+  });
+
+  it("establishAdminSessionFromLogin menyetel cookie admin saat email dan token terverifikasi", async () => {
+    vi.stubEnv("PAHAMIN_ADMIN_EMAIL", "adminpahamin@gmail.com");
+    mockServerGetUser.mockResolvedValueOnce({
+      data: { user: { id: "admin-1", email: "adminpahamin@gmail.com" } },
+    });
+    mockIsConfiguredAdminEmail.mockReturnValueOnce(true);
+    mockServerGetSession.mockResolvedValueOnce({
+      data: { session: { access_token: "admin-access-token", expires_in: 3600 } },
+    });
+    mockVerifyAdminToken.mockResolvedValueOnce({
+      userId: "admin-1",
+      email: "adminpahamin@gmail.com",
+    });
+
+    const result = await establishAdminSessionFromLogin();
+    vi.unstubAllEnvs();
+
+    expect(result).toBe(true);
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "pahamin-admin",
+      "admin-access-token",
+      expect.objectContaining({
+        httpOnly: true,
+        sameSite: "strict",
+        path: "/",
+        maxAge: 3600,
+      }),
+    );
+  });
+
+  it("logoutAdmin juga memanggil signOut local pada Supabase SSR client", async () => {
+    await logoutAdmin();
+
+    expect(mockServerSignOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("logoutAdmin memanggil auth.signOut local dengan token admin dan menghapus cookie", async () => {
