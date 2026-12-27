@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Pemetaan Kasus Uji Otomatis Nyata (`44` Berkas, `205` Kasus Lulus pada `2026-12-27`)
+## 1. Pemetaan Kasus Uji Otomatis Nyata (`45` Berkas, `209` Kasus Lulus pada `2026-12-27`)
 
 ### 1.1 Suite Backend Python (`api/tests/` — `7` File, `46/46` Lulus)
 Eksekusi: `api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v` (`PYTHONPATH=api`, `0.202s`).
@@ -31,19 +31,19 @@ Eksekusi: `node --test web/tests/ruang-paham.test.mjs`.
 | **TC-NODE-01..11** | Skema Zod (`chatRequestSchema`, `processDocumentSchema`, `summaryRequestSchema`, `auth` + `resolvePostAuthDestination`, `profile`, `settings`, `academic`, `matrix`), CSRF same-origin, penerusan `style`, normalisasi lifecycle & benchmark sintetis `100` tugas (`< 100ms`) | 11 | Passed | `FR-AUTH-*`, `FR-TASK-*`, `FR-ACAD-01,02`, `FR-CHAT-*`, `NFR-PERF-06` |
 | **TC-NODE-12..14** | *(Paket P2)* Prasyarat anti-siklus, tanggal berulang `mingguan`/`bulanan`, estimasi `5..1440` BVA; deteksi kepadatan Kalender `DT-06` + `100` tugas `< 100ms`; ekspor JSON/CSV bebas token/vektor `< 5s` | 3 | Passed | `FR-TASK-19,20`, `FR-ACAD-03,04`, `FR-PRIV-01`, `NFR-PRV-05`, `NFR-PERF-06` |
 
-### 1.3 Suite Vitest Frontend (`web/` — `36` File, `145/145` Lulus)
+### 1.3 Suite Vitest Frontend (`web/` — `37` File, `149/149` Lulus)
 Eksekusi: `npm --prefix web test` (Vitest `4.1.12`).
 
 | ID Kasus | Kelompok Berkas Uji (`web/`) | File | Kasus | Hasil Aktual | Relasi Kebutuhan |
 |---|---|---:|---:|---|---|
-| **TC-WEB-AUTH** | `web/lib/__tests__/validators.test.ts`, `web/components/auth/__tests__/password-strength-checklist.test.tsx` | 2 | 7 | `7/7` Passed | `FR-AUTH-01,07`, `BR-19`, `NFR-SEC-04,17` |
+| **TC-WEB-AUTH** | `web/lib/__tests__/{validators,proxy}.test.ts`, `web/components/auth/__tests__/password-strength-checklist.test.tsx` | 3 | 11 | `11/11` Passed | `FR-AUTH-01,07`, `FR-ADM-01`, `BR-19`, `NFR-SEC-04,17` |
 | **TC-WEB-MAT** | `web/lib/schemas/__tests__/matrix.test.ts`, `web/lib/utils/__tests__/classify-task.test.ts`, `web/lib/stores/__tests__/{matrix-store,composer-task-mode,matrix-composer-and-manual}.test.ts`, `web/components/matrix/__tests__/{quadrant-card,p1-matrix-and-views,p2-views}.test.tsx`, `web/components/tasks/__tests__/deadline-calendar.test.tsx` | 9 | 53 | `53/53` Passed | `FR-TASK-01..20`, `FR-AI-02`, `FR-ACAD-03,04`, `FR-PROD-01,02`, `BR-01,05..09,21` |
 | **TC-WEB-ACAD** | `web/lib/stores/__tests__/academic-store.test.ts`, `web/components/academic/__tests__/semester-date-field.test.tsx` | 2 | 4 | `4/4` Passed | `FR-ACAD-01,02`, `BR-05,09,18` |
 | **TC-WEB-RAG** | `web/lib/schemas/__tests__/ruang-paham.test.ts`, `web/lib/stores/__tests__/{ruang-paham-store,chat-style-persist}.test.ts`, `web/components/ruang-paham/__tests__/{chat-workspace,composer-mode-switch,p0-ux-guards,ruang-paham-a11y,ruang-paham-view}.test.tsx` | 8 | 38 | `38/38` Passed | `FR-DOC-01..17`, `FR-SUM-*`, `FR-CHAT-*`, `FR-PRIV-03`, `NFR-SEC-12`, `NFR-UX-01,04` |
 | **TC-WEB-NOTIF** | `web/lib/stores/__tests__/{notification-store,notification-reminders-sync}.test.ts`, `web/components/layout/__tests__/{app-sidebar,header-notifications}.test.tsx` | 4 | 11 | `11/11` Passed | `FR-SET-05,08`, `FR-CHAT-08`, `BR-12`, `NFR-REL-05` |
 | **TC-WEB-SETPRIV** | `web/lib/stores/__tests__/p2-calendar-export-i18n.test.ts`, `web/components/pengaturan/__tests__/explanation-style-list.test.tsx`, `web/components/profile/__tests__/profile-stats-and-delete.test.tsx`, `web/components/settings/__tests__/faq-accordion-item.test.tsx`, `web/components/sections/__tests__/landing-footer-and-reveal.test.tsx` | 5 | 12 | `12/12` Passed | `FR-PROF-02`, `FR-PRIV-01,02`, `FR-SET-02..07`, `FR-PROD-02` |
 | **TC-WEB-ADM** | `web/lib/admin/__tests__/{demo,maintenance-and-rate-limit}.test.ts`, `web/lib/schemas/__tests__/admin.test.ts`, `web/lib/supabase/__tests__/admin.test.ts`, `web/app/admin/__tests__/actions.test.ts`, `web/components/admin/__tests__/admin-monitoring-and-maintenance.test.tsx` | 6 | 20 | `20/20` Passed | `FR-ADM-01..04`, `BR-10,19`, `NFR-SEC-05` |
-| **Total Vitest** | Seluruh `36` berkas `.test.ts/.test.tsx` (`7 + 53 + 4 + 38 + 11 + 12 + 20`) | **36** | **145** | **`145/145` Passed** | `vitest run` (`4.1.12`) `0` failed, `0` skipped |
+| **Total Vitest** | Seluruh `37` berkas `.test.ts/.test.tsx` (`11 + 53 + 4 + 38 + 11 + 12 + 20`) | **37** | **149** | **`149/149` Passed** | `vitest run` (`4.1.12`) `0` failed, `0` skipped |
 
 ---
 

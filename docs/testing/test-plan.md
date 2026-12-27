@@ -23,7 +23,7 @@ Rencana pengujian ini mendefinisikan strategi, lingkungan, cakupan, dan kriteria
 
 | Lingkungan | Konfigurasi & Alat | Fungsi Pengujian |
 |---|---|---|
-| **ENV-01: Lokal Otomatis & Statis *(Offline/CI)*** | Python `3.10+` (`unittest`, `compileall`, `radon 6.0.1`, `lizard 1.26.2`), Node.js `--test`, `Vitest 4.1.12`, `next typegen`, `tsc --noEmit`, `eslint` | Unit testing (`205` kasus uji), validasi skema Zod/Pydantic, rollback state store, dan analisis statis CI (`.github/workflows/ci.yml`). |
+| **ENV-01: Lokal Otomatis & Statis *(Offline/CI)*** | Python `3.10+` (`unittest`, `compileall`, `radon 6.0.1`, `lizard 1.26.2`), Node.js `--test`, `Vitest 4.1.12`, `next typegen`, `tsc --noEmit`, `eslint` | Unit testing (`209` kasus uji), validasi skema Zod/Pydantic, rollback state store, dan analisis statis CI (`.github/workflows/ci.yml`). |
 | **ENV-02: Lokal Terintegrasi (`TL-01` / `ASM-04`)** | Lenovo IdeaPad Gaming 3 15ACH6 (Ryzen 5 5600H, RTX 3050 4 GB VRAM, 16 GB RAM, AC Power), Ollama lokal (`qwen2.5:3b`, `nomic-embed-text:latest`), proyek Supabase Cloud/Staging | Uji E2E lokal, benchmark `NFR-PERF-01..04`, kalibrasi RAG threshold `0,65` (`QA-S3-03`), SQL RLS editor, responsivitas `360px`. |
 | **ENV-03: Deployment Cloud 24/7 *(Profil Cloud `NFR-PRV-06`)*** | Next.js Vercel + FastAPI Render/Serverless (`AI_PROVIDER=gemini`) + Supabase Cloud + Edge Functions (`admin-pengguna`, `hapus-akun-mandiri`) | Uji TLS HTTPS, persetujuan `CloudAiConsentDialog`, live `/admin`, `hapus-akun-mandiri` ≤ 10s, dan job `pg_cron` pasif > 10 menit. |
 
@@ -33,7 +33,7 @@ Rencana pengujian ini mendefinisikan strategi, lingkungan, cakupan, dan kriteria
 
 | Jenis Pengujian | Sasaran Verifikasi | Alat / Metode | Status Saat Ini (`2026-12-27`) |
 |---|---|---|---|
-| **1. Unit Testing** | Logika bisnis, parser, Zod/Pydantic schemas, Zustand rollback & optimistic lock, fallback lokal | `unittest` (`46` kasus / `7` file), `node --test` (`14` kasus / `1` file), `Vitest` (`145` kasus / `36` file) = **`205` kasus** | **205/205 Lulus** (`2026-12-27`) |
+| **1. Unit Testing** | Logika bisnis, parser, Zod/Pydantic schemas, Zustand rollback & optimistic lock, fallback lokal | `unittest` (`46` kasus / `7` file), `node --test` (`14` kasus / `1` file), `Vitest` (`149` kasus / `37` file) = **`209` kasus** | **209/209 Lulus** (`2026-12-27`) |
 | **2. Integration Testing** | Alur multi-komponen (`Gateway ↔ FastAPI` mock, `Store ↔ DB mock`, SQL RLS query script, RPC contracts) | Mock Supabase/Fetch (`test_rag_pipeline.py`, `composer-task-mode.test.ts`), `verifikasi_crud_dan_rls.sql` | **Unit Mock Lulus**; `verifikasi_crud_dan_rls.sql` baru mencakup `6` tabel (perlu ekspansi `14` tabel) |
 | **3. End-to-End (E2E) Testing** | Alur lengkap pengguna (`Pengujian 1–5`) di browser terhadap server & DB aktif | Pengujian manual/skenario browser | **Lulus pada Baseline `v1.0.0–v1.3.0 P1`**; rute `P2` (`/kalender`, `/riwayat-aktivitas`, recommend) & `/maintenance` **Pending Live** |
 | **4. Live Environment Verification** | Migrasi `202612250001..202612270001`, Edge Functions, `pg_cron`, & Google OAuth | Supabase Dashboard, SQL Editor, Cloud logs | **Live Verified (`2026-12-27`)** untuk seluruh **`14` tabel** (`rls=true`, trigger, `pg_cron`, 3 RPC `202612270001`), `2` Edge Functions, `/admin` dasar, & `hapus-akun-mandiri` (`0` sisa); **UAT UI `/maintenance` & Google OAuth Pending** |
@@ -51,6 +51,6 @@ Rencana pengujian ini mendefinisikan strategi, lingkungan, cakupan, dan kriteria
 - Berkas `.env` lokal atau variabel mock CI tersedia tanpa mengekspos kunci rahasia.
 
 ### Exit Criteria Rilis Produksi
-1. **100%** test unit otomatis lulus (`205/205`, `0` failed, `0` skipped) dan gerbang CI statis hijau (`tsc`, `eslint`, `compileall`, `next build`).
+1. **100%** test unit otomatis lulus (`209/209`, `0` failed, `0` skipped) dan gerbang CI statis hijau (`tsc`, `eslint`, `compileall`, `next build`).
 2. Seluruh defect `Critical` dan `High` tertutup dan diverifikasi ulang (`DEF-01` s.d. `DEF-15` tertutup; defect baru atau utang desain tercatat terbuka dengan prioritas).
 3. Seluruh migrasi SQL hingga target rilis dan Edge Functions terverifikasi berjalan pada environment Supabase target sebelum penandaan tag rilis produksi.

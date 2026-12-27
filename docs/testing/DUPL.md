@@ -5,7 +5,7 @@
 **Versi Dokumen:** 2.1.0  
 **Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Commit & Tag `v2.0.0` dari `37d39cf`)*  
 **Terakhir Diperbarui:** 2026-12-27  
-**Status:** Approved *(Disetujui Pemilik Proyek untuk Target Rilis `v2.0.0` pada `2026-12-27` — Eksekusi Lokal `205/205`, Live DB `14` Tabel `rls=true`, `/admin`, & `hapus-akun-mandiri` Terarsip; Item UAT UI Lanjutan & Verifikasi Live Pasca-Push Tercatat Jujur di Bagian 5.1)*  
+**Status:** Approved *(Disetujui Pemilik Proyek untuk Target Rilis `v2.0.0` pada `2026-12-27` — Eksekusi Lokal `209/209`, Live DB `14` Tabel `rls=true`, `/admin`, & `hapus-akun-mandiri` Terarsip; Item UAT UI Lanjutan & Verifikasi Live Pasca-Push Tercatat Jujur di Bagian 5.1)*  
 **Dokumen Terkait:** [test-plan.md](test-plan.md) | [test-case.md](test-case.md) | [traceability-matrix.md](traceability-matrix.md) | [LAPORAN_OO_METRIC.md](../qa/LAPORAN_OO_METRIC.md)
 
 ---
@@ -26,22 +26,22 @@
 Dokumen Uji Perangkat Lunak (`DUPL`) PahaMIn mengonsolidasikan bukti pengujian historis sejak `v0.3.0`–`v1.2.0`, pembaruan rilis **`v1.3.0`** (`Paket P0 + P1`), serta pemeriksaan aktual working tree **Paket `P2`** per `2026-12-27`. Pembaruan ini mengoreksi ketidaksinkronan sebelumnya pada `docs/qa/DUPL_PahaMIn_INTERCORP.md` (yang sempat mencampur angka lama `142/142`, klaim usang `187/187`, dan anchor daftar isi rusak).
 
 ### Pemisahan Kondisi Verifikasi per Baseline
-- **Uji Otomatis Lokal Working Tree (`2026-12-27`):** **`205/205`** unit/schema/gateway tests lulus (`46/46` Python + `14/14` Node + `145/145` Vitest pada `36` file), `compileall`, `tsc --noEmit`, dan `eslint` (`0` error).
+- **Uji Otomatis Lokal Working Tree (`2026-12-27`):** **`209/209`** unit/schema/gateway tests lulus (`46/46` Python + `14/14` Node + `149/149` Vitest pada `37` file), `compileall`, `tsc --noEmit`, dan `eslint` (`0` error).
 - **Baseline UAT Live Sprint 3 (`v1.0.0` `TL-01` Ollama Lokal):** Terverifikasi pada `6` tabel awal (`QA-S3-01..07`, benchmark median `3.519s`, `maxRight=360`, Discord/GitHub OAuth).
-- **Paket `P0+P1` (`v1.3.0`) + Paket `P2` + `dashboardAdmin` + Perbaikan Pra-Push (`v2.0.0`):** Seluruh modul `web/` dan `api/` lulus unit/integration mock lokal (`205/205`) dan build `web@2.0.0` (`32` rute termasuk `/maintenance`). Di lingkungan live Supabase (`2026-12-27`), katalog **`14` tabel** (`rls=true`, termasuk `pengaturan_sistem`, `monitoring_admin()`, `status_maintenance()`, & `ubah_maintenance_admin()` dari `202612270001`), kedua Edge Functions, UI `/admin` dasar, serta hapus akun mandiri `/profile` (`0` sisa DB/Storage) telah terverifikasi; item UAT UI lanjutan (`/login` redirect admin + `/maintenance` + scroll mobile `h-dvh`, rute `P2`) & backlog pasca-`v2.0.0` dicatat pada Bagian 5.1.
+- **Paket `P0+P1` (`v1.3.0`) + Paket `P2` + `dashboardAdmin` + Perbaikan Pra-Push (`v2.0.0`):** Seluruh modul `web/` dan `api/` lulus unit/integration mock lokal (`209/209`) dan build `web@2.0.0` (`32` rute termasuk `/maintenance`). Di lingkungan live Supabase (`2026-12-27`), katalog **`14` tabel** (`rls=true`, termasuk `pengaturan_sistem`, `monitoring_admin()`, `status_maintenance()`, & `ubah_maintenance_admin()` dari `202612270001`), kedua Edge Functions, UI `/admin` dasar, serta hapus akun mandiri `/profile` (`0` sisa DB/Storage) telah terverifikasi; item UAT UI lanjutan (`/login` redirect admin + `/maintenance` + scroll mobile `h-dvh`, rute `P2`) & backlog pasca-`v2.0.0` dicatat pada Bagian 5.1.
 
 ---
 
 ## 2. Hasil Eksekusi Pengujian Unit & Analisis Statis Terbaru (`2026-12-27`)
 
-### 2.1 Eksekusi Automated Test Suite (`205/205` Passed, `0` Failed, `0` Skipped)
+### 2.1 Eksekusi Automated Test Suite (`209/209` Passed, `0` Failed, `0` Skipped)
 
 | Runner & Perintah Eksekusi | Berkas Uji | Hasil Aktual | Waktu / Catatan |
 |---|---|---|---|
-| **Python Unittest** (`api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v`) | `7` file (`test_gemini_client`, `test_llm_limits`, `test_p0_guards`, `test_p1_extraction`, `test_p2_features`, `test_rag_pipeline`, `test_supabase_client`) | **`46/46` OK** | `0.212s` (`PYTHONPATH=api`) |
+| **Python Unittest** (`api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v`) | `7` file (`test_gemini_client`, `test_llm_limits`, `test_p0_guards`, `test_p1_extraction`, `test_p2_features`, `test_rag_pipeline`, `test_supabase_client`) | **`46/46` OK** | `0.201s` (`PYTHONPATH=api`) |
 | **Node.js Test Runner** (`node --test web\tests\ruang-paham.test.mjs`) | `1` file (`web/tests/ruang-paham.test.mjs`) | **`14/14` PASS** | Memverifikasi skema Zod, `resolvePostAuthDestination`, CSRF, fallback parser, `P2` dependency cycle, kalender `DT-06`, ekspor `< 5s` |
-| **Vitest** (`npm --prefix web test`) | **`36`** file `.test.ts/.test.tsx` (rincian lengkap per berkas pada [test-case.md](test-case.md)) | **`145/145` PASS** | Vitest `4.1.12` (`environment: "node"`); mencakup `establishAdminSessionFromLogin`, `isConfiguredAdminEmail`, pasca-login `?new=1`, `AdminMonitoringSection`, `MaintenancePanel`, `h-dvh` scroll shell, cache `maintenance`, & `rate-limit`; `0` skipped |
-| **Total Suite Otomatis** | **`44` berkas uji** | **`205/205` Lulus** | Memperbarui `142` (`v1.2`), `157` (`P0`), `173` (`v1.3.0`), & `200` (pra-perbaikan `/login` admin + `h-dvh`). |
+| **Vitest** (`npm --prefix web test`) | **`37`** file `.test.ts/.test.tsx` (rincian lengkap per berkas pada [test-case.md](test-case.md)) | **`149/149` PASS** | Vitest `4.1.12` (`environment: "node"`); mencakup `proxy.test.ts` (`Next-Action` passthrough & redirect `/admin`), `establishAdminSessionFromLogin`, `isConfiguredAdminEmail`, pasca-login `?new=1`, `AdminMonitoringSection`, `MaintenancePanel`, `h-dvh` scroll shell, cache `maintenance`, & `rate-limit`; `0` skipped |
+| **Total Suite Otomatis** | **`45` berkas uji** | **`209/209` Lulus** | Memperbarui `142` (`v1.2`), `157` (`P0`), `173` (`v1.3.0`), `200`, & `205` (pra-`proxy.test.ts`). |
 
 ### 2.2 Static Analysis, Build Check, & OO Metrics (`2026-12-27`)
 

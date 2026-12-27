@@ -30,6 +30,6 @@ Dokumen ini mengelompokkan kriteria penerimaan yang **dapat diukur dan diuji** u
 | Gerbang | Kriteria Lulus Wajib | Kondisi Kerja Saat Ini (`2026-12-27`) |
 |---|---|---|
 | **Gate A — Static Analysis & Build** | `0` error `tsc --noEmit`, `0` error `eslint`, `compileall` exit 0, `0` `.tsx > 200` baris, `0` komentar manual / explicit `any`. | **Terpenuhi** (`0` error `tsc`/`eslint`, `3` warning `@next/next/no-img-element` di `social-auth-buttons.tsx`). |
-| **Gate B — Automated Unit Suite** | `100%` test case di `api/tests/`, `web/tests/`, dan Vitest lulus tanpa kasus di-skip. | **Terpenuhi (`205/205`)** — `46` Python + `14` Node + `145` Vitest (`36` file). |
+| **Gate B — Automated Unit Suite** | `100%` test case di `api/tests/`, `web/tests/`, dan Vitest lulus tanpa kasus di-skip. | **Terpenuhi (`209/209`)** — `46` Python + `14` Node + `149` Vitest (`37` file). |
 | **Gate C — Security Dependency Scan** | `0` CVE Critical/High dari `npm audit` dan `pip-audit` di CI maupun audit lokal. | **Belum Terpenuhi / Blocked Offline** — `.github/workflows/ci.yml` belum memiliki step `pip-audit`/`npm audit`; `pip-audit` belum terpasang di `api/.venv`. |
 | **Gate D — Live Integration & DB Migration** | Migrasi `202611180001..202612270001` dan Edge Functions aktif di target Supabase; UAT `/admin`, `hapus-akun-mandiri`, OAuth, dan AI live teruji pasca-P2. | **Partial Live Verified (`14` tabel `rls=true` & `11` migrasi aktif, `/admin` dasar, `hapus-akun-mandiri`) — Pending UAT UI `P2`/`/maintenance` & OAuth Google**. |

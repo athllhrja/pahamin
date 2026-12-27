@@ -1362,5 +1362,5 @@ Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1
 - [`docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`](Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `DT-01`–`DT-06`, dan Webpage Navigation Map `v2.0`.
 - [`docs/requirements/SKPL.md`](../requirements/SKPL.md): aktor, 22 use case, 87 `FR-*`, 54 `NFR-*`, `BR-01`–`BR-21` (dan usulan `BR-22`–`BR-25`), serta aturan domain.
 - `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS basis data (`v1.2.0`, mencakup 6 tabel awal).
-- [`docs/testing/DUPL.md`](../testing/DUPL.md) & [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md): bukti pengujian lokal aktual (`205` unit test) dan status verifikasi live yang masih *Pending*.
+- [`docs/testing/DUPL.md`](../testing/DUPL.md) & [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md): bukti pengujian lokal aktual (`209` unit test) dan status verifikasi live yang masih *Pending*.
 - [`docs/panduan/.cursorrules`](../panduan/.cursorrules): standar arsitektur PahaMIn yang menjadi batas implementasi.

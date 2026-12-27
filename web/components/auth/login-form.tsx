@@ -60,13 +60,13 @@ export function LoginForm() {
       const isAdmin = await establishAdminSessionFromLogin();
       if (isAdmin) {
         toast.success("Berhasil masuk sebagai Admin!");
-        router.push("/admin");
+        router.replace("/admin");
         router.refresh();
         return;
       }
 
       toast.success("Berhasil masuk ke PahaMIn!");
-      router.push(resolvePostAuthDestination(searchParams.get("next")));
+      router.replace(resolvePostAuthDestination(searchParams.get("next")));
       router.refresh();
     } catch (err) {
       console.error("gagal menghubungi layanan autentikasi", err);

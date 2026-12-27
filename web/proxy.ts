@@ -52,6 +52,17 @@ export async function proxy(request: NextRequest) {
 
   let supabaseResponse = NextResponse.next({ request });
 
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+  const isAuthPage = AUTH_PATHS.includes(pathname);
+  const isGetNavigation =
+    request.method === "GET" && !request.headers.has("next-action");
+
+  if (isAuthPage && !isGetNavigation) {
+    return NextResponse.next({ request });
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -79,18 +90,13 @@ export async function proxy(request: NextRequest) {
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);
 
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
-  const isAuthPage = AUTH_PATHS.includes(pathname);
-
   if (isProtected && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthPage && isAuthenticated) {
+  if (isAuthPage && isAuthenticated && isGetNavigation) {
     const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
     const isAdmin = adminToken ? Boolean(await verifyAdminToken(adminToken)) : false;
     return NextResponse.redirect(
