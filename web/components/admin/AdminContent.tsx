@@ -6,9 +6,18 @@ import {
   SummaryPanel,
   UsersPanel,
 } from "@/components/admin/AdminPanels";
-import { demoData, hasDemoSession } from "@/lib/admin/demo";
+import { MaintenancePanel } from "@/components/admin/MaintenancePanel";
+import {
+  demoData,
+  demoMonitoring,
+  getDemoMaintenance,
+  hasDemoSession,
+} from "@/lib/admin/demo";
+import { FALLBACK_MAINTENANCE } from "@/lib/admin/maintenance";
 import {
   adminFeedbacksSchema,
+  adminMaintenanceSchema,
+  adminMonitoringSchema,
   adminSummarySchema,
   adminUsersSchema,
   type AdminFilter,
@@ -79,7 +88,13 @@ export async function AdminContent({ filter }: { filter: AdminFilter }) {
           Mode demo lokal · Data contoh
         </p>
         {filter.menu === "ringkasan" ? (
-          <SummaryPanel summary={data.summary} />
+          <SummaryPanel
+            summary={data.summary}
+            monitoring={demoMonitoring()}
+            isDemo
+          />
+        ) : filter.menu === "pemeliharaan" ? (
+          <MaintenancePanel initial={getDemoMaintenance()} />
         ) : (
           <>
             <AdminFilters key={pageLink(filter, 1)} filter={filter} />
@@ -99,13 +114,35 @@ export async function AdminContent({ filter }: { filter: AdminFilter }) {
 
   const offset = (filter.halaman - 1) * PAGE_SIZE;
   if (filter.menu === "ringkasan") {
-    const { data, error } = await session.client.rpc("ringkasan_admin");
-    const parsed = adminSummarySchema.safeParse(data);
-    if (error || !parsed.success) {
-      console.error("Gagal memuat ringkasan admin", error?.code);
+    const [summaryResult, monitoringResult] = await Promise.all([
+      session.client.rpc("ringkasan_admin"),
+      session.client.rpc("monitoring_admin"),
+    ]);
+    const parsed = adminSummarySchema.safeParse(summaryResult.data);
+    if (summaryResult.error || !parsed.success) {
+      console.error("Gagal memuat ringkasan admin", summaryResult.error?.code);
       return <AdminErrorAlert />;
     }
-    return <SummaryPanel summary={parsed.data} token={session.token} />;
+    const parsedMonitoring = adminMonitoringSchema.safeParse(
+      monitoringResult.data
+    );
+    return (
+      <SummaryPanel
+        summary={parsed.data}
+        monitoring={parsedMonitoring.success ? parsedMonitoring.data : null}
+        token={session.token}
+      />
+    );
+  }
+
+  if (filter.menu === "pemeliharaan") {
+    const { data } = await session.client.rpc("status_maintenance");
+    const parsed = adminMaintenanceSchema.safeParse(data);
+    return (
+      <MaintenancePanel
+        initial={parsed.success ? parsed.data : FALLBACK_MAINTENANCE}
+      />
+    );
   }
 
   if (filter.menu === "pengguna") {

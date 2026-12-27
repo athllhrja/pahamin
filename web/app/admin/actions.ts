@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
@@ -8,29 +8,61 @@ import {
   endDemoSession,
   hasDemoSession,
   startDemoSession,
+  updateDemoMaintenance,
   updateDemoStatus,
 } from "@/lib/admin/demo";
-import { adminLoginSchema, adminStatusSchema } from "@/lib/schemas/admin";
+import {
+  clearAdminLoginFailures,
+  isAdminLoginRateLimited,
+  recordAdminLoginFailure,
+  timingSafeSecretEqual,
+} from "@/lib/admin/rate-limit";
+import {
+  adminLoginSchema,
+  adminMaintenanceSchema,
+  adminStatusSchema,
+} from "@/lib/schemas/admin";
 import {
   ADMIN_COOKIE,
   createAdminClient,
   getAdminClient,
 } from "@/lib/supabase/admin";
 
+async function resolveAdminClientKey(): Promise<string> {
+  const headerStore = await headers();
+  const forwardedFor = headerStore.get("x-forwarded-for");
+  const firstIp = forwardedFor?.split(",")[0]?.trim();
+  const realIp = headerStore.get("x-real-ip")?.trim();
+  return firstIp || realIp || "unknown";
+}
+
 export async function loginAdmin(input: FormData) {
   if (!(input instanceof FormData)) return "Periksa password admin.";
   const parsed = adminLoginSchema.safeParse({ password: input.get("password") });
   if (!parsed.success) return "Periksa password admin.";
 
+  const clientKey = await resolveAdminClientKey();
+  if (isAdminLoginRateLimited(clientKey)) {
+    return "Terlalu banyak percobaan gagal. Coba lagi dalam beberapa menit.";
+  }
+
   const password = demoPassword();
   if (password) {
-    if (parsed.data.password !== password) return "Password admin salah.";
+    if (!timingSafeSecretEqual(parsed.data.password, password)) {
+      recordAdminLoginFailure(clientKey);
+      return "Password admin salah.";
+    }
+    clearAdminLoginFailures(clientKey);
     await startDemoSession();
     redirect("/admin", RedirectType.replace);
   }
 
   const email = process.env.PAHAMIN_ADMIN_EMAIL?.trim();
-  if (!email) return "Akun admin belum dikonfigurasi.";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!email || !supabaseUrl || !supabaseAnonKey) {
+    return "Akun admin belum dikonfigurasi.";
+  }
 
   const client = createAdminClient();
   const { data, error } = await client.auth.signInWithPassword({
@@ -38,6 +70,7 @@ export async function loginAdmin(input: FormData) {
     password: parsed.data.password,
   });
   if (error || !data.session) {
+    recordAdminLoginFailure(clientKey);
     return error?.status === 429
       ? "Terlalu banyak percobaan. Coba lagi nanti."
       : "Password admin salah.";
@@ -46,6 +79,7 @@ export async function loginAdmin(input: FormData) {
   const authedClient = createAdminClient(data.session.access_token);
   const access = await authedClient.rpc("akses_admin");
   if (access.data !== true) {
+    recordAdminLoginFailure(clientKey);
     const result = await authedClient.auth.signOut({ scope: "local" });
     if (result.error) console.error("Gagal mengakhiri sesi", result.error.code);
     return access.error
@@ -53,6 +87,7 @@ export async function loginAdmin(input: FormData) {
       : "Akun ini belum memiliki akses admin.";
   }
 
+  clearAdminLoginFailures(clientKey);
   (await cookies()).set(ADMIN_COOKIE, data.session.access_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -101,5 +136,32 @@ export async function updateFeedbackStatus(input: unknown) {
     return "Status gagal disimpan. Coba lagi.";
   }
   revalidatePath("/admin");
+  return null;
+}
+
+export async function updateMaintenanceSettings(input: unknown) {
+  const parsed = adminMaintenanceSchema.safeParse(input);
+  if (!parsed.success) {
+    return parsed.error.issues[0]?.message ?? "Pengaturan pemeliharaan tidak valid.";
+  }
+  if (await hasDemoSession()) {
+    updateDemoMaintenance(parsed.data.aktif, parsed.data.pesan);
+    revalidatePath("/admin");
+    revalidatePath("/maintenance");
+    return null;
+  }
+  const client = await getAdminClient();
+  if (!client) return "Sesi admin berakhir. Silakan masuk kembali.";
+
+  const { error } = await client.rpc("ubah_maintenance_admin", {
+    p_aktif: parsed.data.aktif,
+    p_pesan: parsed.data.pesan,
+  });
+  if (error) {
+    console.error("Gagal memperbarui mode pemeliharaan", error.code);
+    return "Pengaturan pemeliharaan gagal disimpan. Pastikan migrasi SQL terbaru sudah dijalankan.";
+  }
+  revalidatePath("/admin");
+  revalidatePath("/maintenance");
   return null;
 }

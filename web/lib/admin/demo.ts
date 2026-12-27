@@ -5,6 +5,8 @@ import { cookies } from "next/headers";
 import type {
   AdminFeedback,
   AdminFilter,
+  AdminMaintenance,
+  AdminMonitoring,
   AdminStatus,
   AdminUser,
 } from "@/lib/schemas/admin";
@@ -12,7 +14,13 @@ import type { RegisterInput } from "@/lib/schemas/auth";
 
 const DEMO_COOKIE = "pahamin-admin-demo";
 const SESSION_SECONDS = 3600;
-const sessions = new Map<string, number>();
+const globalDemo = globalThis as unknown as {
+  __pahaminAdminDemoSessions?: Map<string, number>;
+  __pahaminAdminDemoMaintenance?: AdminMaintenance;
+};
+const sessions =
+  globalDemo.__pahaminAdminDemoSessions ??
+  (globalDemo.__pahaminAdminDemoSessions = new Map<string, number>());
 const users: (AdminUser & { selesai: number; pdfSiap: number })[] = [
   {
     id: randomUUID(),
@@ -53,6 +61,15 @@ const reports: (AdminFeedback & { userId: string })[] = [
     dibuat_pada: "2026-12-23",
   },
 ];
+
+const maintenanceState: AdminMaintenance =
+  globalDemo.__pahaminAdminDemoMaintenance ??
+  (globalDemo.__pahaminAdminDemoMaintenance = {
+    aktif: false,
+    pesan:
+      "PahaMIn sedang dalam pemeliharaan terjadwal. Silakan coba beberapa saat lagi.",
+    diperbarui_pada: "2026-12-27T09:00:00.000Z",
+  });
 
 export function demoPassword() {
   if (
@@ -155,4 +172,28 @@ export function updateDemoStatus(id: string, status: AdminStatus) {
   if (!report) return "Laporan tidak ditemukan.";
   report.status = status;
   return null;
+}
+
+export function demoMonitoring(): AdminMonitoring {
+  return {
+    pdfErrors: [{ kode: "NO_TEXT", jumlah: 1 }],
+    totalChat: 24,
+    insufficientChat: 3,
+    totalUkuranPdf: 3_670_016,
+    totalPotongan: 42,
+  };
+}
+
+export function getDemoMaintenance(): AdminMaintenance {
+  return { ...maintenanceState };
+}
+
+export function updateDemoMaintenance(
+  aktif: boolean,
+  pesan: string
+): AdminMaintenance {
+  maintenanceState.aktif = aktif;
+  maintenanceState.pesan = pesan;
+  maintenanceState.diperbarui_pada = new Date().toISOString();
+  return { ...maintenanceState };
 }

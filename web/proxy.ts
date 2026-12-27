@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getMaintenanceStatus } from "@/lib/admin/maintenance";
+import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/supabase/admin";
 
 const PROTECTED_PREFIXES = [
   "/ruang-paham",
@@ -13,6 +15,7 @@ const PROTECTED_PREFIXES = [
 ];
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/masuk", "/daftar"];
+const MAINTENANCE_BYPASS_PREFIXES = ["/admin", "/maintenance", "/api"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,6 +25,23 @@ export async function proxy(request: NextRequest) {
   }
   if (pathname === "/daftar") {
     return NextResponse.redirect(new URL("/register", request.url));
+  }
+
+  const bypassMaintenance = MAINTENANCE_BYPASS_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
+  if (!bypassMaintenance) {
+    const maintenance = await getMaintenanceStatus();
+    if (maintenance.aktif) {
+      const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
+      const isVerifiedAdmin = adminToken
+        ? Boolean(await verifyAdminToken(adminToken))
+        : false;
+      if (!isVerifiedAdmin) {
+        return NextResponse.redirect(new URL("/maintenance", request.url));
+      }
+    }
   }
 
   let supabaseResponse = NextResponse.next({ request });
