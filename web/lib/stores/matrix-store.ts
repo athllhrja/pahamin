@@ -17,7 +17,7 @@ import {
   type RecurrenceRule,
   type TaskStatus,
 } from "@/lib/schemas/matrix";
-import { getJakartaTodayIso, validateTaskDeadline } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso, validateTaskDeadline } from "@/lib/tasks/classify-task";
 
 export type MatrixStatusFilter = "all" | "active" | "completed" | "archived";
 

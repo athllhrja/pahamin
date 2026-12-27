@@ -7,7 +7,7 @@ import {
 import {
   classifyTaskText,
   detectDeadlineFromText,
-} from "@/lib/utils/classify-task";
+} from "@/lib/tasks/classify-task";
 
 export const MAX_NATURAL_INPUT_LENGTH = 1000;
 export const PARSE_TIMEOUT_MS = 20_000;

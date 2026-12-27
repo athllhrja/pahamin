@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Coffee, Lightbulb, ListOrdered } from "lucide-react";
 import { toast } from "sonner";
-import { StyleOptionCard } from "@/components/pengaturan/style-option-card";
+import { StyleOptionCard } from "@/components/settings/style-option-card";
 import {
   useRuangPahamStore,
   type ExplanationMode,

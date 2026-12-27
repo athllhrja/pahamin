@@ -8,7 +8,7 @@ import { TaskReviewItem } from "@/components/ruang-paham/task-review-item";
 import { PastDeadlineConfirmDialog } from "@/components/tasks/past-deadline-confirm-dialog";
 import { validateTaskTitle } from "@/lib/schemas/matrix";
 import { useTaskDraftStore } from "@/lib/stores/task-draft-store";
-import { isPastDeadlineDate } from "@/lib/utils/classify-task";
+import { isPastDeadlineDate } from "@/lib/tasks/classify-task";
 import { cn } from "@/lib/utils";
 
 interface TaskReviewCardProps {

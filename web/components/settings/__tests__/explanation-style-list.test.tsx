@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
-import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
+import { ExplanationStyleList } from "@/components/settings/explanation-style-list";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 

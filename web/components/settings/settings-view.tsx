@@ -6,7 +6,7 @@ import { Bell, Globe, HelpCircle, MessageSquareText, Palette, Type } from "lucid
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
-import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
+import { ExplanationStyleList } from "@/components/settings/explanation-style-list";
 import { applyTextSizePreference, useLanguage } from "@/components/providers/app-preferences-provider";
 import { NotificationToggles, OptionGroupPanel } from "@/components/settings/preference-panels";
 import { LANGUAGE_OPTIONS, TEXT_SIZE_OPTIONS, THEME_OPTIONS } from "@/components/settings/settings-data";

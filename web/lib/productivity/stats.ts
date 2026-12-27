@@ -4,7 +4,7 @@ import {
   type MatrixTaskItem,
   type QuadrantKey,
 } from "@/lib/schemas/matrix";
-import { getJakartaTodayIso, parseLocalIsoDate } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso, parseLocalIsoDate } from "@/lib/tasks/classify-task";
 
 export type ProductivityPeriod = "7d" | "30d" | "all";
 

@@ -5,7 +5,7 @@ import { Archive, ArrowUpRight, CalendarClock, Clock3, FileText, Lock, Play, Rep
 import { CourseBadge } from "@/components/academic/course-badge";
 import type { CourseItem } from "@/lib/schemas/academic";
 import type { RecurrenceRule, TaskStatus } from "@/lib/schemas/matrix";
-import type { DeadlineBadgeInfo } from "@/lib/utils/classify-task";
+import type { DeadlineBadgeInfo } from "@/lib/tasks/classify-task";
 import { cn } from "@/lib/utils";
 
 const DEADLINE_TONE_CLASSES: Record<DeadlineBadgeInfo["tone"], string> = {

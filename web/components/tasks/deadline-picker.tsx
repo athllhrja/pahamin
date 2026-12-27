@@ -11,7 +11,7 @@ import {
 import {
   formatDeadlineBadge,
   type DeadlineBadgeInfo,
-} from "@/lib/utils/classify-task";
+} from "@/lib/tasks/classify-task";
 import { cn } from "@/lib/utils";
 
 const TONE_CLASSES: Record<DeadlineBadgeInfo["tone"], string> = {

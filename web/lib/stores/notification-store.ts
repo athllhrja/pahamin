@@ -9,7 +9,7 @@ import { parseUserPreferences } from "@/lib/schemas/settings";
 import type { MatrixTaskItem, TaskStatus } from "@/lib/schemas/matrix";
 import { safeLocalStorage } from "@/lib/stores/safe-storage";
 import { createClient } from "@/lib/supabase/client";
-import { getJakartaTodayIso } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso } from "@/lib/tasks/classify-task";
 
 export interface NotificationItem {
   id: string;

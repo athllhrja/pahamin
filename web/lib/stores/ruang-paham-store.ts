@@ -17,7 +17,7 @@ import {
   type SummaryData,
 } from "@/lib/ai/client";
 import type { DocumentCategory } from "@/lib/schemas/academic";
-import { getJakartaTodayIso } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso } from "@/lib/tasks/classify-task";
 import {
   fetchDocumentSnapshots,
   waitUntilDocumentSettled,

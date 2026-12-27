@@ -5,7 +5,7 @@ import {
   formatDeadlineBadge,
   isPastDeadlineDate,
   validateTaskDeadline,
-} from "@/lib/utils/classify-task";
+} from "@/lib/tasks/classify-task";
 
 const FIXED_DATE = new Date(2026, 11, 11);
 

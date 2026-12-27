@@ -19,7 +19,7 @@ import {
   type QuadrantKey,
   type TaskStatus,
 } from "@/lib/schemas/matrix";
-import { formatDeadlineBadge } from "@/lib/utils/classify-task";
+import { formatDeadlineBadge } from "@/lib/tasks/classify-task";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {

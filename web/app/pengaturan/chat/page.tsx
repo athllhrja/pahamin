@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ChatSettingsView } from "@/components/pengaturan/chat-settings-view";
+import { ChatSettingsView } from "@/components/settings/chat-settings-view";
 import { parseChatStylePreference } from "@/lib/profile/preference-sync";
 import { getAuthenticatedServerUser } from "@/lib/supabase/server";
 

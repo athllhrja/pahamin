@@ -6,7 +6,7 @@ import {
   MONTH_NAMES, QUICK_DEADLINE_PRESETS, SHORT_MONTH_NAMES, WEEKDAY_LABELS,
   addDaysIso, buildMonthCells, buildYearGrid,
 } from "@/components/tasks/calendar-grid";
-import { parseLocalIsoDate } from "@/lib/utils/classify-task";
+import { parseLocalIsoDate } from "@/lib/tasks/classify-task";
 import { cn } from "@/lib/utils";
 
 type CalendarViewMode = "days" | "months" | "years";

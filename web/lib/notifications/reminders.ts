@@ -2,7 +2,7 @@ import {
   getNormalizedTaskStatus,
   type MatrixTaskItem,
 } from "@/lib/schemas/matrix";
-import { getJakartaTodayIso, parseLocalIsoDate } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso, parseLocalIsoDate } from "@/lib/tasks/classify-task";
 import type { UserPreferences } from "@/types/domain";
 
 export const STREAK_NOTIFICATION_TARGET_ID =

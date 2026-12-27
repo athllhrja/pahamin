@@ -18,7 +18,7 @@ import {
   type MatrixTaskItem,
 } from "@/lib/schemas/matrix";
 import type { UpdateTaskDetailsPayload } from "@/lib/stores/matrix-store";
-import { getJakartaTodayIso } from "@/lib/utils/classify-task";
+import { getJakartaTodayIso } from "@/lib/tasks/classify-task";
 
 interface AiRecommendDialogProps {
   open: boolean;

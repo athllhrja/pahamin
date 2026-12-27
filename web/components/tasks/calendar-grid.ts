@@ -1,4 +1,4 @@
-import { formatLocalIsoDate } from "@/lib/utils/classify-task";
+import { formatLocalIsoDate } from "@/lib/tasks/classify-task";
 
 export const WEEKDAY_LABELS = [
   "Sen",

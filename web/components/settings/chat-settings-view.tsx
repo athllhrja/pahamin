@@ -2,7 +2,7 @@
 
 import { type SidebarDocumentItem } from "@/components/layout/app-sidebar";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
-import { ExplanationStyleList } from "@/components/pengaturan/explanation-style-list";
+import { ExplanationStyleList } from "@/components/settings/explanation-style-list";
 import type { ExplanationMode } from "@/lib/stores/ruang-paham-store";
 
 interface ChatSettingsViewProps {

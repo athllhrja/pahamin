@@ -20,7 +20,7 @@ import {
   type QuadrantKey,
 } from "@/lib/schemas/matrix";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
-import { isPastDeadlineDate } from "@/lib/utils/classify-task";
+import { isPastDeadlineDate } from "@/lib/tasks/classify-task";
 
 interface ManualTaskFormProps {
   open: boolean;
