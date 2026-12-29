@@ -22,6 +22,7 @@ import { getJakartaTodayIso, validateTaskDeadline } from "@/lib/tasks/classify-t
 export type MatrixStatusFilter = "all" | "active" | "completed" | "archived";
 
 export interface AddTaskOverride {
+  id?: string;
   judul?: string;
   quadrant?: QuadrantKey;
   deadline?: string;
@@ -390,8 +391,55 @@ async function insertTaskRow(
           : null,
     };
   }
-  const plain = await inserted;
-  return { error: plain.error };
+  const plainRes = await inserted;
+  return { error: plainRes.error };
+}
+
+async function fetchOwnedTaskById(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  taskId: string
+): Promise<{
+  task: MatrixTaskItem | null;
+  error: { code?: string; message?: string } | null;
+}> {
+  let latestData: Record<string, unknown> | null = null;
+  let latestError: { code?: string; message?: string } | null = null;
+  for (const selectCols of [
+    TASK_SELECT_COLUMNS,
+    TASK_P1_SELECT_COLUMNS,
+    TASK_BASE_SELECT_COLUMNS,
+  ]) {
+    const res = await supabase
+      .from("tugas")
+      .select(selectCols)
+      .eq("tugas_id", taskId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    latestData = (res.data ?? null) as unknown as Record<string, unknown> | null;
+    latestError = res.error;
+    if (!latestError || !isMissingColumnError(latestError)) {
+      break;
+    }
+  }
+  if (latestError || !latestData) {
+    return { task: null, error: latestError };
+  }
+  return { task: mapDbTaskRow(latestData), error: null };
+}
+
+function isMatchingIdempotentTask(
+  serverTask: MatrixTaskItem,
+  expectedTask: MatrixTaskItem
+): boolean {
+  return (
+    serverTask.id === expectedTask.id &&
+    serverTask.judul === expectedTask.judul &&
+    serverTask.mendesak === expectedTask.mendesak &&
+    serverTask.penting === expectedTask.penting &&
+    (serverTask.tenggat ?? null) === (expectedTask.tenggat ?? null) &&
+    (serverTask.matkulId ?? null) === (expectedTask.matkulId ?? null)
+  );
 }
 
 export const useMatrixStore = create<MatrixState>((set, get) => ({
@@ -487,6 +535,11 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       return false;
     }
 
+    const taskId = override?.id ?? crypto.randomUUID();
+    if (override?.id && tasks.some((task) => task.id === taskId)) {
+      return true;
+    }
+
     const flags = getQuadrantFlags(targetQuadrant);
     const quadrantTasks = getOrderedQuadrantTasks(tasks, targetQuadrant);
     const nextPos =
@@ -496,7 +549,7 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
     const deadlineValue = deadlineCheck.deadline;
 
     const newTask: MatrixTaskItem = {
-      id: crypto.randomUUID(),
+      id: taskId,
       judul: validated.judul,
       mendesak: flags.mendesak,
       penting: flags.penting,
@@ -561,6 +614,24 @@ export const useMatrixStore = create<MatrixState>((set, get) => ({
       }
 
       if (insertResult.error) {
+        if (override?.id && insertResult.error.code === "23505") {
+          const existing = await fetchOwnedTaskById(supabase, userId, newTask.id);
+          const verifiedTask = existing.task;
+          if (
+            !existing.error &&
+            verifiedTask &&
+            isMatchingIdempotentTask(verifiedTask, newTask)
+          ) {
+            set((state) => ({
+              tasks: state.tasks.map((task) =>
+                task.id === newTask.id
+                  ? { ...verifiedTask, linkedDocIds: task.linkedDocIds }
+                  : task
+              ),
+            }));
+            return true;
+          }
+        }
         console.error("Gagal menambahkan tugas ke Supabase:", insertResult.error);
         set(
           isExternalInput

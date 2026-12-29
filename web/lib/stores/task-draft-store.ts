@@ -1,15 +1,13 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import {
-  getQuadrantFlags,
   validateTaskTitle,
-  type MatrixTaskItem,
   type QuadrantKey,
 } from "@/lib/schemas/matrix";
 import { useMatrixStore } from "@/lib/stores/matrix-store";
 import { useRuangPahamStore } from "@/lib/stores/ruang-paham-store";
 import {
-  confirmTasks,
+  validateConfirmTasksRequest,
   type ConfirmTaskSuggestion,
 } from "@/lib/tasks/confirm-tasks";
 import {
@@ -35,6 +33,10 @@ const QUADRANT_ORDER: Record<QuadrantKey, number> = {
   DELEGATE: 2,
   DELETE: 3,
 };
+
+let activeConfirmRun = false;
+let confirmRunCounter = 0;
+let currentConfirmRunId = 0;
 
 interface TaskDraftState {
   status: DraftFlowStatus;
@@ -184,11 +186,19 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
 
   cancelConfirming: () => {
     const controller = get().abortController;
-    controller?.abort();
-    set({
-      status: "draft",
-      abortController: null,
-    });
+    if (!activeConfirmRun) {
+      controller?.abort();
+      set({
+        status: get().draftTasks.length > 0 ? "draft" : "idle",
+        abortController: null,
+      });
+      toast.info("Konfirmasi tugas dihentikan.");
+      return;
+    }
+    if (!controller || controller.signal.aborted) {
+      return;
+    }
+    controller.abort();
     toast.info("Konfirmasi tugas dihentikan.");
   },
 
@@ -279,6 +289,7 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
   clearFocusedDraft: () => set({ focusedDraftId: null }),
 
   clearDrafts: () => {
+    currentConfirmRunId = ++confirmRunCounter;
     get().abortController?.abort();
     set({
       status: "idle",
@@ -296,22 +307,50 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
 
   confirmDraft: async (userId, onNavigateMatrix, confirmPastDeadline = false) => {
     const { status, draftTasks, idempotencyKey, sourceDocId, sourceMatkulId } = get();
-    if (status === "confirming" || draftTasks.length === 0) {
+    if (activeConfirmRun || status === "confirming" || draftTasks.length === 0) {
       return false;
     }
 
-    const hasInvalid = draftTasks.some(
-      (item) => !validateTaskTitle(item.title).ok
+    const titleIssues: Record<string, string[]> = {};
+    for (const item of draftTasks) {
+      const check = validateTaskTitle(item.title);
+      if (!check.ok) {
+        titleIssues[item.clientId] = [check.message];
+      }
+    }
+
+    const activeKey = idempotencyKey ?? crypto.randomUUID();
+    const validation = validateConfirmTasksRequest(
+      draftTasks.map((item) => ({
+        clientId: item.clientId,
+        title: item.title.trim(),
+        quadrant: item.quadrant,
+        deadline: item.deadline,
+      })),
+      activeKey
     );
-    if (hasInvalid) {
+
+    if (Object.keys(titleIssues).length > 0 || !validation.ok) {
+      const mergedIssues: Record<string, string[]> = {
+        ...(!validation.ok ? validation.issuesByClientId : {}),
+        ...titleIssues,
+      };
+      const firstIssueId = Object.keys(mergedIssues)[0] ?? null;
+      set({
+        issues: mergedIssues,
+        focusedDraftId: firstIssueId,
+      });
       toast.error(
         "Pastikan semua tugas memiliki judul valid (maks. 150 karakter)."
       );
       return false;
     }
 
-    const activeKey = idempotencyKey ?? crypto.randomUUID();
     const controller = new AbortController();
+    const runId = ++confirmRunCounter;
+    currentConfirmRunId = runId;
+    const isDiscarded = () => currentConfirmRunId !== runId;
+    activeConfirmRun = true;
     set({
       status: "confirming",
       idempotencyKey: activeKey,
@@ -320,125 +359,89 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
       abortController: controller,
     });
 
+    const savedClientIds = new Set<string>();
+    const savedTaskIds: string[] = [];
+    const failedItems: DraftTaskItem[] = [];
+    let aborted = false;
+
     try {
-      const result = await confirmTasks(
-        draftTasks.map((item) => ({
-          clientId: item.clientId,
-          title: item.title.trim(),
-          quadrant: item.quadrant,
-          deadline: item.deadline,
-        })),
-        activeKey,
-        controller.signal
-      );
-
-      if (controller.signal.aborted) {
-        return false;
-      }
-
-      if (result.kind === "ok") {
-        const mappedTasks: MatrixTaskItem[] = result.tasks.map((task) => {
-          const flags = getQuadrantFlags(task.quadrant);
-          return {
-            id: task.id,
-            judul: task.title,
-            mendesak: flags.mendesak,
-            penting: flags.penting,
-            selesai: false,
-            posisi: task.position,
-            tenggat: task.deadline,
-            matkulId: sourceMatkulId ?? null,
-            linkedDocIds: sourceDocId ? [sourceDocId] : [],
-          };
-        });
-
-        useMatrixStore.getState().mergeConfirmedTasks(mappedTasks);
-        if (sourceDocId) {
-          await Promise.all(
-            mappedTasks.map((t) =>
-              useMatrixStore.getState().syncTaskLinks(t.id, [sourceDocId])
-            )
-          );
-        }
-        useRuangPahamStore.getState().setInputText("");
-        set({
-          status: "idle",
-          draftTasks: [],
-          idempotencyKey: null,
-          issues: {},
-          suggestions: {},
-          parseSource: null,
-          sourceDocId: null,
-          sourceMatkulId: null,
-          focusedDraftId: null,
-          abortController: null,
-        });
-        toast.success(`${mappedTasks.length} tugas ditambahkan ke Matriks`);
-        onNavigateMatrix();
-        return true;
-      }
-
-      if (result.kind === "needs_changes") {
-        const groupedIssues: Record<string, string[]> = {};
-        for (const issue of result.issues) {
-          const list = groupedIssues[issue.clientId] ?? [];
-          list.push(issue.message);
-          groupedIssues[issue.clientId] = list;
-        }
-        const mappedSuggestions: Record<string, ConfirmTaskSuggestion> = {};
-        for (const suggestion of result.suggestions) {
-          mappedSuggestions[suggestion.clientId] = suggestion;
-        }
-        const firstIssueId = result.issues[0]?.clientId ?? null;
-
-        set({
-          status: "draft",
-          issues: groupedIssues,
-          suggestions: mappedSuggestions,
-          focusedDraftId: firstIssueId,
-          abortController: null,
-        });
-        return false;
-      }
-
       const addTask = useMatrixStore.getState().addTask;
-      const beforeIds = new Set(
-        useMatrixStore.getState().tasks.map((t) => t.id)
-      );
-      const failedItems: DraftTaskItem[] = [];
-      let successCount = 0;
 
       for (const item of draftTasks) {
+        if (controller.signal.aborted) {
+          aborted = true;
+          break;
+        }
+
         const ok = await addTask(userId, {
-          judul: item.title,
+          id: item.clientId,
+          judul: item.title.trim(),
           quadrant: item.quadrant,
           deadline: item.deadline ?? "",
           confirmPastDeadline,
           matkulId: sourceMatkulId ?? null,
         });
+
         if (ok) {
-          successCount += 1;
+          savedClientIds.add(item.clientId);
+          savedTaskIds.push(item.clientId);
         } else {
           failedItems.push(item);
         }
+
+        if (controller.signal.aborted) {
+          aborted = true;
+          break;
+        }
       }
 
-      const newlyAddedIds = useMatrixStore
-        .getState()
-        .tasks.filter((t) => !beforeIds.has(t.id))
-        .map((t) => t.id);
+      let failedLinkCount = 0;
+      if (sourceDocId && savedTaskIds.length > 0) {
+        const linkResults = await Promise.all(
+          savedTaskIds.map((taskId) =>
+            useMatrixStore.getState().syncTaskLinks(taskId, [sourceDocId])
+          )
+        );
+        failedLinkCount = linkResults.filter((linked) => !linked).length;
+      }
+
+      if (savedTaskIds.length > 0) {
+        useMatrixStore.setState({ recentTaskIds: savedTaskIds });
+      }
+
+      if (isDiscarded()) {
+        return false;
+      }
+
+      if (aborted) {
+        const remainingItems = draftTasks.filter(
+          (item) => !savedClientIds.has(item.clientId)
+        );
+        if (remainingItems.length === 0) {
+          useRuangPahamStore.getState().setInputText("");
+          set({
+            status: "idle",
+            draftTasks: [],
+            idempotencyKey: null,
+            issues: {},
+            suggestions: {},
+            parseSource: null,
+            sourceDocId: null,
+            sourceMatkulId: null,
+            focusedDraftId: null,
+            abortController: null,
+          });
+        } else {
+          set({
+            status: "draft",
+            draftTasks: remainingItems,
+            abortController: null,
+          });
+        }
+        return false;
+      }
 
       if (failedItems.length === 0) {
-        if (sourceDocId && newlyAddedIds.length > 0) {
-          await Promise.all(
-            newlyAddedIds.map((tid) =>
-              useMatrixStore.getState().syncTaskLinks(tid, [sourceDocId])
-            )
-          );
-        }
-        if (newlyAddedIds.length > 0) {
-          useMatrixStore.setState({ recentTaskIds: newlyAddedIds });
-        }
         useRuangPahamStore.getState().setInputText("");
         set({
           status: "idle",
@@ -452,7 +455,13 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
           focusedDraftId: null,
           abortController: null,
         });
-        toast.success(`${successCount} tugas ditambahkan ke Matriks`);
+        if (failedLinkCount > 0) {
+          toast.error(
+            `${savedTaskIds.length} tugas tersimpan, tetapi ${failedLinkCount} tautan dokumen gagal disinkronkan.`
+          );
+        } else {
+          toast.success(`${savedTaskIds.length} tugas ditambahkan ke Matriks`);
+        }
         onNavigateMatrix();
         return true;
       }
@@ -462,21 +471,31 @@ export const useTaskDraftStore = create<TaskDraftState>((set, get) => ({
         draftTasks: failedItems,
         abortController: null,
       });
-      toast.error(
-        `${failedItems.length} dari ${draftTasks.length} tugas gagal disimpan.`
-      );
+      const errorMessage =
+        failedLinkCount > 0
+          ? `${failedItems.length} dari ${draftTasks.length} tugas gagal disimpan dan ${failedLinkCount} tautan dokumen gagal disinkronkan.`
+          : `${failedItems.length} dari ${draftTasks.length} tugas gagal disimpan.`;
+      toast.error(errorMessage);
       return false;
     } catch (error: unknown) {
-      if (controller.signal.aborted) {
+      console.error("Gagal mengonfirmasi draf tugas:", error);
+      if (isDiscarded()) {
         return false;
       }
-      console.error("Gagal mengonfirmasi draf tugas:", error);
+      const remainingItems = draftTasks.filter(
+        (item) => !savedClientIds.has(item.clientId)
+      );
       set({
-        status: "draft",
+        status: remainingItems.length > 0 ? "draft" : "idle",
+        draftTasks: remainingItems,
         abortController: null,
       });
-      toast.error("Gagal menghubungi server, coba lagi");
+      if (!controller.signal.aborted) {
+        toast.error("Gagal menyimpan tugas, coba lagi");
+      }
       return false;
+    } finally {
+      activeConfirmRun = false;
     }
   },
 }));

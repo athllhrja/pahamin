@@ -3,7 +3,7 @@
 **ID Dokumen:** `DES-API-001`  
 **Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `DPPL.md v2.4.2`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.4.2`)  
-**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail kontrak atau koreksi audit (`v2.2.0`–`v2.4.2`, termasuk `POST /tasks/confirm` `404` dan perilaku *fallback* `confirmDraft()`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.  
+**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail kontrak atau koreksi audit (`v2.2.0`–`v2.4.2` serta resolusi `ADR-13` `Accepted` Opsi A untuk konfirmasi draf tugas), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft` *(Konsolidasi metadata Tahap 5)*  
 **Sumber Kebenaran Kode:** `api/routers/*.py`, `api/schemas.py`, `web/app/api/**`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `backend/supabase/functions/*/index.ts`, dan `backend/supabase/migrations/*.sql`  
@@ -17,7 +17,7 @@
 2. **Autentikasi dan Skema FastAPI:** Seluruh *endpoint* FastAPI (kecuali `GET /health`) mewajibkan `Authorization: Bearer <Supabase JWT>` dan memvalidasi *payload* JSON melalui Pydantic `StrictModel` (`extra="forbid"`, penamaan *field* `snake_case`).
 3. **Asimetri Gerbang (`gateway.ts` vs `task-gateway.ts` — Temuan Audit):**
    - `web/lib/ai/gateway.ts` (`/api/ai/*`, *timeout* `65.000 ms`): menghasilkan dan meneruskan `X-Request-ID`, `Retry-After`, serta `Cache-Control: no-store`; mengembalikan amplop `{ status: "error", code, message, request_id }`; wajib konfigurasi env Supabase dan bawaan `FASTAPI_URL` `http://127.0.0.1:8000`.
-   - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, *timeout* `20.000 ms` *parse*/*confirm* dan `45.000 ms` *recommend*): mewajibkan `FASTAPI_URL` eksplisit; melewatkan `getUser()` jika env Supabase kosong; mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
+   - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, *timeout* `20.000 ms` *parse* dan `45.000 ms` *recommend*): mewajibkan `FASTAPI_URL` eksplisit; melewatkan `getUser()` jika env Supabase kosong; mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
 
 ---
 
@@ -137,8 +137,8 @@
 - **Catatan Audit (`BR-24`):** Jika panggilan LLM gagal/JSON rusak, fungsi mengembalikan `200 OK` dengan `source="local"` (tidak melempar 503).
 - **FR / Komponen:** `FR-AI-02` / `recommend_service.py`.
 
-### 2.9 `[Planned / Client-Fallback-Only] POST /tasks/confirm`
-- **Status Implementasi Aktual:** `web/app/api/tasks/confirm/route.ts` memanggil `POST ${FASTAPI_URL}/tasks/confirm`, tetapi **endpoint ini BELUM ADA di `api/routers/tasks.py`**. FastAPI merespons `404 Not Found`, gerbang meneruskan `404`, dan `useTaskDraftStore.confirmDraft()` mengeksekusi penyimpanan langsung via `useMatrixStore.addTask()` (Next.js → Supabase). Diperlukan ADR P4 untuk menetapkan apakah `/tasks/confirm` diwujudkan di FastAPI atau rute *proxy*-nya dihapus.
+### 2.9 `[Removed — ADR-13 Accepted (Opsi A)] POST /tasks/confirm`
+- **Status Implementasi Aktual (`2026-12-30`):** Sesuai `ADR-13` (`Accepted`, Opsi A), rute *proxy* mati `web/app/api/tasks/confirm/route.ts` dan panggilan HTTP `fetch("/api/tasks/confirm")` telah dihapus. Konfirmasi draf tugas berjalan langsung melalui jalur resmi `useTaskDraftStore.confirmDraft()` (validasi Zod `confirmTasksRequestSchema`) → `useMatrixStore.addTask()` (`Next.js → Supabase`, RLS aktif) dengan idempotensi `clientId` (`tugas_id`, penanganan `23505`), penghentian aman `cancelConfirming()`, dan sinkronisasi `syncTaskLinks()`.
 
 ---
 
@@ -153,8 +153,7 @@
 | `POST /api/ai/extract-tasks/[document_id]` | CSRF + `getUser()` | `POST /documents/{id}/extract-tasks` | `65s` | Validasi path UUID; *body* kosong diizinkan |
 | `POST /api/ai/chat` | CSRF + `getUser()` | `POST /chat` | `65s` | Zod `chatRequestSchema` (`1..1000` char) |
 | `POST /api/tasks/parse` | CSRF + `getUser()`* | `POST /tasks/parse` | `20s` | *Lewati auth bila env Supabase kosong |
-| `POST /api/tasks/confirm` | CSRF + `getUser()`* | `POST /tasks/confirm` (**404**) | `20s` | Memicu *fallback* `useMatrixStore.addTask()` |
-| `POST /api/tasks/recommend` | CSRF + `getUser()`* | `POST /tasks/recommend` | `45s` | Paket `P2` |
+| `POST /api/tasks/recommend` | CSRF + `getUser()`* | `POST /tasks/recommend` | `45s` | Paket `P2` *(rute `/api/tasks/confirm` dihapus per `ADR-13` Opsi A)* |
 
 ---
 
