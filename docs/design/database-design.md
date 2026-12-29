@@ -1,12 +1,14 @@
 # Perancangan Basis Data PahaMIn (*Database Design* — 14 Tabel dan Storage)
 
 **ID Dokumen:** `DES-DB-001`  
-**Versi Dokumen:** `2.1.0`  
-**Induk Perancangan:** [DPPL.md](DPPL.md)  
+**Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `DPPL.md v2.4.2`; isi DDL rinci merujuk baseline modular `v2.1.0`)*  
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.4.2`)  
+**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan jumlah objek SQL (`13` *trigger* aktif, `21` fungsi SQL unik / `9` RPC) atau status bukti verifikasi (laporan cek katalog historis `2026-12-27`; uji isolasi 2 akun `14` tabel `NOT RUN`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.  
 **Diagram Terkait:** [ERD Logis](../diagrams/database/erd-logical.md) | [ERD Fisik](../diagrams/database/erd-physical.md)  
 **Sumber Kebenaran SQL:** `backend/supabase/migrations/` (`202611180001` s.d. `202612270001`)  
-**Terakhir Diperbarui:** `2026-12-27`  
-**Status:** `Draft` *(Tersinkron Penuh dengan `11` Berkas Migrasi Aktual; Seluruh `14` Tabel `rls=true` beserta RPC `monitoring_admin`, `status_maintenance`, dan `ubah_maintenance_admin` Terverifikasi Live di Supabase `2026-12-27`)*
+**Terakhir Diperbarui:** `2026-12-29`  
+**Status:** `Draft` *(Konsolidasi metadata Tahap 5; rujukan otoritatif rekonsiliasi migrasi dan status uji di `DPPL.md v2.4.2` dan `DUPL.md`)*  
+**Navigasi Silang:** [DPPL.md](DPPL.md) | [architecture.md](architecture.md) | [component-design.md](component-design.md) | [api-contract.md](api-contract.md) | [process-design.md](process-design.md) | [security-design.md](security-design.md) | [ui-design.md](ui-design.md) | [error-handling.md](error-handling.md) | [deployment-design.md](deployment-design.md) | [SKPL.md](../requirements/SKPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---
 

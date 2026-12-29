@@ -1,11 +1,13 @@
 # Aturan Bisnis PahaMIn (*Business Rules*)
 
 **ID Dokumen:** `REQ-BR-001`  
-**Versi Dokumen:** `2.1.0`  
-**Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-27`  
-**Status:** `Draft` *(Pemodelan dan Verifikasi Menyeluruh terhadap Implementasi Aktual)*  
-**Kebijakan Editorial:** [EDITORIAL_AND_LANGUAGE_POLICY.md](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)
+**Versi Dokumen:** `2.4.1` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.4.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.4.1`)  
+**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail aturan atau koreksi audit (`v2.2.0`–`v2.4.1`, termasuk `BR-22` dan analisis #15), **[SKPL.md](SKPL.md)** berlaku sebagai acuan otoritatif.  
+**Terakhir Diperbarui:** `2026-12-29`  
+**Status:** `Draft` *(Pemodelan dan Verifikasi Menyeluruh terhadap Implementasi Aktual; konsolidasi metadata Tahap 5)*  
+**Kebijakan Editorial:** [EDITORIAL_AND_LANGUAGE_POLICY.md](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)  
+**Navigasi Silang:** [SKPL.md](SKPL.md) | [system-scope.md](system-scope.md) | [functional-requirements.md](functional-requirements.md) | [non-functional-requirements.md](non-functional-requirements.md) | [use-case-specification.md](use-case-specification.md) | [acceptance-criteria.md](acceptance-criteria.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 Dokumen ini menganalisis seluruh **8 domain bisnis PahaMIn**, membedakan aturan yang sudah terbukti di kode/migrasi (`Existing`), terdokumentasi tetapi belum terbukti di lingkungan *live* (`Documented but Unverified`), dan celah aturan yang perlu ditetapkan (`Proposed` / `Missing`).
 

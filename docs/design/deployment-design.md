@@ -1,12 +1,14 @@
 # Perancangan Penerapan Sistem dan Operasi (*Deployment Design*)
 
 **ID Dokumen:** `DES-DEP-001`  
-**Versi Dokumen:** `2.1.0`  
-**Induk Perancangan:** [DPPL.md](DPPL.md)  
+**Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `DPPL.md v2.4.2`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.4.2`)  
+**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan konfigurasi atau koreksi audit (`v2.2.0`–`v2.4.2`, termasuk versi Python CI `3.10` vs Dockerfile `3.12-slim`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.  
 **Diagram Terkait:** [Diagram Topologi Deployment](../diagrams/deployment/deployment-diagram.md)  
 **Sumber Kebenaran Konfigurasi:** `docker-compose.yml`, `api/Dockerfile`, `api/.env.example`, `web/.env.example`, `api/core/config.py`, dan `.github/workflows/ci.yml`  
-**Terakhir Diperbarui:** `2026-12-27`  
-**Status:** `Draft`
+**Terakhir Diperbarui:** `2026-12-29`  
+**Status:** `Draft` *(Konsolidasi metadata Tahap 5)*  
+**Navigasi Silang:** [DPPL.md](DPPL.md) | [architecture.md](architecture.md) | [component-design.md](component-design.md) | [database-design.md](database-design.md) | [api-contract.md](api-contract.md) | [process-design.md](process-design.md) | [security-design.md](security-design.md) | [ui-design.md](ui-design.md) | [error-handling.md](error-handling.md) | [SKPL.md](../requirements/SKPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---
 

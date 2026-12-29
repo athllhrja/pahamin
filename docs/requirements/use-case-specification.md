@@ -1,11 +1,13 @@
 # Spesifikasi Kasus Penggunaan PahaMIn (*Use Case Specification* — 22 UC)
 
 **ID Dokumen:** `REQ-UC-001`  
-**Versi Dokumen:** `2.1.0`  
-**Induk Spesifikasi:** [SKPL.md](SKPL.md)  
+**Versi Dokumen:** `2.4.1` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.4.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.4.1`)  
+**Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail alur atau referensi kebutuhan, **[SKPL.md](SKPL.md)** berlaku sebagai acuan otoritatif.  
 **Diagram Terkait:** [use-case-diagram.md](../diagrams/use-case/use-case-diagram.md)  
-**Terakhir Diperbarui:** `2026-12-27`  
-**Status:** `Draft` *(Melengkapi Seluruh `UC-01` s.d. `UC-22` dalam Format Terstruktur)*
+**Terakhir Diperbarui:** `2026-12-29`  
+**Status:** `Draft` *(Melengkapi Seluruh `UC-01` s.d. `UC-22` dalam Format Terstruktur; konsolidasi metadata Tahap 5)*  
+**Navigasi Silang:** [SKPL.md](SKPL.md) | [system-scope.md](system-scope.md) | [functional-requirements.md](functional-requirements.md) | [non-functional-requirements.md](non-functional-requirements.md) | [business-rules.md](business-rules.md) | [acceptance-criteria.md](acceptance-criteria.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional** (pengelola `/admin`). Layanan eksternal (*Supabase*, *Ollama*, *Gemini*) dimodelkan sebagai sistem pendukung, bukan aktor. Seluruh kasus penggunaan (*use case*) mengandalkan `FR-UI-01` dan `FR-UI-02` untuk tampilan *loading*, kondisi kosong, dan galat yang aman.
 

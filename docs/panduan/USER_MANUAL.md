@@ -1,275 +1,393 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v2.0.0` *(Commit dan Tag `v2.0.0` dari `37d39cf` — `P0 + P1 + P2 + Opsi A + dashboardAdmin`)*  
-**Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) dan Rujukan Cepat Administrator Sistem  
-**Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md), [DPPL PahaMIn](../design/DPPL.md), [RTM](../testing/traceability-matrix.md), dan [DUPL](../testing/DUPL.md)
+**Versi Aplikasi:** `v2.0.0` *(P0 + P1 + P2 + Opsi A + dashboardAdmin)*  
+**Versi Dokumen:** `2.0.0`  
+**Terakhir Diperbarui:** `2026-12-29`  
+**Status:** `Draft`  
+**Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) dan Rujukan Operasional Administrator Sistem (`/admin`)  
+**Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.4.1`), [DPPL PahaMIn](../design/DPPL.md) (`v2.4.2`), [RTM](../testing/traceability-matrix.md), dan [DUPL](../testing/DUPL.md) (`v2.6.2`)
 
 ---
 
-## Struktur Dokumentasi Rilis
+## Struktur Panduan
 
-| # | Komponen Dokumentasi | Cakupan di Dokumen Ini | Dokumen Terkait |
+| # | Bagian | Cakupan Utama | Dokumen Terkait |
 |---|---|---|---|
-| **1** | **Deskripsi Fungsional Perangkat Lunak** (*Functional Description of the Software*) | Deskripsi kapabilitas fungsional (`P0`, `P1`, `P2`), alur utama, dan batasan sistem PahaMIn. | [SKPL.md](../requirements/SKPL.md), [RTM](../testing/traceability-matrix.md) |
-| **2** | **Petunjuk Instalasi** (*Installation Instructions*) | Prasyarat akses pengguna di peramban dan ringkasan instalasi lokal. | [README.md](../../README.md), [Runbook Lokal](RUNBOOK_LOKAL.md) |
-| **3** | **Panduan Pengantar** (*Introductory Manual*) | Panduan mulai cepat (*Quick Start*): halaman depan, daftar akun/OAuth, masuk (*login*), mengenal menu utama, dan sesi belajar pertama. | [Pemodelan Prosedural dan Navigasi](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md) |
-| **4** | **Panduan Referensi** (*Reference Manual*) | Rujukan lengkap halaman beserta tangkapan layar web, kalender tenggat, kontrol seret dan lepas (*drag-and-drop*) maupun papan ketik, tampilan *mobile* `360px`, kode galat PDF, dan FAQ. | [DUPL.md](../testing/DUPL.md) |
-| **5** | **Panduan Administrator Sistem** (*System Administrator's Guide*) | Ringkasan tugas administrasi (Supabase `11` migrasi, `2` Edge Functions, RLS `14` tabel, Ollama/Gemini, `.env`) dan tautan ke panduan teknis lengkap. | [Runbook Lokal](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
+| **1** | **Gambaran Umum & Batasan Sistem** | Kapabilitas PahaMIn (`P0`, `P1`, `P2`), daftar rute aplikasi aktual, dan batas teknis pengguna. | [SKPL.md](../requirements/SKPL.md), [RTM](../testing/traceability-matrix.md) |
+| **2** | **Akses Aplikasi & Mulai Cepat** | Prasyarat peramban, daftar akun/login, pengenalan navigasi sidebar, dan sesi belajar pertama. | [README.md](../../README.md), [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md) |
+| **3** | **Autentikasi, Privasi & Kedaulatan Data** | `/login`, `/register`, `/forgot-password`, `/reset-password`, persetujuan Cloud AI (`BR-20`) vs Mode Lokal Ollama, `/riwayat-aktivitas` (ekspor JSON/CSV), penghapusan akun mandiri, dan `/maintenance`. | [security-design.md](../design/security-design.md) |
+| **4** | **Ruang Paham — Asisten Belajar PDF RAG** | `/ruang-paham`: unggah PDF (`5 MB`, `20` halaman), kuota `10` aktif / `30` total, versi PDF, Ringkas Materi, 3 gaya AI, sitasi halaman, Ekstrak Tugas HITL, dan mode `Chat` \| `Tugas` beserta perilaku *fallback* lokal. | [process-design.md](../design/process-design.md) |
+| **5** | **Matriks Eisenhower, Mata Kuliah & Kalender** | `/matrix` (`Do`/`Decide`/`Delegate`/`Delete`, *drag-and-drop* & keyboard, prasyarat, durasi, tugas berulang, rekomendasi AI), `/mata-kuliah`, dan `/kalender` (deteksi kepadatan beban & ujian). | [business-rules.md](../requirements/business-rules.md) |
+| **6** | **Produktivitas, Profil, Pengaturan & Bantuan** | `/produktivitas` (WIB & beban mingguan), `/profile` (*streak* & hapus akun), `/settings`, `/pengaturan/chat`, `/bantuan`, tampilan *mobile* `360px`, kode galat PDF, dan FAQ. | [DUPL.md](../testing/DUPL.md) |
+| **7** | **Panduan Khusus Peran Administrator (`/admin`)** | Akses login admin, pemantauan sistem, manajemen pengguna, moderasi umpan balik, dan mode pemeliharaan. | [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
 
 ---
 
-## 1. Deskripsi Fungsional Perangkat Lunak (*Functional Description*)
+## 1. Gambaran Umum & Batasan Sistem
 
-**PahaMIn** adalah aplikasi web produktivitas akademik untuk mahasiswa yang menggabungkan asisten belajar berbasis dokumen PDF (*Retrieval-Augmented Generation* / RAG lokal) dan manajemen prioritas tugas berbasis *Eisenhower Matrix* dalam satu ruang kerja privat.
+**PahaMIn** adalah aplikasi web produktivitas akademik untuk mahasiswa yang menggabungkan **asisten belajar berbasis dokumen PDF** (*Retrieval-Augmented Generation* / RAG) dan **manajemen prioritas tugas berbasis Matriks Eisenhower** dalam satu ruang kerja privat.
 
-### Kapabilitas Utama
-1. **Halaman Publik dan Autentikasi Privat (`/`, `/login`, `/register`, `/forgot-password`, `/reset-password`):**
-   - Halaman awal publik memperkenalkan fitur utama sebelum pengguna masuk.
-   - Autentikasi memakai Supabase Auth (email/kata sandi dengan aturan kompleksitas `BR-19`, pemulihan kata sandi, serta login OAuth GitHub, Discord, dan Google PKCE opsional). Data terisolasi per akun melalui *Row-Level Security* (RLS).
-2. **Ruang Paham (`/ruang-paham`):**
-   - Mengunggah materi kuliah PDF (maks `5 MB` dan `20` halaman), mengklasifikasikan kategori dan mata kuliah, mengarsipkan dokumen bebas kuota `10` aktif (`total maks 30`), maupun memperbarui **versi PDF** (`P2`) tanpa kehilangan kejelasan histori chat versi lama.
-   - Memproses teks PDF menjadi indeks semantik RAG melalui layanan backend AI (**Ollama lokal** default atau **Google Gemini Cloud** opsional dengan modal persetujuan privasi eksplisit pengguna `BR-20`).
-   - Membuat ringkasan terstruktur (**`Ringkas Materi`** cache/regenerasi `5/mnt`), tanya jawab 3 gaya (**Santai**, **Analogi**, **Step-by-step**), **`Ekstrak Tugas & Jadwal`** PDF (*Human-in-the-Loop*), serta ubah mode **`Chat | Tugas`** untuk memecah uraian kalimat natural menjadi draf tugas.
-3. **Matriks Tugas Eisenhower (`/matrix`), Mata Kuliah (`/mata-kuliah`), dan Kalender Akademik (`/kalender`):**
-   - Mengelola tugas kuliah pada empat kuadran (**Do**, **Decide**, **Delegate**, **Delete**), pencarian, filter status (`TODO`, `IN_PROGRESS`, `DONE`, `ARCHIVED`) dan mata kuliah, tenggat klik (`DeadlineCalendar`), penanda `Terlambat` non-warna + saran naik ke `Do`, prasyarat tunggal antartugas + override, estimasi durasi, tugas berulang (`P2`), serta rekomendasi urutan AI (`P2`) dengan penguncian optimistis (*Optimistic Locking*, `BR-21`).
-   - Mengelola periode semester dan mata kuliah di **`/mata-kuliah`**, serta jadwal kuliah/UTS/UAS dan deteksi kepadatan beban di **`/kalender`** (`P2`).
-4. **Profil, Produktivitas, Riwayat, dan Kedaulatan Data (`/profile`, `/produktivitas`, `/riwayat-aktivitas`):**
-   - Memantau biodata, 4 metrik belajar + *streak* harian `Asia/Jakarta`, serta menghapus akun mandiri secara permanen beserta pembersihan otomatis seluruh PDF via `hapus-akun-mandiri`.
-   - Memantau ketepatan waktu dan beban kerja 7 hari di **`/produktivitas`**, serta riwayat aktivitas dan unduhan portabel **JSON/CSV** di **`/riwayat-aktivitas`** (`P2`).
-5. **Pengaturan, Notifikasi Aktif, dan Bantuan (`/pengaturan/chat`, `/settings`, `/pengaturan`, `/bantuan`):**
-   - Mengatur gaya AI (`/pengaturan/chat`), tema, ukuran teks, bahasa (`translations.ts` aktif pada navigasi dan modul inti `P2`), pengingat tenggat (`1..7` hari) + streak idempoten, membaca FAQ dinamis sesuai mode AI, serta mengirim laporan `umpan_balik`.
+### Peta Rute Aplikasi Aktual (`v2.0.0`)
 
-### Batasan Sistem yang Perlu Diketahui Pengguna
-- **Format dan ukuran berkas:** Hanya mendukung PDF non-enkripsi dengan ukuran maksimal **`5 MB`**.
-- **Jumlah halaman dan isi teks:** Sistem memproses maksimal **`20 halaman`** per dokumen dan mensyaratkan minimal **`100 karakter`** teks terekstrak.
-- **Kuota dokumen:** Maksimal **`10 dokumen aktif`** per akun (dokumen yang diarsipkan keluar dari kuota aktif hingga batas gabungan **`30 dokumen`**).
-- **Batas panjang input:** Pertanyaan chat dan input tugas natural maksimal **`1000 karakter`**, judul tugas **`150 karakter`**, bio **`120 karakter`**, dan laporan `5–2000 karakter`.
-- **Batas laju (*Rate Limit*):** Maksimal **`20 chat/menit`** (`/chat`, `/tasks/parse`) dan **`5 pemrosesan AI/menit`** (`/documents/process`, regenerasi `/summary`, `/extract-tasks`, `/tasks/recommend`).
+| Rute | Peran | Fungsi Utama |
+|---|---|---|
+| `/` | Publik | Halaman awal pengenalan fitur PahaMIn. |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Publik | Masuk akun (email/kata sandi atau OAuth), daftar akun baru, dan pemulihan kata sandi. |
+| `/ruang-paham` | Mahasiswa | Asisten belajar PDF RAG, ringkasan materi, ekstraksi tugas/jadwal, dan mode komposer `Chat` \| `Tugas`. |
+| `/matrix` | Mahasiswa | Matriks tugas Eisenhower 4 kuadran (`Do`, `Decide`, `Delegate`, `Delete`) dan rekomendasi prioritas AI. |
+| `/mata-kuliah` | Mahasiswa | Pengelolaan periode semester dan daftar mata kuliah (kode & warna). |
+| `/kalender` | Mahasiswa | Kalender akademik bulanan, agenda kuliah/UTS/UAS, integrasi tenggat tugas, dan deteksi kepadatan beban/ujian. |
+| `/produktivitas` | Mahasiswa | Rekap ketepatan waktu pengerjaan tugas (WIB), distribusi kuadran, dan beban kerja mingguan. |
+| `/riwayat-aktivitas` | Mahasiswa | Linimasa riwayat aktivitas belajar dan ekspor data portabel (**JSON** & **CSV**). |
+| `/profile` | Mahasiswa | Biodata, info akademik, statistik aktivitas belajar + *streak* WIB, dan penghapusan akun mandiri permanen. |
+| `/settings` (alias `/pengaturan`) | Mahasiswa | Preferensi tema, ukuran teks, bahasa, dan pengaturan notifikasi/pengingat tenggat. |
+| `/pengaturan/chat` | Mahasiswa | Pemilihan gaya penjelasan AI (`Santai`, `Analogi`, `Step-by-step`). |
+| `/bantuan` | Mahasiswa | FAQ dinamis, formulir laporkan bug, kirim *feedback*, dan riwayat kiriman. |
+| `/maintenance` | Publik / Sistem | Halaman pemberitahuan saat sistem sedang dalam mode pemeliharaan oleh Administrator. |
+| `/admin` | Administrator | Panel operasional khusus peran Admin (ringkasan & pemantauan, pengguna, umpan balik, pemeliharaan). |
 
----
-
-## 2. Petunjuk Instalasi dan Akses (*Installation Instructions*)
-
-Untuk **pengguna akhir (mahasiswa)** pada lingkungan yang sudah dijalankan oleh tim atau administrator, gunakan peramban modern (Chrome / Edge / Firefox versi terkini) dan buka aplikasi aktif (`http://127.0.0.1:3000` lokal atau URL Vercel produksi).
-
-Untuk pengembang/administrator yang menjalankan mandiri, ikuti **[README.md](../../README.md)** dan **[RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)** yang mencakup:
-1. Menjalankan **11 berkas migrasi SQL** (`202611180001` s.d. `202612270001_admin_monitoring_maintenance.sql`) dan **2 Edge Functions** (`admin-pengguna` dan `hapus-akun-mandiri`).
-2. Menyalakan **Ollama** lokal (`nomic-embed-text` dan `qwen2.5:3b`) atau mengonfigurasi **Gemini API** di `api/.env`.
-3. Mengisi `web/.env.local` dan `api/.env`, lalu menjalankan FastAPI (`:8000`) dan Next.js (`:3000`).
+### Batasan Sistem yang Perlu Diketahui
+- **Format dan ukuran berkas:** Hanya mendukung berkas **PDF non-enkripsi** dengan ukuran maksimal **`5 MB`**.
+- **Jumlah halaman dan isi teks:** Sistem memproses maksimal **`20 halaman`** per dokumen dan mensyaratkan minimal **`100 karakter`** teks terekstrak (PDF hasil pindai gambar tanpa lapisan teks tidak dapat diindeks).
+- **Kuota dokumen:** Maksimal **`10 dokumen aktif`** per akun. Dokumen yang diarsipkan keluar dari kuota aktif sehingga Anda dapat menyimpan hingga batas gabungan **`30 dokumen`** (aktif + arsip).
+- **Batas panjang input:** Pertanyaan chat dan uraian tugas natural maksimal **`1000 karakter`**, judul tugas **`150 karakter`**, bio profil **`120 karakter`**, dan laporan/umpan balik **`5–2000 karakter`**.
+- **Batas laju permintaan (*Rate Limit*):** Maksimal **`20 permintaan/menit`** untuk tanya jawab (`/chat`) dan pemilahan tugas natural (`/tasks/parse`), serta **`5 permintaan/menit`** untuk pemrosesan PDF (`/documents/process`), buat ulang ringkasan (`/summary`), ekstraksi tugas (`/extract-tasks`), dan rekomendasi prioritas (`/tasks/recommend`).
 
 ---
 
-## 3. Panduan Pengantar (*Introductory Manual* / Mulai Cepat)
+## 2. Akses Aplikasi & Mulai Cepat (*Quick Start*)
 
-Ikuti langkah berikut untuk memulai sesi belajar pertama Anda:
+### Prasyarat Pengguna Akhir
+Gunakan peramban modern (Chrome, Edge, atau Firefox versi terkini) dan buka alamat aplikasi yang aktif (misalnya `http://127.0.0.1:3000` pada instalasi lokal atau pratinjau produksi seperti https://pahamin-web.vercel.app). Untuk panduan instalasi mandiri (11 migrasi SQL, 2 Edge Functions, Ollama/Gemini, dan variabel lingkungan), lihat [README.md](../../README.md) dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md).
 
-### Langkah 1 — Halaman Depan, Daftar Akun, atau Masuk
+### Langkah 1 — Membuka Aplikasi dan Masuk Akun
 ![Halaman awal publik PahaMIn](assets/landing-page.png)
 
-1. Buka `http://127.0.0.1:3000`. Jika belum login, Anda akan melihat halaman awal **PahaMIn**. Klik **`Coba PahamIn`** atau **`Dapatkan gratis`** untuk menuju `/login` atau `/register`.
-2. Jika baru pertama kali menggunakan aplikasi:
-   - Klik **`Daftar`** di `/login` (atau buka `/register`).
-   - Isi **Nama Lengkap**, **Email**, dan **Password (min. 8 karakter)** sesuai indikator syarat sandi, lalu klik **`Daftar`**.
-3. Jika sudah punya akun, masuk lewat `/login` (email dan kata sandi atau tombol sosial **Discord** / **GitHub** / **Google** sesuai konfigurasi proyek). Akun mahasiswa langsung diarahkan ke `/ruang-paham` dalam kondisi Notebook baru, sedangkan akun administrator terverifikasi (`PAHAMIN_ADMIN_EMAIL` + `akses_admin()`) langsung diarahkan ke `/admin`.
+1. Buka halaman utama (`/`). Klik **`Coba PahamIn`** atau **`Dapatkan gratis`** untuk menuju `/login` atau `/register`.
+2. **Daftar akun baru (`/register`):** Isi **Nama Lengkap**, **Email**, dan **Password** (`8–72` karakter dengan minimal 1 huruf besar, 1 huruf kecil, dan 1 angka sesuai daftar periksa kekuatan sandi), lalu klik **`Daftar`**.
+3. **Masuk akun (`/login`):** Masukkan email dan kata sandi, atau gunakan tombol sosial (**Google**, **GitHub**, **Discord**) bila diaktifkan pada penerapan Anda. Akun mahasiswa diarahkan ke `/ruang-paham`, sedangkan akun administrator terverifikasi diarahkan ke `/admin`.
 
-### Langkah 2 — Kenali Tata Letak Aplikasi
-- **Sidebar Kiri (Desktop) / Drawer (Mobile):**
+### Langkah 2 — Mengenal Navigasi Utama
+- **Sidebar Kiri (Desktop) / Panel Geser *Drawer* (Mobile):**
   - **`Notebook baru`** — Memulai sesi dokumen baru di `/ruang-paham`.
-  - **`Ruang Paham`** — Halaman tanya jawab materi PDF dan ringkasan.
-  - **`Matriks Tugas`** — Halaman pengelolaan tugas 4 kuadran (`/matrix`).
-  - **Konfigurasi → `Chat`** — Mengatur gaya penjelasan AI (`/pengaturan/chat`).
-  - **Daftar `Percakapan`** — Riwayat dokumen PDF yang pernah Anda unggah lengkap dengan lencana status (`Siap`, `Memproses`, `Gagal`) dan tombol hapus.
-  - **`Setelan & bantuan`** — Membuka preferensi tampilan dan tautan bantuan di `/settings`.
+  - **`Ruang Paham`** (`/ruang-paham`) — Asisten belajar PDF RAG dan ringkasan materi.
+  - **`Matriks Tugas`** (`/matrix`) — Pengelolaan tugas 4 kuadran Eisenhower.
+  - **`Mata Kuliah`** (`/mata-kuliah`) — Pengelolaan semester dan daftar mata kuliah.
+  - **`Kalender Akademik`** (`/kalender`) — Jadwal kuliah/ujian dan integrasi tenggat tugas.
+  - **`Produktivitas`** (`/produktivitas`) — Statistik ketepatan waktu dan beban mingguan.
+  - **`Riwayat & Ekspor`** (`/riwayat-aktivitas`) — Linimasa aktivitas dan unduh data JSON/CSV.
+  - **Konfigurasi → `Chat`** (`/pengaturan/chat`) — Pengaturan gaya penjelasan AI.
+  - **Daftar `Percakapan`** — Riwayat dokumen PDF Anda (tersedia tab **`Aktif`** | **`Arsip`** dan filter kategori **`Semua Kategori`**) beserta lencana status (`Siap`, `Memproses`, `Gagal`) dan tombol hapus.
+  - **`Setelan & bantuan`** (`/settings`) — Preferensi tampilan, bahasa, notifikasi, dan akses pusat bantuan.
 - **Header Atas:**
-  - Ikon menu **`Buka menu navigasi`** (muncul pada layar sempit `< md`, seperti lebar `360px`).
-  - Ikon lonceng **`Notifikasi`** untuk memantau pemberitahuan tugas/proses dokumen serta tombol **`Tandai semua dibaca`**.
+  - Tombol **`Buka menu navigasi`** (muncul pada layar sempit `< md`, termasuk lebar `360px`).
+  - Ikon lonceng **`Notifikasi`** untuk melihat pengingat tenggat, *streak*, atau status dokumen, lengkap dengan tombol **`Tandai semua dibaca`**.
   - Menu profil di kanan atas berisi tautan **`Profil`**, **`Setelan & bantuan`**, dan **`Keluar`**.
 
-### Langkah 3 — Sesi Belajar Pertama di Ruang Paham
-1. Pastikan Anda berada di `/ruang-paham` pada mode **`Chat`**.
-2. Seret berkas PDF kuliah ke area layar (*dropzone*) atau klik **`Add +`** pada kolom komposer bawah untuk memilih berkas PDF (maks. `5 MB`).
-3. Tunggu banner dokumen berubah menjadi **`Siap untuk tanya jawab (N halaman terindeks)`** (*polling* otomatis setiap 2 detik).
-4. Klik **`Ringkas Materi`** untuk melihat ikhtisar materi, atau klik salah satu *quick prompt* (mis. *"Ringkas poin utama dari dokumen ini"*) maupun ajukan pertanyaan di kolom **`Materi apa hari ini...`** lalu tekan **Kirim**.
+### Langkah 3 — Sesi Belajar Pertama (3 Menit)
+1. Buka `/ruang-paham` dan pastikan switch bawah berada di mode **`Chat`**.
+2. Seret berkas PDF kuliah ke layar atau klik **`Add +`** untuk memilih berkas PDF (maks. `5 MB`, `20` halaman).
+3. Tunggu hingga banner dokumen menampilkan status **`Siap untuk tanya jawab (N halaman terindeks)`**.
+4. Klik **`Ringkas Materi`** untuk melihat ringkasan otomatis, atau ketik pertanyaan Anda di kotak **`Materi apa hari ini...`** lalu tekan **Kirim**.
 
 ---
 
-## 4. Panduan Referensi Lengkap (*Reference Manual*)
+## 3. Autentikasi, Privasi & Kedaulatan Data
 
-### 4.1 Autentikasi (`/login`, `/register`, `/forgot-password`, `/reset-password`)
+### 3.1 Autentikasi & Proteksi Rute (`/login`, `/register`, `/forgot-password`, `/reset-password`)
 
 ![Halaman Login PahaMIn dengan OAuth Google, GitHub, dan Discord](assets/login-page.png)
 
-- **Form Login (`/login`):**
-  - Bidang: `Email`, `Password` (dilengkapi tombol lihat/sembunyikan kata sandi), kotak centang `Remember me`, dan tombol utama **`Login`**.
-  - Tautan **`Forgot Password?`** mengarah ke `/forgot-password` untuk mengirim tautan pemulihan kata sandi ke email terdaftar (dengan jeda kirim ulang `60 detik`), yang kemudian membuka halaman **`/reset-password`** untuk menyetel password baru.
-  - Tombol sosial **`or continue With`** (**Google**, **GitHub**, **Discord**) mengarahkan ke penyedia OAuth terkait lalu kembali lewat `/auth/callback` untuk membuat sesi terautentikasi.
-  - Tautan **`Daftar`** mengarahkan ke `/register`.
-- **Form Registrasi (`/register`):**
-  - Bidang: `Nama Lengkap`, `Email`, `Password` (min. 8 karakter dengan checklist kekuatan kata sandi), tombol **`Daftar`**, dan tautan **`Login`**.
-- **Proteksi Rute:** Mengakses `/ruang-paham`, `/matrix`, `/profile`, `/settings`, `/pengaturan`, `/pengaturan/chat`, atau `/bantuan` tanpa sesi aktif akan otomatis diarahkan ke `/login?next=<rute_asal>` (jalur `next` divalidasi hanya untuk path internal yang aman).
+- **Masuk (`/login`):** Menyediakan kolom `Email`, `Password` (dengan tombol lihat/sembunyikan sandi), opsi `Remember me`, tombol **`Login`**, tautan **`Forgot Password?`**, dan opsi OAuth (**Google**, **GitHub**, **Discord**) yang memproses sesi melalui `/auth/callback`. Pesan galat login dibuat netral agar tidak membocorkan apakah email terdaftar atau tidak.
+- **Pemulihan Kata Sandi (`/forgot-password` → `/reset-password`):** Masukkan email terdaftar untuk menerima tautan atur ulang kata sandi (jeda kirim ulang `60 detik`), lalu tetapkan kata sandi baru yang memenuhi aturan kekuatan sandi di `/reset-password`.
+- **Proteksi Rute:** Mengakses rute privat (`/ruang-paham`, `/matrix`, `/mata-kuliah`, `/kalender`, `/produktivitas`, `/riwayat-aktivitas`, `/profile`, `/settings`, `/pengaturan`, `/pengaturan/chat`, `/bantuan`) tanpa sesi aktif otomatis dialihkan ke `/login?next=<rute_asal>` dengan validasi jalur internal yang aman.
+- **Mode Pemeliharaan (`/maintenance`):** Apabila Administrator mengaktifkan mode pemeliharaan, pengguna mahasiswa otomatis diarahkan ke halaman **`Sedang Dalam Pemeliharaan`** (`/maintenance`) yang menampilkan pesan pemeliharaan dari Administrator, tombol **`Muat ulang`** untuk mengecek apakah layanan sudah kembali normal, serta tautan **`Masuk sebagai admin`** khusus pengelola. Jika pemeliharaan tidak aktif, mengakses `/maintenance` otomatis kembali ke `/`.
+
+### 3.2 Privasi Pemrosesan AI: Mode Lokal Ollama vs Cloud AI (`BR-20`)
+Di bagian atas area kerja `/ruang-paham`, lencana mode AI menunjukkan secara transparan bagaimana materi Anda diproses:
+- **`Mode Lokal Tanpa Kirim Keluar · <model>` (Ollama Lokal — Bawaan):** Teks PDF, indeks vektor, dan pertanyaan diproses sepenuhnya di server/perangkat lokal tanpa dikirim ke penyedia AI pihak ketiga.
+- **`Mode Cloud Terenkripsi · <model>` (Google Gemini — Alternatif Cloud):** Sebelum dokumen atau pertanyaan pertama dikirim ke layanan AI *cloud*, sistem menampilkan dialog **`Persetujuan Pemrosesan AI Cloud`** (`BR-20`). Anda perlu menekan **`Setuju & Lanjutkan`** untuk memberikan persetujuan eksplisit, atau **`Batal`** jika tidak ingin mengirim potongan teks ke layanan *cloud*.
+
+### 3.3 Riwayat Aktivitas & Ekspor Data Portabel (`/riwayat-aktivitas`)
+
+![Halaman Riwayat Aktivitas dan Ekspor Data Portabel JSON/CSV](assets/riwayat-aktivitas.png)
+
+Halaman **`Riwayat Aktivitas & Ekspor Data`** memberi Anda kendali penuh atas jejak data belajar Anda:
+1. **Ringkasan & Ekspor Data Portabel:** Menampilkan jumlah `tugas`, `agenda`, `dokumen`, dan `matkul` yang tersimpan pada akun Anda.
+   - Klik **`Unduh JSON`** untuk menyimpan seluruh bundel data terstruktur (`pahamin-export-YYYY-MM-DD.json`).
+   - Klik **`Unduh CSV`** untuk menyimpan data dalam format tabel spreadsheet (`pahamin-export-YYYY-MM-DD.csv`).
+2. **Linimasa Riwayat Aktivitas:** Menampilkan catatan aktivitas belajar Anda dengan stempel waktu WIB (`Asia/Jakarta`), dilengkapi tombol filter entitas: **`Semua`**, **`Tugas`**, **`Dokumen`**, dan **`Agenda`**.
+
+### 3.4 Penghapusan Akun Mandiri Permanen (`/profile`)
+Anda dapat menghapus akun beserta seluruh data pribadi kapan saja tanpa perlu menghubungi administrator:
+1. Buka halaman **`/profile`** lalu klik tombol **`Hapus Akun Permanen`**.
+2. Pada dialog konfirmasi **`Hapus Akun Secara Permanen?`**, ketik frasa persis **`HAPUS AKUN`** lalu konfirmasi.
+3. Layanan terisolasi (`hapus-akun-mandiri`) akan menghapus profil, tugas matriks, agenda, dokumen PDF beserta berkas di Storage, potongan indeks, riwayat percakapan, serta akun autentikasi Anda secara permanen, lalu mengarahkan kembali ke `/login`. Tindakan ini tidak dapat dibatalkan.
 
 ---
 
-### 4.2 Ruang Paham — Asisten Belajar PDF RAG (`/ruang-paham`)
+## 4. Ruang Paham — Asisten Belajar PDF RAG (`/ruang-paham`)
 
-![Tampilan Ruang Paham dengan switch Chat/Tugas, pil gaya, dan kartu Ringkasan Materi](assets/ruang-paham-ringkasan.png)
+![Tampilan awal Ruang Paham v2.0.0 dengan navigasi lengkap, switch Chat/Tugas, dan lencana mode AI](assets/ruang-paham-beranda.jpg)
 
-#### A. Mengunggah dan Memproses Dokumen PDF
-1. Klik **`Notebook baru`** di sidebar (atau buka `/ruang-paham` kosong) untuk melihat layar **`Sederhanakan Materimu`** — *Semua materi jadi lebih mudah dipahami di sini*.
-2. Unggah PDF lewat tombol **`Add +`** atau seret dan lepaskan berkas PDF ke jendela aplikasi hingga muncul area **`Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)`**.
+### 4.1 Mengunggah, Mengelompokkan, Mengarsipkan & Memperbarui Versi PDF
+1. Klik **`Notebook baru`** di sidebar untuk membuka layar awal **`Sederhanakan Materimu`**.
+2. Unggah PDF lewat tombol **`Add +`** atau seret dan lepaskan berkas ke layar hingga muncul indikator **`Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)`**.
 3. **Banner Status Dokumen:**
-   - **`Menunggu pemrosesan dokumen.`** disertai tombol **`Proses sekarang`**.
-   - **`Sedang mengekstrak teks dan membuat embedding RAG...`** saat backend PyMuPDF + Ollama mengekstrak dan mengindeks potongan dokumen.
-   - Pesan kesalahan disertai tombol **`Coba lagi`** jika pemrosesan gagal.
-   - **`Siap untuk tanya jawab (N halaman terindeks)`** saat dokumen siap digunakan.
+   - **`Menunggu pemrosesan dokumen.`** (tersedia tombol **`Proses sekarang`**).
+   - **`Sedang mengekstrak teks dan membuat embedding RAG...`** saat server mengekstrak teks dan membuat indeks vektor.
+   - Status gagal disertai pesan penyebab dan tombol **`Coba lagi`**.
+   - **`Siap untuk tanya jawab (N halaman terindeks)`** saat dokumen siap dipakai.
+4. **Kontrol Metadata, Filter Percakapan, Versi & Arsip Dokumen (`P2`):**
 
-#### B. Ringkasan Materi (`Ringkas Materi`, `Buat Ulang Ringkasan`, dan Tutup Otomatis / *Auto-Collapse*)
-- Pada dokumen berstatus siap, klik **`Ringkas Materi`** untuk memunculkan kartu **`Ringkasan Materi`** beserta poin-poin utamanya (`Baru dibuat` pada generasi pertama; `Tersimpan` saat dimuat ulang dari cache basis data).
-- Klik **`Buat Ulang Ringkasan`** kapan saja untuk meminta model menyusun ulang ringkasan.
-- Begitu Anda mulai mengirim pertanyaan chat, kartu ringkasan **otomatis menutup (*collapse*)** agar area percakapan menjadi lega dan mudah di-scroll. Gunakan tombol **`Lihat Ringkasan`** / **`Tutup`** di kanan banner kapan saja untuk membuka atau menutupnya kembali.
+   ![Filter tab Aktif/Arsip dan kategori dokumen pada daftar Percakapan di sidebar](assets/sidebar-filter-percakapan.png)
 
-#### C. Tanya Jawab RAG, Sitasi Halaman, dan Pengaman Anti-Halusinasi
+   - **Lencana Versi (`v1`, `v2`, ...):** Menunjukkan versi aktif dokumen saat ini.
+   - **Kategori Akademik & Mata Kuliah:** Pilih kategori (**`Materi Kuliah`**, **`Silabus / RPS`**, **`Referensi / Jurnal`**, atau **`Lembar Tugas`**) dan tautkan ke mata kuliah dari `/mata-kuliah`. Anda dapat menyaring daftar dokumen di sidebar melalui tab **`Aktif`** | **`Arsip`** dan dropdown **`Semua Kategori`**.
+   - **`Perbarui Versi`:** Mengunggah revisi PDF baru untuk dokumen yang sama (versi naik otomatis dan indeks RAG diperbarui ulang) sambil mempertahankan kejelasan riwayat percakapan versi sebelumnya.
+   - **`Arsipkan` / `Pulihkan`:** Dokumen yang diarsipkan keluar dari batas **`10 dokumen aktif`** (tetap tersimpan hingga batas total **`30 dokumen`**) dan dapat dipulihkan kembali kapan saja selama kuota aktif belum penuh.
+
+### 4.2 Ringkas Materi (`Ringkas Materi` & *Auto-Collapse*)
+
+![Tampilan Ruang Paham dengan pil gaya dan kartu Ringkasan Materi](assets/ruang-paham-ringkasan.png)
+- Klik **`Ringkas Materi`** pada dokumen yang sudah siap untuk menghasilkan ringkasan terstruktur dan poin-poin inti (`Baru dibuat` pada generasi pertama; `Tersimpan` saat dimuat ulang dari cache).
+- Klik **`Buat Ulang Ringkasan`** bila ingin menyusun ulang ringkasan (mengikuti batas laju `5/menit`).
+- Saat Anda mulai mengirim pertanyaan chat, panel ringkasan **menutup otomatis (*auto-collapse*)** agar area chat tetap lega. Klik **`Lihat Ringkasan`** / **`Tutup`** kapan saja untuk membuka atau menutupnya kembali.
+
+### 4.3 Tanya Jawab RAG, 3 Gaya Penjelasan, Sitasi Halaman & Anti-Halusinasi
 
 ![Jawaban RAG lengkap dengan sitasi halaman sumber](../qa/assets/screenshot_1_rag_chat_sitasi.png)
 
-- Klik pil **`Gaya: Santai`** di atas banner dokumen (atau buka **Konfigurasi → Chat** di sidebar) bila ingin mengganti gaya penjelasan sebelum bertanya.
-- Anda dapat langsung menekan tombol *quick prompt* (saat belum ada chat) atau mengetik pertanyaan di kolom **`Materi apa hari ini...`**. *(Catatan: tombol mikrofon dikte suara hanya bersifat eksperimental pada browser yang mendukung Web Speech API dan saat ini masuk kategori **Out of Scope** pengembangan penuh — gunakan input ketik teks sebagai jalur utama.)*
-- Setiap jawaban relevan dilengkapi pil sumber seperti **`Halaman 1`**, **`Halaman 2`** yang menampilkan cuplikan konteks ketika diarahkan kursor (*hover*), serta tombol salin dan buat ulang jawaban.
+- **3 Gaya Penjelasan:** Pilih **`Santai`**, **`Analogi`**, atau **`Step-by-step`** melalui pil gaya di Ruang Paham atau halaman **`/pengaturan/chat`**.
+- **Bertanya:** Gunakan tombol *quick prompt* pada dokumen baru atau ketik pertanyaan di kolom **`Materi apa hari ini...`** (maks. `1000` karakter). *(Catatan: tombol mikrofon dikte suara bersifat eksperimental pada browser yang mendukung Web Speech API dan di luar cakupan penuh rilis ini; gunakan ketik teks sebagai jalur utama.)*
+- **Sitasi Sumber:** Jawaban yang relevan menampilkan pil seperti **`Halaman 1`**, **`Halaman 2`** lengkap dengan cuplikan konteks saat diarahkan kursor (*hover*), serta tombol salin dan buat ulang jawaban.
 
 ![Penolakan aman Di luar cakupan materi pada pertanyaan luar dokumen](../qa/assets/screenshot_2_insufficient_context.png)
 
-- Bila pertanyaan tidak berdasar pada isi dokumen (di bawah ambang kemiripan semantik terkalibrasi `0,65` dan tidak cocok kata kuncinya), asisten menampilkan penanda **`Di luar cakupan materi`** dengan pesan baku:
+- **Pengaman Anti-Halusinasi:** Jika pertanyaan tidak dibahas dalam isi PDF (di bawah ambang kemiripan semantik terkalibrasi `0,65` dan tidak cocok kata kunci), sistem menampilkan lencana **`Di luar cakupan materi`** dengan pesan baku:
   > *"Informasi tersebut tidak ditemukan dalam materi."*
 
-#### D. Mode Composer `Tugas` dan Riwayat Percakapan
+### 4.4 Ekstrak Tugas & Jadwal dari PDF (*Human-in-the-Loop*)
+Pada dokumen berstatus siap (dan tidak diarsipkan), klik tombol **`Ekstrak Tugas & Jadwal`** di bilah kontrol dokumen:
+1. Sistem memindai isi PDF (seperti silabus atau RPS) untuk menemukan daftar tugas dan jadwal penting (maksimal `20` item per ekstraksi).
+2. Seluruh hasil tampil sebagai **draf tinjauan (*Human-in-the-Loop*)** — Anda dapat menyunting judul, memilih kuadran, menyesuaikan tenggat, atau menghapus item yang tidak diperlukan sebelum menyimpannya ke `/matrix`.
+
+### 4.5 Mode Komposer `Chat` | `Tugas` dan Catatan Perilaku *Fallback* Lokal
 
 ![Riwayat chat Ruang Paham tetap tersimpan setelah dimuat ulang](../qa/assets/screenshot_3_pesan_chat_reloaded.png)
 
-- Switch di bawah kotak input (**`Chat` | `Tugas`**) memungkinkan Anda menuliskan rencana aktivitas secara natural (mis. *"Kuis basis data Jumat dan presentasi kelompok minggu depan"*), menekan **`Susun`**, meninjau **`Hasil pemilahan`** (ubah judul, kuadran, atau tanggal tenggat), lalu menekan **`Simpan semua`** untuk langsung mengirimkannya ke `/matrix`.
-- Seluruh riwayat chat tersimpan berurutan di basis data (`pesan_chat`). Klik judul dokumen di sidebar **`Percakapan`** untuk berpindah topik, atau hapus dokumen melalui ikon hapus di item sidebar untuk menghapus berkas beserta seluruh potongan dan riwayat chat-nya.
+- Alihkan switch di bawah kotak input ke mode **`Tugas`** untuk mengetik rencana kegiatan secara natural (mis. *"Kuis basis data Jumat dan presentasi kelompok minggu depan"*), lalu klik **`Susun`**.
+- Tinjau daftar **`Hasil pemilahan`** (ubah judul, kuadran, atau tenggat) lalu klik **`Simpan semua`** untuk mengirimkannya ke `/matrix`.
+- **Catatan Perilaku *Fallback* Lokal:**
+  - Apabila layanan AI backend sedang luring atau tidak tersedia saat memilah kalimat natural, sistem otomatis beralih ke pemilah lokal dengan penanda **`Mode lokal`**.
+  - Saat menyimpan draf tugas ke `/matrix`, karena endpoint konfirmasi massal FastAPI (`POST /tasks/confirm`) belum diaktifkan di server (`404`), aplikasi menggunakan jalur penyimpanan cadangan klien secara sekuensial langsung ke Supabase. Jika salah satu item gagal tersimpan (*partial save*), item yang gagal tetap dipertahankan di daftar draf agar Anda dapat meninjau atau menyimpannya ulang. *(Perhatian: hindari menekan simpan berulang kali secara paralel agar tidak menimbulkan duplikasi tugas.)*
 
 ---
 
-### 4.3 Matriks Tugas Eisenhower (`/matrix`)
+## 5. Matriks Eisenhower, Mata Kuliah & Kalender Akademik
 
-![Halaman Matriks Tugas Eisenhower 4 Kuadran dengan toolbar pencarian dan composer natural](assets/matrix-eisenhower.png)
+### 5.1 Matriks Tugas Eisenhower (`/matrix`)
 
-Matriks Tugas membagi daftar pekerjaan akademik menjadi empat kuadran prioritas:
+![Halaman Matriks Tugas Eisenhower 4 Kuadran v2.0.0 dengan filter Arsip, tombol Saran AI, dan composer natural](assets/matrix-eisenhower-v2.jpg)
 
 | Kuadran | Label di UI | Subjudul Prioritas | Penggunaan yang Disarankan |
 |---|---|---|---|
-| **Q1** | **`Do`** | `URGENT & IMPORTANT` | Tugas mendesak dan penting — kerjakan segera (deadline dekat, kuis besok). |
-| **Q2** | **`Decide`** | `IMPORTANT, NOT URGENT` | Tugas penting tetapi tidak mendesak — jadwalkan rutin (skripsi, persiapan UTS). |
-| **Q3** | **`Delegate`** | `URGENT, NOT IMPORTANT` | Tugas mendesak tetapi dampaknya kecil — selesaikan cepat atau delegasikan. |
-| **Q4** | **`Delete`** | `NEITHER` | Aktivitas tidak mendesak dan tidak penting — evaluasi atau eliminasi. |
+| **Q1** | **`Do`** | `URGENT & IMPORTANT` | Mendesak dan penting — kerjakan segera (deadline dekat, kuis besok). |
+| **Q2** | **`Decide`** | `IMPORTANT, NOT URGENT` | Penting tetapi tidak mendesak — jadwalkan rutin (skripsi, persiapan UTS). |
+| **Q3** | **`Delegate`** | `URGENT, NOT IMPORTANT` | Mendesak tetapi berdampak kecil — selesaikan cepat atau delegasikan. |
+| **Q4** | **`Delete`** | `NEITHER` | Tidak mendesak dan tidak penting — evaluasi atau eliminasi. |
 
-#### Cara Menggunakan `/matrix`
-1. **Toolbar Atas (`Cari tugas...` dan Filter Status):**
-   - Ketik kata kunci pada kotak **`Cari tugas...`** untuk menyaring daftar tugas secara instan.
-   - Pilih tab **`Semua`**, **`Aktif`**, atau **`Selesai`**; di sebelah kanannya tampil ringkasan **`X/Y selesai`**.
-2. **Menambah Tugas Lewat Bahasa Natural (`Susun`) atau `Tambah manual`:**
-   - **Bahasa Natural:** Ketik satu atau beberapa kegiatan pada kolom **`Ceritakan tugasmu, mis. Besok kuliah jam 8, lalu kerjakan laporan`** di bagian bawah layar *(ikon mikrofon bersifat eksperimental dan masuk Out of Scope penuh rilis ini; gunakan ketik teks sebagai jalur utama)*, lalu klik **`Susun`** untuk meninjau hasil pemilahan kuadran dan tenggat sebelum disimpan.
-   - **Tambah Manual dan Kalender Klik Tenggat:**
+#### Fitur & Cara Menggunakan `/matrix`
+1. **Pencarian & Filter Toolbar:**
+   - Gunakan kotak **`Cari tugas...`**, filter status (`TODO`, `IN_PROGRESS`, `DONE`, `ARCHIVED` melalui tab filter), serta filter **Mata Kuliah** untuk memfokuskan daftar tugas tanpa mengubah posisi kuadran.
+2. **Menambah Tugas (Bahasa Natural atau Manual):**
+   - **Bahasa Natural:** Ketik satu atau beberapa kegiatan di kolom komposer bawah, lalu klik **`Susun`** untuk meninjau draf sebelum disimpan.
+   - **Tambah Manual & Kalender Klik Tenggat:**
 
    ![Modal Tambah Tugas Manual dengan Jendela Kalender Klik Tenggat](assets/matrix-kalender-tenggat.png)
 
-   - Klik ikon pensil (**`Tambah manual`**) di kiri tombol mikrofon untuk membuka modal **`Tambah Tugas Manual`**.
-   - Isi **`Judul tugas`** (maks. `150` karakter), pilih **`Kuadran`** (`Do` / `Decide` / `Delegate` / `Delete`), lalu klik **`Tenggat`** untuk membuka jendela kalender interaktif.
-   - Pilih tanggal cukup dengan mengklik hari pada kalender, klik pintasan **`Hari ini`** / **`Besok`** / **`+7 Hari`**, atau klik nama bulan/tahun di bagian atas kalender untuk berpindah bulan/tahun tanpa mengetik angka. Klik **`Tambah`** untuk menyimpan.
-3. **Menandai Selesai, Memindah Kuadran, Sunting, dan Hapus:**
-   - Klik kotak centang di sebelah kiri kartu tugas untuk menandai selesai/belum selesai (teks tugas tercoret dan hitungan selesai otomatis diperbarui).
-   - **Pindah Kuadran (Seret dan Lepas atau Dialog Sunting):** Seret kartu ke kuadran lain menggunakan pegangan **`Seret tugas ...`**; perubahan langsung tampak (*Optimistic UI*) dan bertahan saat halaman dimuat ulang (`mendesak` dan `penting` ikut disesuaikan sesuai `BR-01`). Pada perangkat non-seret atau papan ketik, klik ikon pensil (**`Edit ...`**) lalu ubah **Kuadran**.
-   - **Edit Tugas:** Klik ikon pensil pada kartu tugas untuk membuka dialog **`Edit Tugas`** (ubah judul, kuadran, dan tenggat), lalu klik **`Simpan`**.
-   - **Hapus Tugas:** Klik ikon tempat sampah pada kartu tugas, lalu konfirmasi **`Hapus`** pada dialog **`Hapus tugas ini?`**.
+   - Klik tombol **`Tambah manual`** untuk mengisi **Judul tugas** (maks. `150` karakter), **Kuadran**, **Tenggat** (melalui kalender klik interaktif dengan pintasan **`Hari ini`**, **`Besok`**, **`+7 Hari`**; jika memilih tanggal lampau, sistem meminta konfirmasi eksplisit), **Mata Kuliah**, **Tautan Dokumen PDF**, **Estimasi Durasi (menit)**, **Prasyarat Tugas**, serta **Pengulangan Tugas** (`P2`).
+3. **Pindah Kuadran (*Drag-and-Drop* & Papan Ketik):**
+   - Seret kartu tugas menggunakan pegangan **`Seret tugas ...`** ke kuadran tujuan. Sistem memperbarui tampilan secara instan (*Optimistic UI*) dan menyelaraskan nilai `mendesak`/`penting` secara otomatis (`BR-01`), dengan perlindungan penguncian optimistis (*Optimistic Locking*, `BR-21`) agar suntingan paralel tidak saling menimpa diam-diam.
+   - Pada perangkat non-seret atau pengguna papan ketik, klik tombol **`Edit ...`** pada kartu tugas untuk mengganti kuadran atau status.
+4. **Penanda `Terlambat`, Prasyarat Tugas & *Override* (`P2`):**
+   - Tugas aktif yang melewati tenggat (berbasis hari ini WIB) menampilkan penanda non-warna **`Terlambat`**; tugas terlambat di kuadran `Decide` menampilkan saran untuk dinaikkan ke kuadran `Do` (tetap memerlukan konfirmasi Anda).
+   - Tugas yang memiliki **Prasyarat Tugas** yang belum selesai akan ditandai terblokir. Jika Anda tetap ingin menandainya selesai, sistem menampilkan dialog konfirmasi ***override* prasyarat** sebelum melanjutkan.
+5. **Rekomendasi Prioritas & Urutan Pengerjaan AI (`P2`):**
+   - Klik tombol **`Saran AI`** di kanan atas toolbar `/matrix` untuk membuka dialog **`Rekomendasi Prioritas & Urutan Pengerjaan`**.
+   - Sistem menganalisis hingga `50` tugas aktif beserta jadwal ujian mendatang (maks. `30` agenda ujian), lalu menyajikan saran urutan & kuadran secara **draf (HITL)**. Perubahan kuadran hanya diterapkan pada item yang Anda centang dan setujui. Jika layanan AI tidak tersedia, sistem dapat menggunakan rekomendasi heuristik lokal dengan keterangan sumber yang jelas.
+
+### 5.2 Semester & Mata Kuliah (`/mata-kuliah`)
+
+![Halaman Semester dan Mata Kuliah dengan bagian Periode Semester dan Daftar Mata Kuliah](assets/mata-kuliah.png)
+
+Halaman **`Semester & Mata Kuliah`** membantu Anda mengelompokkan tugas (`/matrix`), agenda (`/kalender`), dan dokumen PDF (`/ruang-paham`) berdasarkan struktur akademik per semester.
+
+#### A. Mengelola Periode Semester (`Periode Semester`)
+1. Klik **`Tambah Semester`** untuk membuka formulir semester baru.
+2. Isi **`Nama Semester`** (mis. *"Ganjil 2026/2027"*), pilih **`Tanggal Mulai`**, dan pilih **`Tanggal Selesai`** melalui pemilih tanggal, lalu klik **`Simpan`**.
+3. Setiap kartu semester menampilkan lencana status **`Aktif`** atau **`Diarsipkan`** beserta rentang tanggalnya:
+   - Klik **`Arsipkan`** / **`Aktifkan`** untuk mengubah status keaktifan semester (semester arsip disembunyikan dari filter default agar ruang kerja tetap fokus).
+   - Klik ikon pensil (**`Edit semester ...`**) untuk memperbarui nama atau rentang tanggal, lalu klik **`Perbarui`**.
+   - Klik ikon tempat sampah (**`Hapus semester ...`**) dan konfirmasi **`Hapus`**. Mata kuliah di dalam semester yang dihapus tidak ikut terhapus, melainkan otomatis disimpan sebagai mata kuliah umum (*tanpa semester*).
+
+#### B. Mengelola Daftar Mata Kuliah (`Daftar Mata Kuliah`)
+1. Gunakan dropdown filter di kanan atas untuk menyaring tampilan: **`Semester Aktif & Umum`** (bawaan), **`Semua Semester`**, **`Tanpa Semester`**, atau pilih nama semester tertentu.
+2. Klik **`Tambah Mata Kuliah`** lalu lengkapi formulir:
+   - **`Nama Mata Kuliah`** (wajib, mis. *"Struktur Data & Algoritma"*).
+   - **`Kode (Opsional)`** (mis. *"IF-201"*).
+   - **`Periode Semester`**: pilih semester aktif atau **`Umum (tanpa semester)`**.
+   - **`Ikon Non-Warna`** dan **Pemilih Warna**: pilih ikon serta warna lencana; periksa tampilannya pada bagian **`Pratinjau`** sebelum menekan **`Simpan`**.
+3. Gunakan ikon pensil (**`Edit mata kuliah ...`**) untuk menyunting, atau ikon tempat sampah (**`Hapus mata kuliah ...`**) untuk menghapus. Menghapus mata kuliah tidak menghapus tugas maupun dokumen PDF terkait (hanya melepaskan tautannya). *(Catatan: pencatatan jadwal perkuliahan dan ujian dilakukan di halaman `/kalender`, sedangkan jumlah SKS tidak disimpan pada versi ini.)*
+
+### 5.3 Kalender Akademik & Deteksi Kepadatan Ujian (`/kalender`)
+
+![Halaman Kalender Akademik bulanan WIB dengan tombol Tambah Agenda dan panel Detail harian](assets/kalender-akademik.png)
+
+Halaman **`Kalender Akademik`** menyatukan agenda perkuliahan/ujian dan tenggat tugas aktif dalam tampilan grid bulanan (`Sen`–`Min`) berbasis zona waktu **WIB (`Asia/Jakarta`)**.
+
+#### A. Menjelajah Kalender & Menambah Agenda
+1. Gunakan tombol **`Hari ini`** atau panah **`Bulan sebelumnya`** / **`Bulan berikutnya`** untuk berpindah bulan. Setiap sel tanggal menampilkan ringkasan jumlah agenda (**`N agd`**) dan tenggat tugas aktif (**`N tgs`**).
+2. Klik tombol **`Tambah Agenda`** di kanan atas (atau **`+ Agenda`** pada panel detail harian) untuk membuka dialog **`Tambah Agenda Akademik`**, lalu isi:
+   - **`Judul Agenda`** (wajib, maks. `150` karakter, mis. *"UTS Basis Data"*).
+   - **`Jenis Agenda`**: pilih salah satu dari **`Kuliah`**, **`UTS`**, **`UAS`**, atau **`Kegiatan Akademik`**.
+   - **`Mata Kuliah`**: pilih mata kuliah terkait atau **`Umum / Tanpa Matkul`**.
+   - **`Mulai (WIB)`** dan **`Selesai (WIB)`**: tentukan tanggal dan jam agenda (waktu selesai harus sama dengan atau setelah waktu mulai).
+3. Klik **`Tambah Agenda`** untuk menyimpan.
+
+#### B. Panel Detail Harian (`Detail YYYY-MM-DD`) & Integrasi Tenggat Tugas
+- Klik tanggal mana saja pada grid kalender untuk melihat rincian hari tersebut pada panel **`Detail`** di sisi kanan:
+  - **Daftar Agenda:** menampilkan lencana jenis agenda, judul, jam mulai–selesai (WIB), dan nama mata kuliah. Tersedia ikon pensil (**`Ubah ...`**) untuk menyunting dan ikon tempat sampah (**`Hapus ...`**) untuk menghapus.
+  - **Daftar Tenggat Tugas:** menampilkan seluruh tugas non-arsip dari `/matrix` yang jatuh tempo pada tanggal tersebut beserta status `(Selesai)` dan estimasi durasi (menit) jika diisi.
+
+#### C. Deteksi Kepadatan Beban & Konflik Ujian (`P2`)
+Sistem secara otomatis memindai tumpukan tugas aktif (`TODO` / `IN_PROGRESS`) dan jadwal ujian bertipe **`UTS`** atau **`UAS`**, lalu menandai sel tanggal dengan ikon peringatan segitiga kuning (`AlertTriangle`) beserta kotak peringatan di panel detail harian:
+- **`Beban Padat (N tugas)`:** muncul jika terdapat **`≥ 3` tugas aktif** bertenggat pada tanggal yang sama.
+- **`Dekat Jadwal Ujian`:** muncul jika terdapat minimal `1` tugas aktif pada tanggal yang bersamaan dengan atau **`1–2` hari sebelum** jadwal **`UTS`** / **`UAS`**.
+- **`Padat & Dekat Ujian (N tugas)`:** muncul apabila kepadatan tugas (`≥ 3`) dan kedekatan jadwal ujian terjadi bersamaan.
 
 ---
 
-### 4.4 Profil dan Statistik Aktivitas Belajar (`/profile`)
+## 6. Produktivitas, Profil, Pengaturan & Pusat Bantuan
+
+### 6.1 Rekap Produktivitas (`/produktivitas`)
+
+![Halaman Rekap Produktivitas dengan 4 kartu metrik WIB, Distribusi Kuadran Eisenhower, dan Analisis Beban Tugas Mingguan](assets/produktivitas.png)
+
+Halaman **`Rekap Produktivitas`** memvisualisasikan kinerja pengerjaan tugas Anda berbasis zona waktu **WIB (`Asia/Jakarta`)**:
+- **Filter:** Saring rekap berdasarkan **Semester** (`Semua Semester` atau semester tertentu) dan rentang waktu (**`7 Hari`**, **`30 Hari`**, atau **`Semua`**).
+- **4 Kartu Metrik Utama:** **`Selesai Tepat Waktu`**, **`Selesai Terlambat`**, **`Rasio Tepat Waktu`** (`%`), dan **`Aktif Terlambat Saat Ini`**.
+- **`Distribusi Kuadran Eisenhower`:** Grafik batang horizontal yang menunjukkan proporsi tugas aktif dan selesai di setiap kuadran (`Do`, `Decide`, `Delegate`, `Delete`).
+- **`Analisis Beban Tugas Mingguan (7 Hari)`:**
+  - Menampilkan rentang 7 hari ke depan (WIB), banner peringatan otomatis (**`Beban Minggu Ini Padat`** atau **`Mendekati Jadwal Ujian (UTS/UAS)`**) bila beban padat atau bersamaan dengan jadwal ujian.
+  - Menyajikan 3 ringkasan angka (**`Tugas Aktif 7 Hari`**, **`Total Estimasi Durasi`**, dan **`Belum Ada Estimasi`**) serta rincian **`Beban per Kuadran`** dan **`Beban per Mata Kuliah`**.
+
+### 6.2 Profil & Statistik Aktivitas Belajar (`/profile`)
 
 ![Halaman Profil dan statistik streak belajar](../qa/assets/screenshot_4_profil_streak.png)
 
 Di halaman **`Edit Profil`** (`/profile`), Anda dapat:
-- Mengubah bagian **`Identitas`**: **`Nama Lengkap`**, **`Username`**, **`Nomor Telepon`**, dan **`Bio (Maksimal 120 karakter)`**. Bidang **`Email`** mengikuti akun login dan dikunci agar konsisten dengan autentikasi.
-- Mengubah bagian **`Info Akademik`**: **`Institusi / Universitas`**, **`Jurusan / Program Studi`**, **`Semester / Tingkat`**, dan **`Kota / Domisili`**.
-- Menyimpan pembaruan dengan tombol **`Simpan Perubahan`**.
-- Melihat ringkasan **`Aktivitas Belajar`**: jumlah **`File diunggah`** (`READY`), **`Tugas dikerjakan`**, dan penghitung **`{streak} streak belajar!`**.
-- Mengakhiri sesi akun melalui tombol **`Keluar dari Akun`**.
+- Memperbarui **`Identitas`** (`Nama Lengkap`, `Username`, `Nomor Telepon`, dan `Bio` maks. `120` karakter; `Email` dikunci mengikuti akun autentikasi).
+- Memperbarui **`Info Akademik`** (`Institusi / Universitas`, `Jurusan / Program Studi`, `Semester / Tingkat`, dan `Kota / Domisili`), lalu menekan **`Simpan Perubahan`**.
+- Memantau kartu **`Aktivitas Belajar`**: jumlah **`File diunggah`** (berstatus siap), **`Tugas dikerjakan`**, jumlah pertanyaan chat, serta penghitung **`{streak} streak belajar!`** (dihitung harian berdasarkan zona waktu WIB `Asia/Jakarta`).
+- Mengakhiri sesi lewat **`Keluar dari Akun`** atau menghapus akun secara permanen lewat **`Hapus Akun Permanen`** (lihat §3.4).
 
----
-
-### 4.5 Gaya Penjelasan AI, Setelan Umum, dan Pusat Bantuan
+### 6.3 Gaya Penjelasan AI, Setelan Preferensi & Pusat Bantuan
 
 #### A. Pengaturan Gaya Penjelasan Chat (`/pengaturan/chat`)
 
 ![Halaman Pengaturan Gaya Penjelasan Chat di /pengaturan/chat](assets/pengaturan-chat.png)
 
-- Akses lewat menu sidebar **Konfigurasi → `Chat`**, pil **`Gaya: ...`** di Ruang Paham, atau tautan **`Gaya Penjelasan AI`** di `/settings`.
-- Pilih salah satu dari tiga gaya penyampaian: **`Santai`**, **`Analogi`**, atau **`Step-by-step`**. Pilihan langsung tersimpan dan otomatis digunakan setiap kali Anda bertanya di Ruang Paham.
+Pilih salah satu dari tiga gaya penyampaian jawaban AI: **`Santai`**, **`Analogi`**, atau **`Step-by-step`**. Pilihan tersimpan otomatis ke profil Anda dan langsung diterapkan pada sesi Ruang Paham berikutnya.
 
 #### B. Setelan Preferensi (`/settings` atau `/pengaturan`)
 
-![Halaman Setelan Preferensi Tema, Ukuran Teks, Bahasa, dan Notifikasi](assets/settings-tema.png)
+![Halaman Setelan dan Bantuan dalam tema Gelap (Dark)](assets/settings-tema-dark.jpg)
 
-- Menu **Preferensi** menyediakan empat panel utama:
-  - **`Tema`**: pilih **`Terang (Light)`**, **`Gelap (Dark)`**, atau **`Ikuti Sistem`**.
-  - **`Ukuran Teks`**: pilih **`Kecil`**, **`Normal`**, atau **`Besar`**.
-  - **`Bahasa`**: pilih **`Bahasa Indonesia`** atau **`English (Preview)`**.
-  - **`Notifikasi`**: atur preferensi notifikasi belajar di aplikasi.
-- Bagian **Bantuan** menautkan ke **`FAQ, Bug & Feedback`** (`/bantuan`).
+- **`Tema`**: **`Terang (Light)`**, **`Gelap (Dark)`**, atau **`Ikuti Sistem`**.
+- **`Ukuran Teks`**: **`Kecil`**, **`Normal`**, atau **`Besar`** (diterapkan sebelum render agar tampilan stabil).
+- **`Bahasa`**: **`Bahasa Indonesia`** atau **`English (Preview)`** *(catatan: terjemahan Bahasa Inggris saat ini mencakup navigasi utama dan modul inti tertentu; sebagian teks sekunder masih berbahasa Indonesia)*.
+- **`Preferensi Notifikasi`**:
+  - **`Pengingat Tugas`** (`Aktif` / `Mati`): mengaktifkan pengingat untuk tugas pada kuadran `Do` dan `Decide`. Saat aktif, Anda dapat memilih **`Ambang Pengingat Tenggat`** antara **`1` hingga `7` hari sebelum tenggat**.
+  - **Pengingat *Streak***: mengaktifkan pengingat menjaga rangkaian belajar harian.
+  - Seluruh notifikasi aktif muncul pada ikon lonceng **`Notifikasi`** di header atas (ditandai titik merah bila ada yang belum dibaca); klik item untuk menandainya sudah dibaca atau klik **`Tandai semua dibaca`**.
+
+  ![Panel Notifikasi Header menampilkan pengingat Jaga Streak Hari Ini dan tombol Tandai semua dibaca](assets/panel-notifikasi.png)
+
+- Tautan **`FAQ, Bug & Feedback`** mengarahkan ke **`/bantuan`**.
 
 #### C. Pusat Bantuan (`/bantuan`)
 
 ![Halaman Pusat Bantuan dengan tab FAQ, Laporkan Bug, dan Kirim Feedback](assets/bantuan-faq.png)
 
-- Menyediakan tombol **`Kembali ke Setelan`** dan tiga tab utama:
-  - **`FAQ`**: akordion tanya jawab cepat seputar syarat PDF, alasan jawaban *Di luar cakupan materi* (`0,65`), aturan Matriks Eisenhower, dan privasi RLS.
-  - **`Laporkan Bug`** dan **`Kirim Feedback`**: tulis keterangan (`5–2000 karakter`) lalu kirim; daftar laporan dan *feedback* Anda langsung tersimpan dan tampil pada riwayat kiriman di sisi kanan/bawah.
+- **`FAQ`**: Akordion tanya jawab cepat yang menyesuaikan informasi mode AI aktif (Lokal vs Cloud), batas PDF, ambang kemiripan `0,65`, aturan Matriks Eisenhower, dan privasi RLS.
+- **`Laporkan Bug`** & **`Kirim Feedback`**: Kirim laporan atau saran (`5–2000` karakter) dan pantau status penanganannya pada daftar riwayat kiriman Anda.
 
----
-
-### 4.6 Tampilan Mobile (`360px`), Tema Gelap, dan Kontrol Papan Ketik
+### 6.4 Tampilan Mobile (`360px`), Tema Gelap & Kontrol Papan Ketik
 
 ![Tampilan mobile 360px dengan tema gelap di Ruang Paham](../qa/assets/screenshot_5_sprint3_360px_dark_ui.png)
 
-- **Layar Sempit (`360px`):** Sidebar otomatis berubah menjadi panel geser (*drawer*), 4 kuadran Matriks tersusun 1 kolom vertikal, dan seluruh halaman utama bebas scroll horizontal (`maxRight = 360`). Tekan ikon **`Buka menu navigasi`** di kiri atas untuk membuka menu, atau tekan **`Esc`** untuk menutup drawer maupun dialog yang aktif.
-- **Navigasi Keyboard:** Seluruh tautan sidebar, komposer, pemilih kuadran, kalender klik, dialog edit/hapus, akordion FAQ, dan dropdown profil dapat dioperasikan memakai tombol **`Tab`** / **`Shift+Tab`**, **`Enter`**, dan **`Space`**.
+- **Responsif `360px`:** Sidebar berubah menjadi panel geser (*drawer*), 4 kuadran Matriks tersusun 1 kolom vertikal, dan navigasi utama dirancang bebas *scroll* horizontal. Tekan **`Buka menu navigasi`** untuk membuka menu atau **`Esc`** untuk menutup *drawer* dan dialog.
+- **Navigasi Papan Ketik:** Tautan sidebar, komposer, pemilih kuadran, kalender klik, dialog sunting/hapus, akordion FAQ, dan menu profil mendukung navigasi **`Tab`** / **`Shift+Tab`**, **`Enter`**, dan **`Space`**.
 
----
+### 6.5 Referensi Pesan Galat PDF & Pemecahan Masalah
 
-### 4.7 Referensi Pesan Galat PDF dan Pemecahan Masalah (*Troubleshooting*)
-
-| Kode Internal | Pesan yang Ditampilkan ke Pengguna | Penyebab Utama | Langkah Penyelesaian |
+| Kode Internal | Pesan di Aplikasi | Penyebab Utama | Langkah Penyelesaian |
 |---|---|---|---|
-| `INVALID_PDF` / `CORRUPT` | `"Berkas PDF tidak valid atau rusak."` | Berkas bukan PDF valid, ekstensi diubah paksa, atau file korup. | Ekspor ulang materi ke PDF asli dari dokumen sumber lalu unggah kembali. |
-| `ENCRYPTED` | `"Berkas PDF terenkripsi dan tidak dapat diproses."` | Berkas PDF dikunci kata sandi (*password-protected*). | Buka proteksi/cetak ke PDF tanpa password terlebih dahulu. |
-| `EMPTY` | `"Berkas PDF tidak memiliki halaman."` | Dokumen PDF memiliki `0` halaman. | Periksa ulang file sebelum mengunggah. |
-| `NO_TEXT` | `"Dokumen tidak memiliki cukup teks (kemungkinan hasil pindai)."` | Isi PDF hanya gambar scan dengan teks terekstrak kurang dari `100` karakter. | Jalankan OCR pada PDF agar teks dapat dibaca, lalu unggah ulang. |
-| `FILE_TOO_LARGE` | `"Ukuran berkas PDF melebihi batas 5 MB."` | Ukuran berkas lebih besar dari `5 MB`. | Kompres PDF atau pecah menjadi beberapa berkas per bab (≤ `5 MB` dan ≤ `20` halaman). |
-| `TIMEOUT` | `"Pemrosesan dokumen melewati batas waktu. Silakan coba lagi."` | Proses ekstraksi/embedding lokal melebihi batas waktu permintaan. | Pastikan perangkat/layanan AI lokal tidak sedang terbebani berat, lalu klik **`Coba lagi`**. |
-| `UPSTREAM_UNAVAILABLE` | `"Layanan AI lokal atau penyimpanan sedang tidak tersedia."` | Layanan Ollama atau FastAPI lokal belum berjalan. | Nyalakan layanan Ollama (`ollama serve`) dan FastAPI (`uvicorn`). |
-| `QUOTA_EXCEEDED` | `"Batas maksimal 10 dokumen per akun telah tercapai."` | Akun sudah menyimpan maksimal `10` dokumen aktif. | Hapus dokumen lama yang tidak lagi dibutuhkan lewat ikon hapus di daftar `Percakapan` sidebar. |
+| `INVALID_PDF` / `CORRUPT` | `"Berkas PDF tidak valid atau rusak."` | Berkas bukan PDF asli atau rusak. | Ekspor ulang materi ke PDF dari dokumen sumber lalu unggah kembali. |
+| `ENCRYPTED` | `"Berkas PDF terenkripsi dan tidak dapat diproses."` | PDF terkunci kata sandi. | Hapus proteksi kata sandi atau cetak ulang ke PDF tanpa enkripsi. |
+| `EMPTY` | `"Berkas PDF tidak memiliki halaman."` | Dokumen PDF memiliki `0` halaman. | Periksa ulang berkas sebelum mengunggah. |
+| `NO_TEXT` | `"Dokumen tidak memiliki cukup teks (kemungkinan hasil pindai)."` | PDF berupa gambar pindai dengan teks terekstrak `< 100` karakter. | Jalankan OCR pada PDF agar teks terbaca, lalu unggah ulang. |
+| `FILE_TOO_LARGE` | `"Ukuran berkas PDF melebihi batas 5 MB."` | Ukuran berkas melebihi `5 MB`. | Kompres PDF atau pecah per bab (≤ `5 MB` dan ≤ `20` halaman). |
+| `TIMEOUT` | `"Pemrosesan dokumen melewati batas waktu. Silakan coba lagi."` | Proses ekstraksi/embedding melebihi batas waktu. | Pastikan beban perangkat/layanan AI stabil, lalu klik **`Coba lagi`**. |
+| `UPSTREAM_UNAVAILABLE` | `"Layanan AI lokal atau penyimpanan sedang tidak tersedia."` | Layanan Ollama, Gemini, atau FastAPI belum aktif. | Pastikan layanan backend AI dan penyimpanan sedang berjalan. |
+| `QUOTA_EXCEEDED` | `"Batas maksimal 10 dokumen per akun telah tercapai."` | Akun sudah memiliki `10` dokumen aktif (atau batas gabungan `30` dokumen tercapai). | Arsipkan dokumen lama agar kuota aktif longgar, atau hapus dokumen yang tidak diperlukan lewat sidebar `Percakapan`. |
+
+### 6.6 Pertanyaan Umum (*FAQ*)
+1. **Apakah isi PDF saya dapat dilihat mahasiswa lain?**  
+   Tidak. Seluruh berkas PDF di Supabase Storage (`dokumen-pdf`), indeks potongan RAG, riwayat chat, tugas, agenda, preferensi, dan laporan dilindungi kebijakan *Row-Level Security* (RLS) agar hanya pemilik akun yang dapat mengakses datanya.
+2. **Mengapa jawaban Ruang Paham muncul `Di luar cakupan materi`?**  
+   Ruang Paham menjaga keakuratan akademik (*grounding*) dengan ambang kemiripan semantik `0,65` disertai pencocokan kata kunci. Jika pertanyaan memang tidak dibahas pada `20` halaman pertama PDF aktif, asisten menolak mengarang jawaban.
+3. **Bagaimana cara membuka kembali ringkasan materi setelah mulai chatting?**  
+   Ringkasan menutup otomatis saat chat dimulai agar ruang percakapan tetap lega. Klik tombol **`Lihat Ringkasan`** pada banner dokumen untuk membukanya kembali kapan saja.
 
 ---
 
-### 4.8 Pertanyaan Umum Pengguna (*FAQ*)
+## 7. Panduan Khusus Peran Administrator (`/admin`)
 
-1. **Apakah isi PDF saya bisa dilihat oleh mahasiswa lain?**  
-   Tidak. Seluruh berkas PDF di Supabase Storage (`dokumen-pdf`), potongan indeks RAG, riwayat chat, tugas matriks, preferensi, dan feedback dilindungi kebijakan *Row-Level Security* (RLS) sehingga hanya akun pemilik yang dapat mengakses datanya.
-2. **Kenapa jawaban Ruang Paham muncul `Di luar cakupan materi`?**  
-   Ruang Paham menjaga akurasi akademik (*grounding*) dengan ambang kemiripan semantik terkalibrasi (`0,65`) disertai pencocokan kata kunci dan sampling ikhtisar untuk *quick prompt*. Bila topik pertanyaan memang tidak dibahas di dalam `20` halaman pertama PDF aktif, asisten menolak mengarang jawaban.
-3. **Bagaimana cara melihat ringkasan materi lagi setelah mulai chatting?**  
-   Ringkasan otomatis menutup saat percakapan dimulai supaya kotak chat tetap lapang. Klik tombol **`Lihat Ringkasan`** di sebelah tombol **`Buat Ulang Ringkasan`** untuk membukanya kembali kapan saja.
+Bagian ini ditujukan khusus bagi **Administrator Sistem** yang mengelola operasional PahaMIn. Mahasiswa biasa tidak memiliki akses ke rute `/admin`.
 
----
+### 7.1 Cara Masuk Panel `/admin`
+- Masuk melalui halaman **`/login`** (atau langsung ke `/admin`) menggunakan akun email yang terdaftar pada variabel lingkungan `PAHAMIN_ADMIN_EMAIL` sekaligus memiliki hak `akses_admin()` di basis data Supabase.
+- Setelah terverifikasi, sistem otomatis mengarahkan Administrator ke panel **`/admin`** dengan *cookie* sesi khusus (`httpOnly`, `sameSite=strict`) dan pembatas laju login (`5` percobaan per `15` menit per IP). Pintasan tersembunyi klik logo tidak lagi digunakan pada `v2.0.0`.
 
-## 5. Ringkasan Panduan Administrator Sistem (*System Administrator's Guide*)
+### 7.2 Menu & Fitur Panel Operasional `/admin`
 
-Mengacu pada standar operasional sistem PahaMIn, dokumentasi untuk **Administrator Sistem** mencakup konfigurasi lingkungan, basis data `14` tabel, layanan AI Lokal (`Ollama`) maupun Cloud (`Gemini`), keamanan, dan verifikasi sistem ([Runbook Lokal](RUNBOOK_LOKAL.md)):
+![Panel Admin Ringkasan dan Pemantauan Sistem](../qa/assets/v2_admin_ringkasan.png)
 
-| Area Administrasi | Tanggung Jawab Utama Administrator | Rujukan Teknis |
+1. **Ringkasan & Pemantauan (`menu=ringkasan`):**
+   - Menampilkan metrik agregat pengguna, dokumen, tugas, dan laporan umpan balik.
+   - Menampilkan panel **Pemantauan Sistem (`AdminMonitoring`)** (kesehatan layanan, rasio RAG, dan aktivitas operasional) serta informasi batas model AI aktif (`LlmLimits` dari `GET /llm/limits`).
+
+![Panel Admin Manajemen Pengguna](../qa/assets/v2_admin_pengguna.png)
+
+2. **Manajemen Pengguna (`menu=pengguna`):**
+   - Pencarian dan paginasi daftar pengguna terdaftar (`20` baris/halaman).
+   - Menambah atau menghapus akun pengguna melalui Supabase Edge Function terisolasi (`admin-pengguna`) tanpa mengekspos `SUPABASE_SERVICE_ROLE_KEY` ke aplikasi web atau FastAPI.
+
+![Panel Admin Moderasi Umpan Balik](../qa/assets/v2_admin_umpan_balik.png)
+
+3. **Moderasi Umpan Balik (`menu=umpan_balik`):**
+   - Menyaring laporan bug dan *feedback* dari mahasiswa berdasarkan kata kunci, jenis, atau tanggal, serta memperbarui status penanganan laporan.
+
+4. **Pemeliharaan Sistem (`menu=pemeliharaan`):**
+   - Mengaktifkan atau menonaktifkan mode **`/maintenance`** beserta pesan pemberitahuan bagi pengguna (`pengaturan_sistem`). Administrator tetap dapat mengakses `/admin` selama mode pemeliharaan aktif.
+
+### 7.3 Rujukan Teknis Administrasi & Jaminan Mutu
+
+| Area Operasional | Tanggung Jawab Utama | Rujukan Teknis |
 |---|---|---|
-| **Basis Data, Edge Functions, dan RLS Supabase** | Menjalankan **11 berkas migrasi SQL** (`202611180001` s.d. `202612270001_admin_monitoring_maintenance.sql`), menerapkan (*deploy*) **2 Edge Functions** (`admin-pengguna` dan `hapus-akun-mandiri`), memeriksa bucket privat `dokumen-pdf`, mengatur Auth (*Confirm email* OFF per `KD-01`, Redirect URLs, dan OAuth PKCE), serta memperbarui dan menjalankan verifikasi RLS 14 tabel. | [Runbook Lokal](RUNBOOK_LOKAL.md), [database-design.md](../design/database-design.md), [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
-| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, dan `PAHAMIN_ADMIN_EMAIL` di `web/.env.local` (atau env hosting agar login admin lewat `/login` otomatis diarahkan ke `/admin`); serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET` (`dokumen-pdf`), `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY` (`DD-02` / `DD-08`). | [Runbook Lokal](RUNBOOK_LOKAL.md), [deployment-design.md](../design/deployment-design.md) |
-| **Panel Operasional `/admin` dan Layanan AI** | Memantau metrik agregat sistem, kesehatan layanan dan rasio RAG (`AdminMonitoring`), mode `/maintenance`, batas model aktif (`GET /llm/limits`), moderasi status laporan `umpan_balik`, dan akun pengguna lewat `/admin`, serta menyalakan `ollama` (atau `Gemini`), FastAPI (`uvicorn`), dan Next.js. | [Runbook Lokal](RUNBOOK_LOKAL.md), [README.md](../../README.md) |
-| **Pengujian, RTM, dan Jaminan Mutu** | Menjalankan uji unit Python (**46/46**), uji unit gateway Node (**14/14**), Vitest (**149/149** pada 37 berkas = **209/209** total lokal), `tsc`, `eslint`, serta memelihara **RTM**, **DUPL**, dan daftar periksa rilis. | [RTM](../testing/traceability-matrix.md), [DUPL.md](../testing/DUPL.md), [CI Workflow](../../.github/workflows/ci.yml) |
+| **Basis Data & Edge Functions** | Menerapkan **11 migrasi SQL** (`202611180001` s.d. `202612270001`), menerapkan **2 Edge Functions** (`admin-pengguna`, `hapus-akun-mandiri`), memastikan bucket privat `dokumen-pdf`, dan memelihara kebijakan RLS pada `14` tabel `public`. | [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md), [verifikasi_crud_dan_rls.sql](../../backend/supabase/queries/verifikasi_crud_dan_rls.sql) |
+| **Konfigurasi Lingkungan (`.env`)** | Mengatur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FASTAPI_URL`, dan `PAHAMIN_ADMIN_EMAIL` di `web/.env.local`; serta `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_STORAGE_BUCKET`, `AI_PROVIDER` (`ollama`/`gemini`), `LLM_CONTEXT_TOKENS` (`4096`), dan `ENABLE_DOCS` (`false`) di `api/.env` tanpa `SUPABASE_SERVICE_ROLE_KEY`. | [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), [deployment-design.md](../design/deployment-design.md) |
+| **Status Pengujian & Audit** | Status keterlacakan kebutuhan, hasil uji otomatis lokal, serta daftar item yang berstatus `Pending Live Verification` / `NOT RUN` (termasuk UAT *live* fitur `P2`, uji isolasi 2 akun `14` tabel, dan verifikasi *live* jalur *fallback* `FR-TASK-13`) dirujuk secara otoritatif pada **RTM** dan **DUPL**. | [RTM](../testing/traceability-matrix.md), [DUPL.md](../testing/DUPL.md), [CI Workflow](../../.github/workflows/ci.yml) |

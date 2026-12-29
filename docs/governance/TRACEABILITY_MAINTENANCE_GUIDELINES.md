@@ -1,7 +1,7 @@
 # Pedoman Pemeliharaan Keterlacakan (Sinkronisasi RTM dan DUPL)
 
 **ID Dokumen:** `GOV-TRC-001`  
-**Versi Dokumen:** `1.0.0`  
+**Versi Dokumen:** `1.1.0`  
 **Tanggal Ditetapkan:** `2026-12-27`  
 **Status:** `Draft`  
 **Kebijakan Terkait:** [EDITORIAL_AND_LANGUAGE_POLICY.md](EDITORIAL_AND_LANGUAGE_POLICY.md)
@@ -9,6 +9,8 @@
 ---
 
 ## 1. Tujuan
+
+Sumber utama keterlacakan aktif adalah [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md) (RTM). Matriks yang disematkan di `DUPL.md` adalah snapshot untuk keterbacaan dokumen pengujian, bukan sumber status independen; tanggal dan versi snapshot harus merujuk RTM aktif.
 
 Memastikan setiap Kebutuhan Fungsional (`FR-*`) dan Kebutuhan Nonfungsional (`NFR-*`) pada `SKPL.md` selalu tertaut dua arah ke:
 - Aturan Bisnis (`BR-*`) dan Kasus Penggunaan (`UC-*`);
@@ -41,3 +43,10 @@ Dilarang menggunakan satu label seragam `PASS` untuk menutupi ketidaksamaan anta
 2. **Dilarang Mengarang Nomor Kasus Uji atau Angka Uji:** Hanya cantumkan jumlah kasus uji yang benar-benar terlihat dari eksekusi suite terbaru.
 3. **Pengujian Unit Bukan Bukti Penerapan Live:** Lulusnya pengujian Vitest atau Unittest dengan *mock* Supabase/AI tidak boleh dicatat sebagai bukti bahwa migrasi SQL atau Edge Function sudah berjalan di produksi.
 4. **Sinkronisasi Dua Arah:** Setiap perubahan jumlah pengujian di `api/tests/` atau `web/` wajib memperbarui angka pada [DUPL.md](../testing/DUPL.md), [traceability-matrix.md](../testing/traceability-matrix.md), dan `README.md` dalam periode revisi yang sama.
+5. **RTM sebagai SSOT:** Perubahan hubungan requirement–desain–test dan status traceability dicatat dahulu pada `docs/testing/traceability-matrix.md`. Salinan matriks DUPL harus disalin dari RTM tersebut pada revisi yang sama dan diberi versi/tanggal snapshot; RTM lama yang berstatus `Superseded` tetap dipertahankan sebagai arsip.
+
+## 4. Riwayat Revisi
+
+| Versi | Tanggal | Ringkasan Perubahan | Dasar |
+|---|---|---|---|
+| `1.1.0` | `2026-12-28` | Menetapkan RTM aktif sebagai sumber utama keterlacakan dan matriks pada DUPL sebagai snapshot bertanggal/berversi. | DOC-CONSISTENCY-AUDIT-001; HEAD `f1641865fc9946b404d636727b74964e85f21675`. |
