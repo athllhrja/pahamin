@@ -42,7 +42,7 @@
 
 ## 1. Peta Artefak Perancangan (`DES-DPPL-001`)
 
-*Dokumen induk [`DPPL.md`](DPPL.md) berada pada versi **`2.4.2`** (`Status: Draft`), sedangkan **9 berkas modular terpisah** di `docs/design/*.md` di bawah ini masih berada pada versi **`2.1.0`** (`2026-12-27` — `DOC-R05`).*
+*Dokumen induk [`DPPL.md`](DPPL.md) berada pada versi metadata **`2.4.2`** (`Status: Draft`). Header metadata setiap satu dari **9 berkas modular** di `docs/design/*.md` juga telah diperbarui ke **`2.4.2`**; `v2.1.0` yang tetap disebut di bawah adalah **baseline isi teknis** modular, bukan versi metadata berkas (`DOC-R05` tetap terbuka untuk sinkronisasi konten lain).*
 
 | Dokumen Perancangan | Tanggung Jawab Utama | Perubahan / Koreksi Audit Utama (`v2.1.0`–`v2.4.2`) |
 |---|---|---|
@@ -78,7 +78,7 @@ Seluruh rancangan dalam seri dokumen ini tunduk pada **5 ketentuan arsitektur ut
 ## Arsitektur Sistem PahaMIn (*Architecture Design*)
 
 **ID Dokumen:** `DES-ARC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [architecture.md](architecture.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [architecture.md](architecture.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [system-architecture.md](../diagrams/architecture/system-architecture.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
@@ -177,7 +177,7 @@ flowchart TB
 ## Perancangan Komponen Sistem (*Component Design*)
 
 **ID Dokumen:** `DES-CMP-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [component-design.md](component-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [component-design.md](component-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
@@ -215,7 +215,7 @@ flowchart TB
 ## Perancangan Basis Data PahaMIn (*Database Design* — 14 Tabel dan Storage)
 
 **ID Dokumen:** `DES-DB-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [database-design.md](database-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [database-design.md](database-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [ERD Logis](../diagrams/database/erd-logical.md) | [ERD Fisik](../diagrams/database/erd-physical.md)  
 **Sumber Kebenaran SQL:** `backend/supabase/migrations/` (`202611180001` s.d. `202612270001`)  
@@ -374,7 +374,7 @@ flowchart TB
 ## Kontrak Antarmuka API PahaMIn (*API Contract*)
 
 **ID Dokumen:** `DES-API-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [api-contract.md](api-contract.md) terpisah masih pada `v2.1.0` tanpa baris `Status` — `DOC-R05`, `DOC-R10`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [api-contract.md](api-contract.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft` *(Konsolidasi mandiri pada dokumen induk; berkas modular [api-contract.md](api-contract.md) belum memiliki baris `Status` — `DOC-R10`)*  
@@ -560,7 +560,7 @@ flowchart TB
 ## Perancangan Alur Proses dan Pipeline AI (*Process Design*)
 
 **ID Dokumen:** `DES-PRC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [process-design.md](process-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [process-design.md](process-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [Diagram Urutan (*Sequence*)](../diagrams/sequence/core-flows.md) | [Diagram Aktivitas](../diagrams/activity/document-and-task-lifecycles.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
@@ -635,7 +635,7 @@ flowchart TB
 ## Perancangan Keamanan dan Privasi (*Security Design*)
 
 **ID Dokumen:** `DES-SEC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [security-design.md](security-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [security-design.md](security-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
@@ -677,7 +677,7 @@ Bagian ini memisahkan secara jujur hal-hal yang **belum diterapkan** atau **hany
 ## Perancangan Antarmuka Pengguna (*UI Design*)
 
 **ID Dokumen:** `DES-UI-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [ui-design.md](ui-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [ui-design.md](ui-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Acuan Visual Otoritatif:** [UI_DESIGN_REFERENCE.md](../panduan/UI_DESIGN_REFERENCE.md), [design-brief.md](../design-reference/design-brief.md), dan `docs/design-reference/figma-exports/` (`31` PNG)  
 **Terakhir Diperbarui:** `2026-12-29`  
@@ -745,7 +745,7 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 ## Perancangan Penanganan Galat (*Error Handling Design*)
 
 **ID Dokumen:** `DES-ERR-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [error-handling.md](error-handling.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [error-handling.md](error-handling.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
@@ -795,7 +795,7 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 ## Perancangan Penerapan Sistem dan Operasi (*Deployment Design*)
 
 **ID Dokumen:** `DES-DEP-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(dokumen induk; berkas modular [deployment-design.md](deployment-design.md) terpisah masih pada `v2.1.0` — `DOC-R05`)*  
+**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [deployment-design.md](deployment-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [Diagram Topologi Deployment](../diagrams/deployment/deployment-diagram.md)  
 **Sumber Kebenaran Konfigurasi:** `docker-compose.yml`, `api/Dockerfile`, `api/.env.example`, `web/.env.example`, `api/core/config.py`, dan `.github/workflows/ci.yml`  

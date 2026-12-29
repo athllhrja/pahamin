@@ -1,7 +1,7 @@
 # Inventaris dan Pemetaan Dokumentasi PahaMIn
 
-Tanggal audit: 2026-12-28  
-Baseline: branch main, HEAD f164186; tag v2.0.0 pada c8a3011  
+Tanggal audit: 2026-12-29\
+Baseline: branch `main`, HEAD `10e7d5d8a2fd1972d435f212adecf8160949afe6`; tag aplikasi `v2.0.0` pada `c8a3011e3b527819b2b79b4af002d799e31db103`\
 Dokumen sumber tidak dihapus atau dipindahkan dalam audit ini.
 
 ## 1. Inventaris sumber dan tindakan
@@ -54,6 +54,7 @@ Dokumen sumber tidak dihapus atau dipindahkan dalam audit ini.
 | docs/audit/post-editorial-integrity-audit.md | Audit integritas | validasi pasca-editorial | inventaris ini | PRESERVE |
 | docs/audit/comprehensive-project-audit.md | Audit proyek | pemeriksaan proyek | inventaris ini | PRESERVE |
 | docs/audit/audit-findings-review.md | Review audit | review temuan | inventaris ini | PRESERVE |
+| docs/audit/DOC-STAGE5-MODULAR-AND-MANUAL-001.md | Laporan audit Stage 5 | konsolidasi modular dan cakupan manual | inventaris ini | PRESERVE |
 | docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v2.0.md | SKPL historis | baseline requirement v2.0 | docs/spesifikasi/; sumber lama tetap terlindungi | PRESERVE |
 | docs/spesifikasi/SKPL_PahaMIn_INTERCORP_v1.4.md | SKPL historis | baseline requirement v1.4 | docs/spesifikasi/; sumber lama tetap terlindungi | PRESERVE |
 | docs/spesifikasi/project-requirements.md | Kebutuhan awal | requirement proyek | docs/requirements/SKPL.md | PRESERVE |
@@ -61,8 +62,8 @@ Dokumen sumber tidak dihapus atau dipindahkan dalam audit ini.
 | docs/perancangan/DPPL_PahaMIn_INTERCORP_v1.4.md | DPPL historis | desain baseline v1.4 | docs/perancangan/; sumber lama tetap terlindungi | PRESERVE |
 | docs/perancangan/Class_Diagram_PahaMIn.md | Diagram kelas | model kelas | docs/design/DPPL.md | MERGE |
 | docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md | Model proses/navigasi | DFD, PSPEC dan navigasi | docs/design/DPPL.md dan SKPL | MERGE |
-| docs/panduan/USER_MANUAL.md | Manual pengguna | penggunaan fitur | docs/user-manual/MANUAL-PENGGUNA.md | MERGE |
-| docs/user-manual/MANUAL-PENGGUNA.md | Manual pengguna | salinan untuk lokasi target | docs/user-manual/MANUAL-PENGGUNA.md | PRESERVE |
+| docs/panduan/USER_MANUAL.md | Manual pengguna kanonis | prosedur pengguna dan administrator; metadata `2.1.0` | docs/panduan/USER_MANUAL.md | CANONICAL |
+| docs/user-manual/MANUAL-PENGGUNA.md | Penunjuk manual lama | tautan kompatibilitas ke manual kanonis; metadata `2.1.0`, status `Superseded` | docs/panduan/USER_MANUAL.md | POINTER |
 | docs/arsip/* | Arsip | baseline dan bahan historis | docs/arsip/ | PRESERVE |
 | docs/governance/* | Governance | editorial, versioning, release, change management | tetap sebagai kebijakan pengatur | PRESERVE |
 | docs/decisions/architecture-decision-records/* | ADR | keputusan aktual atau proposed | DPPL; ADR sumber tetap | PRESERVE |
@@ -73,7 +74,7 @@ Folder root spesifikasi/ dan perancangan/ tidak ditemukan. Sumber terkait berada
 
 ## 2. Baseline perubahan
 
-Branch main berada di f164186 dan tag v2.0.0 berada di c8a3011. Tiga commit setelah tag:
+Branch `main` berada di `10e7d5d8a2fd1972d435f212adecf8160949afe6` dan tag aplikasi `v2.0.0` berada di `c8a3011e3b527819b2b79b4af002d799e31db103`. Ada lima commit setelah tag:
 
 Catatan rekonsiliasi: tag lokal aktual yang diperiksa dengan Git menunjuk c8a3011. Commit rilis 37d39cf adalah leluhur tag; beberapa catatan CHANGELOG lama menyebut tag origin pada 37d39cf. Inventaris ini memakai target tag aktual dalam repository lokal sebagai baseline yang diminta.
 
@@ -82,20 +83,22 @@ Catatan rekonsiliasi: tag lokal aktual yang diperiksa dengan Git menunjuk c8a301
 | 7c08c88 | Memindahkan classify-task dan komponen settings; path internal berubah tanpa perubahan perilaku yang dinyatakan |
 | 36f7198 | Standardisasi editorial, audit integritas dan laporan struktur dokumentasi |
 | f164186 | Sinkronisasi release baseline, requirements dan QA docs |
+| dbecbdb | Pembaruan UI Ruang Paham: composer mobile bergaya Gemini dan kartu dokumen yang dapat diciutkan; menambah definisi test statis |
+| 10e7d5d | Koreksi DUPL Stage 4A.1 dan pembaruan dokumen modular/manual Stage 5 |
 
-Tiga commit pasca-tag tidak mengubah API atau database. Refactor frontend memindahkan path internal; perubahan editorial dan release menata dokumentasi tanpa menambah kebutuhan produk. Perubahan API/database/security pada baseline v2.0.0 dijelaskan di dokumen induk SKPL, DPPL dan DUPL.
+Lima commit pasca-tag tidak mengubah API atau database. Selain refactor frontend dan perubahan dokumentasi, `dbecbdb` memperbarui interaksi UI Ruang Paham pada perangkat mobile dan perilaku kartu dokumen. Versi rilis aplikasi tetap `v2.0.0`; baseline kode inspeksi adalah `HEAD` `10e7d5d8...`.
 
 ### Pemetaan domain perubahan setelah tag
 
 | Domain | Perubahan yang ditemukan di v2.0.0..main | Dampak dokumentasi |
 |---|---|---|
-| Requirements | Tidak ada perubahan kebutuhan produk dalam tiga commit pasca-tag | ID requirement dipertahankan; tidak ada requirement baru |
-| Arsitektur | classify-task dipindah ke tasks; komponen settings dikonsolidasikan | DPPL mencatat path implementasi sekarang dan batas frontend/backend yang sama |
-| Database | Tidak ada perubahan migration atau skema pasca-tag | Desain database tetap merujuk skema baseline v2.0.0 |
-| API contracts | Tidak ada perubahan endpoint/response pasca-tag | Kontrak tetap sesuai implementasi yang didokumentasikan; /tasks/confirm tetap Planned |
+| Requirements | Tidak ada ID requirement baru pada lima commit pasca-tag | ID requirement dipertahankan; tidak ada requirement baru yang dikarang |
+| Arsitektur | `classify-task` dipindah ke `tasks`; komponen settings dikonsolidasikan | DPPL mencatat path implementasi aktual; perubahan UI tetap pada batas frontend |
+| Database | Tidak ada migration atau perubahan skema pasca-tag | Desain database tetap merujuk skema terdokumentasi; tidak ada klaim verifikasi live baru |
+| API contracts | Tidak ada endpoint/response baru pasca-tag | `POST /tasks/confirm` tetap tidak didefinisikan di FastAPI; perilaku live tetap belum diverifikasi |
 | Security | Tidak ada perubahan kontrol keamanan pasca-tag | Status kontrol dan gap tetap sesuai bukti terdokumentasi |
-| User-facing functionality | Tidak ada fitur baru pada tiga commit; path internal dirapikan | Tidak mengubah cakupan fitur user-facing |
-| Test cases | Test classify-task ikut dipindah; f164186 menyelaraskan referensi QA | DUPL memetakan suite dan menjaga hasil sebagai laporan historis |
+| User-facing functionality | `dbecbdb` memperbarui composer mobile dan kartu dokumen pada Ruang Paham | Manual kanonis mencakup rute dan prosedur terkait; tidak menyatakan seluruh prosedur telah diuji live |
+| Test cases | `dbecbdb` menambah tiga definisi Vitest; total statis HEAD `212` definisi pada `45` berkas | DUPL membedakan inventaris statis ini dari hasil historis `209/209`; tidak ada hasil baru yang diklaim |
 
 ## 3. Status perlindungan
 

@@ -1,26 +1,41 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)  
-**Versi Aplikasi:** `v2.0.0` *(P0 + P1 + P2 + Opsi A + dashboardAdmin)*  
-**Versi Dokumen:** `2.0.0`  
+**Versi Aplikasi:** `v2.0.0` *(rilis/tag aplikasi)*\
+**Baseline isi teknis:** kode repository `HEAD` `10e7d5d8a2fd1972d435f212adecf8160949afe6`\
+**Versi Dokumen:** `2.1.2`\
 **Terakhir Diperbarui:** `2026-12-29`  
 **Status:** `Draft`  
+**Dokumen kanonis:** Dokumen ini (`docs/panduan/USER_MANUAL.md`)\
 **Sasaran Pembaca:** Pengguna Akhir (*Mahasiswa*) dan Rujukan Operasional Administrator Sistem (`/admin`)  
-**Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.4.1`), [DPPL PahaMIn](../design/DPPL.md) (`v2.4.2`), [RTM](../testing/traceability-matrix.md), dan [DUPL](../testing/DUPL.md) (`v2.6.2`)
+**Standar Acuan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.4.1`), [DPPL PahaMIn](../design/DPPL.md) (`v2.4.2`), [RTM](../testing/traceability-matrix.md) (`v2.3.1`), dan [DUPL](../testing/DUPL.md) (`v2.6.3`)
 
 ---
 
-## Struktur Panduan
+## Struktur Manual dan Acuan W10
 
-| # | Bagian | Cakupan Utama | Dokumen Terkait |
+PDF materi W10 yang dilampirkan pengguna tersedia dan menjadi sumber primer audit isi bagian ini. Halaman 18–22 membedakan dokumentasi produk/sistem, target pembaca, lima area dokumentasi untuk formal release, dan waktu penyusunan User Manual. Halaman 21 menyatakan topik tersebut perlu dicakup secara menyeluruh, tetapi tidak harus menjadi lima dokumen terpisah.
+
+| Area atau ketentuan W10 | Halaman W10 | Lokasi konten PahaMIn yang diperiksa |
+|---|---:|---|
+| Product Documentation dan pembedaan System Documentation | 18–19 | Manual §§1–6 menjelaskan produk dan cara penggunaan; detail desain sistem dirujuk ke [DPPL](../design/DPPL.md), sedangkan langkah setup/admin teknis dirujuk ke [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md). |
+| End User dan System Administrator sebagai target pembaca | 20 | Manual ini ditujukan kepada mahasiswa; prosedur administrator diberi bagian khusus pada §7. |
+| Functional Description of the Software | 21 | Gambaran produk, rute, fungsi utama, dan batas sistem pada §1; prosedur fitur pada §§3–6. |
+| Installation Instructions | 21 | [README.md](../../README.md) dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), dirujuk pada §2. |
+| Introductory Manual | 21 | Akses, login, navigasi, dan sesi belajar pertama pada §2. |
+| Reference Manual | 21 | Prosedur fitur dan pemecahan masalah pada §§3–6. |
+| System Administrator's Guide | 21 | Fitur operasional `/admin` pada §7; setup dan operasi teknis pada [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md) §§1–3. |
+| Waktu penyusunan User Manual | 22 | Status dokumen saat ini tetap `Draft`; repository tidak membuktikan bahwa seluruh pengembangan software telah selesai. |
+
+> Pemetaan di atas memeriksa cakupan konten W10 pada manual dan dokumen yang dirujuk; pemetaan ini bukan bukti pengujian live. PDF W10 tersedia dan dapat digunakan sebagai sumber audit, termasuk untuk memeriksa kelima area pada halaman 21. PDF tersebut tidak memuat rubrik skor atau template penilaian khusus dosen, dan dokumen khusus itu belum diberikan; kesesuaian terhadap rubrik/template dosen berstatus **`NOT VERIFIABLE`** dan tidak diklaim lulus. W10 menyebut User Manual dibuat setelah pengembangan perangkat lunak selesai (halaman 22); status `Draft` dan bukti repository saat ini tidak membuktikan bahwa pengembangan PahaMIn telah selesai.
+
+## Riwayat Revisi
+
+| Versi Dokumen | Tanggal | Ringkasan | Dasar |
 |---|---|---|---|
-| **1** | **Gambaran Umum & Batasan Sistem** | Kapabilitas PahaMIn (`P0`, `P1`, `P2`), daftar rute aplikasi aktual, dan batas teknis pengguna. | [SKPL.md](../requirements/SKPL.md), [RTM](../testing/traceability-matrix.md) |
-| **2** | **Akses Aplikasi & Mulai Cepat** | Prasyarat peramban, daftar akun/login, pengenalan navigasi sidebar, dan sesi belajar pertama. | [README.md](../../README.md), [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md) |
-| **3** | **Autentikasi, Privasi & Kedaulatan Data** | `/login`, `/register`, `/forgot-password`, `/reset-password`, persetujuan Cloud AI (`BR-20`) vs Mode Lokal Ollama, `/riwayat-aktivitas` (ekspor JSON/CSV), penghapusan akun mandiri, dan `/maintenance`. | [security-design.md](../design/security-design.md) |
-| **4** | **Ruang Paham — Asisten Belajar PDF RAG** | `/ruang-paham`: unggah PDF (`5 MB`, `20` halaman), kuota `10` aktif / `30` total, versi PDF, Ringkas Materi, 3 gaya AI, sitasi halaman, Ekstrak Tugas HITL, dan mode `Chat` \| `Tugas` beserta perilaku *fallback* lokal. | [process-design.md](../design/process-design.md) |
-| **5** | **Matriks Eisenhower, Mata Kuliah & Kalender** | `/matrix` (`Do`/`Decide`/`Delegate`/`Delete`, *drag-and-drop* & keyboard, prasyarat, durasi, tugas berulang, rekomendasi AI), `/mata-kuliah`, dan `/kalender` (deteksi kepadatan beban & ujian). | [business-rules.md](../requirements/business-rules.md) |
-| **6** | **Produktivitas, Profil, Pengaturan & Bantuan** | `/produktivitas` (WIB & beban mingguan), `/profile` (*streak* & hapus akun), `/settings`, `/pengaturan/chat`, `/bantuan`, tampilan *mobile* `360px`, kode galat PDF, dan FAQ. | [DUPL.md](../testing/DUPL.md) |
-| **7** | **Panduan Khusus Peran Administrator (`/admin`)** | Akses login admin, pemantauan sistem, manajemen pengguna, moderasi umpan balik, dan mode pemeliharaan. | [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md) |
+| `2.1.0` | `2026-12-29` | Menetapkan dokumen sebagai canonical master, mencatat keterbatasan materi W10, memperjelas risiko retry fallback, dan membedakan versi dokumen dari versi aplikasi/baseline isi teknis. | Koreksi terkendali pasca Stage 5; inspeksi source pada `HEAD` `10e7d5d8...` |
+| `2.1.1` | `2026-12-29` | Mengganti catatan W10 berbasis PDF materi yang tersedia, memetakan lima area dokumentasi ke manual dan Runbook, serta membedakan ketentuan W10 dari rubrik/template khusus dosen yang belum tersedia. Status penyelesaian pengembangan tetap tidak diklaim. | Controlled correction berdasarkan PDF W10 lampiran pengguna dan verifikasi independen pasca Stage 5. |
+| `2.1.2` | `2026-12-29` | Menegaskan PDF W10 sebagai sumber audit yang tersedia, ketentuan cakupan menyeluruh lima area halaman 21, dan status `NOT VERIFIABLE` untuk rubrik/template khusus dosen yang belum tersedia. Memisahkan pernyataan waktu penyusunan di halaman 22 dari status pengembangan PahaMIn yang tidak terbukti selesai. | Koreksi terkontrol berdasarkan PDF W10 lampiran pengguna dan pemeriksaan repository. |
 
 ---
 
@@ -28,7 +43,7 @@
 
 **PahaMIn** adalah aplikasi web produktivitas akademik untuk mahasiswa yang menggabungkan **asisten belajar berbasis dokumen PDF** (*Retrieval-Augmented Generation* / RAG) dan **manajemen prioritas tugas berbasis Matriks Eisenhower** dalam satu ruang kerja privat.
 
-### Peta Rute Aplikasi Aktual (`v2.0.0`)
+### Peta Rute pada Baseline Kode HEAD (`10e7d5d8...`)
 
 | Rute | Peran | Fungsi Utama |
 |---|---|---|
@@ -181,7 +196,7 @@ Pada dokumen berstatus siap (dan tidak diarsipkan), klik tombol **`Ekstrak Tugas
 - Tinjau daftar **`Hasil pemilahan`** (ubah judul, kuadran, atau tenggat) lalu klik **`Simpan semua`** untuk mengirimkannya ke `/matrix`.
 - **Catatan Perilaku *Fallback* Lokal:**
   - Apabila layanan AI backend sedang luring atau tidak tersedia saat memilah kalimat natural, sistem otomatis beralih ke pemilah lokal dengan penanda **`Mode lokal`**.
-  - Saat menyimpan draf tugas ke `/matrix`, karena endpoint konfirmasi massal FastAPI (`POST /tasks/confirm`) belum diaktifkan di server (`404`), aplikasi menggunakan jalur penyimpanan cadangan klien secara sekuensial langsung ke Supabase. Jika salah satu item gagal tersimpan (*partial save*), item yang gagal tetap dipertahankan di daftar draf agar Anda dapat meninjau atau menyimpannya ulang. *(Perhatian: hindari menekan simpan berulang kali secara paralel agar tidak menimbulkan duplikasi tugas.)*
+  - Pada implementasi yang diperiksa, FastAPI belum mendefinisikan endpoint konfirmasi massal `POST /tasks/confirm`; fallback klien menyimpan tugas secara berurutan. Ini adalah hasil inspeksi kode, bukan hasil verifikasi server *live*. Jika satu item gagal, aplikasi menyisakan item gagal sebagai draf, sedangkan sebagian item sebelumnya mungkin sudah tersimpan. Jika terjadi pembatalan atau exception di tengah proses, daftar draf penuh dapat tetap terlihat meskipun sebagian tugas telah tersimpan; jalur fallback tidak menjamin retry idempoten. **Sebelum mencoba lagi, periksa `/matrix` untuk memastikan item mana yang sudah ada; retry dapat membuat duplikat.**
 
 ---
 
