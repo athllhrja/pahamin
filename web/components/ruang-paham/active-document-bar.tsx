@@ -25,6 +25,7 @@ interface ActiveDocumentBarProps {
   reuploading?: boolean;
   extractingTasks?: boolean;
   summaryOpen?: boolean;
+  cardOpen?: boolean;
   compactMode?: boolean;
   courses?: CourseItem[];
   onRetryProcess: () => void;
@@ -36,6 +37,7 @@ interface ActiveDocumentBarProps {
   onUpdateMeta?: (patch: { category?: DocumentCategory; matkulId?: string | null }) => void;
   onToggleArchive?: (archive: boolean) => void;
   onToggleSummary?: () => void;
+  onToggleCard?: () => void;
   onSelectPrompt: (prompt: string) => void;
 }
 
@@ -47,6 +49,7 @@ export function ActiveDocumentBar({
   reuploading = false,
   extractingTasks = false,
   summaryOpen,
+  cardOpen,
   compactMode = false,
   courses = [],
   onRetryProcess,
@@ -58,6 +61,7 @@ export function ActiveDocumentBar({
   onUpdateMeta,
   onToggleArchive,
   onToggleSummary,
+  onToggleCard,
   onSelectPrompt,
 }: ActiveDocumentBarProps) {
   if (!document) {
@@ -87,6 +91,7 @@ export function ActiveDocumentBar({
         reuploading={reuploading}
         extractingTasks={extractingTasks}
         summaryOpen={summaryOpen}
+        cardOpen={cardOpen}
         compactMode={compactMode}
         category={document.category}
         matkulId={document.matkulId}
@@ -102,6 +107,7 @@ export function ActiveDocumentBar({
         onUpdateMeta={onUpdateMeta}
         onToggleArchive={onToggleArchive}
         onToggleSummary={onToggleSummary}
+        onToggleCard={onToggleCard}
       />
 
       {showQuickPrompts && normalizedStatus === "READY" && !document.archived && (
@@ -112,9 +118,9 @@ export function ActiveDocumentBar({
               type="button"
               disabled={disabled}
               onClick={() => onSelectPrompt(prompt)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dbeafe] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1e40af] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#eff6ff] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent"
+              className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-[#dbeafe] bg-white px-3.5 py-2 text-left text-xs font-medium text-[#1e40af] shadow-xs transition hover:border-[#93c5fd] hover:bg-[#eff6ff] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 md:py-1.5 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent"
             >
-              <Sparkles className="h-3 w-3 shrink-0 text-[#2563eb]" />
+              <Sparkles className="h-3 w-3 shrink-0 text-[#2563eb]" aria-hidden="true" />
               <span>{prompt}</span>
             </button>
           ))}

@@ -111,13 +111,13 @@ export function ChatMessageList({
               )}
               {msg.content.trim().length > 0 && (
                 <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                  <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                 </div>
               )}
             </div>
           ) : (
             <div key={msg.id} className="ui-enter flex w-full flex-col items-start">
-              <div className="w-full max-w-3xl px-1">
+              <div className="w-full min-w-0 max-w-3xl px-1">
                 {activeDocVersion !== undefined && msg.docVersion !== undefined && msg.docVersion < activeDocVersion && (
                   <div className="mb-1.5 mr-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-muted dark:text-muted-foreground">
                     <History className="h-3 w-3" />
@@ -152,12 +152,12 @@ export function ChatMessageList({
                   <button
                     type="button"
                     onClick={() => void handleCopy(msg)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 py-2 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:min-h-0 md:min-w-0 md:px-2 md:py-1 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
                   >
                     {copiedId === msg.id ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                     <span>{copiedId === msg.id ? "Disalin" : "Salin"}</span>
                   </button>
@@ -167,9 +167,9 @@ export function ChatMessageList({
                       type="button"
                       disabled={loading}
                       onClick={onRegenerate}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 py-2 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0 md:min-w-0 md:px-2 md:py-1 dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Coba lagi</span>
                     </button>
                   )}

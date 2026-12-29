@@ -35,13 +35,13 @@ export function ComposerModeSwitch({
         aria-pressed={isChatMode}
         onClick={() => onSelectMode("chat")}
         className={cn(
-          "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+          "relative z-10 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:min-h-0 md:px-3.5 md:py-1.5",
           isChatMode
             ? "font-semibold text-[#2563eb] dark:text-primary"
             : "text-[#4b5563] hover:text-[#111827] dark:text-muted-foreground dark:hover:text-foreground"
         )}
       >
-        <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+        <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Chat</span>
       </button>
 
@@ -50,13 +50,13 @@ export function ComposerModeSwitch({
         aria-pressed={isTaskMode}
         onClick={() => onSelectMode("task")}
         className={cn(
-          "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none",
+          "relative z-10 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:min-h-0 md:px-3.5 md:py-1.5",
           isTaskMode
             ? "font-semibold text-[#2563eb] dark:text-primary"
             : "text-[#4b5563] hover:text-[#111827] dark:text-muted-foreground dark:hover:text-foreground"
         )}
       >
-        <ListChecks className="h-3.5 w-3.5 shrink-0" />
+        <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Tugas</span>
       </button>
     </div>

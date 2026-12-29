@@ -27,7 +27,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       return (
         <code
           key={index}
-          className="rounded bg-[#f3f4f6] px-1.5 py-0.5 font-mono text-[13px] text-[#1e40af] dark:bg-muted dark:text-primary"
+          className="break-words rounded bg-[#f3f4f6] px-1.5 py-0.5 font-mono text-[13px] text-[#1e40af] dark:bg-muted dark:text-primary"
         >
           {part.slice(1, -1)}
         </code>
@@ -147,5 +147,5 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
 
   flushList(lines.length);
 
-  return <div className="space-y-1 text-[15px]">{blocks}</div>;
+  return <div className="space-y-1 text-[15px] break-words">{blocks}</div>;
 }

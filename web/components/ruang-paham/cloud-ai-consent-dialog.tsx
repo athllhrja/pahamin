@@ -23,18 +23,18 @@ export function AiModeBadge({ aiMode }: AiModeBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
         isCloud
           ? "border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-200"
           : "border-[#e5e7eb] bg-white text-[#4b5563] dark:border-border dark:bg-card dark:text-muted-foreground"
       )}
     >
       {isCloud ? (
-        <ShieldCheck className="h-3 w-3 shrink-0 text-[#2563eb]" />
+        <ShieldCheck className="h-3 w-3 shrink-0 text-[#2563eb]" aria-hidden="true" />
       ) : (
-        <Cpu className="h-3 w-3 shrink-0 text-[#4b5563] dark:text-muted-foreground" />
+        <Cpu className="h-3 w-3 shrink-0 text-[#4b5563] dark:text-muted-foreground" aria-hidden="true" />
       )}
-      <span>
+      <span className="truncate">
         {isCloud
           ? `Mode Cloud Terenkripsi · ${aiMode.model}`
           : `Mode Lokal Tanpa Kirim Keluar · ${aiMode.model}`}

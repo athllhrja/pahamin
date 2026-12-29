@@ -64,6 +64,7 @@ function resetStore() {
     loading: false,
     uploadingFile: false,
     summaryOpen: true,
+    documentCardOpen: true,
     loadingMessages: false,
     loadingMoreDocs: false,
     loadingOlderMessages: false,
@@ -265,6 +266,24 @@ describe("useRuangPahamStore", () => {
 
     useRuangPahamStore.getState().toggleSummaryOpen();
     expect(useRuangPahamStore.getState().summaryOpen).toBe(true);
+  });
+
+  it("menutup kartu dokumen otomatis saat chat dimulai dan dapat dibuka kembali manual", async () => {
+    await useRuangPahamStore.getState().hydrate(
+      [{ id: "doc-1", title: "Kalkulus.pdf", status: "READY" }],
+      false,
+      []
+    );
+    expect(useRuangPahamStore.getState().documentCardOpen).toBe(true);
+
+    await useRuangPahamStore.getState().sendMessage("user-1", "Jelaskan integral");
+    expect(useRuangPahamStore.getState().documentCardOpen).toBe(false);
+
+    useRuangPahamStore.getState().toggleDocumentCardOpen();
+    expect(useRuangPahamStore.getState().documentCardOpen).toBe(true);
+
+    useRuangPahamStore.getState().startNewSession();
+    expect(useRuangPahamStore.getState().documentCardOpen).toBe(true);
   });
 
   it("mempertahankan sesi Notebook baru saat hydrate dipanggil setelah navigasi", async () => {

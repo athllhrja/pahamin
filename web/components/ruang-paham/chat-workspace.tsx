@@ -5,9 +5,9 @@ import { type DragEvent, useCallback, useState } from "react";
 import { FileText } from "lucide-react";
 import { ActiveDocumentBar } from "@/components/ruang-paham/active-document-bar";
 import { ChatComposer } from "@/components/ruang-paham/chat-composer";
+import { ChatEmptyView } from "@/components/ruang-paham/chat-empty-view";
 import { AiModeBadge, CloudAiConsentDialog } from "@/components/ruang-paham/cloud-ai-consent-dialog";
 import { ComposerModeSwitch } from "@/components/ruang-paham/composer-mode-switch";
-import { TaskPromptExamples } from "@/components/ruang-paham/task-prompt-examples";
 import { TaskReviewCard } from "@/components/ruang-paham/task-review-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAcademicStore } from "@/lib/stores/academic-store";
@@ -50,6 +50,7 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
   const aiMode = useRuangPahamStore((s) => s.aiMode) ?? DEFAULT_AI_MODE;
   const cloudConsentOpen = useRuangPahamStore((s) => s.cloudConsentOpen) ?? false;
   const summaryOpen = useRuangPahamStore((s) => s.summaryOpen);
+  const documentCardOpen = useRuangPahamStore((s) => s.documentCardOpen ?? true);
   const hasOlderMessages = useRuangPahamStore((s) => s.hasOlderMessages);
   const loadingOlderMessages = useRuangPahamStore((s) => s.loadingOlderMessages);
   const courses = useAcademicStore((s) => s.courses);
@@ -89,6 +90,7 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       reuploading={reuploading}
       extractingTasks={extractingTasks}
       summaryOpen={summaryOpen}
+      cardOpen={documentCardOpen}
       compactMode={messages.length > 0 || loading}
       courses={courses}
       onRetryProcess={() => activeDoc && void storeActions.retryProcessDocument(activeDoc.id)}
@@ -100,14 +102,10 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       onUpdateMeta={(patch) => activeDoc && void storeActions.updateDocumentMetadata?.(activeDoc.id, patch)}
       onToggleArchive={(archive) => activeDoc && void storeActions.toggleArchiveDocument?.(activeDoc.id, archive)}
       onToggleSummary={storeActions.toggleSummaryOpen}
+      onToggleCard={() => storeActions.toggleDocumentCardOpen?.()}
       onSelectPrompt={(prompt) => void storeActions.sendMessage(userId, prompt)}
     />
   ) : null;
-
-  const composer = <ChatComposer userId={userId} />;
-  const modeSwitch = (
-    <ComposerModeSwitch composerMode={composerMode} onSelectMode={(mode) => storeActions.setComposerMode(mode)} />
-  );
 
   return (
     <main
@@ -117,7 +115,7 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       onDrop={handleDrop}
       className={cn(
         "relative flex flex-1 flex-col items-center px-4 sm:px-6",
-        isConversationView ? "overflow-hidden py-3 sm:py-4" : "overflow-y-auto py-6"
+        isConversationView ? "overflow-hidden py-2 md:py-4" : "overflow-x-hidden overflow-y-auto py-6"
       )}
     >
       {!isTaskMode && dragActive && (
@@ -133,28 +131,16 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
 
       {!isConversationView ? (
-        <div className="ui-enter z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
-          {!hasDrafts ? (
-            <div className="space-y-2.5">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">
-                Sederhanakan <span className="text-[#2563eb]">Materimu</span>
-              </h1>
-              <p className="text-sm text-[#6b7280] sm:text-base dark:text-muted-foreground">
-                Semua materi jadi lebih mudah dipahami di sini
-              </p>
-            </div>
-          ) : (
-            <h1 className="sr-only">Tinjauan draf tugas</h1>
-          )}
-          {composer}
-          {modeSwitch}
-          {!isTaskMode && !hasDrafts && <AiModeBadge aiMode={aiMode} />}
-          {isTaskMode && hasDrafts ? (
-            <TaskReviewCard userId={userId} />
-          ) : isTaskMode && !hasInputText ? (
-            <TaskPromptExamples onSelectExample={handleSelectExample} />
-          ) : null}
-        </div>
+        <ChatEmptyView
+          userId={userId}
+          composerMode={composerMode}
+          aiMode={aiMode}
+          isTaskMode={isTaskMode}
+          hasDrafts={hasDrafts}
+          hasInputText={hasInputText}
+          onSelectMode={(mode) => storeActions.setComposerMode(mode)}
+          onSelectExample={handleSelectExample}
+        />
       ) : (
         <>
           <h1 className="sr-only">{activeDoc ? `Ruang Paham: ${activeDoc.title}` : "Ruang Paham"}</h1>
@@ -179,9 +165,12 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
             </div>
           )}
           <div className="z-10 flex w-full flex-col items-center gap-2.5">
-            {composer}
+            <ChatComposer userId={userId} />
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {modeSwitch}
+              <ComposerModeSwitch
+                composerMode={composerMode}
+                onSelectMode={(mode) => storeActions.setComposerMode(mode)}
+              />
               {!isTaskMode && <AiModeBadge aiMode={aiMode} />}
             </div>
           </div>

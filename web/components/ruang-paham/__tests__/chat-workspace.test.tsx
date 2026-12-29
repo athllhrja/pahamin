@@ -15,6 +15,7 @@ interface MockRuangPahamState {
   loadingMessages: boolean;
   summarizing: boolean;
   summaryOpen: boolean;
+  documentCardOpen: boolean;
   hasOlderMessages: boolean;
   loadingOlderMessages: boolean;
   isRecording: boolean;
@@ -32,6 +33,7 @@ let mockState: MockRuangPahamState = {
   loadingMessages: false,
   summarizing: false,
   summaryOpen: false,
+  documentCardOpen: true,
   hasOlderMessages: false,
   loadingOlderMessages: false,
   isRecording: false,
@@ -56,6 +58,7 @@ vi.mock("@/lib/stores/ruang-paham-store", async () => {
           retryProcessDocument: vi.fn(),
           summarizeDocument: vi.fn(),
           toggleSummaryOpen: vi.fn(),
+          toggleDocumentCardOpen: vi.fn(),
           sendMessage: vi.fn(),
           cancelRequest: vi.fn(),
         }),
@@ -78,6 +81,7 @@ describe("ChatWorkspace mode & upload transitions", () => {
       loadingMessages: false,
       summarizing: false,
       summaryOpen: false,
+      documentCardOpen: true,
       hasOlderMessages: false,
       loadingOlderMessages: false,
       isRecording: false,
@@ -127,5 +131,28 @@ describe("ChatWorkspace mode & upload transitions", () => {
 
     expect(html).not.toContain("Sederhanakan");
     expect(html).toContain("Ruang Paham: File Kedua.pdf");
+  });
+
+  it("meneruskan status collapse kartu dokumen dan mencegah overflow horizontal", () => {
+    mockState = {
+      ...mockState,
+      documents: [{ id: "doc-1", title: "Materi.pdf", status: "READY", pageCount: 12 }],
+      activeDocId: "doc-1",
+      messages: [{ id: "m-1", role: "user", content: "Halo" }],
+      composerMode: "chat",
+      documentCardOpen: false,
+    };
+
+    const chatHtml = renderToStaticMarkup(<ChatWorkspace userId="demo-user" />);
+    expect(chatHtml).toContain("Materi.pdf");
+
+    mockState = {
+      ...mockState,
+      documents: [],
+      activeDocId: null,
+      messages: [],
+    };
+    const emptyHtml = renderToStaticMarkup(<ChatWorkspace userId="demo-user" />);
+    expect(emptyHtml).toContain("overflow-x-hidden");
   });
 });

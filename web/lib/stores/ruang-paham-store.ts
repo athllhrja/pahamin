@@ -104,6 +104,7 @@ interface RuangPahamState {
   summarizing: boolean;
   extractingTasks: boolean;
   summaryOpen: boolean;
+  documentCardOpen: boolean;
   docCategoryFilter: string;
   docCourseFilter: string;
   showArchivedDocs: boolean;
@@ -144,6 +145,7 @@ interface RuangPahamState {
   setDocCourseFilter: (courseId: string) => void;
   setShowArchivedDocs: (show: boolean) => void;
   toggleSummaryOpen: () => void;
+  toggleDocumentCardOpen: () => void;
   startNewSession: () => void;
   resumeSession: () => void;
   setInputText: (value: string) => void;
@@ -468,6 +470,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
       summarizing: false,
       extractingTasks: false,
       summaryOpen: true,
+      documentCardOpen: true,
       docCategoryFilter: "all",
       docCourseFilter: "all",
       showArchivedDocs: false,
@@ -531,6 +534,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 documents: mergedDocs,
                 messages: initialMessages,
                 summaryOpen: initialMessages.length === 0,
+                documentCardOpen: initialMessages.length === 0,
                 hasMoreDocuments: hasMore,
                 hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
                 loadingMessages: false,
@@ -554,6 +558,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             activeDocId: firstDocId,
             messages: initialMessages,
             summaryOpen: initialMessages.length === 0,
+            documentCardOpen: initialMessages.length === 0,
             hasMoreDocuments: hasMore,
             hasOlderMessages: initialMessages.length === MESSAGES_PAGE_SIZE,
             loadingMessages: false,
@@ -567,6 +572,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           activeDocId: firstDocId,
           messages: [],
           summaryOpen: true,
+          documentCardOpen: true,
           hasMoreDocuments: hasMore,
           hasOlderMessages: false,
           sessionIntent: "auto",
@@ -642,7 +648,12 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           requestToken: currentToken,
         });
         if (!hasSupabaseConfig()) {
-          set({ messages: [], summaryOpen: true, loadingMessages: false });
+          set({
+            messages: [],
+            summaryOpen: true,
+            documentCardOpen: true,
+            loadingMessages: false,
+          });
           return;
         }
 
@@ -676,6 +687,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           set({
             messages: mapMessageRows(rows),
             summaryOpen: rows.length === 0,
+            documentCardOpen: rows.length === 0,
             hasOlderMessages: rows.length === MESSAGES_PAGE_SIZE,
             loadingMessages: false,
           });
@@ -1015,6 +1027,10 @@ export const useRuangPahamStore = create<RuangPahamState>()(
         set((state) => ({ summaryOpen: !state.summaryOpen }));
       },
 
+      toggleDocumentCardOpen: () => {
+        set((state) => ({ documentCardOpen: !state.documentCardOpen }));
+      },
+
       startNewSession: () => {
         set((state) => ({
           sessionIntent: "new",
@@ -1022,6 +1038,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           messages: [],
           selectedFile: null,
           summaryOpen: true,
+          documentCardOpen: true,
           loading: false,
           loadingMessages: false,
           uploadingFile: false,
@@ -1130,6 +1147,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
           activeDocId: get().activeDocId,
           messages: get().messages,
           summaryOpen: get().summaryOpen,
+          documentCardOpen: get().documentCardOpen,
           sessionIntent: get().sessionIntent,
         };
         const useLiveApi = hasSupabaseConfig() && canCallBrowserApi();
@@ -1180,6 +1198,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
             inputText: overrideText ? state.inputText : "",
             selectedFile: null,
             summaryOpen: false,
+            documentCardOpen: false,
             sessionIntent: "selected",
           }));
         } else {
@@ -1364,6 +1383,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
                 inputText: overrideText ? state.inputText : "",
                 selectedFile: null,
                 summaryOpen: false,
+                documentCardOpen: false,
               }));
             }
 
@@ -1441,6 +1461,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               inputText: overrideText ? state.inputText : "",
               selectedFile: null,
               summaryOpen: false,
+              documentCardOpen: false,
               loading: false,
               uploadingFile: false,
             }));
@@ -1580,6 +1601,7 @@ export const useRuangPahamStore = create<RuangPahamState>()(
               activeDocId: wasActive ? null : state.activeDocId,
               messages: wasActive ? [] : state.messages,
               summaryOpen: wasActive ? true : state.summaryOpen,
+              documentCardOpen: wasActive ? true : state.documentCardOpen,
               sessionIntent: wasActive ? "new" : state.sessionIntent,
             };
           });
