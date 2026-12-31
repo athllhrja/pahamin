@@ -105,7 +105,7 @@ Dari Gambar 1–6 terlihat bahwa rata-rata kompleksitas seluruh 70 blok backend 
 
 ### 3.2 Hasil Radon Maintainability Index (`radon mi api -i .venv,tests -s`)
 
-![Radon Maintainability Index api/](assets/oo-metric/07_radon_mi_api.jpg)
+![Radon Maintainability Index api/](assets/oo-metric/07_radon_mi_api-aman.jpg)
 
 *Gambar 7. Hasil Radon Maintainability Index untuk seluruh 13 berkas Python pada `api/`.*
 
@@ -127,7 +127,7 @@ Ringkasan metrik gabungan yang diperoleh Lizard pada Gambar 8 adalah:
 
 ### 3.4 Hasil ESLint Complexity Frontend (`web/`)
 
-![ESLint Complexity Rule pada web/](assets/oo-metric/09_eslint_complexity_web.jpg)
+![ESLint Complexity Rule pada web/](assets/oo-metric/09_eslint_complexity_web-aman.jpg)
 
 *Gambar 9. Hasil pemeriksaan `eslint --rule "complexity: [warn, 10]"` pada `web/`.*
 
