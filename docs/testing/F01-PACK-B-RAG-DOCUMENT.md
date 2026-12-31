@@ -1,7 +1,7 @@
 # F01 Pack B — RAG, Pipeline Dokumen PDF, Benchmark, & Versioning (`TC-LIVE-02`, `TC-LIVE-03`, `TC-LIVE-06A`)
 
 **ID Paket:** `TST-F01-PACK-B`
-**Versi:** `1.2.1` *(Revisi terbatas `FAUD-02`; mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.5`)*
+**Versi:** `1.2.1` *(Revisi terbatas `FAUD-02`; mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.6`)*
 **Pemetaan DUPL:**
 - **`TC-LIVE-02`** (`P1`): Ketahanan RAG *live* (penolakan luar materi, ketahanan *prompt injection*, anti-sitasi palsu) pada `main` / Cloud Gemini.
 - **`TC-LIVE-03`** (`P1`): *Benchmark* RAG (*warm*: `NFR-PERF-01,03,04`) dan *cold start* (`NFR-PERF-02`).
@@ -37,10 +37,10 @@
 | **Preconditions** | Login `Akun A` di `/ruang-paham`; FastAPI + provider AI aktif; DevTools `Network` terbuka. *(Jika mode Cloud Gemini, modal persetujuan cloud `FR-PRIV-03` siap diuji).* |
 | **Test Account** | `Akun A` |
 | **Test Data** | `[UJI-F01]-modul-valid.pdf` (`<= 5 MB`, `<= 20` halaman, berisi teks kuliah nyata) + 1 pertanyaan faktual yang jawabannya ada di halaman tertentu. |
-| **Procedure** | 1. Unggah `[UJI-F01]-modul-valid.pdf` lewat composer `/ruang-paham` (jika mode Cloud, terima modal `CloudAiConsentDialog`).<br>2. Pantau tab `Network`: (a) `POST <SUPABASE_URL>/rest/v1/dokumen`, (b) `POST <SUPABASE_URL>/storage/v1/object/dokumen-pdf/<user_id_A>/<doc_id>.pdf`, (c) `POST /api/ai/process` (`202 Accepted`), (d) polling status hingga `READY`.<br>3. Verifikasi DB memakai *Copy as fetch* sesi `Akun A`:<br>   - `GET <SUPABASE_URL>/rest/v1/dokumen?select=dokumen_id,status_proses,jumlah_halaman,embed_provider,embed_model,versi&dokumen_id=eq.<doc_id>`<br>   - `GET <SUPABASE_URL>/rest/v1/potongan_dokumen?select=potongan_id,urutan,halaman&dokumen_id=eq.<doc_id>&order=urutan.asc`<br>4. Klik tombol **Ringkasan** (`POST /api/ai/summary/<doc_id>`) dan amati hasil paragraf + poin kunci.<br>5. Ajukan 1 pertanyaan faktual dari isi PDF (`POST /api/ai/chat`), amati jawaban & sitasi halaman, lalu lakukan *hard reload* (`F5`) untuk memastikan riwayat chat kronologis bertahan. |
+| **Procedure** | 1. Unggah `[UJI-F01]-modul-valid.pdf` melalui composer `/ruang-paham` (jika mode Cloud, terima modal `CloudAiConsentDialog`).<br>2. Pantau tab `Network`: (a) `POST <SUPABASE_URL>/rest/v1/dokumen`, (b) `POST <SUPABASE_URL>/storage/v1/object/dokumen-pdf/<user_id_A>/<doc_id>.pdf`, (c) `POST /api/ai/process` (`202 Accepted`), (d) polling status hingga `READY`.<br>3. Verifikasi DB memakai *Copy as fetch* sesi `Akun A`:<br>   - `GET <SUPABASE_URL>/rest/v1/dokumen?select=dokumen_id,status_proses,jumlah_halaman,embed_provider,embed_model,versi&dokumen_id=eq.<doc_id>`<br>   - `GET <SUPABASE_URL>/rest/v1/potongan_dokumen?select=potongan_id,urutan,halaman&dokumen_id=eq.<doc_id>&order=urutan.asc`<br>4. Klik tombol **Ringkasan** (`POST /api/ai/summary/<doc_id>`) dan amati hasil paragraf + poin kunci.<br>5. Ajukan 1 pertanyaan faktual dari isi PDF (`POST /api/ai/chat`), amati jawaban & sitasi halaman, lalu lakukan *hard reload* (`F5`) untuk memastikan riwayat chat kronologis bertahan. |
 | **Expected Result** | 1. `dokumen.status_proses = 'READY'`, `jumlah_halaman` akurat (`1..20`), `embed_provider` & `embed_model` terisi, `versi = 1`.<br>2. `potongan_dokumen` terisi `>= 1` chunk berurutan (`urutan = 1..N`, `halaman` valid).<br>3. Ringkasan tampil dengan paragraf + poin kunci dan tersimpan di `dokumen.ringkasan`.<br>4. Chat RAG mengembalikan jawaban yang sesuai materi lengkap dengan nomor halaman sitasi valid (tidak melebihi `jumlah_halaman`) dan bertahan pasca-`F5`. |
 | **Evidence** | Screenshot Network (`202 Accepted` `/api/ai/process`, `200` `/api/ai/summary`, `200` `/api/ai/chat`), hasil query DB `dokumen` & `potongan_dokumen`, screenshot chat ber-sitasi pasca-`F5` (sensor token/email). |
-| **Cleanup** | Pertahankan sementara untuk `F01-RAG-01`, `F01-RAG-02`, dan `F01-DOC-03`, lalu hapus lewat `/ruang-paham` (§3). |
+| **Cleanup** | Pertahankan sementara untuk `F01-RAG-01`, `F01-RAG-02`, dan `F01-DOC-03`, lalu hapus melalui `/ruang-paham` (§3). |
 | **Status** | `NOT RUN` |
 
 ### `F01-DOC-02` — Validasi PDF Invalid & Kegagalan Pemrosesan Permanen

@@ -21,7 +21,7 @@ Tim menetapkan **Opsi A**:
 5. **Kontrak Idempotensi Terverifikasi & *Retry* Manual:** Setiap `DraftTaskItem` menggunakan `clientId` (UUID) sebagai `tugas_id` deterministik pada `addTask()`. Galat PostgreSQL `23505` (*unique violation*) **tidak** langsung dianggap sukses: `addTask()` memverifikasi baris melalui `SELECT` pada `public.tugas` dengan `.eq("tugas_id", taskId).eq("user_id", userId)` (RLS aktif) dan memastikan atribut inti (`judul`, `mendesak`, `penting`, `tenggat`, `matkulId`) cocok sebelum menyinkronkan `diperbaruiPada` dan mengembalikan `true`; bila tidak ditemukan atau tidak cocok, state di-*rollback* dan mengembalikan `false`. Tidak ada *auto-retry* latar belakang (sehingga *retry exhaustion* tidak berlaku); *retry* dilakukan secara manual oleh pengguna atas sisa `draftTasks`.
 
 ## Alternatif yang Dipertimbangkan
-- **Opsi B** (mengimplementasikan `POST /tasks/confirm` baca-saja di FastAPI): **Ditolak** karena menambah *latency* dan titik gagal saat AI mati, menggandakan aturan validasi Zod di Python, serta tetap tidak menyelesaikan *partial failure*, *cancellation*, maupun idempotensi `INSERT` ke Supabase.
+- **Opsi B** (mengimplementasikan `POST /tasks/confirm` baca-saja di FastAPI): **Ditolak** karena menambah *latency* dan titik gagal saat layanan AI tidak tersedia, menggandakan aturan validasi Zod di Python, serta tetap tidak menyelesaikan *partial failure*, *cancellation*, maupun idempotensi `INSERT` ke Supabase.
 - **Memindahkan CRUD `INSERT tugas` ke FastAPI:** **Ditolak** karena melanggar batasan arsitektur inti `Next.js Frontend → Supabase`.
 
 ## Konsekuensi

@@ -111,8 +111,8 @@ PahaMIn membantu mahasiswa mengatur prioritas dengan **Matriks Eisenhower** dan 
 
 ## Aturan Koordinasi dan Serah Terima
 
-- Selesaikan dependensi kontrak lebih dulu: skema/RLS dan kontrak API harus tersedia sebelum frontend menghubungkan data atau AI.
-- Setiap tugas memiliki PIC, hasil yang bisa diperiksa, dan kriteria selesai. Tinjau perubahan visual dengan membandingkannya terhadap ekspor Figma sebelum dianggap selesai. Bagikan perubahan melalui Git agar anggota lain dapat meninjau.
+- Selesaikan dependensi kontrak terlebih dahulu: skema/RLS dan kontrak API harus tersedia sebelum frontend menghubungkan data atau AI.
+- Setiap tugas memiliki PIC, hasil yang dapat diperiksa, dan kriteria selesai. Tinjau perubahan visual dengan membandingkannya terhadap ekspor Figma sebelum dianggap selesai. Bagikan perubahan melalui Git agar anggota lain dapat meninjau.
 - Saat menyerahkan pekerjaan, sertakan cara menjalankan, env yang diperlukan tanpa membagikan secret, contoh request/response, serta batasan atau bug yang diketahui.
 - Alda mencatat keputusan dan hasil pengujian. Dokumentasi fitur dibuat setelah perilaku implementasinya dapat diperiksa.
 - Target sprint mengacu pada minggu perkuliahan yang tercantum di rencana.

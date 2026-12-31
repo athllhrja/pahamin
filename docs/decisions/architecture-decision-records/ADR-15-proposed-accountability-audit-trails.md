@@ -7,7 +7,7 @@
 - **Perancangan Terkait:** [database-design.md](../../design/database-design.md), [business-rules.md](../../requirements/business-rules.md)
 
 ## Konteks
-Migrasi `202612260003_p2_features.sql` menambahkan tabel `riwayat_aktivitas`, tetapi pencatatannya saat ini masih dilakukan lewat panggilan *best-effort* klien (`logUserActivity()` di `web/lib/activity/log-activity.ts`). Sementara itu, aksi panel `/admin` (`ubah_status_admin` dan `admin-pengguna`) belum menulis tabel histori audit.
+Migrasi `202612260003_p2_features.sql` menambahkan tabel `riwayat_aktivitas`, tetapi pencatatannya saat ini masih dilakukan melalui panggilan *best-effort* klien (`logUserActivity()` di `web/lib/activity/log-activity.ts`). Sementara itu, aksi panel `/admin` (`ubah_status_admin` dan `admin-pengguna`) belum menulis tabel histori audit.
 
 ## Masalah
 Log aktivitas dari browser dapat terlewat bila koneksi putus setelah operasi utama atau dimanipulasi klien, dan operasi admin tidak meninggalkan jejak kronologis mengenai siapa yang mengubah apa dan kapan.

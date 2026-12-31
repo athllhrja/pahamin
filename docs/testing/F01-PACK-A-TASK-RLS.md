@@ -1,7 +1,7 @@
 # F01 Pack A — `FR-TASK-13` & Isolasi Data / Trigger / RLS / Privilege / Storage (`TC-LIVE-01`)
 
 **ID Paket:** `TST-F01-PACK-A`
-**Versi:** `1.2.0` *(Mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.5`)*
+**Versi:** `1.2.0` *(Mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.6`)*
 **Cakupan:**
 - **Sub-Paket A1:** Alur *live* `FR-TASK-13` (`ADR-13` Opsi A, Next.js → Supabase)
 - **Sub-Paket A2-Core:** Isolasi RLS inti `public.tugas` & `public.tugas_dokumen` (`TC-LIVE-01` inti)

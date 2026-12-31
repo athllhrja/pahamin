@@ -22,7 +22,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 | **Backend AI (`api/`)** | Uvicorn FastAPI (`127.0.0.1:8000`), `PROCESS_PDF_SYNC=false`, `asyncio.Semaphore(1)` | Render / Railway / kontainer *cloud* (`PROCESS_PDF_SYNC=false`) atau Vercel Python *Serverless* (`PROCESS_PDF_SYNC=true`) |
 | **Penyedia AI (`AI_PROVIDER`)** | `ollama` → `127.0.0.1:11434` (`qwen2.5:3b` dan `nomic-embed-text:latest` `768d`) | `gemini` → `https://generativelanguage.googleapis.com/v1beta` (`gemini-2.5-flash` dan `gemini-embedding-001` `768d` + normalisasi L2) |
 | **Basis Data dan Storage** | Proyek Supabase Cloud (HTTPS + RLS) atau Supabase CLI lokal | Supabase Cloud Terkelola (PostgreSQL + `pgvector` + `pg_cron` + Storage + Edge Functions) |
-| **Privasi Data PDF** | **0** transmisi teks dokumen ke layanan AI eksternal (`NFR-PRV-01`) | *Chunk* dikirim terenkripsi TLS `>= 1.2` setelah modal persetujuan eksplisit pengguna (`CloudAiConsentDialog` / `BR-20`) |
+| **Privasi Data PDF** | **0** transmisi teks dokumen ke layanan AI eksternal (`NFR-PRV-01`) | UI meminta persetujuan melalui `CloudAiConsentDialog`. Penegakan consent pada FastAPI belum tersedia, lihat [AUD-03](../audit/AUD-03-follow-up.md) |
 | **Kewaspadaan Operasional** | Pastikan Ollama *bind* `127.0.0.1` (`NFR-NET-01..03`), bukan `0.0.0.0` di jaringan publik. | **Penting (`BR-16`):** Mengganti `AI_PROVIDER` di tengah penggunaan memicu `409 EMBED_PROVIDER_MISMATCH` pada PDF lama hingga diindeks ulang; pembatas laju dalam memori bersifat per instans. |
 
 ---
@@ -57,7 +57,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 
 - **Docker Compose (`docker-compose.yml`):** Mendefinisikan dua layanan: `api` (*build* `./api`, port `8000:8000`, `OLLAMA_URL=http://host.docker.internal:11434`, `extra_hosts: host.docker.internal:host-gateway`) dan `web` (`node:22-alpine`, *build* `./web`, port `3000:3000`, `FASTAPI_URL=http://api:8000`, membaca `web/.env`).
 - **GitHub Actions CI (`.github/workflows/ci.yml`):**
-  1. `backend`: Python `3.12` -> pasang `api/requirements.txt` -> `python -m compileall -q api` -> `python -m unittest discover -s api/tests -v`.
+  1. `backend`: Python `3.10` *(terpisah dari `api/Dockerfile` `python:3.12-slim`)* -> pasang `api/requirements.txt` -> `python -m compileall -q api` -> `python -m unittest discover -s api/tests -v`.
   2. `frontend`: Node `22` -> `npm ci` -> `node --test tests/ruang-paham.test.mjs` -> `npm test` (Vitest) -> `npx next typegen` -> `npx tsc --noEmit` -> `npm run lint` -> `npm run build` (env tiruan `NEXT_PUBLIC_SUPABASE_URL/ANON_KEY`).
   - **Celah CI Teridentifikasi:** Belum terdapat pekerjaan `pip-audit` maupun `npm audit` pada `.github/workflows/ci.yml`.
 
@@ -66,10 +66,12 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 ## 4. Prosedur Migrasi SQL, Edge Functions, Pencadangan, dan Rollback
 
 ### 4.1 Urutan Eksekusi Migrasi dan Edge Functions Supabase
+
+**Metadata review:** UPDATE diperlukan untuk membatasi klaim verifikasi historis dan membedakan definisi migrasi lokal, catatan katalog live `2026-12-27`, serta eksekusi runtime yang belum dilakukan.
 1. Aktifkan ekstensi `vector` dan `pg_cron` pada basis data Supabase target.
-2. Terapkan **11 migrasi** secara berurutan kronologis: `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql` → `202612260001_p0_alignment.sql` → `202612260002_p1_features.sql` → `202612260003_p2_features.sql` → `202612270001_admin_monitoring_maintenance.sql` *(seluruh `14` tabel dan RPC terkait berstatus `Live Verified` di Supabase pada `2026-12-27`)*.
+2. Terapkan **11 migrasi** secara berurutan kronologis: `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql` → `202612260001_p0_alignment.sql` → `202612260002_p1_features.sql` → `202612260003_p2_features.sql` → `202612270001_admin_monitoring_maintenance.sql`. Definisi objek berasal dari migrasi lokal; catatan katalog historis Supabase pada `2026-12-27` hanya berlaku bagi objek dan lingkungan yang tercakup dalam laporan saat itu, dan tidak membuktikan eksekusi runtime seluruh RPC. `monitoring_admin()`, `status_maintenance()`, `ubah_maintenance_admin()` serta `cegah_siklus_tugas()` tetap `NOT RUN` pada runtime live.
 3. Terapkan 2 Edge Functions dengan rahasia terkelola Supabase (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`): `admin-pengguna` dan `hapus-akun-mandiri`.
-4. Tambahkan minimal 1 admin awal ke tabel `public.admin_pahamin` lewat SQL Editor terotorisasi jika mengaktifkan `/admin`.
+4. Tambahkan minimal 1 admin awal ke tabel `public.admin_pahamin` melalui SQL Editor terotorisasi jika mengaktifkan `/admin`.
 
 ### 4.2 Strategi Pencadangan, Rollback, dan Pemulihan Insiden
 - **Pencadangan (*Backup*):** Andalkan pencadangan harian PostgreSQL Supabase dan ekspor portabel JSON/CSV pengguna (`FR-PRIV-01`); *bucket* `dokumen-pdf` dapat dipulihkan dari cuplikan Storage platform *cloud* atau unggah ulang PDF jika rusak.

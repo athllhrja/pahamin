@@ -122,7 +122,7 @@ Dokumen pengujian (`DUPL.md`, `test-plan.md`, `test-case.md`, `traceability-matr
 | `` `Not Implemented` `` | `Belum Diimplementasikan` | Spesifikasi tersedia, tetapi implementasi kode belum dibangun. |
 | `` `Implemented (Unverified)` `` | `Diimplementasikan (Belum Diverifikasi)` | Kode tersedia di repositori, belum memiliki bukti uji otomatis maupun live. |
 | `` `Unit Tested` `` | `Teruji Unit` | Lulus pengujian unit/skema lokal dengan dependensi terisolasi (*mock*). |
-| `` `Integration Tested` `` | `Teruji Integrasi` | Alur antar-komponen atau rute API teruji bersama di lingkungan lokal/terisolasi. |
+| `` `Integration Tested` `` | `Teruji Integrasi` | Alur antarkomponen atau rute API teruji bersama di lingkungan lokal/terisolasi. |
 | `` `Live Verified` `` | `Terverifikasi Live` | Terverifikasi langsung *end-to-end* terhadap Supabase, Edge Function, dan penyedia AI aktif. |
 | `` `Pending Live Verification` `` | `Menunggu Verifikasi Live` | Kode dan uji unit tersedia, tetapi pembuktian runtime live/performa/WCAG belum dijalankan. |
 | `` `Partial / Needs Alignment` `` | `Sebagian / Perlu Penyelarasan` | Terpenuhi sebagian atau masih terdapat perbedaan antara dokumen, kontrak, dan kode. |

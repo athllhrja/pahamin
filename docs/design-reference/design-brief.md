@@ -122,7 +122,7 @@ Bayangan harus tetap halus seperti ekspor. Matriks Eisenhower dan panel Ruang Pa
 | Ruang Paham — kosong/awal | Memulai sesi dengan pilihan menambahkan materi atau meminta penjelasan; menampilkan riwayat percakapan di sidebar. | Tercermin di `Landing Page - Ketik 1.png`, `Landing Page - Ketik 2.png`, `Landing Page - Ketik 3.png`, `FULL Landing Page.png`, dan `Main Content Shell.png`. |
 | Ruang Paham — unggah dan chat | Memilih PDF, melihat dokumen terpilih, mengajukan pertanyaan, membaca ringkasan/jawaban, serta menghentikan atau membatalkan aksi yang sedang berlangsung. | Tercermin di `Drop FIle 1.png`, `Drop FIle 2.png`, `Cancel.png`, dan `Stop.png`. |
 | Login | Mengautentikasi akun dengan email dan password; jalur sosial terlihat di satu ekspor. | `LOGIN.png` dan `Group 21.png`. |
-| Daftar akun | Membuat akun dan mengarahkan pengguna yang sudah punya akun ke login. | `SIGN IN.png` dan `Group 22.png`. |
+| Daftar akun | Membuat akun dan mengarahkan pengguna yang sudah memiliki akun ke login. | `SIGN IN.png` dan `Group 22.png`. |
 | Matriks Tugas | Membantu pengguna memahami dan mengelola tugas di empat kuadran prioritas. | `MATRIKS TUGAS.png` dan `MATRIKS TUGAS 2.png`. |
 | Profil — lihat | Melihat identitas serta ringkasan aktivitas belajar. | `Profile.png` dan variasinya. |
 | Profil — edit | Memperbarui identitas, foto, bio, serta informasi akademik opsional. | `Profile-2.png` dan variasinya. |
@@ -173,7 +173,7 @@ Tanggal tenggat, edit, delete, dan perubahan klasifikasi setelah perpindahan bel
 4. UI membedakan progres upload dari pemrosesan AI dan memberi tahu bahwa paling banyak 20 halaman pertama diproses.
 5. Ketika pemrosesan sukses, dokumen tampil sebagai chip/list item aktif dan ringkasan muncul.
 6. Pengguna menulis pertanyaan atau memakai voice input opsional, lalu mengirim.
-7. Composer menampilkan loading; pengguna bisa menghentikan generasi jika kontrol tersedia.
+7. Composer menampilkan loading; pengguna dapat menghentikan generasi jika kontrol tersedia.
 8. Jawaban tampil dalam thread dan disimpan ke riwayat. Jika konteks dokumen tidak cukup, jawaban menyatakannya dengan jujur.
 9. Pengguna dapat memilih percakapan terdahulu dari sidebar dan melanjutkan konteks dokumen yang sesuai.
 
@@ -273,7 +273,7 @@ Ekspor Figma terutama menunjukkan layar desktop; rancangan breakpoint di bawah a
 
 - Navigasi menjadi drawer dengan tombol menu berlabel; fokus masuk ke drawer dan kembali ke tombol saat drawer ditutup.
 - Matriks tersusun vertikal sesuai PRD. Pindahkan tugas melalui menu tindakan/tap, bukan drag saja.
-- Form profil, autentikasi, dan pengaturan memakai satu kolom. Dialog lebar berubah menjadi layar penuh atau bottom sheet yang tetap bisa ditutup dengan keyboard.
+- Form profil, autentikasi, dan pengaturan memakai satu kolom. Dialog lebar berubah menjadi layar penuh atau bottom sheet yang tetap dapat ditutup dengan keyboard.
 - Composer/chat mematuhi safe area keyboard perangkat; tombol kirim dan lampiran tidak tertutup keyboard.
 - Tombol/target sentuh minimal 44×44 CSS px. Konten tidak memerlukan scroll horizontal.
 - Headline turun satu tingkat; paragraf ringkasan memakai panjang baris yang nyaman; jangan mengecilkan teks di bawah token hanya agar muat.
@@ -298,7 +298,7 @@ Ekspor Figma terutama menunjukkan layar desktop; rancangan breakpoint di bawah a
 
 ### Nama aksesibel dan pembaca layar
 
-- Setiap input punya label programatik yang terlihat; placeholder tidak menggantikan label.
+- Setiap input memiliki label programatik yang terlihat; placeholder tidak menggantikan label.
 - Ikon-only button seperti notifikasi, profil, mikrofon, upload, dan stop memiliki accessible name spesifik, misalnya `Buka notifikasi` atau `Hentikan jawaban`.
 - Gunakan `aria-current="page"` untuk route aktif; native button/checkbox/switch jika tersedia; `aria-expanded` pada disclosure dan drawer.
 - Error dihubungkan ke field dengan `aria-describedby` dan `aria-invalid`; ringkasan error form diumumkan setelah submit.

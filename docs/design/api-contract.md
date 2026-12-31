@@ -160,7 +160,7 @@
 ## 4. Supabase Edge Functions dan RPC SQL
 
 ### 4.1 Edge Functions (`backend/supabase/functions/`)
-1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) dan RPC `akses_admin()` (`403`). *Payload* diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin dan tolak jika punya objek *bucket* `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
+1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) dan RPC `akses_admin()` (`403`). *Payload* diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin dan tolak jika memiliki objek *bucket* `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
 2. **`POST /functions/v1/hapus-akun-mandiri`:** Auth `Bearer JWT` -> cek `getUser()` dan `sesi_aktif()` (`401`), validasi `{ "confirmation": "HAPUS AKUN" }` (`400`), tolak akun admin (`403`), hapus loop objek *bucket* `dokumen-pdf/{user_id}/*` (`500` jika gagal), lalu `auth.admin.deleteUser(user.id)` -> `200 { "ok": true, "message": null }`.
 
 ### 4.2 Fungsi RPC PostgreSQL (`SECURITY DEFINER` / `INVOKER`)

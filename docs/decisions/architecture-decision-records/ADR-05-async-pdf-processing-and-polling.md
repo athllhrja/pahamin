@@ -13,7 +13,7 @@ Ekstraksi PyMuPDF, pemecahan teks (*chunking*), dan vektor semantik (*embedding*
 Menahan permintaan HTTP awal terlalu lama memicu *timeout* gerbang HTTP, namun *worker* latar belakang murni tidak menyelesaikan tugas di lingkungan *serverless*.
 
 ## Keputusan
-1. Pada mode bawaan pemrosesan asinkron (*asynchronous processing*, `PROCESS_PDF_SYNC=false`, Profil Lokal dan Container/Render), `POST /documents/process` memvalidasi berkas lebih dulu lalu mengembalikan **`202 Accepted` (`status: "processing"`)** dan mengeksekusi *embedding* via FastAPI `BackgroundTasks` yang dibatasi `asyncio.Semaphore(1)`.
+1. Pada mode bawaan pemrosesan asinkron (*asynchronous processing*, `PROCESS_PDF_SYNC=false`, Profil Lokal dan Container/Render), `POST /documents/process` memvalidasi berkas terlebih dahulu lalu mengembalikan **`202 Accepted` (`status: "processing"`)** dan mengeksekusi *embedding* via FastAPI `BackgroundTasks` yang dibatasi `asyncio.Semaphore(1)`.
 2. *Frontend* tidak memerlukan *endpoint* *polling* API khusus, melainkan melakukan pengecekan berkala (*polling*) `dokumen.status_proses` langsung ke Supabase tiap `2 detik` (maks `60` kali).
 3. Variabel `PROCESS_PDF_SYNC=true` disediakan khusus untuk penerapan sistem (*deployment*) *serverless* agar *embedding* diselesaikan sebelum respons HTTP ditutup.
 

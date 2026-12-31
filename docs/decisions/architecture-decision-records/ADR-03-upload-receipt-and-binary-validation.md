@@ -10,15 +10,15 @@
 Pengguna mengunggah berkas PDF hingga `5 MB` ke ruang belajar pribadi yang dibatasi kuota `10` dokumen aktif (`30` total arsip).
 
 ## Masalah
-Jika berkas dikirim langsung via *multipart* ke FastAPI atau diunggah ke Storage sebelum kuota diperiksa, serangan berkas palsu atau keterbatasan kapasitas bisa meninggalkan berkas yatim di Storage atau membebani gerbang layanan (*gateway*) Next.js.
+Jika berkas dikirim langsung via *multipart* ke FastAPI atau diunggah ke Storage sebelum kuota diperiksa, serangan berkas palsu atau keterbatasan kapasitas dapat meninggalkan berkas yatim di Storage atau membebani gerbang layanan (*gateway*) Next.js.
 
 ## Keputusan
 1. Klien membuat baris `public.dokumen` terlebih dahulu agar *trigger* basis data `periksa_kuota_dokumen()` dan `periksa_bukti_unggah()` memeriksa kuota serta kepemilikan sebelum dan saat konsumsi Storage.
 2. Klien mengunggah biner langsung ke *bucket* privat `dokumen-pdf/{user_id}/{dokumen_id}.pdf` dengan RLS *bucket*, kemudian mengirim `document_id` ke `POST /api/ai/process`.
-3. FastAPI mengunduh berkas lewat Storage API dan memvalidasi *header* `%PDF-`, pembukaan PyMuPDF, status enkripsi, jumlah halaman, serta batas minimal `100` karakter. Jika gagal validasi, FastAPI menghapus objek Storage lewat `delete_storage_file()` dan menandai dokumen `FAILED` permanen.
+3. FastAPI mengunduh berkas melalui Storage API dan memvalidasi *header* `%PDF-`, pembukaan PyMuPDF, status enkripsi, jumlah halaman, serta batas minimal `100` karakter. Jika gagal validasi, FastAPI menghapus objek Storage melalui `delete_storage_file()` dan menandai dokumen `FAILED` permanen.
 
 ## Alternatif yang Dipertimbangkan
-- **Unggah *multipart* lewat Gerbang Next.js -> FastAPI:** Ditolak karena membebani memori/*payload* penangan rute *serverless* Next.js dan melewati kebijakan Storage RLS langsung.
+- **Unggah *multipart* melalui Gerbang Next.js -> FastAPI:** Ditolak karena membebani memori/*payload* penangan rute *serverless* Next.js dan melewati kebijakan Storage RLS langsung.
 
 ## Konsekuensi
 - **Positif:** Gerbang Next.js tipis, pemalsuan MIME (*MIME spoofing*) tertangkap `100%` di PyMuPDF server, dan berkas tak valid langsung dibersihkan dari Storage.

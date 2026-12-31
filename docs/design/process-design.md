@@ -23,7 +23,7 @@
 
 1. **Pembuatan dan Parsing Bahasa Natural (`FR-TASK-01,12,13,17`):**
    - Formulir manual atau *popover* memvalidasi judul (`1..150` char), tenggat (tolak tanggal lampau bila `confirmPastDeadline` salah), estimasi durasi (`5..1440`), dan prasyarat anti-siklus (`wouldCreateDependencyCycle`).
-   - Input bahasa natural memanggil `POST /api/tasks/parse` (atau jatuh ke `parseTasksLocally` berlabel `"Mode lokal"` saat 404/503), menghasilkan draf di `useTaskDraftStore`. Konfirmasi saat ini berjalan melalui `useMatrixStore.addTask()` karena *endpoint* `/tasks/confirm` belum tersedia di FastAPI.
+   - Input bahasa natural memanggil `POST /api/tasks/parse` (atau jatuh ke `parseTasksLocally` berlabel `"Mode lokal"` saat 404/501/503/`TypeError`), menghasilkan draf di `useTaskDraftStore`. Sesuai `ADR-13` (`Accepted`, Opsi A), konfirmasi draf divalidasi lokal via Zod lalu disimpan langsung `Next.js → Supabase` melalui `useMatrixStore.addTask()` (rute *proxy* mati `/api/tasks/confirm` telah dihapus).
 2. **Mutasi Optimistik, Penguncian Optimistis, dan Pengulangan (`FR-TASK-06,09,15,19,20`):**
    - `setTaskStatus` dan `updateTaskDetails` langsung memperbarui UI, lalu menjalankan `PATCH` bersyarat `.eq("diperbarui_pada", expectedUpdatedAt)`. *Trigger* SQL `selaraskan_status_tugas` menyinkronkan `selesai` dan `selesai_pada`, sedangkan *trigger* `cegah_siklus_tugas` memvalidasi graf prasyarat secara rekursif (`kedalaman < 50`).
    - Jika 0 baris terpembaruan padahal rekaman masih ada di basis data, `runTaskMutationWithLock` melakukan *rollback*, memuat ulang *state* server, dan menampilkan *toast* konflik `BR-21`.
@@ -34,7 +34,7 @@
 
 ## 3. Alur Unggah, Pemrosesan, dan Versioning PDF (`FR-DOC-01..17`)
 
-1. **Klien dan Pemeriksaan Awal:** `useRuangPahamStore.sendMessage` memvalidasi ukuran `<= 5 MB` dan ekstensi `.pdf`, memastikan persetujuan *cloud* (`CloudAiConsentDialog`) sudah tercatat jika `aiMode.provider === "gemini"`, lalu:
+1. **Klien dan Pemeriksaan Awal:** `useRuangPahamStore.sendMessage` memvalidasi ukuran `<= 5 MB` dan ekstensi `.pdf`, memeriksa state persetujuan *cloud* (`CloudAiConsentDialog`) pada UI jika `aiMode.provider === "gemini"` *(penegakan server di FastAPI belum tersedia; lihat [AUD-03](../audit/AUD-03-follow-up.md))*, lalu:
    - Menyisipkan (`INSERT`) baris `public.dokumen` (`status_proses = 'PENDING'`, melewati *trigger* `periksa_kuota_dokumen` maks `10` aktif dan `30` total).
    - Mengunggah objek ke *bucket* `dokumen-pdf/{user_id}/{dokumen_id}.pdf`. Jika gagal, baris metadata `dokumen` ikut dihapus.
    - *(Untuk pembaruan versi PDF P2 via `updateDocumentVersion`)*: mengunggah menimpa objek via *policy* `pdf_update`, lalu memanggil `POST /api/ai/process` dengan `bump_version: true`.
@@ -44,7 +44,7 @@
    - Memecah per halaman berdasarkan **perkiraan kata `int(len(text.split()) * 1.3)`** *(koreksi dokumentasi lama yang menyebut `tiktoken`)* dengan target `500` token dan tumpang tindih (*overlap*) `50`.
 3. **Embedding dan Penyelesaian (`_embed_and_save`):**
    - Memanggil `AiClient.embed(..., is_query=False)` di balik `asyncio.Semaphore(1)` (prefiks `search_document: ` pada Ollama, atau `batchEmbedContents` `RETRIEVAL_DOCUMENT` berdimensi `768` ter-L2-*normalize* pada Gemini).
-   - Mengganti seluruh baris `potongan_dokumen` (`replace_document_chunks`), menyimpan `status_proses = 'READY'` beserta `embed_provider` dan `embed_model` aktif. Browser memantau perubahan lewat pengecekan berkala (*polling*) tiap `2` detik (maks `60` kali), sementara pekerjaan `pg_cron` membersihkan `PROCESSING > 10` menit menjadi `TIMEOUT`.
+   - Mengganti seluruh baris `potongan_dokumen` (`replace_document_chunks`), menyimpan `status_proses = 'READY'` beserta `embed_provider` dan `embed_model` aktif. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2` detik (maks `60` kali), sementara pekerjaan `pg_cron` membersihkan `PROCESSING > 10` menit menjadi `TIMEOUT`.
 
 ---
 
@@ -69,6 +69,6 @@
 
 1. **Umpan Balik Mahasiswa (`/bantuan`):** Validasi Zod `feedbackSchema` (`bug`/`feedback`, `5..2000` char) → `INSERT` langsung ke `public.umpan_balik` (`status` bawaan `'baru'`) dengan RLS pemilik.
 2. **Operasi Panel Admin (`/admin`) dan Mode Pemeliharaan (`/maintenance`):**
-   - Admin masuk lewat formulir `/login` (`LoginForm` -> `establishAdminSessionFromLogin`), OAuth `/auth/callback`, maupun formulir langsung `/admin` (`AdminLoginForm`, tanpa pemicu `5×` klik logo di antarmuka reguler) → dilindungi `isAdminLoginRateLimited` (`5` gagal / `15` mnt per IP) → memverifikasi `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken` / `signInWithPassword` atau `timingSafeSecretEqual` di demo lokal) → menerbitkan *cookie* `httpOnly` `sameSite=strict` `path=/` (`ADMIN_COOKIE_OPTIONS`), mengarahkan ke `/admin`, serta membersihkan *cookie* admin dan sesi SSR saat `logoutAdmin`.
+   - Admin masuk melalui formulir `/login` (`LoginForm` -> `establishAdminSessionFromLogin`), OAuth `/auth/callback`, maupun formulir langsung `/admin` (`AdminLoginForm`, tanpa pemicu `5×` klik logo di antarmuka reguler) → dilindungi `isAdminLoginRateLimited` (`5` gagal / `15` mnt per IP) → memverifikasi `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken` / `signInWithPassword` atau `timingSafeSecretEqual` di demo lokal) → menerbitkan *cookie* `httpOnly` `sameSite=strict` `path=/` (`ADMIN_COOKIE_OPTIONS`), mengarahkan ke `/admin`, serta membersihkan *cookie* admin dan sesi SSR saat `logoutAdmin`.
    - `AdminContent` memverifikasi sesi via `getAdminSession()`, memanggil paralel `ringkasan_admin()` dan `monitoring_admin()` (`SummaryPanel`, `LlmLimits` Bearer token, dan `AdminMonitoringSection` cek `/health`), serta `pengguna_admin()`, `umpan_balik_admin()`, atau `status_maintenance()`.
    - Mutasi: `updateFeedbackStatus` memanggil RPC `ubah_status_admin`; `updateMaintenanceSettings` memanggil `ubah_maintenance_admin` dan `clearMaintenanceCache()`; `createUser`/`deleteUser` memanggil Edge Function `admin-pengguna`. Saat `maintenance.aktif = true`, `web/proxy.ts` (memakai *cache* TTL `10s`) mengarahkan rute non-`/admin`, non-`/maintenance`, dan non-`/api` ke `/maintenance` kecuali pengakses membawa token admin sah.

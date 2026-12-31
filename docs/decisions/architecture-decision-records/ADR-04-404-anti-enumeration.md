@@ -10,7 +10,7 @@
 *Endpoint* *backend* (`/documents/process`, `/summary`, `/extract-tasks`, `/chat`) menerima UUID `document_id`.
 
 ## Masalah
-Mengembalikan `403 Forbidden` ketika `document_id` ada di tabel milik pengguna lain sementara mengembalikan `404` bila ID tidak eksis akan memungkinkan pihak beritikad buruk melakukan enumerasi keberadaan dokumen akun lain.
+Mengembalikan `403 Forbidden` ketika `document_id` ada di tabel milik pengguna lain sementara mengembalikan `404` bila ID tidak ada akan memungkinkan pihak beritikad buruk melakukan enumerasi keberadaan dokumen akun lain.
 
 ## Keputusan
 `SupabaseClient.get_owned_document()` melakukan filter dengan JWT pengguna (`RLS`) dan memverifikasi kecocokan `user_id`; baik kondisi baris kosong maupun `row["user_id"] != user_id` mengembalikan **HTTP `404 NOT_FOUND` dengan pesan seragam `"Dokumen tidak ditemukan."`**.

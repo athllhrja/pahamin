@@ -15,11 +15,11 @@ Bagaimana mendukung penerapan sistem *cloud* 24/7 memakai Gemini API tanpa merus
 ## Keputusan
 1. Memperkenalkan antarmuka `AiClient` (`typing.Protocol` di `api/clients/ai_client.py`) dengan *factory* `create_ai_client()` berdasarkan `AI_PROVIDER` (`ollama` bawaan vs `gemini` *cloud*).
 2. `OllamaClient` dan `GeminiClient` keduanya memakai **`urllib.request` pustaka standar Python** tanpa paket SDK baru. `GeminiClient` meminta `outputDimensionality = 768` ke `gemini-embedding-001` dan melakukan **L2-normalisasi** vektor sehingga skema `extensions.vector(768)` tetap utuh.
-3. Mode *cloud* mengharuskan transparansi antarmuka pengguna (`LlmLimits`) serta modal persetujuan eksplisit pengguna (`CloudAiConsentDialog`, tersimpan di `preferensi.persetujuanCloudAiPada`).
+3. Mode *cloud* menyediakan transparansi antarmuka (`LlmLimits`) serta modal persetujuan (`CloudAiConsentDialog`). Timestamp tersimpan dalam preferensi profil yang dapat ditulis pengguna. Penegakan server ditunda ke tahap berikutnya, lihat [AUD-03](../../audit/AUD-03-follow-up.md).
 
 ## Alternatif yang Dipertimbangkan
 - **Mengikat keras SDK Ollama saja atau mengubah kolom `pgvector` ke 3072 dimensi:** Ditolak karena memutus dukungan *cloud* 24/7 atau merusak kompatibilitas tabel vektor lokal `768d`.
 
 ## Konsekuensi
-- **Positif:** Perpindahan mode hanya lewat `.env` dan skema basis data `vector(768)` tetap stabil.
+- **Positif:** Perpindahan mode hanya melalui `.env` dan skema basis data `vector(768)` tetap stabil.
 - **Negatif:** Vektor 768d Ollama dan Gemini tidak berada pada ruang kosinus yang sama, sehingga mengharuskan mekanisme penjagaan `embed_provider`/`embed_model` (`ADR-10`).

@@ -19,7 +19,7 @@ Sebelum meminta AI mengubah proyek, baca:
 - `docs/panduan/UI_DESIGN_REFERENCE.md` dan ekspor di `docs/design-reference/figma-exports/` jika tugas menyentuh UI.
 - Prompt peran yang paling sesuai dari tabel berikut.
 
-Jika AI yang digunakan bisa membaca repository, berikan path berkas dan minta AI membacanya. Jika AI tidak bisa membuka repository, salin isi prompt peran dan cuplikan konteks yang relevan ke percakapan. Jangan hanya menyebut nama file yang tidak bisa diakses AI.
+Jika AI yang digunakan dapat membaca repository, berikan path berkas dan minta AI membacanya. Jika AI tidak dapat membuka repository, salin isi prompt peran dan cuplikan konteks yang relevan ke percakapan. Jangan hanya menyebut nama file yang tidak dapat diakses AI.
 
 ### 3. Pilih prompt peran yang sesuai
 
@@ -43,7 +43,7 @@ Sertakan rincian berikut agar AI tidak perlu menebak:
 3. **Konteks saat ini:** apa yang sudah ada, apa yang belum ada, keputusan yang sudah disetujui, dan dependensi yang telah tersedia.
 4. **Batas pekerjaan:** fitur/halaman/file yang termasuk dan yang tidak termasuk dalam tugas.
 5. **Acuan:** path kode, spesifikasi, kontrak API, screenshot, atau ekspor Figma yang perlu dibaca.
-6. **Kriteria selesai:** perilaku atau keluaran yang bisa diperiksa untuk menyatakan tugas selesai.
+6. **Kriteria selesai:** perilaku atau keluaran yang dapat diperiksa untuk menyatakan tugas selesai.
 7. **Batasan:** aturan `docs/panduan/.cursorrules`, batas input, keamanan, tampilan Figma, atau format hasil yang wajib dipatuhi.
 
 Untuk pekerjaan UI, sebutkan layar Figma yang relevan dan path `docs/design-reference/figma-exports/`. Minta AI meniru desain yang tersedia; jangan memberi instruksi seperti "buat UI yang menarik" tanpa menyebut acuan.

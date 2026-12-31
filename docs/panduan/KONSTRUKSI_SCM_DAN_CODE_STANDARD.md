@@ -91,7 +91,7 @@ Aturan teknis mendetail bagi pengembang dan agen pemrograman (*coding agent*) te
    - TypeScript dijalankan dalam mode `strict: true` dengan larangan `any` (wajib `unknown` disertai *type narrowing*).
    - Seluruh fungsi/metode Python wajib menyertakan **type hints lengkap** pada parameter maupun nilai kembaliannya.
 3. **Batas Modularitas (*Anti-Spaghetti*) dan Gaya Struktur:**
-   - Komponen React `.tsx` dan fungsi Python dijaga ringkas (`<= 200` baris); logika kompleks dipecah menjadi helper bernama deskriptif (terverifikasi lewat *Refactoring* Extract Class/Method di [CODE_REVIEW_DAN_REFACTORING.md](../qa/CODE_REVIEW_DAN_REFACTORING.md) dengan rata-rata kompleksitas backend `A (2.64)`).
+   - Komponen React `.tsx` dan fungsi Python dijaga ringkas (`<= 200` baris); logika kompleks dipecah menjadi helper bernama deskriptif (terverifikasi melalui *Refactoring* Extract Class/Method di [CODE_REVIEW_DAN_REFACTORING.md](../qa/CODE_REVIEW_DAN_REFACTORING.md) dengan rata-rata kompleksitas backend `A (2.64)`).
    - Penanganan *exception* dipusatkan pada lapisan layanan/gateway agar alur logika utama tetap bersih dan mudah dibaca (selaras prinsip *Exception Handling* Week #10 Slide #15).
 4. **Kebijakan Komentar dan Dokumentasi Program:**
    - Proyek PahaMIn memilih pendekatan **Self-Documenting Code** (kode menjelaskan dirinya sendiri melalui penamaan variabel/fungsi/tipe yang jelas dan fungsi pendek, sehingga bebas dari komentar inline yang cepat usang maupun kode mati yang di-*comment-out*).

@@ -7,7 +7,7 @@
 - **Perancangan Terkait:** [process-design.md](../../design/process-design.md), [api-contract.md](../../design/api-contract.md)
 
 ## Konteks
-Asisten AI PahaMIn membantu mahasiswa memahami PDF lewat tanya jawab (`RagChatService`), mengekstrak draf tugas/ujian dari silabus (`TaskExtractionService`), dan memberi rekomendasi urutan prioritas (`recommend_service.py`).
+Asisten AI PahaMIn membantu mahasiswa memahami PDF melalui tanya jawab (`RagChatService`), mengekstrak draf tugas/ujian dari silabus (`TaskExtractionService`), dan memberi rekomendasi urutan prioritas (`recommend_service.py`).
 
 ## Masalah
 LLM berisiko berhalusinasi nomor halaman fiktif, merusak komitmen jadwal di Matriks tanpa kontrol pengguna, atau terseret instruksi injeksi di teks PDF.

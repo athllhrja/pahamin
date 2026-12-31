@@ -1,11 +1,11 @@
 # Ruang Lingkup Sistem dan Konteks Produk (*System Scope*)
 
 **ID Dokumen:** `REQ-SCP-001`  
-**Versi Dokumen:** `2.4.1` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.4.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
-**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.4.1`)  
+**Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.5.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*\
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.5.1`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan ruang lingkup, batasan, atau status rilis, **[SKPL.md](SKPL.md)** dan **[RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md)** berlaku sebagai acuan otoritatif.  
-**Terakhir Diperbarui:** `2026-12-29`  
-**Status:** `Draft` *(Konsolidasi metadata Tahap 5 selaras `SKPL.md v2.4.1`)*  
+**Terakhir Diperbarui:** `2026-12-31`\
+**Status:** `Draft` *(Konsolidasi metadata Tahap 5 selaras `SKPL.md v2.5.1`)*\
 **Navigasi Silang:** [SKPL.md](SKPL.md) | [functional-requirements.md](functional-requirements.md) | [non-functional-requirements.md](non-functional-requirements.md) | [use-case-specification.md](use-case-specification.md) | [business-rules.md](business-rules.md) | [acceptance-criteria.md](acceptance-criteria.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---
@@ -64,7 +64,7 @@ flowchart LR
 | **Supabase Storage (`dokumen-pdf`)** | Wajib untuk fitur dokumen | Penyimpanan berkas PDF privat `{user_id}/{dokumen_id}.pdf` dengan RLS prefix folder | `202611180001_forms.sql`, `202612260003_p2_features.sql` |
 | **Supabase Edge Functions** | Wajib untuk admin CRUD akun dan hapus akun mandiri | Eksekusi `auth.admin.*` dan pembersihan bucket otomatis terisolasi memakai `SUPABASE_SERVICE_ROLE_KEY` | `admin-pengguna/index.ts`, `hapus-akun-mandiri/index.ts` |
 | **Ollama** | Default Profil Lokal | Model `nomic-embed-text` (768d) + `qwen2.5:3b` berjalan lokal di host | `api/clients/ollama_client.py` |
-| **Google Gemini API** | Alternatif Profil Cloud 24/7 | Model `gemini-embedding-001` (output `768d` + L2-norm) + `gemini-2.5-flash` lewat HTTPS | `api/clients/gemini_client.py` |
+| **Google Gemini API** | Alternatif Profil Cloud 24/7 | Model `gemini-embedding-001` (output `768d` + L2-norm) + `gemini-2.5-flash` melalui HTTPS | `api/clients/gemini_client.py` |
 
 ---
 
@@ -95,7 +95,7 @@ flowchart LR
 | `BAT-02` | Batas ekstraksi halaman PDF | Maksimal `20` halaman pertama | `MAX_PAGES = 20` |
 | `BAT-03` | Parameter pemecahan teks (*chunking*) | Target `500` token (`int(words*1.3)`), tumpang tindih (*overlap*) `50`, per batas halaman | `CHUNK_TOKENS`, `CHUNK_OVERLAP`, `pdf_service.py` |
 | `BAT-04` | Kapasitas temu kembali (*retrieval*) konteks RAG | Maksimal `5` potongan (`TOP_K = 5`), ambang kosinus `0,65` | `TOP_K`, `SIMILARITY_THRESHOLD = 0.65` |
-| `BAT-05` | Privasi penyedia AI | Profil Lokal: `0` data keluar ke LLM eksternal; Profil Cloud: HTTPS disertai modal persetujuan pertama (`persetujuanCloudAiPada`) | `cloud-ai-consent-dialog.tsx`, `gemini_client.py` |
+| `BAT-05` | Privasi penyedia AI | Profil Lokal: `0` data keluar ke LLM eksternal; Profil Cloud: HTTPS disertai modal persetujuan pertama (`persetujuanCloudAiPada`) | `cloud-ai-consent-dialog.tsx`, `gemini_client.py`. Batas penegakan server dan tindak lanjut desain tercatat pada [AUD-03](../audit/AUD-03-follow-up.md) |
 | `BAT-06` | Isolasi pemilik data | RLS `auth.uid() = user_id` dan `sesi_aktif()` di tabel domain; admin terpisah di `admin_pahamin` | Migrasi SQL `0001..202612270001` |
 | `BAT-07` | Ketersediaan jaringan | Tidak mendukung mode *offline* penuh (hanya *fallback* demo terisolasi lokal saat env Supabase kosong) | `server.ts`, `proxy.ts` |
 | `BAT-08` | Batas input teks tanya/tugas natural | `1..1000` karakter non-spasi | `MAX_QUESTION_CHARS = 1000` |
@@ -126,3 +126,10 @@ Seluruh keputusan **`KD-01` s.d. `KD-18`** dan delegasi rancangan **`DD-01` s.d.
 | **BG-03** | `BR-05`, `BR-09`, `BR-18` | `FR-ACAD-01..04`, `FR-TASK-18`, `FR-DOC-13`, `FR-AI-01` | `NFR-PERF-06`, `NFR-UX-06` |
 | **BG-04** | `BR-02`, `BR-11`, `BR-12`, `BR-19`, `BR-20`, `BR-23`, `BR-25` | `FR-AUTH-01..07`, `FR-PROF-01..04`, `FR-PROD-01..02`, `FR-SET-01..08`, `FR-PRIV-01..03` | `NFR-SEC-01..05`, `08`, `17`, `NFR-REL-05`, `NFR-PRV-01..06` |
 | **BG-05** | `BR-02`, `BR-10`, `BR-11`, `BR-14`, `BR-17`, `BR-19`, `BR-22` | `FR-ADM-01..04`, `FR-UI-02` | `NFR-SEC-01..03`, `09`, `10`, `13..16`, `NFR-NET-01..09` |
+
+
+**Riwayat revisi terarah**
+
+| Versi | Tanggal | Perubahan | Dasar |
+|---|---|---|---|
+| `2.4.2` | `2026-12-31` | Tautkan batas persetujuan Cloud AI ke tindak lanjut AUD-03. | [DOC-R05](../audit/DOC-R05-REMEDIATION-2026-12-31.md) |

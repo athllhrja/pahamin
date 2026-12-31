@@ -2,13 +2,13 @@
 
 **ID Dokumen:** `DES-DPPL-001`  
 **Judul:** Deskripsi Perancangan Perangkat Lunak PahaMIn (*Dokumen Induk DPPL — IEEE 1016*)  
-**Versi Dokumen:** `2.4.2`  
-**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Commit dan Tag `v2.0.0` dari `c8a3011e3b527819b2b79b4af002d799e31db103`: `P0+P1+P2`, `Opsi A`, dan `dashboardAdmin`)*  
-**Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
-**Peran Penanggung Jawab:** Arsitek Perangkat Lunak Senior  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Versi Dokumen:** `2.5.1`\
+**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(Commit dan Tag lokal `v2.0.0` dari `c8a3011e3b527819b2b79b4af002d799e31db103`: `P0+P1+P2`, `Opsi A`, dan `dashboardAdmin`)*; baseline audit terkini mengacu pada branch `main` commit `6699c04` *(pasca-resolusi `F02`, `F05` / `ADR-13` `Accepted` Opsi A, dan penambahan paket `F01 Live Testing Pack`)*\
+**Status:** `Draft` *(Revisi remediasi dokumentasi `2.5.1` atas temuan `AUD-01` mengenai atribut cookie sesi pengguna biasa di atas baseline audit `2.5.0`; persetujuan akademik tidak diklaim)*\
+**Peran Penanggung Jawab:** Arsitek Perangkat Lunak Senior\
+**Terakhir Diperbarui:** `2026-12-31`\
 **Baseline Referensi:** [Pemetaan Baseline Rilis](../governance/RELEASE_BASELINE.md) | [Kebijakan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)  
-**Dokumen Kebutuhan Induk:** [SKPL.md](../requirements/SKPL.md)  
+**Dokumen Kebutuhan Induk:** [SKPL.md](../requirements/SKPL.md) (`v2.5.1`)\
 **Dokumen Perancangan Turunan:**
 - [architecture.md](architecture.md) — Arsitektur sistem, aliran data, batas kepercayaan (*trust boundaries*), ketergantungan, dan toleransi kegagalan
 - [component-design.md](component-design.md) — Dekomposisi modul Next.js, Zustand, gerbang layanan (*gateway*), FastAPI Service/Client, dan Edge Functions
@@ -37,14 +37,16 @@
 | **`2.4.0`** | **29 Des 2026** | **Senior Software Architect dan Configuration Reviewer** | **Controlled Revision Tahap 3 (`DOC-R04`, `DOC-C01`, `DOC-C03`, `DOC-R10`):** (1) menghapus pemicu usang `Logo 5x`, menambahkan rute `/maintenance` serta alur `/login -> /admin` dan `/auth/callback -> /admin` beserta bypass pemeliharaan `web/proxy.ts` di `§3.7`, `§5.3`, dan `§5.8.1`; (2) memutakhirkan DFD Level 0/1 ke `14` tabel termasuk *singleton* `pengaturan_sistem` (`D10`) dan menambahkan kelas/operasi *maintenance* dan *monitoring* pada `§5.2`–`§5.7` (`13` entitas domain ditambah `1` *singleton* `SystemSettings`); (3) mengklasifikasikan objek SQL hasil replay 11 migrasi secara eksak: `13` *trigger* aktif (`12 public + 1 auth.users`) dan `21` fungsi SQL unik dari `22` deklarasi (`9` fungsi *trigger*, `3` *helper* RLS/internal, `9` RPC) pada `§3.3` dan `§3.4.4.2`; (4) memisahkan klaim cek katalog historis `2026-12-27` dari uji 2-akun `14` tabel (`NOT RUN`), memperjelas status fallback `FR-TASK-13`/`POST /tasks/confirm` (`404` / fallback klien *live* `UNVERIFIED`), dan merinci status `ADR-01..12` (`Accepted`) vs `ADR-13..15` (`Proposed`) di `§3.6` serta `§4` sambil menjaga status dokumen `Draft`. Dasar: `DOC-INDEPENDENT-REAUDIT-001` dan `DOCUMENTATION-AUDIT-REGISTER.md` pada `HEAD` `f1641865fc9946b404d636727b74964e85f21675`. |
 | **`2.4.1`** | **29 Des 2026** | **Senior Software Architect dan Technical Documentation Engineer** | **Controlled Correction Tahap 3.1 (`VER-DPPL-001` s.d. `VER-DPPL-006`):** (1) membedakan `6` fungsi *trigger* ber-`REVOKE ALL` eksplisit vs `3` tanpa `REVOKE ALL` serta peluang paparan RPC `sesi_aktif()`/`tugas_milik_pengguna()` pada `§3.3`; (2) memisahkan sub-alur guard maintenance `web/proxy.ts`, login admin (`establishAdminSessionFromLogin()` mengembalikan `boolean` dan redirect `LoginForm`), dan render `RuangPahamPage` (`SELECT dokumen`) vs `/admin` pada `§5.8.1`; (3) memperbaiki notasi DFD Level 1 `§5.3` agar aliran `D10 -> M` melalui `P1` (`web/proxy.ts`) dan `D5 -> D1` melalui `P4`; (4) menyelaraskan metadata subbagian aktif `§3` dan `§5` ke `2.4.1` / `2026-12-29` tanpa mengubah tanggal historis; (5) merinci risiko *partial save* dan selisih skema *fallback* sekuensial `FR-TASK-13` (`ADR-13` tetap `Proposed`); dan (6) memisahkan Python `3.10` (`.github/workflows/ci.yml`) dari `python:3.12-slim` (`api/Dockerfile`) pada `§3.9.3`. Dasar: `DOC-DPPL-INDEPENDENT-VERIFICATION-001.md`. |
 | **`2.4.2`** | **29 Des 2026** | **Senior Software Architect dan Technical Documentation Engineer** | **Controlled Correction Tahap 3.2 (`VER-DPPL-005` dan `VER-DPPL-RV-001` s.d. `VER-DPPL-RV-003`):** (1) meluruskan perilaku aktual `confirmDraft()` pada `§3.4` 2.9, `§3.5` 2, `§3.14` 4b, dan `§4` (`ADR-13` tetap `Proposed`): perulangan *fallback* `useMatrixStore.addTask()` sekuensial tidak berhenti saat satu item gagal, `syncTaskLinks()` hanya dipanggil bila `failedItems.length === 0` (diabaikan pada *partial save* dan nilai kembali `false` tidak diperiksa), cabang `catch`/`cancelConfirming()` menjaga seluruh `draftTasks`, dan `idempotencyKey` tidak dipakai pada jalur *fallback* (hanya guard `status === "confirming"` saat aktif, sehingga retry sesi sama/muat ulang berisiko UUID/baris ganda); (2) memperjelas cabang `?next=`, `NODE_ENV === "development"` mode demo, dan pemanggilan RPC `/admin` sesuai sesi dan tab `filter.menu` pada `§5.8.1`; (3) menyeimbangkan serta membalik arah panah DFD Level 1 `§5.3` (`D4 -> P4`, `D2 & D3 -> P7`, keluaran `P3/P5/P7 -> M` dan `P6 -> ADM`, `D1/D2/D5/D8 -> P8`, serta label berorientasi data); dan (4) mengoreksi catatan rujukan `9` berkas modular `docs/design/*.md` dari `v2.2.0` menjadi `v2.1.0` sambil menegaskan `DPPL.md` (`v2.4.2`) sebagai dokumen induk. Dasar: `DOC-DPPL-INDEPENDENT-REVERIFICATION-001.md`. |
+| **`2.5.0`** | **31 Des 2026** | **Senior Software Architect & Independent Documentation Auditor** | **Fast-Track Audit & Penyelarasan (`HEAD 6699c04`, selaras `SKPL.md v2.5.0` dan `DUPL.md v2.6.5`):** (1) menyelaraskan baseline pengujian otomatis pada `§4` dan `§5.9` dengan checkpoint `F05` (`224/224 PASS` pada `45` berkas: `46` Python + `14` Node + `164` Vitest per `2026-12-30`; `F01` tetap `OPEN / NOT RUN`); (2) memisahkan secara eksplisit konfigurasi model AI pada `§3.1`, `§3.9`, `§3.12`, dan `§5.8.3` antara default repository (`gemini-2.5-flash`), konfirmasi deployment hosting Vercel (`Gemini 3.5 Flash Lite` di luar repository), embedding default (`gemini-embedding-001`), dan Ollama untuk pengembangan lokal (`qwen2.5:3b` + `nomic-embed-text`); (3) menghapus sisa rujukan usang pasca-`ADR-13` `Accepted` Opsi A (`*confirm*` pada `task-gateway.ts` di `§3.4` dan `confirmTasks()` pada DFD `§5.1.3`), serta menyelaraskan `useTaskDraftStore` di `§3.7`; (4) memutakhirkan hitungan audit berkas `.tsx` (`0` pelanggaran dari `171` berkas `.tsx` per `2026-12-31`) serta versi rujukan `SKPL.md v2.5.0` dan metadata subbagian `DPPL.md v2.5.0` sambil mempertahankan catatan berkas modular `docs/design/*.md` (`metadata 2.4.2`, baseline isi `v2.1.0`). |
+| **`2.5.1`** | **31 Des 2026** | **Senior Software Architect & Security Documentation Engineer** | **Remediasi Dokumentasi `AUD-01` (Atribut Cookie Sesi `NFR-SEC-05`):** mencabut klaim `httpOnly` untuk cookie sesi Supabase pengguna biasa (`@supabase/ssr`) pada `TB-1` (`§3.1`) dan `§3.6` (`Autentikasi dan Sesi`), memisahkan secara tegas tiga jenis cookie (sesi pengguna biasa `@supabase/ssr` default `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` tidak eksplisit; cookie admin `pahamin-admin` `httpOnly: true`, `SameSite=strict`, `Path=/`, `Secure` prod, `Max-Age=session.expires_in`; dan cookie demo lokal `pahamin-admin-demo`), menambahkan celah keamanan **`G-SEC-08`** (`NFR-SEC-05` / `AUD-01`), serta menyelaraskan `security-design.md` dan `architecture.md` (`v2.5.1`) tanpa mengubah kode maupun mengklaim verifikasi *header* *runtime* hosting. |
 
 ---
 
 ## 1. Peta Artefak Perancangan (`DES-DPPL-001`)
 
-*Dokumen induk [`DPPL.md`](DPPL.md) berada pada versi metadata **`2.4.2`** (`Status: Draft`). Header metadata setiap satu dari **9 berkas modular** di `docs/design/*.md` juga telah diperbarui ke **`2.4.2`**; `v2.1.0` yang tetap disebut di bawah adalah **baseline isi teknis** modular, bukan versi metadata berkas (`DOC-R05` tetap terbuka untuk sinkronisasi konten lain).*
+*Dokumen induk [`DPPL.md`](DPPL.md) berada pada versi metadata **`2.5.1`** (`Status: Draft`). Header metadata 2 berkas modular terdampak `AUD-01` (`architecture.md`, `security-design.md`) berada pada **`2.5.1`**, sedangkan 7 berkas modular lainnya di `docs/design/*.md` masih berada pada **`2.4.2`**; `v2.1.0` yang tetap disebut di bawah adalah **baseline isi teknis** modular, bukan versi metadata berkas (`DOC-R05` tetap terbuka untuk sinkronisasi konten lain).*
 
-| Dokumen Perancangan | Tanggung Jawab Utama | Perubahan / Koreksi Audit Utama (`v2.1.0`–`v2.4.2`) |
+| Dokumen Perancangan | Tanggung Jawab Utama | Perubahan / Koreksi Audit Utama (`v2.1.0`–`v2.5.0`) |
 |---|---|---|
 | [architecture.md](architecture.md) | Konteks sistem, komponen lapis demi lapis, batas kepercayaan (*trust boundaries*), dan batas kegagalan (*failure boundaries*) | Penyelarasan dengan arsitektur wajib (`Next.js ↔ Supabase` dan `Next.js → FastAPI → AiClient`) serta status implementasi `P2`. |
 | [component-design.md](component-design.md) | 12 modul komponen `web/`, `api/`, dan `backend/` (input, keluaran, dependensi, kepemilikan) | Menghapus referensi fiktif (`summary_service.py`, `task_ai_service.py`, `useProductivityStore`) ke nama berkas nyata. |
@@ -78,10 +80,10 @@ Seluruh rancangan dalam seri dokumen ini tunduk pada **5 ketentuan arsitektur ut
 ## Arsitektur Sistem PahaMIn (*Architecture Design*)
 
 **ID Dokumen:** `DES-ARC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [architecture.md](architecture.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [architecture.md](architecture.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [system-architecture.md](../diagrams/architecture/system-architecture.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -117,8 +119,8 @@ flowchart TB
     end
 
     subgraph AiProviderTier["Trust Zone 5 — AI Providers"]
-        OLLAMA["Ollama Loopback (qwen2.5:3b + nomic-embed-text)"]
-        GEMINI["Google Gemini HTTPS (gemini-2.5-flash + gemini-embedding-001)"]
+        OLLAMA["Ollama Loopback — Pengembangan Lokal (qwen2.5:3b + nomic-embed-text)"]
+        GEMINI["Google Gemini HTTPS (Default Repo: gemini-2.5-flash; Hosting Vercel*: Gemini 3.5 Flash Lite + gemini-embedding-001)"]
     end
 
     UI <-->|"HTTPS Cookie SSR / WebSocket Realtime"| PROXY
@@ -139,25 +141,27 @@ flowchart TB
     EF <-->|"Bersihkan Storage"| STG
 ```
 
+> **Catatan Konfigurasi Model AI (`SKPL.md v2.5.0`):** Untuk pengembangan lokal (`AI_PROVIDER=ollama`), sistem menggunakan Ollama (`qwen2.5:3b` dan `nomic-embed-text` `768d`). Untuk profil *cloud* (`AI_PROVIDER=gemini`), *default* repository pada `api/core/config.py` menetapkan model generatif `gemini-2.5-flash` dan *embedding* `gemini-embedding-001` (`768d` + normalisasi L2), sedangkan berdasarkan konfirmasi pengguna, *deployment* hosting Vercel menggunakan **Gemini 3.5 Flash Lite** (dikonfigurasi melalui variabel lingkungan *deployment* di luar repository Git).
+
 ---
 
 ### 2. Batas Kepercayaan (*Trust Boundaries*) dan Kontrol Keamanan
 
 | Batas (*Boundary*) | Antarpihak | Mekanisme Pengamanan Aktual di Kode |
 |---|---|---|
-| **TB-1: Browser ↔ Gerbang Layanan Next.js (`/api/ai/*`, `/api/tasks/*`)** | Browser → Server Next.js | Validasi `Origin === Host` dan `Content-Type: application/json` (`validateCsrfRequestHeaders` di `web/lib/ai/csrf.ts`), *cookie* SSR `httpOnly` (`@supabase/ssr`), serta verifikasi `supabase.auth.getUser()`. *(Catatan audit: `/api/ai/limits` dan `task-gateway.ts` melewati `getUser()` apabila env Supabase kosong)*. |
+| **TB-1: Browser ↔ Gerbang Layanan Next.js (`/api/ai/*`, `/api/tasks/*`)** | Browser → Server Next.js | Validasi `Origin === Host` dan `Content-Type: application/json` (`validateCsrfRequestHeaders` di `web/lib/ai/csrf.ts`), *cookie* sesi SSR pengguna biasa (`@supabase/ssr`; **catatan `AUD-01`:** konfigurasi aktual tidak menetapkan `httpOnly: true`, default `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` belum ditetapkan eksplisit, *header* *runtime* hosting belum diverifikasi), serta verifikasi `supabase.auth.getUser()`. *(Catatan audit: `/api/ai/limits` dan `task-gateway.ts` melewati `getUser()` apabila env Supabase kosong)*. |
 | **TB-2: Browser/Gateway ↔ Data dan Storage Supabase** | Browser / Server → PostgreSQL dan Storage | JWT pengguna, `public.sesi_aktif()`, dan RLS ketat pada seluruh **14 tabel** (termasuk `pengaturan_sistem` baca-saja) serta bucket `dokumen-pdf`. Tidak ada `SUPABASE_SERVICE_ROLE_KEY` di `web/` atau `api/`. |
 | **TB-3: Server Next.js ↔ FastAPI (`api/`)** | Penangan Rute Next.js → FastAPI | Browser **tidak pernah** memanggil FastAPI langsung (`DD-01`). Next.js mengirim `Authorization: Bearer <user JWT>` (dan `X-Request-ID` pada `gateway.ts`) ke `FASTAPI_URL`. FastAPI memverifikasi ulang JWT terhadap `/auth/v1/user` (`verify_supabase_token`). |
 | **TB-4: FastAPI ↔ Penyedia AI (`Ollama` / `Gemini`)** | Backend AI → Model LLM dan Embedding | Abstraksi `AiClient` (`api/clients/ai_client.py`). Konteks PDF berada di dalam tag `<konteks>` / `<data>`, dikecualikan dari eksekusi instruksi sistem, dan disanitasi ulang sebelum disimpan atau dikembalikan ke antarmuka pengguna. |
 | **TB-5: Next.js Admin/Profil ↔ Edge Functions** | Server Action → Edge Function Deno | Hanya `/admin` (`admin-pengguna`) dan aksi hapus akun mandiri (`/profile` → `hapus-akun-mandiri`) yang memanggil Edge Function terisolasi yang memegang `SUPABASE_SERVICE_ROLE_KEY`. |
-| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah *cookie* `pahamin-admin` (`path=/`, `httpOnly`, `sameSite=strict`), pembatas laju `5/15m`, cek `PAHAMIN_ADMIN_EMAIL`, dan RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat *chat*, atau tugas mahasiswa. |
+| **TB-6: Panel Admin (`/admin`) ↔ Data Pribadi Mahasiswa** | Admin Actions → RPC SQL | Terpisah *cookie* admin `pahamin-admin` (`httpOnly: true`, `sameSite=strict`, `path=/`, `secure: true` saat `NODE_ENV=production`, `maxAge=session.expires_in`; berbeda dari cookie sesi `@supabase/ssr` pengguna biasa maupun cookie demo lokal `pahamin-admin-demo`), pembatas laju `5/15m`, cek `PAHAMIN_ADMIN_EMAIL`, dan RPC `akses_admin()`. Tidak ada kueri admin yang membaca isi PDF, potongan vektor, riwayat *chat*, atau tugas mahasiswa. |
 
 ---
 
 ### 3. Aliran Data Utama (*Data Flow*)
 
 1. **Alur CRUD Terstruktur (Matriks, Akademik, Kalender, Notifikasi, Profil, Umpan Balik):** Browser memanggil komponen klien atau *store* Zustand → pembaruan UI optimistik → `@supabase/ssr` `createClient()` langsung ke PostgREST/Realtime Supabase (`HTTPS + JWT`) → RLS memvalidasi kepemilikan dan *trigger* basis data menjaga konsistensi (`selaraskan_status_tugas`, `cegah_siklus_tugas`, `catat_waktu_perubahan`).
-2. **Alur Pemrosesan Dokumen PDF (`Ruang Paham`):** Browser memeriksa persetujuan *Cloud AI* (jika `gemini`) → `INSERT` baris `dokumen` (`periksa_kuota_dokumen` memeriksa maks 10 aktif dan 30 total) → unggah biner ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf` → `POST /api/ai/process` → FastAPI `POST /documents/process` → `prepare_processing` mengunduh PDF via Storage REST memakai JWT pemilik serta validasi `%PDF-`, enkripsi, halaman, dan minimal 100 char → `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`) pemecahan teks (*chunking*) per halaman dan vektor semantik (*embedding*) `768d` → simpan `potongan_dokumen` → `status_proses = 'READY'` beserta pencatatan `embed_provider`/`embed_model`. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2 detik`.
+2. **Alur Pemrosesan Dokumen PDF (`Ruang Paham`):** Browser memeriksa preferensi persetujuan *Cloud AI* (jika `gemini`); penegakan server belum tersedia ([AUD-03](../audit/AUD-03-follow-up.md)) → `INSERT` baris `dokumen` (`periksa_kuota_dokumen` memeriksa maks 10 aktif dan 30 total) → unggah biner ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf` → `POST /api/ai/process` → FastAPI `POST /documents/process` → `prepare_processing` mengunduh PDF via Storage REST memakai JWT pemilik serta validasi `%PDF-`, enkripsi, halaman, dan minimal 100 char → `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`) pemecahan teks (*chunking*) per halaman dan vektor semantik (*embedding*) `768d` → simpan `potongan_dokumen` → `status_proses = 'READY'` beserta pencatatan `embed_provider`/`embed_model`. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2 detik`.
 3. **Alur RAG dan Asistensi AI (`chat`, `summary`, `extract-tasks`, `parse`, `recommend`):** Browser memanggil gerbang layanan (*gateway*) Next.js (`/api/ai/*` atau `/api/tasks/*`) → gerbang memvalidasi CSRF, Zod, dan JWT → meneruskan ke FastAPI → FastAPI memvalidasi Pydantic `StrictModel` dan pembatas laju permintaan (*rate limiter*) → mengambil data pemilik (`dokumen`/`potongan_dokumen`) atau menerima DTO tugas aktif → memanggil `AiClient` → memvalidasi dan menyalin/menyanitasi keluaran lalu menyimpan histori *chat* (jika `/chat`), *cache* ringkasan (jika `/summary`), atau mengembalikan DTO draf `persisted=false` (*Human-in-the-Loop*).
 
 ---
@@ -177,9 +181,9 @@ flowchart TB
 ## Perancangan Komponen Sistem (*Component Design*)
 
 **ID Dokumen:** `DES-CMP-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [component-design.md](component-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [component-design.md](component-design.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -203,11 +207,11 @@ flowchart TB
 | ID | Komponen dan Berkas Aktual | Tanggung Jawab | Input / Keluaran | Dependensi dan Kepemilikan Data | Kondisi Galat | FR Terkait |
 |---|---|---|---|---|---|---|
 | **CMP-WEB-01** | **Proxy, Header Keamanan, Auth, dan Preferensi** (`web/proxy.ts`, `next.config.ts`, `lib/authApi.ts`, `app/auth/callback/route.ts`, `app/page.tsx`, `app/profile/actions.ts`, `app/maintenance/page.tsx`, `components/providers/app-preferences-provider.tsx`) | Perlindungan rute *cookie* `getClaims()`, penjaga pemeliharaan (`getMaintenanceStatus` TTL `10s` dan *bypass* admin), pengalihan otomatis admin ke `/admin` via `/login` (`establishAdminSessionFromLogin`), `/auth/callback`, `proxy.ts`, dan `page.tsx`, *header* CSP/*framing*, alur daftar/masuk/reset/OAuth (`POST_LOGIN_NEW_SESSION_PATH`, `UPDATE diperbarui_pada`), penyedia tema/teks/bahasa (`useLanguage`), serta pemanggilan `hapus-akun-mandiri`. | Input: *cookie*, *header*, formulir autentikasi.<br>Keluaran: pengalihan/sesi SSR/admin, preferensi DOM, hapus akun. | `@supabase/ssr`, `translations.ts`, `lib/schemas/auth.ts`, `lib/admin/maintenance.ts`, `lib/supabase/admin.ts`. *(Catatan: `proxy.ts` memuat prefiks `/tugas` dan `/profil` tanpa rute halaman)*. | Pengalihan `/login`, `/admin`, atau `/maintenance`, galat validasi Zod, `invokeDeleteSelfAccount` *toast*. | `FR-AUTH-01..07`, `FR-SET-02..04`, `FR-PRIV-02`, `FR-ADM-01,04` |
-| **CMP-WEB-02** | **Gerbang Layanan Server** (`web/app/api/ai/*`, `web/lib/ai/gateway.ts`, `csrf.ts`, `server-limits.ts`, `web/app/api/tasks/*`, `web/lib/tasks/task-gateway.ts`) | Gerbang Next.js sisi server: cek CSRF (`Origin === Host`, JSON), validasi Zod, ambil JWT sesi, teruskan permintaan ke `FASTAPI_URL` dengan *timeout* (`4s` limits, `65s` AI, `20s` parse, `45s` recommend). | Input: Permintaan HTTP JSON browser.<br>Keluaran: JSON respons terusan / galat gerbang. | FastAPI (`FASTAPI_URL`), Supabase SSR (`getUser()`). *(Catatan audit: rute `/api/tasks/confirm` dihapus per `ADR-13` `Accepted` Opsi A; `task-gateway.ts` belum mengatur `X-Request-ID`/`Cache-Control`)*. | `403 FORBIDDEN` (CSRF), `401 AUTH_INVALID`, `422 VALIDATION_ERROR`, `503 UPSTREAM_UNAVAILABLE`. | `DD-01`, `FR-AI-*`, `FR-TASK-13` |
+| **CMP-WEB-02** | **Gerbang Layanan Server** (`web/app/api/ai/*`, `web/lib/ai/gateway.ts`, `csrf.ts`, `server-limits.ts`, `web/app/api/tasks/*`, `web/lib/tasks/task-gateway.ts`) | Gerbang Next.js sisi server: cek CSRF (`Origin === Host`) dan validasi Zod. Pada `task-gateway.ts`, pemeriksaan `getUser()` lalu `getSession()` hanya dilakukan bila `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` tersedia; header `Authorization` ditambahkan hanya bila `session.access_token` tersedia. Permintaan diteruskan ke `FASTAPI_URL` dengan *timeout* (`4s` limits, `65s` AI, `20s` parse, `45s` recommend). | Input: Permintaan HTTP JSON browser.<br>Keluaran: JSON respons terusan / galat gerbang. | FastAPI (`FASTAPI_URL`), Supabase SSR (`getUser()` dan `getSession()` pada `task-gateway.ts` bila konfigurasi tersedia). *(Catatan audit: rute `/api/tasks/confirm` dihapus per `ADR-13` `Accepted` Opsi A; `task-gateway.ts` belum mengatur `X-Request-ID`/`Cache-Control`)*. | `403 FORBIDDEN` (CSRF), `401 AUTH_INVALID` (bila pemeriksaan pengguna aktif dan sesi tidak valid), `422 VALIDATION_ERROR`, `503 UPSTREAM_UNAVAILABLE`. | `DD-01`, `FR-AI-*`, `FR-TASK-13` |
 | **CMP-WEB-03** | **Matriks Tugas dan Perencanaan Tugas** (`components/matrix/*`, `components/tasks/*`, `lib/stores/matrix-store.ts`, `task-draft-store.ts`, `lib/hooks/use-matrix-realtime.ts`) | Papan 4 kuadran Eisenhower (`@hello-pangea/dnd` dan kontrol non-*drag*), `DeadlinePicker`/`Calendar`, status 4 tahap, prasyarat asiklik beserta *override*, estimasi dan pengulangan, *rollback* optimistik serta penguncian optimistis `diperbarui_pada` (`BR-21`), sinkronisasi Realtime, dan dialog rekomendasi/tinjauan. | Input: interaksi pengguna dan *payload* basis data.<br>Keluaran: mutasi `tugas`, `tugas_dokumen`, dan `logUserActivity`. | `matrix.ts`, `classify-task.ts`, `academic-store.ts`, klien Supabase. | *Rollback* *state* dan `toast.error` (termasuk pesan konflik `BR-21`). | `FR-TASK-01..20` |
 | **CMP-WEB-04** | **Antarmuka Pengguna dan State Ruang Paham** (`components/ruang-paham/*`, `lib/stores/ruang-paham-store.ts`, `lib/ai/client.ts`, `ruang-paham-actions.ts`) | *Dropzone* unggah PDF (`5 MB`), pengecekan berkala (*polling*) status `2s`, filter kategori/mata kuliah, arsip bebas kuota, pembaruan versi PDF beserta tanda *chat* versi lama, persetujuan Cloud AI, ringkasan, *chat* 3 gaya bersitasi halaman, dan tinjauan ekstraksi tugas PDF. | Input: berkas PDF, pertanyaan, aksi dokumen.<br>Keluaran: unggah Storage, basis data `dokumen`, dan panggilan `/api/ai/*`. | `ruang-paham.ts`, `useTaskDraftStore`, `logUserActivity`, `MarkdownContent` (tersanitasi). | *Rollback* gelembung pesan/berkas dan `DocumentStatusBanner` (`Unggah ulang` vs `Coba lagi`). | `FR-DOC-01..17`, `FR-SUM-*`, `FR-CHAT-*`, `FR-AI-01`, `FR-PRIV-03` |
 | **CMP-WEB-05** | **Akademik, Kalender, Produktivitas, Notifikasi, dan Riwayat** (`components/{academic,calendar,productivity,activity,layout}/*`, `lib/stores/{academic-store,calendar-store,notification-store}.ts`, `lib/productivity/stats.ts`, `lib/notifications/reminders.ts`, `lib/activity/*`) | CRUD `periode_semester`, `mata_kuliah`, dan `agenda_akademik`, deteksi bentrok ujian/beban 7 hari WIB (`stats.ts` dan `calendar.ts`, **tanpa** `useProductivityStore`), pemicu serta sinkronisasi idempoten `notifikasi_pengguna`, dan ekspor portabel JSON/CSV beserta garis waktu `/riwayat-aktivitas`. | Input: entitas akademik, tugas, agenda.<br>Keluaran: mutasi Supabase, berkas JSON/CSV unduhan, dan `notifikasi_pengguna`. | `academic.ts`, `calendar.ts`, `reminders.ts`, `export-user-data.ts`, `log-activity.ts`. | `23505` duplikat mata kuliah, *rollback* agenda/semester, cadangan diam jika tabel P2 belum dimigrasikan. | `FR-ACAD-01..04`, `FR-PROD-01..02`, `FR-SET-08`, `FR-PRIV-01` |
-| **CMP-WEB-06** | **Profil, Pengaturan, Bantuan, dan Panel Admin** (`app/{profile,settings,pengaturan,bantuan,admin}/*`, `components/{profile,settings,pengaturan,admin}/*`, `lib/supabase/admin.ts`, `lib/admin/{demo,maintenance,rate-limit}.ts`) | Halaman biodata dan `4` statistik belajar, dialog hapus akun mandiri, preferensi tema/teks/bahasa/notifikasi/gaya *chat*, FAQ dinamis lokal/*cloud* beserta formulir `umpan_balik`, serta Panel Admin `/admin` (`AdminPanels`, `LlmLimits`, `AdminMonitoring.tsx`, `MaintenancePanel.tsx`, penyelarasan masuk admin lewat `/login` `establishAdminSessionFromLogin` dan `AdminLoginForm`, pencabutan pemicu klik `5x` dari logo UI, `logoutAdmin` SSR dan admin, serta pembatas laju `5/15m`). | Input: formulir profil/pengaturan/admin dan *cookie* admin.<br>Keluaran: pembaruan Supabase, *cookie* `/`, panggilan `/health`, RPC, dan Edge Function. | `profile.ts`, `settings.ts`, `admin.ts`, `preference-sync.ts`. | Formulir masuk admin di `/admin` atau pengalihan otomatis `/login`, kunci pembatas laju 15 menit, galat validasi per kolom, *toast* galat. | `FR-PROF-01..04`, `FR-SET-01..07`, `FR-ADM-01..04` |
+| **CMP-WEB-06** | **Profil, Pengaturan, Bantuan, dan Panel Admin** (`app/{profile,settings,pengaturan,bantuan,admin}/*`, `components/{profile,settings,pengaturan,admin}/*`, `lib/supabase/admin.ts`, `lib/admin/{demo,maintenance,rate-limit}.ts`) | Halaman biodata dan `4` statistik belajar, dialog hapus akun mandiri, preferensi tema/teks/bahasa/notifikasi/gaya *chat*, FAQ dinamis lokal/*cloud* beserta formulir `umpan_balik`, serta Panel Admin `/admin` (`AdminPanels`, `LlmLimits`, `AdminMonitoring.tsx`, `MaintenancePanel.tsx`, penyelarasan masuk admin melalui `/login` `establishAdminSessionFromLogin` dan `AdminLoginForm`, pencabutan pemicu klik `5x` dari logo UI, `logoutAdmin` SSR dan admin, serta pembatas laju `5/15m`). | Input: formulir profil/pengaturan/admin dan *cookie* admin.<br>Keluaran: pembaruan Supabase, *cookie* `/`, panggilan `/health`, RPC, dan Edge Function. | `profile.ts`, `settings.ts`, `admin.ts`, `preference-sync.ts`. | Formulir masuk admin di `/admin` atau pengalihan otomatis `/login`, kunci pembatas laju 15 menit, galat validasi per kolom, *toast* galat. | `FR-PROF-01..04`, `FR-SET-01..07`, `FR-ADM-01..04` |
 | **CMP-EF-01** | **Edge Functions** (`backend/supabase/functions/{admin-pengguna,hapus-akun-mandiri}/index.ts`) | Operasi hak tinggi terisolasi memakai `SUPABASE_SERVICE_ROLE_KEY`: (`admin-pengguna`) buat/hapus akun non-admin bebas PDF; (`hapus-akun-mandiri`) validasi `"HAPUS AKUN"`, cek bukan admin, kosongkan bucket `dokumen-pdf/{uid}/*`, lalu hapus pengguna permanen. | Input: JWT Bearer dan *body* JSON tervalidasi Zod.<br>Keluaran: status JSON serta mutasi `auth.users` dan `storage.objects`. | Supabase JS v2 dan runtime Zod Deno, `akses_admin()`, `sesi_aktif()`, `admin_pahamin`. | `admin-pengguna`: `401/403/500`, **`200 {message}`** untuk galat bisnis.<br>`hapus-akun-mandiri`: `400/401/403/405/500 {ok, message}`. | `FR-ADM-03`, `FR-PRIV-02`, `DD-08`, `DD-12` |
 
 #### 3.3 Desain Basis Data
@@ -215,11 +219,11 @@ flowchart TB
 ## Perancangan Basis Data PahaMIn (*Database Design* — 14 Tabel dan Storage)
 
 **ID Dokumen:** `DES-DB-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [database-design.md](database-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [database-design.md](database-design.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [ERD Logis](../diagrams/database/erd-logical.md) | [ERD Fisik](../diagrams/database/erd-physical.md)  
 **Sumber Kebenaran SQL:** `backend/supabase/migrations/` (`202611180001` s.d. `202612270001`)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -251,7 +255,7 @@ flowchart TB
 | `dibuat_pada` | `timestamptz` | NOT NULL | `now()` | Diisi backfill dari `auth.users.created_at` |
 | `diperbarui_pada` | `timestamptz` | NOT NULL | `now()` | Trigger `profil_diperbarui` (`catat_waktu_perubahan()`); kolom yang di-UPDATE saat sinkronisasi auth |
 | `streak_belajar` | `integer` | NOT NULL | `0` | `CHECK (streak_belajar >= 0)`; diperbarui otomatis oleh trigger `perbarui_streak_belajar()` |
-| `preferensi` | `jsonb` | NOT NULL | `'{}'::jsonb` | `CHECK (jsonb_typeof(preferensi) = 'object')`; menyimpan `theme`, `textSize`, `language`, `taskReminder`, `streakNotification`, `chatStyle`, `ambangPengingatHari`, `persetujuanCloudAiPada` |
+| `preferensi` | `jsonb` | NOT NULL | `'{}'::jsonb` | `CHECK (jsonb_typeof(preferensi) = 'object')`; menyimpan `theme`, `textSize`, `language`, `taskReminder`, `streakNotification`, `chatStyle`, `ambangPengingatHari`, `persetujuanCloudAiPada` sebagai preferensi UI yang dapat ditulis pengguna, bukan bukti otorisasi server |
 
 #### 2.2 `public.periode_semester`
 | Kolom | Tipe | Null | Default | Constraint / Indeks |
@@ -343,7 +347,7 @@ flowchart TB
 - **`public.riwayat_aktivitas` *(P2)*:** `aktivitas_id` (PK), `user_id` (FK CASCADE), `aksi` (`varchar(40)`), `entitas_jenis` (`varchar(30)`), `entitas_id` (`uuid NULL`), `ringkasan` (**`varchar(255) NOT NULL`**), `dibuat_pada`; indeks `riwayat_aktivitas_pemilik(user_id, dibuat_pada desc)`.
 - **`public.umpan_balik`:** `umpan_balik_id` (PK), `user_id` (FK CASCADE), `jenis` (`'bug'|'feedback'`), `isi` (`text <= 2000` non-spasi), `status` (`varchar(10) DEFAULT 'baru' CHECK IN ('baru', 'diproses', 'selesai')`), `dibuat_pada`; indeks `umpan_balik_pemilik(user_id, dibuat_pada)`. *(Catatan: kolom `catatan_admin` tidak ada di migrasi `202612250001_admin.sql`; `ubah_status_admin` hanya memperbarui kolom `status`)*.
 - **`public.admin_pahamin`:** `user_id` (PK FK → `auth.users(id) ON DELETE CASCADE`); seluruh hak `public`/`anon`/`authenticated` dicabut, hanya dibaca `SECURITY DEFINER` (`akses_admin()`, `pengguna_admin()`) dan `service_role` Edge Function.
-- **`public.pengaturan_sistem` *(Migrasi `202612270001`)*:** Tabel konfigurasi *singleton* dengan `id` (`boolean PRIMARY KEY DEFAULT true CHECK (id)`), `maintenance_aktif` (`boolean DEFAULT false`), `pesan_maintenance` (`text`, `<= 500` non-spasi), dan `diperbarui_pada` (`timestamptz`); RLS aktif dengan `GRANT SELECT` (`pengaturan_sistem_select`) untuk `anon`/`authenticated`, sedangkan mutasi hanya lewat `ubah_maintenance_admin()`.
+- **`public.pengaturan_sistem` *(Migrasi `202612270001`)*:** Tabel konfigurasi *singleton* dengan `id` (`boolean PRIMARY KEY DEFAULT true CHECK (id)`), `maintenance_aktif` (`boolean DEFAULT false`), `pesan_maintenance` (`text`, `<= 500` non-spasi), dan `diperbarui_pada` (`timestamptz`); RLS aktif dengan `GRANT SELECT` (`pengaturan_sistem_select`) untuk `anon`/`authenticated`, sedangkan mutasi hanya melalui `ubah_maintenance_admin()`.
 
 ---
 
@@ -357,7 +361,7 @@ flowchart TB
      - *Schema `auth` (`1` trigger):* `saat_akun_dibuat` pada `auth.users` → memanggil `public.buat_profil()`.
    - **Fungsi *Trigger* Internal (`9` fungsi unik; pemisahan status `REVOKE ALL` berdasarkan DDL migrasi):**
      - **Memiliki `REVOKE ALL ... FROM public, anon, authenticated` eksplisit (`6` fungsi):** `buat_profil()`, `perbarui_streak_belajar()`, `cegah_siklus_tugas()` (`SECURITY DEFINER`), serta `catat_waktu_perubahan()`, `selaraskan_status_tugas()`, dan `periksa_arsip_dokumen()` (`SECURITY INVOKER`).
-     - **Tidak memiliki `REVOKE ALL` eksplisit di berkas migrasi (`3` fungsi):** `periksa_kuota_dokumen()` *(didefinisikan `2×`: `202611180001_forms.sql` lalu ditimpa `202612260002_p1_features.sql`, penyebab selisih `22` deklarasi `CREATE FUNCTION` vs `21` nama unik)*, `cegah_file_yatim()` (`202611180001_forms.sql`), dan `periksa_bukti_unggah()` (`202611180002_upload_receipts.sql`, ketiganya `SECURITY INVOKER`). Secara sintaksis SQL, tipe kembali `RETURNS trigger` membuat fungsi tidak dapat dipanggil langsung lewat kueri `SELECT`/PostgREST RPC biasa seperti fungsi skalar/tabel; meskipun demikian, tanpa `REVOKE ALL FROM PUBLIC`, hak bawaan PostgreSQL pada `PUBLIC` tetap tercatat di definisi migrasi sehingga status keamanan ketiganya dicatat apa adanya tanpa mengklaim pencabutan eksplisit maupun jaminan aman semata karena bertipe `RETURNS trigger`.
+     - **Tidak memiliki `REVOKE ALL` eksplisit di berkas migrasi (`3` fungsi):** `periksa_kuota_dokumen()` *(didefinisikan `2×`: `202611180001_forms.sql` lalu ditimpa `202612260002_p1_features.sql`, penyebab selisih `22` deklarasi `CREATE FUNCTION` vs `21` nama unik)*, `cegah_file_yatim()` (`202611180001_forms.sql`), dan `periksa_bukti_unggah()` (`202611180002_upload_receipts.sql`, ketiganya `SECURITY INVOKER`). Secara sintaksis SQL, tipe kembali `RETURNS trigger` membuat fungsi tidak dapat dipanggil langsung melalui kueri `SELECT`/PostgREST RPC biasa seperti fungsi skalar/tabel; meskipun demikian, tanpa `REVOKE ALL FROM PUBLIC`, hak bawaan PostgreSQL pada `PUBLIC` tetap tercatat di definisi migrasi sehingga status keamanan ketiganya dicatat apa adanya tanpa mengklaim pencabutan eksplisit maupun jaminan aman semata karena bertipe `RETURNS trigger`.
    - **Fungsi *Helper* RLS dan Kalkulasi Internal (`3` fungsi unik):**
      - *Helper Evaluasi RLS (`2`, `SECURITY DEFINER`, `set search_path = ''`):* `sesi_aktif()` dan `tugas_milik_pengguna(p_tugas_id)` memiliki `REVOKE ALL FROM public, anon; GRANT EXECUTE TO authenticated` agar dapat dievaluasi kebijakan RLS. Karena berada di schema `public` dan memiliki izin `authenticated`, secara teknis endpoint RPC PostgREST tetap dapat memanggil keduanya apabila schema `public` diekspos API, meski peran rancangannya murni sebagai *helper* RLS internal.
      - *Helper Kalkulasi Internal (`1`, `SECURITY INVOKER`, `set search_path = ''`):* `hitung_streak_belajar(p_user_id)` mencabut seluruh hak melalui `REVOKE ALL FROM public, anon, authenticated` dan hanya dipanggil oleh *trigger* `perbarui_streak_belajar()`.
@@ -374,9 +378,9 @@ flowchart TB
 ## Kontrak Antarmuka API PahaMIn (*API Contract*)
 
 **ID Dokumen:** `DES-API-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [api-contract.md](api-contract.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [api-contract.md](api-contract.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri pada dokumen induk; berkas modular [api-contract.md](api-contract.md) belum memiliki baris `Status` — `DOC-R10`)*  
 **Sumber Kebenaran Kode:** `api/routers/*.py`, `api/schemas.py`, `web/app/api/**`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `backend/supabase/functions/*/index.ts`, dan `backend/supabase/migrations/*.sql`
 
@@ -388,7 +392,7 @@ flowchart TB
 2. **Autentikasi dan Skema FastAPI:** Seluruh *endpoint* FastAPI (kecuali `GET /health`) mewajibkan `Authorization: Bearer <Supabase JWT>` dan memvalidasi *payload* JSON melalui Pydantic `StrictModel` (`extra="forbid"`, penamaan *field* `snake_case`).
 3. **Asimetri Gerbang (`gateway.ts` vs `task-gateway.ts` — Temuan Audit):**
    - `web/lib/ai/gateway.ts` (`/api/ai/*`, *timeout* `65.000 ms`): menghasilkan dan meneruskan `X-Request-ID`, `Retry-After`, serta `Cache-Control: no-store`; mengembalikan amplop `{ status: "error", code, message, request_id }`; wajib konfigurasi env Supabase dan bawaan `FASTAPI_URL` `http://127.0.0.1:8000`.
-   - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, *timeout* `20.000 ms` *parse*/*confirm* dan `45.000 ms` *recommend*): mewajibkan `FASTAPI_URL` eksplisit; melewatkan `getUser()` jika env Supabase kosong; mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
+    - `web/lib/tasks/task-gateway.ts` (`/api/tasks/*`, *timeout* `20.000 ms` *parse* dan `45.000 ms` *recommend*; rute `/api/tasks/confirm` dihapus per `ADR-13` `Accepted` Opsi A): mewajibkan `FASTAPI_URL` eksplisit; jika `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` tersedia, memanggil `getUser()` lalu `getSession()` dan mengembalikan `401` bila pengguna tidak valid; tanpa kedua variabel tersebut, melewatkan pemeriksaan itu. Header `Authorization: Bearer` hanya disertakan bila `session.access_token` tersedia; perolehan JWT tidak dijamin. Mengembalikan `{ detail, issues? }` tanpa `X-Request-ID`, `Cache-Control: no-store`, atau `Retry-After`.
 
 ---
 
@@ -537,7 +541,7 @@ flowchart TB
 ### 4. Supabase Edge Functions dan RPC SQL
 
 #### 4.1 Edge Functions (`backend/supabase/functions/`)
-1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) dan RPC `akses_admin()` (`403`). *Payload* diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin dan tolak jika punya objek *bucket* `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
+1. **`POST /functions/v1/admin-pengguna`:** Auth `Bearer JWT` -> cek `getUser()` (`401`) dan RPC `akses_admin()` (`403`). *Payload* diskriminasi: `action="create"` (`fullName`, `email`, `password` memenuhi `BR-19`) atau `action="delete"` (`id` UUID; tolak hapus diri sendiri/sesama admin dan tolak jika memiliki objek *bucket* `dokumen-pdf`). **Catatan Audit:** Kegagalan validasi Zod atau aturan bisnis mengembalikan **HTTP `200`** dengan `{ "message": "..." }` (sukses: `{ "message": null }`).
 2. **`POST /functions/v1/hapus-akun-mandiri`:** Auth `Bearer JWT` -> cek `getUser()` dan `sesi_aktif()` (`401`), validasi `{ "confirmation": "HAPUS AKUN" }` (`400`), tolak akun admin (`403`), hapus loop objek *bucket* `dokumen-pdf/{user_id}/*` (`500` jika gagal), lalu `auth.admin.deleteUser(user.id)` -> `200 { "ok": true, "message": null }`.
 
 #### 4.2 Fungsi RPC PostgreSQL (`9` RPC API dari Total `21` Fungsi SQL Unik; lihat `§3.3` sub `3` untuk `12` Fungsi Trigger/Helper)
@@ -558,10 +562,10 @@ flowchart TB
 ## Perancangan Alur Proses dan Pipeline AI (*Process Design*)
 
 **ID Dokumen:** `DES-PRC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [process-design.md](process-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [process-design.md](process-design.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [Diagram Urutan (*Sequence*)](../diagrams/sequence/core-flows.md) | [Diagram Aktivitas](../diagrams/activity/document-and-task-lifecycles.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -589,7 +593,7 @@ flowchart TB
 
 ### 3. Alur Unggah, Pemrosesan, dan Versioning PDF (`FR-DOC-01..17`)
 
-1. **Klien dan Pemeriksaan Awal:** `useRuangPahamStore.sendMessage` memvalidasi ukuran `<= 5 MB` dan ekstensi `.pdf`, memastikan persetujuan *cloud* (`CloudAiConsentDialog`) sudah tercatat jika `aiMode.provider === "gemini"`, lalu:
+1. **Klien dan Pemeriksaan Awal:** `useRuangPahamStore.sendMessage` memvalidasi ukuran `<= 5 MB` dan ekstensi `.pdf`, memeriksa state persetujuan *cloud* (`CloudAiConsentDialog`) jika `aiMode.provider === "gemini"`. Pemeriksaan ini berada di klien; penegakan server ditunda dalam [AUD-03](../audit/AUD-03-follow-up.md). Alur klien berlanjut sebagai berikut:
    - Menyisipkan (`INSERT`) baris `public.dokumen` (`status_proses = 'PENDING'`, melewati *trigger* `periksa_kuota_dokumen` maks `10` aktif dan `30` total).
    - Mengunggah objek ke *bucket* `dokumen-pdf/{user_id}/{dokumen_id}.pdf`. Jika gagal, baris metadata `dokumen` ikut dihapus.
    - *(Untuk pembaruan versi PDF P2 via `updateDocumentVersion`)*: mengunggah menimpa objek via *policy* `pdf_update`, lalu memanggil `POST /api/ai/process` dengan `bump_version: true`.
@@ -599,7 +603,7 @@ flowchart TB
    - Memecah per halaman berdasarkan **perkiraan kata `int(len(text.split()) * 1.3)`** *(koreksi dokumentasi lama yang menyebut `tiktoken`)* dengan target `500` token dan tumpang tindih (*overlap*) `50`.
 3. **Embedding dan Penyelesaian (`_embed_and_save`):**
    - Memanggil `AiClient.embed(..., is_query=False)` di balik `asyncio.Semaphore(1)` (prefiks `search_document: ` pada Ollama, atau `batchEmbedContents` `RETRIEVAL_DOCUMENT` berdimensi `768` ter-L2-*normalize* pada Gemini).
-   - Mengganti seluruh baris `potongan_dokumen` (`replace_document_chunks`), menyimpan `status_proses = 'READY'` beserta `embed_provider` dan `embed_model` aktif. Browser memantau perubahan lewat pengecekan berkala (*polling*) tiap `2` detik (maks `60` kali), sementara pekerjaan `pg_cron` membersihkan `PROCESSING > 10` menit menjadi `TIMEOUT`.
+   - Mengganti seluruh baris `potongan_dokumen` (`replace_document_chunks`), menyimpan `status_proses = 'READY'` beserta `embed_provider` dan `embed_model` aktif. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2` detik (maks `60` kali), sementara pekerjaan `pg_cron` membersihkan `PROCESSING > 10` menit menjadi `TIMEOUT`.
 
 ---
 
@@ -624,7 +628,7 @@ flowchart TB
 
 1. **Umpan Balik Mahasiswa (`/bantuan`):** Validasi Zod `feedbackSchema` (`bug`/`feedback`, `5..2000` char) → `INSERT` langsung ke `public.umpan_balik` (`status` bawaan `'baru'`) dengan RLS pemilik.
 2. **Operasi Panel Admin (`/admin`) dan Mode Pemeliharaan (`/maintenance`):**
-   - Admin masuk lewat formulir `/login` (`LoginForm` -> `establishAdminSessionFromLogin`), OAuth `/auth/callback`, maupun formulir langsung `/admin` (`AdminLoginForm`, tanpa pemicu `5×` klik logo di antarmuka reguler) → dilindungi `isAdminLoginRateLimited` (`5` gagal / `15` mnt per IP) → memverifikasi `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken` / `signInWithPassword` atau `timingSafeSecretEqual` di demo lokal) → menerbitkan *cookie* `httpOnly` `sameSite=strict` `path=/` (`ADMIN_COOKIE_OPTIONS`), mengarahkan ke `/admin`, serta membersihkan *cookie* admin dan sesi SSR saat `logoutAdmin`.
+   - Admin masuk melalui formulir `/login` (`LoginForm` -> `establishAdminSessionFromLogin`), OAuth `/auth/callback`, maupun formulir langsung `/admin` (`AdminLoginForm`, tanpa pemicu `5×` klik logo di antarmuka reguler) → dilindungi `isAdminLoginRateLimited` (`5` gagal / `15` mnt per IP) → memverifikasi `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken` / `signInWithPassword` atau `timingSafeSecretEqual` di demo lokal) → menerbitkan *cookie* `httpOnly` `sameSite=strict` `path=/` (`ADMIN_COOKIE_OPTIONS`), mengarahkan ke `/admin`, serta membersihkan *cookie* admin dan sesi SSR saat `logoutAdmin`.
    - `AdminContent` memverifikasi sesi via `getAdminSession()`, memanggil paralel `ringkasan_admin()` dan `monitoring_admin()` (`SummaryPanel`, `LlmLimits` Bearer token, dan `AdminMonitoringSection` cek `/health`), serta `pengguna_admin()`, `umpan_balik_admin()`, atau `status_maintenance()`.
    - Mutasi: `updateFeedbackStatus` memanggil RPC `ubah_status_admin`; `updateMaintenanceSettings` memanggil `ubah_maintenance_admin` dan `clearMaintenanceCache()`; `createUser`/`deleteUser` memanggil Edge Function `admin-pengguna`. Saat `maintenance.aktif = true`, `web/proxy.ts` (memakai *cache* TTL `10s`) mengarahkan rute non-`/admin`, non-`/maintenance`, dan non-`/api` ke `/maintenance` kecuali pengakses membawa token admin sah.
 
@@ -633,9 +637,9 @@ flowchart TB
 ## Perancangan Keamanan dan Privasi (*Security Design*)
 
 **ID Dokumen:** `DES-SEC-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [security-design.md](security-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.1` *(metadata dokumen induk `2.5.1`; diselaraskan dengan [security-design.md](security-design.md) `v2.5.1` pasca-remediasi `AUD-01`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -644,10 +648,10 @@ flowchart TB
 
 | Area Keamanan | Kontrol Aktual di Kode | Lokasi Bukti Aktual |
 |---|---|---|
-| **Autentikasi dan Sesi** | *Cookie* SSR `httpOnly` via `@supabase/ssr`; pemeriksaan sesi di `web/proxy.ts` (`getClaims()`, melewatkan `POST`/`Next-Action` pada `AUTH_PATHS` agar Server Action masuk selesai sebelum pengalihan) dan Server Components (`getUser()`). Kebijakan kompleksitas sandi (`8..72` char + huruf besar + kecil + angka) seragam di `registerSchema`, `ResetPasswordForm`, `adminUserSchema`, dan Edge Function `admin-pengguna`. Proteksi *open redirect* lewat `resolveSafeRedirectPath`. | `web/proxy.ts`, `web/lib/schemas/auth.ts`, `web/lib/validators.ts`, `web/app/auth/callback/route.ts` |
-| **Otorisasi dan Row Level Security (RLS)** | Seluruh **14 tabel** `public` (termasuk `pengaturan_sistem` pada `202612270001`) mengaktifkan `ENABLE ROW LEVEL SECURITY` (`18` *policy* `public` dari replay 11 migrasi; laporan katalog historis `2026-12-27` mencatat `rls=true`, sedangkan isolasi transaksi 2 akun pada seluruh `14` tabel masih `NOT RUN`). Pada tabel data pengguna, akses `anon` dicabut, mensyaratkan `auth.uid() = user_id AND sesi_aktif()`, memverifikasi pemilik relasi, serta membatasi hak akses tingkat kolom; `pengaturan_sistem` hanya membuka `SELECT` publik dan mutasi lewat RPC admin. | `backend/supabase/migrations/202611180001..202612270001` |
+| **Autentikasi dan Sesi** | *Cookie* sesi SSR pengguna biasa dikelola melalui `@supabase/ssr` (`createBrowserClient` & `createServerClient`) dengan nol JWT di `localStorage` (`safe-storage.ts`), pemeriksaan sesi di `web/proxy.ts` (`getClaims()`, melewatkan `POST`/`Next-Action` pada `AUTH_PATHS` agar Server Action masuk selesai sebelum pengalihan), dan Server Components (`getUser()`). **Catatan `AUD-01` (`G-SEC-08`):** konfigurasi aktual cookie sesi pengguna biasa **tidak menetapkan `httpOnly: true`** (default `@supabase/ssr`: `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari; `Secure` belum ditetapkan secara eksplisit; *header* *runtime* hosting belum diverifikasi). Kebijakan kompleksitas sandi (`8..72` char + huruf besar + kecil + angka) seragam di `registerSchema`, `ResetPasswordForm`, `adminUserSchema`, dan Edge Function `admin-pengguna`. Proteksi *open redirect* melalui `resolveSafeRedirectPath`. | `web/lib/supabase/client.ts`, `web/lib/supabase/server.ts`, `web/proxy.ts`, `web/lib/schemas/auth.ts`, `web/lib/validators.ts`, `web/app/auth/callback/route.ts` |
+| **Otorisasi dan Row Level Security (RLS)** | Seluruh **14 tabel** `public` (termasuk `pengaturan_sistem` pada `202612270001`) mengaktifkan `ENABLE ROW LEVEL SECURITY` (`18` *policy* `public` dari replay 11 migrasi; laporan katalog historis `2026-12-27` mencatat `rls=true`, sedangkan isolasi transaksi 2 akun pada seluruh `14` tabel masih `NOT RUN`). Pada tabel data pengguna, akses `anon` dicabut, mensyaratkan `auth.uid() = user_id AND sesi_aktif()`, memverifikasi pemilik relasi, serta membatasi hak akses tingkat kolom; `pengaturan_sistem` hanya membuka `SELECT` publik dan mutasi melalui RPC admin. | `backend/supabase/migrations/202611180001..202612270001` |
 | **Anti-Enumerasi dan Kepemilikan** | `SupabaseClient.get_owned_document()` menyamakan dokumen milik akun lain dengan `404 NOT_FOUND` (`DD-04`). *Bucket* Storage `dokumen-pdf` bersifat privat dengan prefiks `{auth.uid()}/*` (`pdf_insert/select/update/delete`). | `api/clients/supabase_client.py`, `202611180001_forms.sql`, `202612260003_p2_features.sql` |
-| **Perlindungan Hak Admin (`/admin`)** | Tabel `admin_pahamin` tertutup dari peran `anon` dan `authenticated`; semua RPC admin menggunakan `SECURITY DEFINER`, `set search_path = ''`, dan verifikasi `akses_admin()`. Panel memeriksa `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan `akses_admin()` paralel (`verifyAdminToken`), baik dari formulir `/admin` maupun penyatuan masuk `/login` (`establishAdminSessionFromLogin`) dan `/auth/callback`, memakai pembatas laju `5/15m` per IP serta `timingSafeSecretEqual` (demo), menghapus pintasan klik logo `5x` dari UI umum, menerbitkan *cookie* `path=/`, `httpOnly`, `sameSite=strict`, dan memanggil `signOut({ scope: "local" })` di klien admin serta SSR saat `logoutAdmin`. | `202612250001_admin.sql`, `202612270001`, `web/lib/supabase/admin.ts`, `web/lib/admin/rate-limit.ts`, `web/app/admin/actions.ts`, `web/app/auth/callback/route.ts`, `web/proxy.ts` |
+| **Perlindungan Hak Admin (`/admin`)** | Tabel `admin_pahamin` tertutup dari peran `anon` dan `authenticated`; semua RPC admin menggunakan `SECURITY DEFINER`, `set search_path = ''`, dan verifikasi `akses_admin()`. Panel memeriksa `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan `akses_admin()` paralel (`verifyAdminToken`), baik dari formulir `/admin` maupun penyatuan masuk `/login` (`establishAdminSessionFromLogin`) dan `/auth/callback`, memakai pembatas laju `5/15m` per IP serta `timingSafeSecretEqual` (demo), menghapus pintasan klik logo `5x` dari UI umum, menerbitkan *cookie* admin **`pahamin-admin`** (`httpOnly: true`, `sameSite=strict`, `path=/`, `secure: true` saat `NODE_ENV=production`, `maxAge` mengikuti `session.expires_in`), dan memanggil `signOut({ scope: "local" })` di klien admin serta SSR saat `logoutAdmin`. Terpisah dari itu, mode demo lokal (`NODE_ENV=development` tanpa `PAHAMIN_ADMIN_EMAIL`) menggunakan *cookie* terpisah **`pahamin-admin-demo`** (`httpOnly: true`, `sameSite=strict`, `path=/`, `maxAge=SESSION_SECONDS`). Keduanya tidak disamakan dengan cookie sesi `@supabase/ssr` pengguna biasa. | `202612250001_admin.sql`, `202612270001`, `web/lib/supabase/admin.ts`, `web/lib/admin/demo.ts`, `web/lib/admin/rate-limit.ts`, `web/app/admin/actions.ts`, `web/app/auth/callback/route.ts`, `web/proxy.ts` |
 | **Isolasi Service Role Key** | `SUPABASE_SERVICE_ROLE_KEY` tidak pernah berada di `web/` atau `api/`. Hak administrasi pengguna (`admin-pengguna`) dan hapus akun mandiri (`hapus-akun-mandiri`) diisolasi di `Deno.serve` Edge Functions. | `backend/supabase/functions/*/index.ts` |
 | **CSRF dan Header Keamanan HTTP** | `validateCsrfRequestHeaders` mewajibkan `Content-Type: application/json` dan `Origin === expectedOrigin` pada seluruh `POST /api/ai/*` dan `/api/tasks/*`. `web/next.config.ts` menerapkan `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, dan `Permissions-Policy`. | `web/lib/ai/csrf.ts`, `web/next.config.ts` |
 | **Validasi Input dan Unggahan** | Validasi Zod di klien/gerbang (`ruang-paham.ts`, `matrix.ts`, dll.) dan Pydantic `StrictModel(extra="forbid")` (`schemas.py`). Batas `5 MB`, *header* `%PDF-`, enkripsi, dan minimal `100` karakter teks diperiksa di PyMuPDF server. | `api/schemas.py`, `api/services/pdf_service.py`, `web/lib/schemas/*` |
@@ -664,21 +668,22 @@ Bagian ini memisahkan secara jujur hal-hal yang **belum diterapkan** atau **hany
 |---|---|---|---|
 | **G-SEC-01: Audit Dependensi Otomatis (`NFR-SEC-15`) dan Rencana `ADR-14`** | `.github/workflows/ci.yml` tidak menjalankan `pip-audit` maupun `npm audit`; `pip-audit` tidak ada di `api/requirements.txt` / `.venv`. Rencana mitigasi dicatat pada `ADR-14` (berstatus **`Proposed`**, belum diterapkan/disahkan). | Kerentanan CVE pada pustaka Python/JS tidak terdeteksi otomatis sebelum *merge*. | Tambahkan langkah non-interaktif `npm audit --omit=dev` dan `pip-audit` di CI GitHub Actions setelah `ADR-14` disepakati. |
 | **G-SEC-02: Pembatas Laju dalam Memori (`_rate_buckets`) dan Rencana `ADR-14`** | `api/core/security.py` menyimpan *bucket* jendela geser di kamus memori proses Python tunggal (rencana *hardening* tercatat pada `ADR-14` **`Proposed`**). | Jika FastAPI diterapkan multi-*worker* (`gunicorn`) atau *serverless* (`Vercel`), kuota `20/mnt` dan `5/mnt` berlaku per proses, bukan global. | Dokumentasikan batas ini untuk Profil Lokal/1-*worker*, dan migrasikan ke Redis/Upstash/PostgreSQL bila multi-*worker* produksi. |
-| **G-SEC-03: Asimetri `task-gateway.ts` dan `/api/ai/limits` Tanpa Env Supabase (`ADR-14` `Proposed`)** | Apabila `NEXT_PUBLIC_SUPABASE_URL` dan `ANON_KEY` kosong, `task-gateway.ts` dan `/api/ai/limits` tetap meneruskan permintaan ke `FASTAPI_URL` tanpa `getUser()`, serta `task-gateway.ts` tidak mengirim `X-Request-ID`/`Cache-Control`. Perbaikan *fail-closed* masih berupa rencana pada `ADR-14` (**`Proposed`**). | Salah konfigurasi env di penerapan server non-dev bisa mengekspos rute tanpa penjaga sesi Next.js *(FastAPI sendiri tetap menolak tanpa Bearer JWT valid)*. | Terapkan pola `fail-closed` (`503`) di `NODE_ENV=production` ketika env Supabase kosong dan samakan *header* respons `task-gateway.ts`. |
+| **G-SEC-03: Asimetri `task-gateway.ts` dan `/api/ai/limits` Tanpa Env Supabase (`ADR-14` `Proposed`)** | Apabila `NEXT_PUBLIC_SUPABASE_URL` dan `ANON_KEY` kosong, `task-gateway.ts` dan `/api/ai/limits` tetap meneruskan permintaan ke `FASTAPI_URL` tanpa `getUser()`, serta `task-gateway.ts` tidak mengirim `X-Request-ID`/`Cache-Control`. Perbaikan *fail-closed* masih berupa rencana pada `ADR-14` (**`Proposed`**). | Salah konfigurasi env di penerapan server non-dev dapat mengekspos rute tanpa penjaga sesi Next.js *(FastAPI sendiri tetap menolak tanpa Bearer JWT valid)*. | Terapkan pola `fail-closed` (`503`) di `NODE_ENV=production` ketika env Supabase kosong dan samakan *header* respons `task-gateway.ts`. |
 | **G-SEC-04: JSON Escaping Konteks RAG Chat** | `SummaryService`, `TaskExtractionService`, dan `recommend_service.py` meng-*escape* `<`/`>` via `json.dumps`, sedangkan `RagChatService` (`rag_service.py:312-322`) menyisipkan `context_blocks` mentah di dalam `<konteks>...</konteks>`. | Teks PDF yang memuat literal `</konteks>` berpotensi memengaruhi batas blok konteks *prompt* *chat* (meski instruksi sistem melarang eksekusinya). | Seragamkan sanitasi `</konteks>` atau gunakan `_format_summary_context` pada *prompt* *chat* `RagChatService`. |
 | **G-SEC-05: Header CSP `'unsafe-inline'`** | `web/next.config.ts` mengizinkan `'unsafe-inline'` pada `script-src` dan `style-src` (karena inisialisasi skrip `RootLayout` dan utilitas Tailwind). | Mengurangi ketahanan CSP terhadap skenario injeksi skrip *inline* bila muncul celah XSS baru di masa depan. | Pertimbangkan penerapan *CSP nonce* per permintaan jika kebutuhan penerapan sistem menuntut CSP ketat. |
 | **G-SEC-06: Tidak Ada Log Audit Admin (`ADR-15` `Proposed`), Limit IP dalam Memori, dan Skrip RLS P1/P2** | `202612250001_admin.sql` belum memiliki tabel audit histori perubahan admin (rencana `audit_admin` berada pada **`ADR-15` berstatus `Proposed`**, berbeda dari `riwayat_aktivitas` mahasiswa yang sudah tersedia); `rate-limit.ts` (`globalThis` Map) bersifat per-instans serta membaca *header* IP *proxy*; serta `verifikasi_crud_dan_rls.sql` belum diperbarui untuk mencakup tabel `v1.2–P2` dan `pengaturan_sistem`. | Kurangnya bukti forensik aksi admin, pembatas laju masuk admin tidak global di multi-*worker* *serverless*, serta uji transaksi 2-akun pasca-`P2` (`NOT RUN`). | Implementasikan `BR-22` / `ADR-15` bila disetujui, perluas `verifikasi_crud_dan_rls.sql` ke seluruh `14` tabel, dan gunakan penyimpanan terpusat (Redis/basis data) bila perlu pembatas laju lintas *worker*. |
 | **G-SEC-07: CORS FastAPI (`NFR-NET-06`)** | `api/main.py` sengaja tidak memasang `CORSMiddleware` karena semua lalu lintas berasal dari sisi server Next.js. | Aman selama FastAPI tidak dipanggil browser; bila kelak FastAPI diakses lintas *origin* langsung, wajib konfigurasi *origin* eksplisit (bukan `*`). | Pertahankan ketiadaan *wildcard* CORS di `api/main.py` sesuai `DD-01`. |
+| **G-SEC-08: Cookie Sesi Pengguna Biasa Tanpa `HttpOnly` (`NFR-SEC-05`, Temuan `AUD-01`)** | Konfigurasi `@supabase/ssr` (`web/lib/supabase/client.ts`, `web/lib/supabase/server.ts`, `web/proxy.ts`) tidak menetapkan `httpOnly: true`; default dependensi adalah `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, dan `Secure` belum ditetapkan secara eksplisit. Berbeda dari `pahamin-admin` (`httpOnly: true`, `SameSite=strict`, `Path=/`, `Secure` prod, `Max-Age=session.expires_in`) dan `pahamin-admin-demo` (dev lokal). Perilaku *header* `Set-Cookie` *runtime* hosting belum diverifikasi. | Persyaratan `NFR-SEC-05` belum dipenuhi untuk sesi pengguna biasa; bila terjadi celah XSS, token sesi dalam cookie dapat diakses skrip klien, serta masa berlaku default 400 hari tidak berumur pendek. | Pertahankan `NFR-SEC-05` (jangan diturunkan); lakukan verifikasi *live* *header* `Set-Cookie` pada lingkungan hosting; dan lakukan analisis arsitektur tersendiri serta tetapkan ADR baru pengganti `ADR-06` sebelum memutuskan penerapan `HttpOnly` pada sesi pengguna biasa. |
 
 #### 3.7 Desain Antarmuka
 
 ## Perancangan Antarmuka Pengguna (*UI Design*)
 
 **ID Dokumen:** `DES-UI-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [ui-design.md](ui-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [ui-design.md](ui-design.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Acuan Visual Otoritatif:** [UI_DESIGN_REFERENCE.md](../panduan/UI_DESIGN_REFERENCE.md), [design-brief.md](../design-reference/design-brief.md), dan `docs/design-reference/figma-exports/` (`31` PNG)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -694,7 +699,7 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 | **Aksi Utama / Aksentuasi** | `--primary: #2563eb`, `--accent: #dbeafe`, `--destructive: #dc2626` | `--primary: #60a5fa`, `--accent: #1e3a8a` | `globals.css` |
 | **Teks dan Batas** | `--foreground: #6b7280`, `--secondary-foreground: #111827`, `--border: #e5e7eb` | `--foreground: #e5e7eb`, `--secondary-foreground: #f9fafb` | `globals.css` |
 | **Ukuran Teks (`FR-SET-03`)** | Inisialisasi pra-hidrasi via `<Script strategy="beforeInteractive">` (`data-text-size`: `small` \| `normal` \| `large`) dan `AppPreferencesProvider` | Sama | `layout.tsx`, `app-preferences-provider.tsx` |
-| **Standar Ukuran Berkas UI** | Batas wajib `<= 200` baris per `.tsx` (`.cursorrules` Pasal 10) | **Terpenuhi 100%** (`0` pelanggaran dari `162` berkas `.tsx`; maks `200` baris di `select.tsx` dan `task-review-card.tsx`) | Audit statis `2026-12-27` |
+| **Standar Ukuran Berkas UI** | Batas wajib `<= 200` baris per `.tsx` (`.cursorrules` Pasal 10) | **Terpenuhi 100%** (`0` pelanggaran dari `171` berkas `.tsx` per audit `2026-12-31`; sebelumnya `162` berkas pada `2026-12-27`) | Audit statis `2026-12-31` |
 
 ---
 
@@ -732,7 +737,7 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 
 - `useMatrixStore` (*no persist*) — CRUD tugas, *drag-and-drop* optimistik *rollback*, penguncian optimistis `diperbarui_pada`, dependensi, dan pengulangan.
 - `useRuangPahamStore` (*persist* `pahamin-chat-style` untuk gaya *chat* dan filter dokumen) — daftar dokumen, unggah, pengecekan berkala (*polling*), arsip, versi PDF, persetujuan Cloud AI, ringkasan, dan *chat*.
-- `useTaskDraftStore` (*no persist*) — draf *parsing*/ekstraksi tugas HITL dengan `idempotencyKey` dan `AbortController`.
+- `useTaskDraftStore` (*no persist*) — draf *parsing*/ekstraksi tugas HITL dengan `clientId` (`tugas_id` deterministik + verifikasi `23505` ber-RLS pada `useMatrixStore.addTask()` sesuai `ADR-13` `Accepted` Opsi A), `idempotencyKey`, `activeConfirmRun`/`runId`, dan `AbortController`.
 - `useNotificationStore` (*persist* `readIds`) — agregasi dan deduplikasi sinkronisasi pengingat aktif harian.
 - `useAcademicStore` (*no persist*) — periode semester dan mata kuliah.
 - `useCalendarStore` (*no persist*, `P2`) — agenda akademik kalender.
@@ -743,9 +748,9 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 ## Perancangan Penanganan Galat (*Error Handling Design*)
 
 **ID Dokumen:** `DES-ERR-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [error-handling.md](error-handling.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [error-handling.md](error-handling.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 **Sumber Kebenaran Kode:** `api/core/errors.py`, `api/clients/*.py`, `api/services/*.py`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `web/lib/stores/*.ts`, dan `web/lib/authApi.ts`
 
@@ -778,7 +783,7 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 | **1** | **Input Tidak Valid** *(Skema Zod/Pydantic, judul kosong, sandi lemah, PDF > 5MB / bukan `%PDF-`)* | `422 VALIDATION_ERROR` (skema), `400 INVALID_PDF` (`ENCRYPTED`/`EMPTY`/`NO_TEXT` di basis data), `413 FILE_TOO_LARGE` | FastAPI `RequestValidationError` dan Zod `safeParse` menolak sebelum proses berlanjut. PDF cacat dihapus dari Storage (`delete_storage_file`) agar tidak ada biaya simpan. | Pesan validasi per kolom formulir atau *toast* galat jelas; dokumen gagal validasi permanen menampilkan tombol **"Unggah ulang PDF valid"**. | `logger.warning("validation_error path=%s count=%d request_id=%s")` *(tanpa payload pengguna)*. | Tidak diulang otomatis; pengguna memperbaiki input atau mengunggah berkas pengganti via `reuploadFailedDocument`. |
 | **2** | **Akses Tidak Terautentikasi** *(JWT hilang, kedaluwarsa, atau dibatalkan)* | `401 AUTH_INVALID` (sesi `Supabase` tidak valid) | `web/proxy.ts`, halaman SSR (`redirect("/login")`), gerbang `getUser()`, dan FastAPI `verify_supabase_token` menolak eksekusi. `loginAdmin` gagal melakukan `signOut({scope:"local"})`. | Pengalihan ke `/login?next=...` atau pesan sesi berakhir. Pada `/admin`, ditolak dan dialihkan ke `/`. | Catat log *path*/status tanpa menyertakan token Bearer. | Pembaruan token otomatis oleh `@supabase/ssr`; bila kedaluwarsa penuh, pengguna wajib masuk ulang. |
 | **3** | **Akses Ditolak** *(Origin CSRF salah, akses admin oleh pengguna biasa, non-admin memanggil Edge Function admin)* | `403 FORBIDDEN` (`CSRF`/`Edge Function`), penolakan RLS Postgres (`42501`) | `validateCsrfRequestHeaders` menolak `POST` lintas *origin*; `akses_admin()` mengembalikan `false`/`42501`; `hapus-akun-mandiri` menolak admin menghapus dirinya sendiri (`403`). | *Toast* galat akses ditolak; akses `/admin` tak sah langsung dialihkan ke `/`. | Log peringatan pada `gateway.ts` atau *server action* tanpa kredensial. | Tidak diulang; hanya akun berizin yang dapat mengeksekusi ulang. |
-| **4** | **Tidak Ditemukan dan Ketidakcocokan Kepemilikan** *(Dokumen tidak ada atau milik akun lain)* | `404 NOT_FOUND` *(Penyamaran anti-enumerasi `DD-04`)* | `SupabaseClient.get_owned_document()` mengembalikan `404` identik baik saat ID tidak eksis maupun milik akun lain. | *Toast* `"Dokumen tidak ditemukan"`. | `logger.warning("app_error ... code=NOT_FOUND")` | Tidak diulang; sinkronkan daftar dokumen terbaru dari basis data. |
+| **4** | **Tidak Ditemukan dan Ketidakcocokan Kepemilikan** *(Dokumen tidak ada atau milik akun lain)* | `404 NOT_FOUND` *(Penyamaran anti-enumerasi `DD-04`)* | `SupabaseClient.get_owned_document()` mengembalikan `404` identik baik saat ID tidak ada maupun milik akun lain. | *Toast* `"Dokumen tidak ditemukan"`. | `logger.warning("app_error ... code=NOT_FOUND")` | Tidak diulang; sinkronkan daftar dokumen terbaru dari basis data. |
 | **5** | **Kegagalan Basis Data** *(Timeout PostgREST, constraint SQL `23505`/`P0001`/`23514`, trigger Storage)* | `503 UPSTREAM_UNAVAILABLE` (FastAPI), Kode Postgres (`23505`, `P0001`, `42501`) | `_request_json` PostgREST melempar `503` *(catatan audit: 4xx non-401/403 juga dipetakan ke 503)*. *Store* Zustand melakukan ***rollback* *state*** optimistik ke cuplikan sebelum mutasi. *Trigger* `periksa_kuota_dokumen` melempar `QUOTA_EXCEEDED`; `cegah_siklus_tugas` melempar `CYCLIC_DEPENDENCY`. | Mengembalikan kartu/dokumen/input ke posisi semula; *toast* non-teknis (`"Kuota 10 dokumen penuh"`, `"Duplikat mata kuliah"`, `"Siklus prasyarat ditolak"`). | `console.error` di *store* klien; di server bebas *dump* kueri PII. | `SupabaseClient._request_json` melakukan **1x pengulangan** pada operasi `GET`/`RPC` saat galat jaringan atau `HTTP >= 500`. |
 | **6** | **Kegagalan Jaringan** *(Browser luring, `ECONNREFUSED` ke `FASTAPI_URL`)* | `503 UPSTREAM_UNAVAILABLE` (gerbang) / Fetch `TypeError` | `AbortSignal` / `fetch` menangkap kegagalan jaringan. `useRuangPahamStore` dan `useTaskDraftStore` mempertahankan teks dan berkas input pengguna agar tidak hilang. | *Toast* `"Tidak dapat terhubung ke server"` / `"Backend AI tidak dapat dijangkau"`. | `console.error` pada gerbang/*store* dengan `request_id`. | Untuk `/api/tasks/parse`, otomatis menggunakan mekanisme cadangan lokal berlabel `"Mode lokal"`; aksi lain memberi tombol coba lagi. |
 | **7** | **Timeout AI** *(Ollama/Gemini > batas timeout, atau PDF macet di latar belakang)* | `503 UPSTREAM_UNAVAILABLE`, Gateway `504/503`, basis data `kode_error='TIMEOUT'` | `config.py`: *embed* `30s`, *generate* `60s`, Supabase `10s`; gerbang AI `65s`, rekomendasi `45s`, *parse* `20s`. Pekerjaan `pg_cron` ubah dokumen `PROCESSING > 10` menit menjadi `FAILED / TIMEOUT`. | *Banner* dokumen menampilkan tombol **"Coba lagi"** (berkas fisik tetap tersimpan di Storage). | `logger.warning("gemini_request_failed error_type=TimeoutError")` / `background_process_failed` | Tidak mengulang LLM berulang kali secara sinkron; pengguna dapat menekan **"Coba lagi"** (status `FAILED` sementara). |
@@ -793,11 +798,11 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 ## Perancangan Penerapan Sistem dan Operasi (*Deployment Design*)
 
 **ID Dokumen:** `DES-DEP-001`  
-**Versi Bagian (Konsolidasi Induk):** `2.4.2` *(metadata dokumen induk dan [deployment-design.md](deployment-design.md) modular `2.4.2`; baseline isi teknis modular `v2.1.0` — `DOC-R05`)*\
+**Versi Bagian (Konsolidasi Induk):** `2.5.0` *(metadata dokumen induk `2.5.0`; [deployment-design.md](deployment-design.md) modular `2.4.2` dengan baseline isi teknis `v2.1.0` — `DOC-R05`)*\
 **Induk Perancangan:** [DPPL.md](DPPL.md)  
 **Diagram Terkait:** [Diagram Topologi Deployment](../diagrams/deployment/deployment-diagram.md)  
 **Sumber Kebenaran Konfigurasi:** `docker-compose.yml`, `api/Dockerfile`, `api/.env.example`, `web/.env.example`, `api/core/config.py`, dan `.github/workflows/ci.yml`  
-**Terakhir Diperbarui:** `2026-12-29`  
+**Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi mandiri untuk peninjauan; persetujuan akademik tidak diklaim)*
 
 ---
@@ -806,13 +811,13 @@ Implementasi mengikuti sistem desain Figma melalui Tailwind v4 (`web/app/globals
 
 PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari profil *cloud* 24/7 menggunakan abstraksi `AiClient` (`DD-07`) agar kebutuhan jaringan *localhost* (`NFR-NET-01..03`) tidak bertentangan dengan *hosting* publik HTTPS:
 
-| Dimensi | Profil Lokal (Bawaan Privasi Penuh) | Profil Cloud 24/7 (Hosting Publik) |
+| Dimensi | Profil Lokal (Pengembangan Lokal — Bawaan Privasi Penuh) | Profil Cloud 24/7 (Hosting Publik) |
 |---|---|---|
 | **Web (`web/`)** | `next dev` / `next start` / Docker (`127.0.0.1:3000`) | Vercel / Node HTTPS (`NEXT_PUBLIC_SITE_URL` + TLS) |
 | **Backend AI (`api/`)** | Uvicorn FastAPI (`127.0.0.1:8000`), `PROCESS_PDF_SYNC=false`, `asyncio.Semaphore(1)` | Render / Railway / kontainer *cloud* (`PROCESS_PDF_SYNC=false`) atau Vercel Python *Serverless* (`PROCESS_PDF_SYNC=true`) |
-| **Penyedia AI (`AI_PROVIDER`)** | `ollama` → `127.0.0.1:11434` (`qwen2.5:3b` dan `nomic-embed-text:latest` `768d`) | `gemini` → `https://generativelanguage.googleapis.com/v1beta` (`gemini-2.5-flash` dan `gemini-embedding-001` `768d` + normalisasi L2) |
+| **Penyedia AI (`AI_PROVIDER`)** | `ollama` → `127.0.0.1:11434` (`qwen2.5:3b` dan `nomic-embed-text:latest` `768d`) | `gemini` → `https://generativelanguage.googleapis.com/v1beta` (**Konfigurasi bawaan repositori:** generatif `gemini-2.5-flash` dan *embedding* `gemini-embedding-001` `768d` + normalisasi L2; **hosting Vercel:** model generatif **Gemini 3.5 Flash Lite** berdasarkan konfirmasi pengguna melalui *environment deployment* di luar repository) |
 | **Basis Data dan Storage** | Proyek Supabase Cloud (HTTPS + RLS) atau Supabase CLI lokal | Supabase Cloud Terkelola (PostgreSQL + `pgvector` + `pg_cron` + Storage + Edge Functions) |
-| **Privasi Data PDF** | **0** transmisi teks dokumen ke layanan AI eksternal (`NFR-PRV-01`) | *Chunk* dikirim terenkripsi TLS `>= 1.2` setelah modal persetujuan eksplisit pengguna (`CloudAiConsentDialog` / `BR-20`) |
+| **Privasi Data PDF** | **0** transmisi teks dokumen ke layanan AI eksternal (`NFR-PRV-01`) | UI meminta persetujuan melalui `CloudAiConsentDialog`. FastAPI belum mewajibkan consent sebelum pengiriman. Lihat [AUD-03](../audit/AUD-03-follow-up.md) |
 | **Kewaspadaan Operasional** | Pastikan Ollama *bind* `127.0.0.1` (`NFR-NET-01..03`), bukan `0.0.0.0` di jaringan publik. | **Penting (`BR-16`):** Mengganti `AI_PROVIDER` di tengah penggunaan memicu `409 EMBED_PROVIDER_MISMATCH` pada PDF lama hingga diindeks ulang; pembatas laju dalam memori bersifat per instans. |
 
 ---
@@ -836,7 +841,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 | `SUPABASE_STORAGE_BUCKET` | `dokumen-pdf` | Nama *bucket* privat Storage |
 | `AI_PROVIDER` | `ollama` | `ollama` atau `gemini` |
 | `OLLAMA_URL`, `OLLAMA_EMBED_MODEL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_KEEP_ALIVE` | `http://127.0.0.1:11434`, `nomic-embed-text`, `qwen2.5:3b`, `30m` | Konfigurasi *host* dan model Ollama lokal |
-| `GEMINI_API_KEY`, `GEMINI_API_URL`, `GEMINI_EMBED_MODEL`, `GEMINI_CHAT_MODEL` | `""`, `https://generativelanguage.googleapis.com/v1beta`, `gemini-embedding-001`, `gemini-2.5-flash` | **Rahasia `GEMINI_API_KEY` dilarang ditulis ke repositori** |
+| `GEMINI_API_KEY`, `GEMINI_API_URL`, `GEMINI_EMBED_MODEL`, `GEMINI_CHAT_MODEL` | `""`, `https://generativelanguage.googleapis.com/v1beta`, `gemini-embedding-001`, `gemini-2.5-flash` | **Rahasia `GEMINI_API_KEY` dilarang ditulis ke repositori.** Konfigurasi bawaan repositori `GEMINI_CHAT_MODEL=gemini-2.5-flash` dan `GEMINI_EMBED_MODEL=gemini-embedding-001`; berdasarkan konfirmasi pengguna, *deployment* hosting Vercel mengonfigurasi model generatif **Gemini 3.5 Flash Lite** melalui *environment* di luar repository |
 | `SIMILARITY_THRESHOLD` | `0.65` | Ambang kemiripan *cosine* minimal RAG |
 | `PROCESS_PDF_SYNC` | `false` | `true` hanya untuk *serverless* agar *embed* latar belakang selesai sebelum respons HTTP ditutup |
 | `ENABLE_DOCS` | `false` | Nonaktifkan `/docs`, `/redoc`, dan `/openapi.json` di produksi |
@@ -859,7 +864,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 1. Aktifkan ekstensi `vector` dan `pg_cron` pada basis data Supabase target.
 2. Terapkan **11 migrasi** secara berurutan kronologis: `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql` → `202612260001_p0_alignment.sql` → `202612260002_p1_features.sql` → `202612260003_p2_features.sql` → `202612270001_admin_monitoring_maintenance.sql` *(catatan historis `2026-12-27` melaporkan katalog `14` tabel dan RPC terkait telah aktif di Supabase; audit statis saat ini hanya memverifikasi ulang DDL migrasi lokal serta membiarkan uji isolasi 2-akun `14` tabel tetap `NOT RUN`)*.
 3. Terapkan 2 Edge Functions dengan rahasia terkelola Supabase (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`): `admin-pengguna` dan `hapus-akun-mandiri`.
-4. Tambahkan minimal 1 admin awal ke tabel `public.admin_pahamin` lewat SQL Editor terotorisasi jika mengaktifkan `/admin`.
+4. Tambahkan minimal 1 admin awal ke tabel `public.admin_pahamin` melalui SQL Editor terotorisasi jika mengaktifkan `/admin`.
 
 #### 4.2 Strategi Pencadangan, Rollback, dan Pemulihan Insiden
 - **Pencadangan (*Backup*):** Andalkan pencadangan harian PostgreSQL Supabase dan ekspor portabel JSON/CSV pengguna (`FR-PRIV-01`); *bucket* `dokumen-pdf` dapat dipulihkan dari cuplikan Storage platform *cloud* atau unggah ulang PDF jika rusak.
@@ -875,7 +880,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 
 **ID Diagram:** DIA-DB-001  
 **Acuan:** [SKPL.md](../requirements/SKPL.md) | [database-design.md](../design/database-design.md)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ```mermaid
 classDiagram
@@ -986,7 +991,7 @@ classDiagram
 
 **ID Diagram:** DIA-DB-002  
 **Acuan:** [database-design.md](../design/database-design.md) (`backend/supabase/migrations/202611180001..202612270001`)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ```mermaid
 erDiagram
@@ -1148,7 +1153,7 @@ erDiagram
 
 **ID Diagram:** DIA-ARC-001  
 **Acuan:** [architecture.md](../design/architecture.md) | [component-design.md](../design/component-design.md)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ```mermaid
 flowchart TB
@@ -1176,8 +1181,8 @@ flowchart TB
     end
 
     subgraph Providers["Penyedia AI Eksternal"]
-        Ollama["Ollama Loopback (qwen2.5:3b + nomic-embed-text 768d)"]
-        Gemini["Google Gemini HTTPS (gemini-2.5-flash + gemini-embedding-001 768d)"]
+        Ollama["Ollama Loopback — Pengembangan Lokal (qwen2.5:3b + nomic-embed-text 768d)"]
+        Gemini["Google Gemini HTTPS (Default Repo: gemini-2.5-flash; Hosting Vercel*: Gemini 3.5 Flash Lite + gemini-embedding-001 768d)"]
     end
 
     Browser <-->|"Cookies SSR / Pages"| Proxy --> SSR
@@ -1205,7 +1210,7 @@ flowchart TB
 
 **ID Diagram:** DIA-ACT-001  
 **Acuan:** [business-rules.md](../requirements/business-rules.md) (`STT-01..03`) | [process-design.md](../design/process-design.md)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ### 1. Siklus Status Tugas (`STT-01`)
 
@@ -1249,7 +1254,7 @@ stateDiagram-v2
 
 **ID Diagram:** DIA-SEQ-001  
 **Acuan:** [process-design.md](../design/process-design.md) | [api-contract.md](../design/api-contract.md)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ---
 
@@ -1392,7 +1397,7 @@ sequenceDiagram
 
 **ID Diagram:** DIA-DEP-001  
 **Acuan:** [deployment-design.md](../design/deployment-design.md) (`NFR-PRV-06`)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 ```mermaid
 flowchart LR
@@ -1430,7 +1435,7 @@ flowchart LR
 
 **ID Diagram:** DIA-UC-001  
 **Acuan:** [SKPL.md](../requirements/SKPL.md) | [use-case-specification.md](../requirements/use-case-specification.md)  
-**Terakhir Diperbarui:** `2026-12-29` *(konsolidasi dalam `DPPL.md v2.4.2`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
+**Terakhir Diperbarui:** `2026-12-31` *(konsolidasi dalam `DPPL.md v2.5.0`; sumber diagram modular historis bertanggal `2026-12-27` — `DOC-R05`)*
 
 Aktor aplikasi terdiri atas **Mahasiswa** dan **Administrator Operasional**. Layanan eksternal (*Supabase*, *Ollama*, *Gemini*) tidak dimodelkan sebagai aktor.
 
@@ -1492,8 +1497,8 @@ Desain yang memiliki implementasi dicatat sebagai kondisi aktual sesuai baseline
 
 | Keputusan / Kontrak | Status ADR Formal | Implementasi Kode Aktual | Status Pengujian dan Penyelarasan |
 |---|---|---|---|
-| **`ADR-01` s.d. `ADR-12`** | **`Accepted`** | Diimplementasikan sesuai cakupan arsitektur dasar hingga `v2.0.0` (CRUD via `@supabase/ssr`, AI via FastAPI `AiClient`, isolasi admin, RAG, kuota) | Unit test lokal tersedia pada 45 berkas (`209` test historis); beberapa skenario UAT *live* P1/P2/2-akun `14` tabel masih `NOT RUN` |
-| **`ADR-13`** (*Resolusi konfirmasi draf `FR-TASK-13`*) | **`Accepted`** *(Opsi A — `2026-12-30`)* | Rute *proxy* mati `/api/tasks/confirm` dihapus; `useTaskDraftStore.confirmDraft()` memvalidasi lokal via Zod dan menyimpan langsung via `useMatrixStore.addTask()` (`Next.js → Supabase`, RLS aktif) dengan `id: item.clientId` (verifikasi `23505` via `SELECT` ber-RLS + kecocokan atribut + sync `diperbaruiPada`), *cancellation* & `clearDrafts()` aman (`activeConfirmRun` + `runId`), serta penanganan `syncTaskLinks()` pada sukses penuh maupun *partial failure* | `20/20` unit test di `composer-task-mode.test.ts` lulus (`2026-12-30`, total `224/224` PASS, `F05: RESOLVED`); uji *live* Supabase tetap **`NOT RUN`** (`F01`) |
+| **`ADR-01` s.d. `ADR-12`** | **`Accepted`** | Diimplementasikan sesuai cakupan arsitektur dasar hingga `v2.0.0` (CRUD via `@supabase/ssr`, AI via FastAPI `AiClient`, isolasi admin, RAG, kuota) | Baseline pengujian otomatis checkpoint `F05` (`2026-12-30`): **`224/224 PASS`** pada `45` berkas (`46` Python `unittest` + `14` Node `--test` + `164` Vitest; menggantikan catatan historis `209/209`); `F01` dan skenario UAT *live* P1/P2/2-akun `14` tabel tetap **`OPEN / NOT RUN`** |
+| **`ADR-13`** (*Resolusi konfirmasi draf `FR-TASK-13`*) | **`Accepted`** *(Opsi A — `2026-12-30`)* | Rute *proxy* mati `/api/tasks/confirm` dihapus; `useTaskDraftStore.confirmDraft()` memvalidasi lokal via Zod dan menyimpan langsung via `useMatrixStore.addTask()` (`Next.js → Supabase`, RLS aktif) dengan `id: item.clientId` (verifikasi `23505` via `SELECT` ber-RLS + kecocokan atribut + sync `diperbaruiPada`), *cancellation* & `clearDrafts()` aman (`activeConfirmRun` + `runId`), serta penanganan `syncTaskLinks()` pada sukses penuh maupun *partial failure* | `20/20` unit test di `composer-task-mode.test.ts` lulus (`2026-12-30`, total **`224/224 PASS`**: `46` Python + `14` Node + `164` Vitest, `F05: RESOLVED`); uji *live* Supabase tetap **`OPEN / NOT RUN`** (`F01`) |
 | **`ADR-14`** (*Security Gateway dan Rate Limit Hardening*) | **`Proposed`** *(belum disahkan)* | Rencana penguatan untuk celah `G-SEC-01` (`pip-audit`/`npm audit` CI), `G-SEC-02` (`_rate_buckets` in-memory), dan `G-SEC-03` (asimetri `task-gateway.ts` saat env kosong) **belum diterapkan** | `NFR-SEC-15` tetap **`BLOCKED`**; pembatas laju terpusat belum dibuat |
 | **`ADR-15`** (*Accountability Audit Trails*) | **`Proposed`** *(belum disahkan)* | Rencana tabel `audit_admin` (`BR-22`, terkait `G-SEC-06`) pada `202612250001_admin.sql` **belum diterapkan**; yang tersedia baru `riwayat_aktivitas` mahasiswa (`202612260003_p2_features.sql`) | `BR-22` berstatus `Missing — Proposed` pada `SKPL.md` |
 
@@ -1506,7 +1511,7 @@ Kebutuhan ditelusuri memakai ID `FR-*`, `NFR-*`, `BR-*`, dan `UC-*` yang diperta
 
 ## Class Diagram Aplikasi PahaMIn
 
-Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (konsolidasi `DPPL.md v2.4.2` untuk target aplikasi `v2.0.0`, mencakup paket `P0/P1/P2` dan `dashboardAdmin`; diselaraskan dengan **[`SKPL.md`](../requirements/SKPL.md)** `v2.4.1`). *(Catatan historis: artefak mandiri terdahulu disusun pada `v1.3.0` + Working Tree `P2` — `DOC-R05`.)*
+Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (konsolidasi `DPPL.md v2.5.0` untuk target aplikasi `v2.0.0`, mencakup paket `P0/P1/P2` dan `dashboardAdmin`; diselaraskan dengan **[`SKPL.md`](../requirements/SKPL.md)** `v2.5.0`). *(Catatan historis: artefak mandiri terdahulu disusun pada `v1.3.0` + Working Tree `P2` — `DOC-R05`.)*
 
 ## 1. Tujuan dan ruang lingkup
 
@@ -2805,7 +2810,7 @@ Alur autentikasi dan inti aplikasi PahaMIn menghubungkan lapisan antarmuka pengg
    - Memakai validasi `react-hook-form` + `zodResolver` (`web/lib/schemas/auth.ts`) dan `validators.ts` (`BR-19`) dengan pesan gagal netral serta `PasswordStrengthChecklist` pada `/register`.
 2. **Lapisan Kode dan Proteksi Sesi (`web/proxy.ts`, `web/lib/supabase/client.ts`, `web/lib/supabase/server.ts`):**
    - Form `LoginForm` memanggil `supabase.auth.signInWithPassword` dan `RegisterForm` memanggil `supabase.auth.signUp`.
-   - `web/proxy.ts` memverifikasi klaim sesi lewat `supabase.auth.getClaims()` (dan SSR pages memakai `getAuthenticatedServerUser()` / `getUser()`) pada seluruh rute terlindungi (`/ruang-paham`, `/matrix`, `/mata-kuliah`, `/kalender`, `/produktivitas`, `/riwayat-aktivitas`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`), sementara `/admin` diverifikasi lewat `PAHAMIN_ADMIN_EMAIL` + `akses_admin()`.
+   - `web/proxy.ts` memverifikasi klaim sesi melalui `supabase.auth.getClaims()` (dan SSR pages memakai `getAuthenticatedServerUser()` / `getUser()`) pada seluruh rute terlindungi (`/ruang-paham`, `/matrix`, `/mata-kuliah`, `/kalender`, `/produktivitas`, `/riwayat-aktivitas`, `/profile`, `/settings`, `/pengaturan`, `/bantuan`), sementara `/admin` diverifikasi melalui `PAHAMIN_ADMIN_EMAIL` + `akses_admin()`.
 3. **Lapisan Basis Data (`auth.users` dan `14 tabel public`):**
    - Identitas `auth.users.id` menjadi kunci `user_id` dengan *Row Level Security* (`auth.uid() = user_id AND sesi_aktif()`).
    - Saat login atau callback OAuth, `touchUserProfile()` (`web/lib/authApi.ts`) dan `/auth/callback` menyinkronkan `profil_pengguna` melalui **`UPDATE` kolom `diperbarui_pada`** (sesuai column-level `GRANT`, bukan `UPSERT`).
@@ -2920,7 +2925,7 @@ Selain alur autentikasi di atas, alur inti Ruang Paham pada DPPL Bab 6.1b (Ungga
 | **IMK (Ruang Paham)** | `web/app/ruang-paham/page.tsx`, `web/components/ruang-paham/ruang-paham-view.tsx`, `chat-workspace.tsx`, `chat-composer.tsx`, `chat-message-list.tsx`, `active-document-bar.tsx`, `document-status-banner.tsx` | `RuangPahamView()`, `ActiveDocumentBar()`, `DocumentStatusBanner()`, `ChatWorkspace()` | Menampilkan status `PENDING`/`PROCESSING`/`READY`/`FAILED`, panel Ringkas Materi, quick prompt, mode `Chat \| Tugas`, sitasi tooltip `Halaman X`, dan label `Di luar cakupan materi` |
 | **Kode Klien dan State** | `web/lib/stores/ruang-paham-store.ts`, `web/lib/ai/ruang-paham-actions.ts`, `web/lib/ai/client.ts`, `web/lib/schemas/ruang-paham.ts` | `useRuangPahamStore`, `sendMessage()`, `refreshProcessingDocuments()`, `summarizeDocument()`, `fetchDocumentSnapshots()`, `waitUntilDocumentSettled()`, `sendChatQuestion()`, `deleteDocument()` | Menjalankan urutan `DD-03` (`INSERT` tanpa `status_proses` → Storage `dokumen-pdf` → `/api/ai/process`), polling 2 detik (`DD-05`), persistensi `activeStyle`, paginasi dokumen/chat, validasi Zod, dan penghapusan Storage sebelum basis data (`DPPL 4.7`) |
 | **Kode Gateway (`DD-01`)** | `web/lib/ai/csrf.ts`, `web/lib/ai/gateway.ts`, `web/app/api/ai/process/route.ts`, `summary/[document_id]/route.ts`, `chat/route.ts` | `validateCsrfRequestHeaders()`, `forwardAiRequest()` | Cek CSRF (`Origin` + `application/json`), autentikasi sesi SSR, meneruskan Bearer JWT, `X-Request-ID`, timeout 65 detik, dan `Cache-Control: no-store` |
-| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ai_client.py`, `api/clients/ollama_client.py`, `api/clients/gemini_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `AiClient`, `OllamaClient`, `GeminiClient`, `SupabaseClient`, `LlmLimits` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `768d` (`nomic-embed-text` default / `gemini-embedding-001` opsional), pencarian top-5 `cari_potongan` (`threshold 0.65`), generasi `qwen2.5:3b` (atau `gemini-2.5-flash` cloud), `insufficient_context`, mode `PROCESS_PDF_SYNC`, `GET /llm/limits`, dan isolasi `404` (`DD-04`) |
+| **Backend AI (FastAPI)** | `api/routers/documents.py`, `api/routers/chat.py`, `api/services/pdf_service.py`, `api/services/rag_service.py`, `api/clients/ai_client.py`, `api/clients/ollama_client.py`, `api/clients/gemini_client.py`, `api/clients/supabase_client.py`, `api/core/security.py` | `DocumentProcessingService`, `SummaryService`, `RagChatService`, `AiClient`, `OllamaClient`, `GeminiClient`, `SupabaseClient`, `LlmLimits` | Validasi isi PDF (`%PDF-`, `<= 5MB`, `<= 20` halaman), embedding `768d` (`nomic-embed-text` pengembangan lokal / `gemini-embedding-001` default cloud), pencarian top-5 `cari_potongan` (`threshold 0.65`), generasi `qwen2.5:3b` (pengembangan lokal) atau Gemini cloud (`gemini-2.5-flash` default repo; **Gemini 3.5 Flash Lite** pada hosting Vercel berdasarkan konfirmasi pengguna di luar repo), `insufficient_context`, mode `PROCESS_PDF_SYNC`, `GET /llm/limits`, dan isolasi `404` (`DD-04`) |
 | **Basis Data (`pgvector` + RLS)** | `backend/supabase/migrations/202611180001` s.d. `202612250001_admin.sql` + Edge Function `admin-pengguna` | `dokumen`, `potongan_dokumen`, `pesan_chat`, `admin_pahamin`, `cari_potongan()`, `periksa_kuota_dokumen()`, `perbarui_streak_belajar()`, `akses_admin()`, `ringkasan_admin()` | Menegakkan kuota 10 dokumen, RLS via JWT pengguna (`DD-02`), indeks HNSW cosine, persistensi riwayat `pesan_chat`, pembaruan `streak_belajar` otomatis, serta fungsi RPC dan Edge Function terisolasi untuk `/admin` |
 
 ### 8.4 Pemetaan modul tambahan (`v1.0.0` – integrasi `/admin`)
@@ -2930,7 +2935,7 @@ Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1
 | Lapisan / Area | Berkas Implementasi Aktual | Kelas / Simbol Utama | Kesesuaian dengan Diagram |
 |---|---|---|---|
 | **Tipe dan Shell Bersama** | `web/types/domain.ts`, `web/components/layout/workspace-shell.tsx`, `app-sidebar.tsx`, `sidebar-brand.tsx`, `sidebar-nav.tsx`, `sidebar-documents.tsx`, `app-header.tsx`, `header-notifications.tsx`, `Navbar.tsx`, `web/lib/stores/notification-store.ts`, `safe-storage.ts`, `web/lib/hooks/use-workspace-sidebar-actions.ts` | `WorkspaceShell`, `AppSidebar`, `SidebarBrand`, `SidebarNav`, `HeaderNotifications`, `useNotificationStore`, `safeLocalStorage`, `AdminLoginForm` (rute `/admin`), `MatrixTaskItem`, `UserPreferences`, `FeedbackEntry` | Kontrak domain bersama, navigasi `"Notebook baru"` langsung membuka sesi kosong, notifikasi lonceng persisten lintas rute, dan `h-dvh`/`min-h-0` viewport shell (tanpa dialog klik logo `5×`) |
-| **Panel Administrasi (`/admin`)** | `web/app/admin/page.tsx`, `actions.ts`, `user-actions.ts`, `web/components/admin/*`, `web/lib/supabase/admin.ts`, `web/lib/admin/demo.ts`, `web/lib/schemas/admin.ts`, `backend/supabase/migrations/202612250001_admin.sql`, `backend/supabase/functions/admin-pengguna/index.ts` | `AdminContent`, `AdminFilters`, `SummaryPanel`, `UsersPanel`, `FeedbackPanel`, `FeedbackStatus`, `LlmLimits`, `UserActions`, `loginAdmin()`, `logoutAdmin()`, `updateFeedbackStatus()` | Verifikasi admin lewat `akses_admin()`, pembersihan sesi `signOut({ scope: "local" })`, pembacaan batas model aktif via `GET /llm/limits`, moderasi `umpan_balik.status`, dan provisioning akun lewat Edge Function `admin-pengguna` |
+| **Panel Administrasi (`/admin`)** | `web/app/admin/page.tsx`, `actions.ts`, `user-actions.ts`, `web/components/admin/*`, `web/lib/supabase/admin.ts`, `web/lib/admin/demo.ts`, `web/lib/schemas/admin.ts`, `backend/supabase/migrations/202612250001_admin.sql`, `backend/supabase/functions/admin-pengguna/index.ts` | `AdminContent`, `AdminFilters`, `SummaryPanel`, `UsersPanel`, `FeedbackPanel`, `FeedbackStatus`, `LlmLimits`, `UserActions`, `loginAdmin()`, `logoutAdmin()`, `updateFeedbackStatus()` | Verifikasi admin melalui `akses_admin()`, pembersihan sesi `signOut({ scope: "local" })`, pembacaan batas model aktif via `GET /llm/limits`, moderasi `umpan_balik.status`, dan provisioning akun melalui Edge Function `admin-pengguna` |
 | **Matriks Tugas dan Penguraian (*Parsing*) Tugas (`TaskService`)** | `web/lib/stores/matrix-store.ts`, `task-draft-store.ts`, `web/lib/supabase/fetch-tasks.ts`, `web/lib/tasks/*`, `web/app/api/tasks/*`, `web/lib/schemas/matrix.ts`, `web/components/matrix/*`, `web/components/tasks/*`, `web/lib/hooks/use-matrix-realtime.ts` | `useMatrixStore`, `useTaskDraftStore`, `forwardTaskRequest()`, `moveTaskInList()`, `QuadrantCard`, `TaskCard`, `MatrixComposer`, `ManualTaskForm`, `EditTaskPopover`, `DeleteTaskDialog` | Mengelola state global Zustand, internal scroll 2×2, `@hello-pangea/dnd`, penguraian (*parsing*)/konfirmasi tugas bahasa natural + fallback lokal, dukungan `tenggat` (`202612240001`), Supabase Realtime, serta rollback optimistik |
 | **Profil (`ProfileService`)** | `web/lib/schemas/profile.ts`, `web/lib/profile/profile-actions.ts`, `web/components/profile/profile-view.tsx`, `profile-stats-card.tsx` | `profileSchema`, `persistProfileChanges()`, `signOutAccount()` | Memisahkan validasi Zod (`react-hook-form`) dan mutasi Supabase dari tampilan |
 | **Pengaturan, Gaya Chat, dan Bantuan (`FeedbackService`)** | `web/lib/schemas/settings.ts`, `web/components/providers/app-preferences-provider.tsx`, `web/app/pengaturan/chat/page.tsx`, `web/app/settings/page.tsx`, `web/app/bantuan/page.tsx`, `web/components/settings/*` | `preferencesSchema`, `parseUserPreferences()`, `feedbackSchema`, `ChatSettingsView`, `SettingsView`, `HelpView` | Mengelola gaya penjelasan `activeStyle` (`localStorage` sinkron ke Ruang Paham), `profil_pengguna.preferensi` (tema `next-themes`, ukuran teks, bahasa, notifikasi), FAQ statis, dan `umpan_balik` (`bug`/`feedback`) |
@@ -2951,12 +2956,12 @@ Pada Sprint 3 (beserta penyatuan Opsi B pasca-merge `5c5ae4a`, rilis cloud `v1.1
 - [`docs/perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md`](../perancangan/Pemodelan_Prosedural_dan_Navigasi_PahaMIn.md): DFD Level 0/1, PSPEC, Decision Table `DT-01`–`DT-06`, dan Webpage Navigation Map `v2.0`.
 - [`docs/requirements/SKPL.md`](../requirements/SKPL.md): aktor, 22 use case, 87 `FR-*`, 54 `NFR-*`, `BR-01`–`BR-21` (dan usulan `BR-22`–`BR-25`), serta aturan domain.
 - `backend/supabase/queries/verifikasi_crud_dan_rls.sql`: skrip verifikasi `INSERT`, `SELECT`, constraint, dan isolasi RLS basis data (`v1.2.0`, mencakup 6 tabel awal).
-- [`docs/testing/DUPL.md`](../testing/DUPL.md) dan [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md): bukti pengujian lokal aktual (`45` berkas / `209` uji unit statis yang belum dijalankan ulang dalam audit dokumentasi ini) dan status verifikasi *live* yang masih `Pending Live Verification` / `NOT RUN`.
+- [`docs/testing/DUPL.md`](../testing/DUPL.md) dan [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md): bukti pengujian otomatis terbaru pada checkpoint `F05` (`45` berkas / **`224/224 PASS`**: `46` Python + `14` Node + `164` Vitest per `2026-12-30`; menggantikan catatan historis `209`) dan status verifikasi *live* (`F01`) yang tetap `OPEN / NOT RUN`.
 - [`docs/panduan/.cursorrules`](../panduan/.cursorrules): standar arsitektur PahaMIn yang menjadi batas implementasi.
 
 ## Pemodelan Prosedural (DFD, PSPEC, Decision Table) dan Peta Navigasi Web — PahaMIn
 
-Dokumen ini melengkapi **[DPPL PahaMIn](../design/DPPL.md)** (`v2.4.2`, target aplikasi `v2.0.0`) dan **[SKPL PahaMIn](../requirements/SKPL.md)** (`v2.4.1`) untuk pemodelan desain prosedural (*DFD, PSPEC, Decision Table*) serta peta navigasi situs (`P0/P1/P2` dan `dashboardAdmin`). *(Catatan historis: berkas mandiri terpisah masih berada pada `v1.3.0` + Working Tree `P2` — `DOC-R05`; tabel keputusan `DT-01..06` selengkapnya berada pada [`business-rules.md`](../requirements/business-rules.md).)*
+Dokumen ini melengkapi **[DPPL PahaMIn](../design/DPPL.md)** (`v2.5.0`, target aplikasi `v2.0.0`) dan **[SKPL PahaMIn](../requirements/SKPL.md)** (`v2.5.0`) untuk pemodelan desain prosedural (*DFD, PSPEC, Decision Table*) serta peta navigasi situs (`P0/P1/P2` dan `dashboardAdmin`). *(Catatan historis: berkas mandiri terpisah masih berada pada `v1.3.0` + Working Tree `P2` — `DOC-R05`; tabel keputusan `DT-01..06` selengkapnya berada pada [`business-rules.md`](../requirements/business-rules.md).)*
 
 ---
 
@@ -3082,7 +3087,7 @@ flowchart TD
 | Proses DFD | Deskripsi Singkat | Modul / Fungsi Utama | Kamus Data Aliran Utama (*Input → Keluaran*) | Penyimpanan Data |
 |---|---|---|---|---|
 | **1.0 Autentikasi, Proxy/Maintenance, dan Kedaulatan Akun** | Daftar/masuk (`BR-19`), PKCE OAuth, lupa/atur ulang sandi, guard pemeliharaan dan bypass admin (`web/proxy.ts`), ekspor bundel JSON/CSV, serta hapus akun mandiri (`DD-12`). | `authApi.ts`, `web/proxy.ts`, `getMaintenanceStatus()`, `verifyAdminToken()`, `hapus-akun-mandiri`, `fetchPortableExportBundle()`, `exportAccountData()` | `registerSchema` / request URL + `D10` (`status_maintenance`) + `D7` (bypass admin) + `D2,D3,D8,D9` (ekspor) → *Session Cookie* / Redirect `/maintenance` / Berkas JSON-CSV / Permintaan `EDGE` | `auth.users`, `D1`, `D2`, `D3`, `D7`, `D8`, `D9`, `D10` |
-| **2.0 Kelola Matriks Tugas dan Konkurensi** | CRUD 4 kuadran, status progres, terlambat, prasyarat asiklik, penguncian optimistis (*optimistic locking*, `BR-21`), pencatatan aktivitas tugas, dan tautan dokumen. | `useMatrixStore`, `moveTaskInList()`, `parseTasksFromText()`, `confirmTasks()`, `logUserActivity()` | `UpdateTaskDetailsPayload` + `expectedUpdatedAt` + daftar `D8` → `MatrixTaskItem[]` / peringatan `409 TASK_CONFLICT` + log `D9` | `D2`, `D8`, `D9` |
+| **2.0 Kelola Matriks Tugas dan Konkurensi** | CRUD 4 kuadran, status progres, terlambat, prasyarat asiklik, penguncian optimistis (*optimistic locking*, `BR-21`), pencatatan aktivitas tugas, dan tautan dokumen. | `useMatrixStore`, `useTaskDraftStore.confirmDraft()`, `validateConfirmTasksRequest()`, `moveTaskInList()`, `parseTasksFromText()`, `logUserActivity()` | `UpdateTaskDetailsPayload` + `expectedUpdatedAt` + daftar `D8` → `MatrixTaskItem[]` / peringatan `409 TASK_CONFLICT` + log `D9` | `D2`, `D8`, `D9` |
 | **3.0 Proses PDF, Arsip, Versi, dan Ringkasan** | Validasi server, penjaga *state* konkurensi, kuota non-arsip `10`, versi PDF, `embed_provider`, dan ringkasan berbatas laju. | `DocumentProcessingService`, `SummaryService`, `require_summary_user` | Biner PDF (`<= 5 MB`) / permintaan ringkas → `ChunkData` (`768d`) + `embed_provider` + status proses dan teks `SummaryResponse` ke `M` | `ST`, `D3`, `D4` |
 | **4.0 Tanya Jawab RAG dan Ekstraksi AI** | Cek kompatibilitas penyedia (`D3`), temu kembali top-5 (`D4`) + verifikasi sitasi (`BR-15`), ekstraksi jadwal PDF, rekomendasi prioritas (`D2`, `D8`), dan pemicuan *streak* (`D1`). | `RagChatService`, `TaskExtractionService`, `RecommendTasksService`, `rag_retrieval.py` | `ChatRequest` / permintaan ekstrak / data `D2,D8,D3,D4` → `ChatResponse` bersitasi / `DraftTaskItem[]` ke `M` + baris `D5` + update `streak_belajar` (`D1`) | `D1`, `D2`, `D3`, `D4`, `D5`, `D8` |
 | **5.0 Profil, Setelan, dan Bantuan** | Biodata akademik, preferensi sinkron basis data, persetujuan mode *cloud*, statistik ringkas profil, FAQ, dan laporan `umpan_balik`. | `persistProfileChanges()`, `ProfileView`, `SettingsView`, `HelpView`, `FeedbackHistoryPanel` | `profileSchema`, `preferencesSchema`, `feedbackSchema`, hitungan `D2/D3` → `profil_pengguna`, `umpan_balik`, data profil dan riwayat laporan ke `M` | `D1`, `D2`, `D3`, `D6` |

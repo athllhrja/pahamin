@@ -1,12 +1,12 @@
 # F01 Live Testing Pack — PahaMIn (Indeks & Panduan Orkestrasi)
 
 **ID Dokumen:** `TST-F01-PACK-001`
-**Versi Dokumen:** `1.2.0` *(Revisi terkontrol berbasis audit independen `v1.1.1` `AUD-01`–`AUD-10` — belum dieksekusi)*
+**Versi Dokumen:** `1.2.1` *(Revisi terkontrol berbasis audit independen `v1.1.1` `AUD-01`–`AUD-10` — belum dieksekusi)*
 **Baseline Kode (HEAD):** `3f65a5c9814bc4596ee3002650addc88aeb95101` *(branch `main`, pasca-resolusi `F02` & `F05` `ADR-13` `Accepted` Opsi A; automated test `224/224` PASS)*
-**Tanggal Revisi:** `2026-12-30`
+**Tanggal Revisi:** `2026-12-31`
 **Status Paket:** `Ready for Independent Execution (With Documented Limitations)` *(Status `F01` pada `DUPL.md` dan `traceability-matrix.md` tetap `OPEN` / `NOT RUN` sampai seluruh pengujian wajib DUPL dieksekusi dan buktinya diverifikasi)*
-**Status Git Dokumen F01:** File induk ini (`docs/testing/F01-LIVE-TEST-PACK.md`) dan kelima paket modular (`F01-PACK-A` s.d. `F01-PACK-E`) berstatus **`untracked`** pada working tree lokal (belum di-commit/push).
-**Single Source of Truth (SSOT):** [DUPL.md](DUPL.md) (`v2.6.5`) | [traceability-matrix.md](traceability-matrix.md) (`v2.3.1`) | [ADR-13](../decisions/architecture-decision-records/ADR-13-proposed-tasks-confirm-resolution.md) (`Accepted`, Opsi A)
+**Status Git Dokumen F01:** File induk ini (`docs/testing/F01-LIVE-TEST-PACK.md`) dan kelima paket modular (`F01-PACK-A` s.d. `F01-PACK-E`) telah di-commit pada `HEAD` `6699c04` (`docs: add F01 live testing documentation pack`).
+**Single Source of Truth (SSOT):** [DUPL.md](DUPL.md) (`v2.6.6`) | [traceability-matrix.md](traceability-matrix.md) (`v2.4.2`) | [ADR-13](../decisions/architecture-decision-records/ADR-13-proposed-tasks-confirm-resolution.md) (`Accepted`, Opsi A)
 
 ---
 
@@ -16,7 +16,7 @@ Dokumen ini adalah **indeks dan panduan orkestrasi** paket pengujian *live* **F0
 
 ### 1.1 Hubungan dengan DUPL (Single Source of Truth)
 
-1. **[DUPL.md](DUPL.md) (`v2.6.5`) adalah satu-satunya Single Source of Truth** untuk status pengujian, prioritas (`P1`/`P2`), kewajiban penutupan `F01`, dan cakupan `TC-LIVE-01` sampai `TC-LIVE-10`.
+1. **[DUPL.md](DUPL.md) (`v2.6.6`) adalah satu-satunya Single Source of Truth** untuk status pengujian, prioritas (`P1`/`P2`), kewajiban penutupan `F01`, dan cakupan `TC-LIVE-01` sampai `TC-LIVE-10`.
 2. **Pemisahan paket hanya mengatur urutan dan modularitas pelaksanaan, TIDAK mengurangi kewajiban DUPL.** Tidak ada skenario wajib (`mandatory`) yang diubah menjadi opsional (`optional`).
 3. **Aturan `BLOCKED` dan `NOT RUN`:** Jika suatu skenario atau subtes belum dapat dijalankan secara deterministik tanpa mengubah source code atau belum memiliki prasyarat alat/lingkungan, statusnya wajib tetap **`BLOCKED`** atau **`NOT RUN`** beserta alasan teknisnya.
 4. **Batasan Ketat Sesi Revisi Ini:** Tidak ada live test yang dijalankan, tidak ada mutasi database/Supabase, tidak ada perubahan source code/SQL migration/RLS/konfigurasi, dan berkas DOCX tidak disentuh.
@@ -45,7 +45,7 @@ Berdasarkan verifikasi langsung terhadap [DUPL.md](DUPL.md) §3 (`v2.6.5`), peme
 | **Pack B** | [F01-PACK-B-RAG-DOCUMENT.md](F01-PACK-B-RAG-DOCUMENT.md) | Upload, validasi PDF, parsing, ekstraksi, chunking, embedding, pencarian vektor (`cari_potongan`), ketahanan RAG (luar materi, prompt injection, anti-sitasi palsu), *benchmark* RAG *warm* & *cold start*, dan pembaruan versi PDF (`bump_version`) | `TC-LIVE-02`, `TC-LIVE-03` (`NFR-PERF-01..04`), `TC-LIVE-06A` (`FR-DOC-15`) | `P1` (Wajib) |
 | **Pack C** | [F01-PACK-C-PERFORMANCE-RELIABILITY.md](F01-PACK-C-PERFORMANCE-RELIABILITY.md) | Beban *browser* `100` tugas & `50` agenda, validasi batas PDF (`> 5 MB`, `> 20` halaman, PDF hasil scan `< 100` karakter), *retry* & *error handling*, rekomendasi prioritas AI (`FR-AI-02`), akurasi ekstraksi korpus `5` PDF (*ground truth*), metrik & bukti performa | `TC-LIVE-08` *(+ rujukan silang metrik `TC-LIVE-03`)* | `P2` (Wajib DUPL) |
 | **Pack D** | [F01-PACK-D-UX-ADMIN-OAUTH.md](F01-PACK-D-UX-ADMIN-OAUTH.md) | Browser & responsif `360px` rute `P1/P2`, aksesibilitas keyboard/visual, login admin *hosting* `/login -> /admin`, monitoring & `/maintenance`, hapus akun mandiri `<= 10s`, Google OAuth PKCE, CRUD Akademik/Kalender/Produktivitas, serta tindak lanjut `F07` (`FR-TASK-19,20`, `FR-PRIV-01`) | `TC-LIVE-04`, `TC-LIVE-05`, `TC-LIVE-06B` (`FR-PRIV-02`, `NFR-PRV-05`), `TC-LIVE-07`, `TC-LIVE-10`, tindak lanjut `F07` | `P1` (`05,06,10`), `P2` (`04,07`) |
-| **Pack E** | [F01-PACK-E-SECURITY.md](F01-PACK-E-SECURITY.md) | Keamanan aplikasi, autentikasi & otorisasi lintas endpoint/gateway, security headers & cookie `HttpOnly`, audit dependensi (`npm audit`/`pip-audit`), keamanan jaringan LAN (`NFR-NET-01..03`), audit WCAG/`axe-core`, dan `pg_cron` *timeout* dokumen (`> 10` menit → `FAILED`/`TIMEOUT`) | `TC-LIVE-09` *(+ verifikasi keamanan lintas modul)* | `P2` (Wajib DUPL) |
+| **Pack E** | [F01-PACK-E-SECURITY.md](F01-PACK-E-SECURITY.md) | Keamanan aplikasi, autentikasi & otorisasi lintas endpoint/gateway, security headers & atribut cookie sesi *(termasuk catatan `AUD-01` pada `NFR-SEC-05`)*, audit dependensi (`npm audit`/`pip-audit`), keamanan jaringan LAN (`NFR-NET-01..03`), audit WCAG/`axe-core`, dan `pg_cron` *timeout* dokumen (`> 10` menit → `FAILED`/`TIMEOUT`) | `TC-LIVE-09` *(+ verifikasi keamanan lintas modul)* | `P2` (Wajib DUPL) |
 
 ---
 
@@ -175,3 +175,8 @@ Temuan **`F01` tetap berstatus `OPEN` / `NOT RUN`** dan **TIDAK BOLEH ditutup (`
 3. Tidak ada defect berseverity `CRITICAL` atau `HIGH` yang masih terbuka.
 4. Seluruh prosedur cleanup data `[UJI-F01]`, `riwayat_aktivitas`, Storage, dan mode maintenance telah terverifikasi bersih.
 5. Hasil eksekusi resmi telah direkonsiliasi kembali ke [DUPL.md](DUPL.md) dan [traceability-matrix.md](traceability-matrix.md) melalui proses revisi terkontrol terpisah.
+
+
+**Catatan revisi 1.2.1**
+
+Rujukan versi DUPL pada `1.1` dan `1.2` diselaraskan ke v2.6.6 pada 2026-12-31. Status eksekusi F01 tetap OPEN / NOT RUN.

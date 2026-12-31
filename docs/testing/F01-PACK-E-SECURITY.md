@@ -1,7 +1,7 @@
 # F01 Pack E — Keamanan Aplikasi, Autentikasi/Otorisasi, Jaringan, Dependensi, WCAG, & `pg_cron` (`TC-LIVE-09`)
 
 **ID Paket:** `TST-F01-PACK-E`
-**Versi:** `1.2.1` *(Revisi terbatas `FAUD-01` & `FAUD-03`; mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.5`)*
+**Versi:** `1.2.1` *(Revisi terbatas `FAUD-01` & `FAUD-03`; mengacu pada [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) `v1.2.0` dan [DUPL.md](DUPL.md) `v2.6.6`)*
 **Pemetaan DUPL:**
 - **`TC-LIVE-09`** (`P2`, Wajib DUPL): Audit dependensi (`NFR-SEC-15`), keamanan jaringan LAN (`NFR-NET-01..03`), audit aksesibilitas WCAG & `axe-core` (`NFR-UX-02,06`), dan `pg_cron` *timeout* dokumen (`NFR-REL-03`).
 - **Pemeriksaan Keamanan Aplikasi Tambahan yang Diwajibkan DUPL:** Autentikasi & otorisasi gateway API (`NFR-SEC-02,03,06,14,18`), *security headers* (`NFR-SEC-16`), isolasi origin & nol *service-role key* di klien (`NFR-SEC-09`, `NFR-NET-04,06`).
