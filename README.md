@@ -301,7 +301,7 @@ Gunakan akun demo yang disediakan untuk mencoba aplikasi. Informasi *password* d
 | 4 | **DUPL (Markdown)** | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji, dan status verifikasi pengujian. |
 | 5 | **RTM** | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
 | 6 | **F01 Live Testing Pack** | [docs/testing/F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md) | Panduan paket pengujian *live* modular (`Pack A`–`Pack E`) untuk verifikasi sistem secara menyeluruh. |
-| 7 | **OO Metric** | [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) | Laporan pengukuran kompleksitas dan keterpeliharaan kode menggunakan metrik berorientasi objek. |
+| 7 | **OO Metric** | [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) | Laporan pengukuran OO Metric terbaru PahaMIn terhadap kondisi kode terkini (`Radon`, `Lizard`, `ESLint`, dan metrik CK). |
 | 8 | **Architecture Decision Records** | [docs/decisions/](docs/decisions/) | Kumpulan catatan keputusan arsitektur penting (`ADR`) beserta alasan pemilihannya. |
 | 9 | **Panduan Instalasi** | [docs/panduan/RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) | Runbook teknis untuk instalasi lokal, migrasi Supabase, Docker, dan pemecahan masalah. |
 
@@ -339,10 +339,11 @@ Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/
 
 ### Laporan Hasil Pengukuran
 
-- **Laporan Historis (`v0.3.0` dan pasca-Sprint 3):** [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) — memuat rincian perhitungan CK Metrics (`WMC`, `DIT`, `NOC`, `RFC`, `CBO`, `LCOM`), tangkapan layar hasil Radon, Lizard, serta ESLint pada baseline historis tersebut.
-- **Catatan Baseline Audit (`v2.0.0`):** [docs/audit/repository-documentation-audit.md](docs/audit/repository-documentation-audit.md) — mencatat pengukuran ulang Radon dan Lizard pada baseline audit yang lebih baru secara terpisah dari angka historis `v0.3.0`.
+- **Laporan Pengukuran Terkini (`main` commit `4f21d95`):** [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) — laporan pengukuran OO Metric terbaru PahaMIn yang memuat metrik CK per kelas (`WMC`, `DIT`, `NOC`, `CBO`, `RFC`, `LCOM1`), hasil pengukuran `Radon`, `Lizard`, dan `ESLint complexity`, evaluasi heuristik, rekomendasi perbaikan, serta perbandingan terhadap baseline sebelumnya.
+- **Dokumen Verifikasi Terkait (`1176b18`):** [docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md](docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md) — catatan verifikasi terbatas terhadap baseline pengukuran `1176b18` beserta status tindak lanjut temuan `VER-01` s.d. `VER-04`.
+- **Baseline Historis (`v0.3.0` dan pasca-Sprint 3, arsip):** [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) — dipertahankan utuh sebagai arsip perbandingan historis beserta tangkapan layar alat ukur pada fase tersebut.
 
-> **Catatan:** Angka pada `LAPORAN_OO_METRIC.md` merupakan baseline historis dan tidak disajikan sebagai hasil pengukuran terbaru. Rujuk kedua dokumen di atas untuk melihat konteks versi dan tanggal masing-masing pengukuran.
+> **Catatan:** Rujukan utama OO Metric PahaMIn adalah `LAPORAN_OO_METRIC_TERKINI.md`. Dokumen `LAPORAN_OO_METRIC.md` disimpan khusus sebagai arsip baseline historis.
 
 ---
 
@@ -364,4 +365,4 @@ PahaMIn dikembangkan oleh **Kelompok IMPAL 03-07** (Kelas IF 04-03, Program Stud
 
 - **Aplikasi Web:** [https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)
 - **Repository GitHub:** [https://github.com/athllhrja/pahamin](https://github.com/athllhrja/pahamin)
-- **Dokumentasi Utama:** [SKPL](docs/requirements/SKPL.md) &middot; [DPPL](docs/design/DPPL.md) &middot; [User Manual](docs/panduan/USER_MANUAL.md) &middot; [DUPL](docs/testing/DUPL.md) &middot; [OO Metric](docs/qa/LAPORAN_OO_METRIC.md)
+- **Dokumentasi Utama:** [SKPL](docs/requirements/SKPL.md) &middot; [DPPL](docs/design/DPPL.md) &middot; [User Manual](docs/panduan/USER_MANUAL.md) &middot; [DUPL](docs/testing/DUPL.md) &middot; [OO Metric](docs/qa/LAPORAN_OO_METRIC_TERKINI.md)

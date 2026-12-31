@@ -11,6 +11,8 @@ Folder ini menyimpan artefak catatan pengujian historis Sprint 0–Sprint 3, aud
 | **RTM (Matriks Keterlacakan)** | [`docs/testing/traceability-matrix.md`](../testing/traceability-matrix.md) | Keterlacakan penuh **`87 FR` + `54 NFR`** ke kode dan berkas uji riil |
 | **DUPL (GL03)** | [`docs/testing/DUPL.md`](../testing/DUPL.md) | Eksekusi otomatis **`224/224` PASS** pada checkpoint `F05` (`46` Python + `14` Node + `164` Vitest; hasil historis `209/209` `2026-12-27`), tolok ukur Sprint 3, `DEF-01..15`, dan `F01` (`TC-LIVE-01..10`, `OPEN / NOT RUN`) |
 | **Audit Repositori** | [`docs/audit/repository-documentation-audit.md`](../audit/repository-documentation-audit.md) | Audit konsistensi implementasi vs dokumentasi, metrik `Radon`/`Lizard`, dan daftar remediasi |
+| **Laporan OO Metric Terkini** | [`docs/qa/LAPORAN_OO_METRIC_TERKINI.md`](LAPORAN_OO_METRIC_TERKINI.md) | Laporan pengukuran OO Metric terbaru (`Radon 6.0.1`, `Lizard 1.26.2`, `ESLint 9.39.5`, dan CK per kelas) pada `main` commit `4f21d95` (`2026-12-31`), terpisah dari arsip baseline historis |
+| **Verifikasi Terbatas OO Metric** | [`docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md`](OO-METRIC-VERIFICATION-2026-12-31.md) | Bukti verifikasi terbatas (`QA-OOM-VER-20261231`) terhadap pengukuran baseline `1176b18` beserta status tindak lanjut temuan `VER-01` s.d. `VER-04` (bukan pengukuran ulang `4f21d95`) |
 
 ## 2. Catatan Kompatibilitas dan Arsip QA Historis (`docs/qa/`)
 
