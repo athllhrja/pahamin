@@ -75,17 +75,22 @@ export const agendaSchema = z
 
 export type AgendaInput = z.infer<typeof agendaSchema>;
 
+const JAKARTA_UTC_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function padTwoDigits(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
 export function toJakartaIsoDate(value: string | Date): string | null {
-  const dt = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(dt.getTime())) {
+  const timestamp = value instanceof Date ? value.getTime() : Date.parse(value);
+  if (Number.isNaN(timestamp)) {
     return null;
   }
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(dt);
+  const jakartaDate = new Date(timestamp + JAKARTA_UTC_OFFSET_MS);
+  const year = String(jakartaDate.getUTCFullYear()).padStart(4, "0");
+  const month = padTwoDigits(jakartaDate.getUTCMonth() + 1);
+  const day = padTwoDigits(jakartaDate.getUTCDate());
+  return `${year}-${month}-${day}`;
 }
 
 export function addDaysToIso(isoDate: string, deltaDays: number): string {
@@ -94,22 +99,17 @@ export function addDaysToIso(isoDate: string, deltaDays: number): string {
 }
 
 export function toJakartaDateTimeInput(value: string): string {
-  const dt = new Date(value);
-  if (Number.isNaN(dt.getTime())) {
+  const timestamp = Date.parse(value);
+  if (Number.isNaN(timestamp)) {
     return `${value.slice(0, 10)}T08:00`;
   }
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(dt);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
-  const hr = get("hour") === "24" ? "00" : get("hour");
-  return `${get("year")}-${get("month")}-${get("day")}T${hr}:${get("minute")}`;
+  const jakartaDate = new Date(timestamp + JAKARTA_UTC_OFFSET_MS);
+  const year = String(jakartaDate.getUTCFullYear()).padStart(4, "0");
+  const month = padTwoDigits(jakartaDate.getUTCMonth() + 1);
+  const day = padTwoDigits(jakartaDate.getUTCDate());
+  const hours = padTwoDigits(jakartaDate.getUTCHours());
+  const minutes = padTwoDigits(jakartaDate.getUTCMinutes());
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
 export function toJakartaOffsetIso(localVal: string): string {
@@ -149,16 +149,18 @@ export function detectCalendarWorkloadWarnings(params: {
     if (day) examDates.set(day, (examDates.get(day) ?? 0) + 1);
   }
 
-  const candidateDays = new Set<string>([...taskCounts.keys(), ...examDates.keys()]);
+  const nearExamDays = new Set<string>();
+  for (const examDay of examDates.keys()) {
+    nearExamDays.add(examDay);
+    nearExamDays.add(addDaysToIso(examDay, -1));
+    nearExamDays.add(addDaysToIso(examDay, -2));
+  }
+
   const warnings = new Map<string, DayWorkloadWarning>();
 
-  for (const day of candidateDays) {
-    const activeTaskCount = taskCounts.get(day) ?? 0;
+  for (const [day, activeTaskCount] of taskCounts) {
     const examCount = examDates.get(day) ?? 0;
-    const nearExam =
-      examCount > 0 ||
-      (examDates.get(addDaysToIso(day, 1)) ?? 0) > 0 ||
-      (examDates.get(addDaysToIso(day, 2)) ?? 0) > 0;
+    const nearExam = nearExamDays.has(day);
     const dense = activeTaskCount >= threshold;
     const examConflict = activeTaskCount > 0 && nearExam;
     if (!dense && !examConflict) continue;
