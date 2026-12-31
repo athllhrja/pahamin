@@ -1,8 +1,8 @@
 # Arsitektur Sistem PahaMIn (*Architecture Design*)
 
 **ID Dokumen:** `DES-ARC-001`  
-**Versi Dokumen:** `2.5.1` *(Sinkronisasi remediasi `AUD-01` pada `TB-1`/`TB-6` dengan Dokumen Induk `DPPL.md v2.5.1`)*\
-**Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.5.1`)\
+**Versi Dokumen:** `2.5.1` *(Sinkronisasi remediasi `AUD-01` pada `TB-1`/`TB-6` dengan Dokumen Induk `DPPL.md v2.5.2`)*\
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.5.2`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail arsitektur, DFD, atau koreksi audit (`v2.2.0`–`v2.5.1`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.\
 **Diagram Terkait:** [system-architecture.md](../diagrams/architecture/system-architecture.md)
 **Terakhir Diperbarui:** `2026-12-31`\
@@ -13,7 +13,7 @@
 
 ## 1. Gambaran Konteks Sistem (*System Context*)
 
-PahaMIn menggunakan arsitektur **hibrida dua jalur terpisah** yang diterapkan sebagai dua aplikasi utama (`web/` Next.js App Router dan `api/` FastAPI Python) dengan lapisan persistensi dan autentikasi tunggal pada platform Supabase (`PostgreSQL + pgvector + pg_cron`, `Auth`, `Storage`, dan `Deno Edge Functions`), serta lapisan inferensi AI yang dapat bertukar antara **Ollama (Lokal)** dan **Google Gemini API (Cloud)**.
+PahaMIn terdiri atas dua aplikasi utama: frontend Next.js di `web/` dan backend AI FastAPI di `api/`. Keduanya menggunakan Supabase untuk autentikasi dan penyimpanan data (`PostgreSQL + pgvector + pg_cron`, `Auth`, `Storage`, dan `Deno Edge Functions`). Backend dapat mengirim permintaan AI ke **Ollama (Lokal)** atau **Google Gemini API (Cloud)**. Diagram berikut menunjukkan hubungan antarkomponen dan batas aksesnya.
 
 ```mermaid
 flowchart TB
@@ -81,9 +81,9 @@ flowchart TB
 
 ## 3. Aliran Data Utama (*Data Flow*)
 
-1. **Alur CRUD Terstruktur (Matriks, Akademik, Kalender, Notifikasi, Profil, Umpan Balik):** Browser memanggil komponen klien atau *store* Zustand → pembaruan UI optimistik → `@supabase/ssr` `createClient()` langsung ke PostgREST/Realtime Supabase (`HTTPS + JWT`) → RLS memvalidasi kepemilikan dan *trigger* basis data menjaga konsistensi (`selaraskan_status_tugas`, `cegah_siklus_tugas`, `catat_waktu_perubahan`).
-2. **Alur Pemrosesan Dokumen PDF (`Ruang Paham`):** Browser memeriksa preferensi persetujuan *Cloud AI* (jika `gemini`). Pemeriksaan server belum tersedia, lihat [AUD-03](../audit/AUD-03-follow-up.md) → `INSERT` baris `dokumen` (`periksa_kuota_dokumen` memeriksa maks 10 aktif dan 30 total) → unggah biner ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf` → `POST /api/ai/process` → FastAPI `POST /documents/process` → `prepare_processing` mengunduh PDF via Storage REST memakai JWT pemilik serta validasi `%PDF-`, enkripsi, halaman, dan minimal 100 char → `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`) pemecahan teks (*chunking*) per halaman dan vektor semantik (*embedding*) `768d` → simpan `potongan_dokumen` → `status_proses = 'READY'` beserta pencatatan `embed_provider`/`embed_model`. Browser memantau perubahan melalui pengecekan berkala (*polling*) tiap `2 detik`.
-3. **Alur RAG dan Asistensi AI (`chat`, `summary`, `extract-tasks`, `parse`, `recommend`):** Browser memanggil gerbang layanan (*gateway*) Next.js (`/api/ai/*` atau `/api/tasks/*`) → gerbang memvalidasi CSRF, Zod, dan JWT → meneruskan ke FastAPI → FastAPI memvalidasi Pydantic `StrictModel` dan pembatas laju permintaan (*rate limiter*) → mengambil data pemilik (`dokumen`/`potongan_dokumen`) atau menerima DTO tugas aktif → memanggil `AiClient` → memvalidasi dan menyalin/menyanitasi keluaran lalu menyimpan histori *chat* (jika `/chat`), *cache* ringkasan (jika `/summary`), atau mengembalikan DTO draf `persisted=false` (*Human-in-the-Loop*).
+1. **Alur data aplikasi (Matriks, Akademik, Kalender, Notifikasi, Profil, Umpan Balik):** Browser mengirim perubahan melalui komponen dan *store* Zustand. Antarmuka diperbarui lebih dahulu (*optimistic update*), lalu `@supabase/ssr` `createClient()` menyimpan perubahan langsung ke PostgREST/Realtime Supabase (`HTTPS + JWT`). RLS memvalidasi kepemilikan dan *trigger* basis data menjaga konsistensi (`selaraskan_status_tugas`, `cegah_siklus_tugas`, `catat_waktu_perubahan`).
+2. **Alur pemrosesan PDF (`Ruang Paham`):** Jika memakai Gemini, browser lebih dahulu memeriksa persetujuan *Cloud AI* pada UI *(pemeriksaan di server belum tersedia; lihat [AUD-03](../audit/AUD-03-follow-up.md))*. Sistem membuat baris `dokumen` (dibatasi `periksa_kuota_dokumen` maks `10` aktif dan `30` total), mengunggah PDF ke Storage `dokumen-pdf/{user_id}/{dokumen_id}.pdf`, lalu meminta pemrosesan melalui `POST /api/ai/process` ke FastAPI `POST /documents/process`. FastAPI mengunduh PDF memakai JWT pemilik, memvalidasi `%PDF-`, enkripsi, halaman, dan minimal `100` karakter, lalu memecah teks (*chunking*) per halaman dan membuat vektor semantik (*embedding*) `768d` di `BackgroundTasks` (atau sinkron jika `PROCESS_PDF_SYNC=true`). Hasil disimpan ke `potongan_dokumen`, status menjadi `READY` beserta `embed_provider`/`embed_model`, dan browser memeriksa status setiap `2 detik`.
+3. **Alur RAG dan asistensi AI (`chat`, `summary`, `extract-tasks`, `parse`, `recommend`):** Browser mengirim permintaan ke gerbang Next.js (`/api/ai/*` atau `/api/tasks/*`). Gerbang memvalidasi CSRF, Zod, dan JWT, lalu meneruskan ke FastAPI. FastAPI memvalidasi Pydantic `StrictModel` dan pembatas laju permintaan (*rate limiter*), mengambil data pemilik (`dokumen`/`potongan_dokumen`) atau menerima DTO tugas aktif, memanggil `AiClient`, serta menyaring/menyanitasi keluaran. Jawaban `/chat` disimpan sebagai riwayat percakapan, `/summary` disimpan sebagai *cache*, sedangkan ekstraksi tugas mengembalikan DTO draf `persisted=false` untuk ditinjau pengguna (*Human-in-the-Loop*).
 
 ---
 

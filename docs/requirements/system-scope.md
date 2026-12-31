@@ -1,8 +1,8 @@
 # Ruang Lingkup Sistem dan Konteks Produk (*System Scope*)
 
 **ID Dokumen:** `REQ-SCP-001`  
-**Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.5.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*\
-**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.5.1`)\
+**Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.5.2`; isi teknis rinci merujuk baseline modular `v2.1.0`)*\
+**Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.5.2`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan ruang lingkup, batasan, atau status rilis, **[SKPL.md](SKPL.md)** dan **[RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md)** berlaku sebagai acuan otoritatif.  
 **Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Konsolidasi metadata Tahap 5 selaras `SKPL.md v2.5.1`)*\
@@ -12,13 +12,13 @@
 
 ## 1. Tujuan Sistem dan Masalah yang Diselesaikan
 
-PahaMIn (*Partner Belajar Mahasiswa Indonesia*) adalah aplikasi web produktivitas akademik untuk mahasiswa Indonesia yang mengintegrasikan pengelolaan prioritas tugas berbasis **Matriks Eisenhower**, pengorganisasian **periode semester, mata kuliah, dan kalender ujian/agenda**, analitik produktivitas serta pengingat harian, serta asisten belajar dokumen PDF berbasis *Retrieval-Augmented Generation* (**Ruang Paham**) yang membatasi jawaban hanya pada materi terunggah.
+PahaMIn (*Partner Belajar Mahasiswa Indonesia*) membantu mahasiswa mengatur tugas dan kegiatan akademik. Pengguna dapat mengelompokkan tugas dengan **Matriks Eisenhower**, mengelola semester dan mata kuliah, melihat kalender kuliah dan ujian, serta memantau produktivitas dan pengingat. Fitur **Ruang Paham** membantu pengguna memahami PDF dengan jawaban AI yang bersumber dari materi yang diunggah.
 
 ### Masalah Utama yang Diatasi
-1. Beban kognitif mahasiswa dalam menentukan urutan prioritas berbagai tugas kuliah lintas mata kuliah.
-2. Terpisahnya tenggat tugas dari jadwal perkuliahan dan ujian (UTS/UAS) sehingga penumpukan beban belajar tidak terdeteksi sejak dini.
-3. Kesulitan membaca dokumen PDF akademik yang panjang disertai risiko halusinasi bila bertanya pada *chatbot* AI umum tanpa batas konteks dokumen.
-4. Kebutuhan akan pengingat tenggat yang tidak memicu kejenuhan notifikasi (*notification fatigue*), riwayat akuntabilitas data, serta kedaulatan privasi pengguna (pemrosesan AI lokal sebagai bawaan/*default* dan hak hapus akun bersih).
+1. Mahasiswa perlu menentukan tugas yang harus dikerjakan lebih dahulu.
+2. Tenggat tugas, jadwal kuliah, dan jadwal ujian sering berada di tempat berbeda sehingga penumpukan beban belajar tidak terlihat sejak dini.
+3. PDF akademik sering panjang dan sulit dipahami, sedangkan *chatbot* AI umum dapat memberi jawaban yang tidak didukung isi dokumen.
+4. Mahasiswa membutuhkan pengingat yang tidak berlebihan, catatan aktivitas, serta kendali atas data pribadi (pemrosesan AI lokal sebagai pilihan bawaan dan hak hapus akun bersih).
 
 ### Tujuan Bisnis (`BG-01` s.d. `BG-05`)
 

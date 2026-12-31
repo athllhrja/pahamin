@@ -67,7 +67,7 @@ PahaMIn memisahkan profil penerapan sistem (*deployment*) lokal privat dari prof
 
 ### 4.1 Urutan Eksekusi Migrasi dan Edge Functions Supabase
 
-**Metadata review:** UPDATE diperlukan untuk membatasi klaim verifikasi historis dan membedakan definisi migrasi lokal, catatan katalog live `2026-12-27`, serta eksekusi runtime yang belum dilakukan.
+> **Batas Bukti Migrasi:** Bagian ini membedakan definisi migrasi lokal di repositori, catatan pemeriksaan katalog *live* historis (`2026-12-27`), dan eksekusi *runtime* RPC yang belum dijalankan (`NOT RUN`).
 1. Aktifkan ekstensi `vector` dan `pg_cron` pada basis data Supabase target.
 2. Terapkan **11 migrasi** secara berurutan kronologis: `202611180001_forms.sql` → `202611180002_upload_receipts.sql` → `202612040001_ruang_paham.sql` → `202612040002_profil_tugas_umpan_balik.sql` → `202612040003_timeout_dokumen.sql` → `202612240001_tugas_tenggat.sql` → `202612250001_admin.sql` → `202612260001_p0_alignment.sql` → `202612260002_p1_features.sql` → `202612260003_p2_features.sql` → `202612270001_admin_monitoring_maintenance.sql`. Definisi objek berasal dari migrasi lokal; catatan katalog historis Supabase pada `2026-12-27` hanya berlaku bagi objek dan lingkungan yang tercakup dalam laporan saat itu, dan tidak membuktikan eksekusi runtime seluruh RPC. `monitoring_admin()`, `status_maintenance()`, `ubah_maintenance_admin()` serta `cegah_siklus_tugas()` tetap `NOT RUN` pada runtime live.
 3. Terapkan 2 Edge Functions dengan rahasia terkelola Supabase (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`): `admin-pengguna` dan `hapus-akun-mandiri`.
