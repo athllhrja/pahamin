@@ -26,8 +26,8 @@ Pemilik proyek menetapkan keputusan sementara berikut tanpa menambah ruang lingk
 
 | ID Audit | Status Resmi | Disposisi Pemilik Proyek (`2026-12-31`) | Batasan Tegas |
 |---|---|---|---|
-| **`AUD-01`** | **`OPEN / HIGH`** | Implementasi migrasi sesi ke BFF/`HttpOnly` **belum disetujui**; penerimaan risiko formal **juga belum disetujui**; keputusan arsitektur (termasuk ADR pengganti `ADR-06`) **ditunda ke fase pengembangan berikutnya**. | Tidak boleh dinyatakan *resolved* hanya karena dokumentasi cookie telah dikoreksi. |
-| **`AUD-02`** | **`OPEN / HIGH`** | Jadwal implementasi dan verifikasi teknis **ditunda** ke fase pengembangan berikutnya. | Tidak boleh dinyatakan *resolved* tanpa bukti implementasi dan pengujian. |
+| **`AUD-01`** | **`OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE`** | Implementasi migrasi sesi ke BFF/`HttpOnly` **belum disetujui**; penerimaan risiko formal **juga belum disetujui**; keputusan arsitektur (termasuk ADR pengganti `ADR-06`) **ditunda ke fase pengembangan berikutnya**. | Tidak boleh dinyatakan *resolved* hanya karena dokumentasi cookie telah dikoreksi. |
+| **`AUD-02`** | **`OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE`** | Jadwal implementasi dan verifikasi teknis **ditunda** ke fase pengembangan berikutnya. | Tidak boleh dinyatakan *resolved* tanpa bukti implementasi dan pengujian. |
 | **`AUD-03`** | **`OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE`** | Seluruh `12` butir tindak lanjut desain (**`DES-01` s.d. `DES-12`** pada [AUD-03-follow-up.md](AUD-03-follow-up.md)) **tetap dipertahankan**. Kebijakan retensi, pengelolaan versi kebijakan (*policy version*), dan keterkaitan penghapusan akun (*account deletion*) **belum disahkan**. | Tidak boleh dinyatakan *resolved*; tidak boleh ada klaim consent AI Cloud sudah ditegakkan backend. |
 | **`AUD-04`** | **Selesai pada cakupan terverifikasi** | Dipertahankan sesuai cakupan remediasi yang telah diverifikasi sebelumnya; tidak diperluas di luar bukti yang ada. | Tidak mengklaim penutupan di luar cakupan yang sudah diverifikasi. |
 

@@ -22,9 +22,9 @@ Snapshot pembaruan inventaris ini memakai baseline terkini `main` / HEAD `6699c0
 | [F01 index](testing/F01-LIVE-TEST-PACK.md) | Panduan eksekusi, F01 OPEN / NOT RUN |
 | [Pack A](testing/F01-PACK-A-TASK-RLS.md), [B](testing/F01-PACK-B-RAG-DOCUMENT.md), [C](testing/F01-PACK-C-PERFORMANCE-RELIABILITY.md), [D](testing/F01-PACK-D-UX-ADMIN-OAUTH.md), [E](testing/F01-PACK-E-SECURITY.md) | Paket uji live modular |
 | [DUPL](testing/DUPL.md) | Snapshot F05 (2026-12-30): inventaris statis 224 definisi pada 45 berkas; eksekusi otomatis unit/mock tercatat 224/224 PASS. Bukan hasil live Supabase/UAT. |
-| [AUD-03 follow-up](audit/AUD-03-follow-up.md) | AUD-03 OPEN / HIGH, DES-01..DES-12 ditunda |
+| [AUD-03 follow-up](audit/AUD-03-follow-up.md) | AUD-03 OPEN / HIGH — Deferred to Next Development Phase; DES-01..DES-12 dipertahankan |
 
-AUD-01 dan AUD-02 tetap OPEN / HIGH. AUD-04 selesai pada cakupan terverifikasi. ADR-14 dan ADR-15 tetap Proposed. DOCX tetap terlindungi.
+AUD-01, AUD-02, dan AUD-03 tetap OPEN / HIGH — Deferred to Next Development Phase (`2026-12-31`; AUD-01 belum menyetujui migrasi BFF/HttpOnly maupun penerimaan risiko formal, AUD-02 menunda implementasi dan verifikasi teknis, serta AUD-03 mempertahankan DES-01..DES-12). AUD-04 selesai pada cakupan terverifikasi. ADR-14 dan ADR-15 tetap Proposed. DOCX tetap terlindungi.
 
 ## Keputusan lokasi dan status canonical — 2026-12-31
 

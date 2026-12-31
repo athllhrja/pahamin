@@ -1,7 +1,7 @@
 # DOCUMENTATION AUDIT REGISTER
 
 **ID Dokumen:** `AUD-REG-001`  
-**Versi Dokumen:** `1.4.0`\
+**Versi Dokumen:** `1.5.1`\
 **Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` *(versi aplikasi dipisahkan dari versi dokumen sesuai `GOV-VER-001`)*  
 **Terakhir Diperbarui:** `2026-12-31`\
 **Status:** `Draft` *(Pemutakhiran tata kelola DOC-R05; verifikasi live dan persetujuan dokumen tetap terbuka.)*\
@@ -18,9 +18,9 @@ Baseline pemeriksaan branch `main`, `HEAD 6699c04de942fadf8a75d17b2964f71eac03c0
 |---|---|---|
 | F05 | RESOLVED | [DUPL](../testing/DUPL.md) mencatat 224/224 PASS unit/mock pada 2026-12-30, 45 berkas. |
 | F01 / DOC-R09 | OPEN / NOT RUN | [Paket F01](../testing/F01-LIVE-TEST-PACK.md) menunggu eksekusi live. Bukti historis terbatas tetap berlaku pada cakupannya. |
-| AUD-01 | OPEN / HIGH | Keputusan BFF/HttpOnly dan penerimaan risiko formal belum disetujui. |
-| AUD-02 | OPEN / HIGH | Implementasi dan verifikasi teknis ditunda. |
-| AUD-03 | OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE | DES-01..DES-12 tetap berlaku. [Tindak lanjut](AUD-03-follow-up.md) mencakup kebijakan retensi, versi kebijakan, dan penghapusan akun yang belum disahkan. |
+| AUD-01 | OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE | Keputusan migrasi BFF/HttpOnly dan penerimaan risiko formal belum disetujui; tindak lanjut ditunda ke tahap pengembangan berikutnya (`2026-12-31`). |
+| AUD-02 | OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE | Implementasi dan verifikasi teknis ditunda ke tahap pengembangan berikutnya (`2026-12-31`). |
+| AUD-03 | OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE | DES-01..DES-12 tetap berlaku. [Tindak lanjut](AUD-03-follow-up.md) mencakup kebijakan retensi, versi kebijakan, dan penghapusan akun yang belum disahkan; tindak lanjut ditunda ke tahap pengembangan berikutnya (`2026-12-31`). |
 | AUD-04 | Selesai pada cakupan terverifikasi | Tidak mencakup penutupan di luar bukti yang tersedia. |
 | ADR-13 | Accepted, Opsi A | [ADR-13](../decisions/architecture-decision-records/ADR-13-proposed-tasks-confirm-resolution.md) menetapkan konfirmasi melalui store ke Supabase; persistensi live belum diuji. |
 | ADR-14 / ADR-15 | Proposed | Evaluasi ditunda sesuai keputusan pemilik. |
@@ -382,3 +382,4 @@ Pemilihan intensitas audit disesuaikan dengan cakupan perubahan agar efisien dan
 | `1.3.7` | `2026-12-29` | Senior Software Requirements Engineer dan Documentation Governance Engineer | Mengoreksi pencatatan W10 berdasarkan PDF lampiran tersedia; memetakan lima area halaman 21; mempertahankan rubrik/template dosen sebagai `NOT VERIFIABLE`; memasukkan `DOC-C02`/`DOC-R10`/`VER-R11-03` ke ringkasan OPEN; menetapkan `VER-DPPL-005` RESOLVED hanya untuk akurasi dokumentasi statis setelah pemeriksaan source independen. | Koreksi terkontrol berdasarkan PDF W10, inspeksi source, dan baseline `10e7d5d8...` |
 | `1.4.0` | `2026-12-31` | Pemutakhiran baseline dan disposisi DOC-R05, F05, F01, AUD-01..04, ADR-13..15 dan XDOC-DOC-01. Riwayat sebelumnya dipertahankan. | [DOC-R05](DOC-R05-REMEDIATION-2026-12-31.md) |
 | `1.5.0` | `2026-12-31` | Menutup DOC-R05 sebagai `RESOLVED — DOCUMENTATION SCOPE ONLY` berdasarkan verifikasi final IR-01..IR-04 (`PASS WITH FINDINGS`); mencatat batas runtime RPC `NOT RUN`, F01 `OPEN / NOT RUN`, test-plan `Draft`, absennya laporan second review dan snapshot 12+1; mempertahankan status temuan dan riwayat sebelumnya. | [DOC-R05 administrative closure](DOC-R05-ADMINISTRATIVE-CLOSURE-2026-12-31.md) |
+| `1.5.1` | `2026-12-31` | Menyelaraskan status `AUD-01`, `AUD-02`, dan `AUD-03` menjadi `OPEN / HIGH — DEFERRED TO NEXT DEVELOPMENT PHASE` tanpa mengubah status `F01`, `F05`, `DOC-R05`, `AUD-04`, maupun `ADR-13..15`; `DES-01..DES-12` pada `AUD-03` tetap dipertahankan. | [Owner decisions](OWNER-DECISIONS-2026-12-31.md) |
