@@ -2,224 +2,366 @@
 
 <p align="center">
   <strong>Partner Belajar Mahasiswa Indonesia</strong><br>
-  <em>Atur prioritas tugas kuliah dengan Matriks Eisenhower, rencanakan kalender akademik, dan pahami diktat PDF lewat asisten AI berbasis bukti dalam satu ruang kerja privat.</em>
+  Aplikasi web untuk membantu mahasiswa mengatur tugas kuliah, jadwal akademik, dan memahami materi perkuliahan dari dokumen PDF dengan bantuan AI dalam satu tempat.
 </p>
 
 <p align="center">
-  <a href="https://pahamin-web.vercel.app">
-    <img src="https://img.shields.io/badge/Live%20WebApp-pahamin--web.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white" alt="Buka PahaMIn Live WebApp">
-  </a>
+  <a href="https://pahamin-web.vercel.app"><strong>Buka Aplikasi Web</strong></a> &middot;
+  <a href="https://github.com/athllhrja/pahamin"><strong>Repository GitHub</strong></a> &middot;
+  <a href="#dokumentasi-proyek"><strong>Dokumentasi</strong></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Target%20Rilis-v2.0.0%20(P0%2BP1%2BP2)-2563eb?style=flat-square" alt="Target Rilis v2.0.0">
   <img src="https://img.shields.io/badge/Next.js-16.5.3-111111?style=flat-square&logo=nextdotjs" alt="Next.js 16.5.3">
-  <img src="https://img.shields.io/badge/FastAPI-0.141.1-111111?style=flat-square&logo=fastapi" alt="FastAPI 0.141.1">
-  <img src="https://img.shields.io/badge/AI-Ollama%20Lokal%20%2B%20Gemini%20Cloud-111111?style=flat-square&logo=ollama" alt="Ollama Lokal + Gemini Cloud">
-  <img src="https://img.shields.io/badge/Supabase-pgvector%20%2B%20RLS%2014%20Tabel-111111?style=flat-square" alt="Supabase pgvector + RLS">
-  <img src="https://img.shields.io/badge/Unit%20Tests-209%2F209%20PASS-16a34a?style=flat-square" alt="209/209 Unit Tests Pass">
-</p>
-
-<p align="center">
-  <strong>Target Rilis <code>v2.0.0</code> (<code>P0 + P1 + P2</code>) &middot; 209/209 Unit Test Lokal &middot; Isolasi RLS 14 Tabel</strong><br>
-  <sub>Dikembangkan oleh <strong>Tim INTERCORP</strong> (S1 Informatika, Universitas Telkom Kampus Surabaya) &mdash; <a href="#akses-webapp">Akses WebApp</a> &middot; <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot; <a href="#fitur-utama--tampilan">Fitur &amp; Tampilan</a> &middot; <a href="#arsitektur--tools-yang-digunakan">Arsitektur &amp; Tools</a> &middot; <a href="#mulai-cepat">Mulai Cepat</a> &middot; <a href="#pusat-dokumentasi--qa">Dokumentasi &amp; QA</a></sub>
+  <img src="https://img.shields.io/badge/FastAPI-0.141.1-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.141.1">
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20pgvector-3ecf8e?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/AI-Ollama%20%7C%20Gemini-2563eb?style=flat-square" alt="AI Ollama dan Gemini">
 </p>
 
 <p align="center">
   <a href="https://pahamin-web.vercel.app">
-    <img src="docs/panduan/assets/landing-page.png" width="860" alt="Halaman Awal Aplikasi PahaMIn">
+    <img src="docs/panduan/assets/landing-page.png" width="840" alt="Tampilan Halaman Awal PahaMIn">
   </a>
 </p>
 
-> [!TIP]
-> **Gunakan Langsung atau Jalankan Mandiri:** Buka **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** untuk mode Cloud 24/7 (`Gemini` dengan persetujuan privasi eksplisit pengguna), atau jalankan mandiri secara privat menggunakan **Ollama lokal** (default `AI_PROVIDER=ollama`, `0` data keluar ke LLM pihak ketiga) lewat panduan di bawah.
-> *(Catatan rilis: tag Git historis **`v1.3.0`** mencakup `P0 + P1`; rilis aktif **`v2.0.0`** (`P0 + P1 + P2`, `Opsi A`, & perluasan `dashboardAdmin`) mencakup **`14` tabel ber-RLS**, **`11` migrasi SQL**, **`209/209` unit test**, & verifikasi DB live — lihat [RELEASE_BASELINE.md](docs/governance/RELEASE_BASELINE.md).)*
-
 ---
 
-## Apa Itu PahaMIn?
+## Identitas Kelompok
 
-**PahaMIn** adalah aplikasi web produktivitas akademik untuk mahasiswa Indonesia yang memadukan pengelolaan tugas **Matriks Eisenhower** (termasuk siklus status, dependensi prasyarat, durasi, dan jadwal berulang), perencanaan **Semester, Mata Kuliah, & Kalender Akademik**, **Rekap Produktivitas**, serta **Ruang Paham** — asisten belajar dokumen PDF berbasis *Retrieval-Augmented Generation* (`RAG`) anti-halusinasi.
-
-Arsitektur memisahkan secara tegas **jalur CRUD terstruktur langsung (`Next.js ↔ Supabase @supabase/ssr + RLS`)** dari **jalur pemrosesan PDF & AI (`Next.js Server Gateway → FastAPI → AiClient Ollama/Gemini`)**, serta mengisolasi hak administrasi dan penghapusan akun ke **Supabase Edge Functions**.
-
----
-
-## Masalah yang Diselesaikan
-
-| Masalah Mahasiswa | Solusi di PahaMIn |
+| Informasi | Keterangan |
 |---|---|
-| **Tugas menumpuk tanpa urutan prioritas jelas** — tenggat dekat tercampur dengan pekerjaan jangka panjang dan jadwal kuliah/ujian. | **Matriks Eisenhower (`/matrix`)** memilah tugas ke `Do`, `Decide`, `Delegate`, `Delete` (`BR-01`) dengan drag-and-drop, kontrol keyboard non-drag, kalender `Tenggat`, Optimistic Locking (`BR-21`), prasyarat anti-siklus, durasi/pengulangan (`P2`), serta integrasi **`/mata-kuliah`** & **`/kalender`**. |
-| **Slide dan silabus PDF panjang sulit disarikan tanpa risiko halusinasi AI** — chatbot umum sering mengarang jawaban atau nomor halaman. | **Ruang Paham (`/ruang-paham`)** mengekstrak hingga `20` halaman PDF (`<= 5 MB`), menghasilkan **Ringkas Materi** JSON aman injeksi, **ekstraksi draf tugas & jadwal** (*Human-in-the-Loop*), dan tanya jawab RAG dengan `SIMILARITY_THRESHOLD = 0,65`, sitasi halaman deterministik, dan penolakan aman `insufficient_context`. |
-| **Ketiadaan rekap ketepatan waktu, pengingat bebas spam, & kedaulatan data.** | **`/produktivitas`** menghitung ketepatan waktu zona `Asia/Jakarta` & beban mingguan 7 hari, pusat notifikasi idempoten (`notifikasi_pengguna`), **`/riwayat-aktivitas`** mengekspor data portabel JSON/CSV, serta **`hapus-akun-mandiri`** membersihkan seluruh berkas bucket & akun. |
+| **Nama Proyek** | PahaMIn |
+| **Nomor Kelompok** | IMPAL 03-07 |
+| **Kelas** | IF 04-03 |
+| **Program Studi** | S1 Informatika |
+| **Institusi** | Universitas Telkom |
+
+### Anggota Tim
+
+| No. | Nama | NIM | Peran |
+|---:|---|---|---|
+| 1 | Calvin Immanuel Lado | 103072400158 | Backend |
+| 2 | Andi Athallah Radja Maliq Muhammad | 103072400034 | API AI |
+| 3 | Krisna Putra Wicaksana | 103072400079 | Frontend |
+| 4 | Hierelda Talahatu | 103072400028 | QA |
 
 ---
 
-## Fitur Utama & Tampilan
+## Tentang PahaMIn
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Ruang Paham &mdash; Asisten Materi PDF RAG (<code>/ruang-paham</code>)</strong><br><br>
-      <img src="docs/panduan/assets/ruang-paham-ringkasan.png" alt="Workspace Ruang Paham PahaMIn"><br><br>
-      <ul>
-        <li>Unggah PDF hingga <code>5 MB</code> &amp; <code>20</code> halaman (kuota <code>10</code> dokumen aktif; dokumen berarsip keluar dari kuota aktif hingga batas total <code>30</code>) dengan validasi biner PyMuPDF &amp; guard mismatch <code>embed_provider</code>.</li>
-        <li><strong>Ringkas Materi</strong> JSON tercache (dibaca tanpa batas kuota, regenerasi dibatasi <code>5/menit</code>) &amp; pembaruan <strong>versi PDF</strong> (<code>P2</code>) yang menandai histori chat versi lama.</li>
-        <li>Tanya jawab <strong>3 gaya penjelasan</strong> (<em>Santai</em>, <em>Analogi</em>, <em>Step-by-step</em> via <code>/pengaturan/chat</code>), sitasi <code>Halaman X</code> terverifikasi, serta tombol <strong>Ekstrak Tugas &amp; Jadwal</strong> berpola HITL.</li>
-        <li>Switch mode <strong><code>Chat | Tugas</code></strong> untuk menyusun uraian natural menjadi draf tugas Matriks (fallback eksplisit <code>Mode lokal</code> jika AI offline).</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <strong>Matriks Tugas &amp; Akademik (<code>/matrix</code>, <code>/mata-kuliah</code>, <code>/kalender</code>)</strong><br><br>
-      <img src="docs/panduan/assets/matrix-eisenhower.png" alt="Matriks Tugas Eisenhower PahaMIn"><br><br>
-      <ul>
-        <li>Empat kuadran (<code>Do</code>, <code>Decide</code>, <code>Delegate</code>, <code>Delete</code>), pencarian, filter status (<code>TODO</code>, <code>IN_PROGRESS</code>, <code>DONE</code>, <code>ARCHIVED</code>) &amp; mata kuliah, eskalasi manual tugas terlambat <code>Decide &rarr; Do</code>, dan <strong>Optimistic Locking</strong> (<code>diperbarui_pada</code>).</li>
-        <li>Tautan dokumen PDF (<code>tugas_dokumen</code>), prasyarat tunggal anti-siklus dengan dialog override (<code>P2</code>), estimasi durasi <code>5..1440</code> menit (<code>P2</code>), tugas berulang mingguan/bulanan (<code>P2</code>), dan rekomendasi urutan AI <code>POST /api/tasks/recommend</code> (<code>P2</code>).</li>
-        <li><strong><code>/mata-kuliah</code></strong> &amp; <strong><code>/kalender</code> (<code>P2</code>)</strong> mengelola semester, mata kuliah, agenda kuliah/UTS/UAS, serta deteksi kepadatan beban mendekati ujian.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+**PahaMIn** (*Partner Belajar Mahasiswa Indonesia*) adalah aplikasi web yang dirancang untuk membantu mahasiswa mengelola kegiatan akademik sehari-hari secara terpusat. Aplikasi ini menggabungkan pengelolaan tugas kuliah, penjadwalan akademik, pemantauan produktivitas, dan asisten belajar berbasis AI untuk membaca dokumen PDF.
 
-### Kapabilitas Pendukung Lainnya
-- **Autentikasi & Keamanan Sesi (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`):** Email/kata sandi (kompleksitas `BR-19`: `8..72` karakter + huruf besar, kecil, angka), pemulihan akun, dan OAuth PKCE (**Discord** & **GitHub** terverifikasi live Sprint 3; **Google** menunggu verifikasi eksternal), dilindungi `web/proxy.ts` dan header keamanan `web/next.config.ts`.
-- **Profil, Produktivitas, Pengaturan, Privasi & Bantuan (`/profile`, `/produktivitas`, `/settings`, `/riwayat-aktivitas`, `/bantuan`):** Statistik 4 metrik + *streak belajar* WIB, penghapusan akun mandiri (`hapus-akun-mandiri`), tema/ukuran teks/bahasa (`translations.ts` aktif pada 8 komponen inti di `P2` — parsial), notifikasi idempoten, FAQ dinamis sesuai mode AI + modal persetujuan Cloud AI (`BR-20`), & form `umpan_balik`.
-- **Panel Admin Operasional (`/admin`):** Autentikasi terpisah (`PAHAMIN_ADMIN_EMAIL` + RPC `akses_admin()` + cookie ketat `/admin`), ringkasan agregat `ringkasan_admin()`, batas LLM (`GET /llm/limits`), kelola akun via Edge Function `admin-pengguna`, serta moderasi status laporan `umpan_balik`. *(Unit/mock teruji; deployment live `/admin` & `P2` tercatat `Pending Live Verification` pada [DUPL.md](docs/testing/DUPL.md).)*
+Target pengguna utama PahaMIn adalah mahasiswa perguruan tinggi yang sering menghadapi tumpukan tugas, jadwal ujian yang padat, serta materi kuliah berbentuk PDF yang panjang. Dengan PahaMIn, mahasiswa dapat menentukan prioritas pekerjaan dengan lebih jelas, melacak tenggat waktu, dan mempelajari materi kuliah lebih cepat.
+
+| Masalah | Solusi PahaMIn |
+|---|---|
+| Tugas kuliah menumpuk dan sulit menentukan mana yang harus dikerjakan lebih dulu. | Pengelompokan tugas menggunakan Matriks Eisenhower lengkap dengan tenggat dan status pengerjaan. |
+| Materi kuliah dalam bentuk PDF panjang memakan waktu lama untuk dipahami. | Asisten AI di Ruang Paham membantu meringkas materi dan menjawab pertanyaan berdasarkan isi PDF beserta referensi halamannya. |
+| Jadwal mata kuliah, ujian, dan tugas tersebar di berbagai catatan terpisah. | Data semester, mata kuliah, kalender akademik, dan tugas disatukan dalam satu aplikasi. |
+| Mahasiswa sulit mengevaluasi kedisiplinan belajar dan ketepatan waktu tugas. | Ringkasan produktivitas dan riwayat aktivitas menampilkan perkembangan penyelesaian tugas secara terukur. |
 
 ---
 
-## Arsitektur & Tools yang Digunakan
+## Fitur Utama
 
-### Alur Kerja Sistem (*End-to-End Architecture*)
+1. **Ruang Paham (`/ruang-paham`)**
+   - Mengunggah dokumen PDF (hingga 5 MB dan 20 halaman).
+   - Membaca dan memahami isi materi kuliah secara terstruktur.
+   - Membuat ringkasan materi secara otomatis dengan bantuan AI.
+   - Tanya jawab berdasarkan isi PDF dengan menampilkan referensi halaman sumber.
+   - Mengekstrak draf tugas dan jadwal dari isi PDF untuk dikonfirmasi pengguna.
+   - Mode `Chat | Tugas` untuk mengubah catatan teks menjadi draf tugas.
 
-```mermaid
-flowchart LR
-    U["Browser Mahasiswa &amp; Admin<br/>(Next.js UI + 6 Zustand Stores + Zod)"]
-    GW["Next.js Server Gateway &amp; Admin<br/>(/api/ai/*, /api/tasks/*, /admin, proxy.ts)"]
-    API["FastAPI AI Engine<br/>(PyMuPDF, Pydantic StrictModel, RAG, Recommend)"]
-    OL["AiClient Protocol<br/>(Ollama Lokal / Gemini Cloud 768d)"]
-    SB["Supabase Cloud / PostgreSQL<br/>(Auth, pgvector 14 Tabel RLS, pg_cron, Storage, 2 Edge Functions)"]
+2. **Matriks Tugas (`/matrix`)**
+   - Mengelola daftar tugas kuliah (tambah, ubah, hapus, arsipkan).
+   - Mengelompokkan tugas ke empat kuadran **Matriks Eisenhower** (*Do*, *Decide*, *Delegate*, *Delete*).
+   - Mengatur tenggat waktu, prioritas, durasi, prasyarat tugas, dan jadwal berulang.
+   - Mengelola status pengerjaan tugas (`TODO`, `IN_PROGRESS`, `DONE`, `ARCHIVED`).
+   - Rekomendasi urutan pengerjaan tugas dengan bantuan AI.
 
-    U <-->|"HTTPS / Cookies SSR / Realtime"| GW
-    U <-->|"CRUD Tugas, Akademik, Kalender, Profil, Notif, Upload PDF (RLS JWT)"| SB
-    GW <-->|"Bearer JWT + X-Request-ID"| API
-    GW <-->|"JWT Admin / Hapus Akun Mandiri"| SB
-    API <-->|"Embedding 768d &amp; Generasi JSON/Teks"| OL
-    API <-->|"Download PDF, RPC cari_potongan, Simpan Chat"| SB
+3. **Mata Kuliah (`/mata-kuliah`)**
+   - Mengelola periode semester dan daftar mata kuliah yang sedang diambil.
+   - Menghubungkan mata kuliah dengan tugas dan agenda akademik.
+
+4. **Kalender Akademik (`/kalender`)**
+   - Mencatat agenda kuliah, UTS, UAS, dan jadwal akademik lainnya.
+   - Menghubungkan agenda dengan mata kuliah serta memantau kepadatan jadwal.
+
+5. **Produktivitas (`/produktivitas`)**
+   - Menampilkan ringkasan produktivitas dan *streak* belajar.
+   - Memantau tingkat ketepatan waktu penyelesaian tugas serta beban mingguan.
+
+6. **Riwayat Aktivitas (`/riwayat-aktivitas`)**
+   - Menampilkan catatan aktivitas pengguna di dalam aplikasi.
+   - Mengekspor data pengguna ke format JSON atau CSV.
+
+7. **Profil dan Pengaturan (`/profile`, `/settings`, `/pengaturan/chat`, `/bantuan`)**
+   - Mengelola informasi profil dan penghapusan akun mandiri.
+   - Mengatur preferensi tampilan (tema, ukuran teks, bahasa antarmuka parsial) dan gaya penjelasan AI (*Santai*, *Analogi*, *Step-by-step*).
+   - Mengakses halaman bantuan (FAQ) dan mengirim umpan balik.
+
+8. **Panel Admin (`/admin`)**
+   - Menampilkan ringkasan data operasional sistem, moderasi umpan balik pengguna, pengelolaan akun pengguna, dan pengaturan mode pemeliharaan (*maintenance*).
+
+> **Catatan Status Implementasi dan Verifikasi Fitur:**
+> - **Diimplementasikan & Diuji Otomatis (*Unit/Mock*):** Seluruh 8 kelompok fitur di atas telah diimplementasikan di kode sumber dan tercakup dalam suite pengujian otomatis lokal (`224/224 PASS` pada checkpoint F05).
+> - **Verifikasi *Live* Terbatas / Historis:** Sebagian alur inti awal (alur dasar Ruang Paham, Matriks Tugas, penghapusan akun mandiri, tampilan dasar `/admin`, dan konfigurasi 14 tabel/RPC di database) memiliki catatan verifikasi *live* terbatas pada baseline sebelumnya (`v1.0.0` dan 27 Desember 2026).
+> - **Belum Diverifikasi *Live* Penuh (`F01`):** Fitur lanjutan (Mata Kuliah, Kalender Akademik, Produktivitas, Riwayat Aktivitas, rekomendasi AI, ekstraksi tugas PDF, alur simpan tugas `FR-TASK-13`, serta login admin *hosting* dan `/maintenance`) saat ini baru terverifikasi lewat *unit/mock test* dan masih menunggu pengujian *live* menyeluruh pada paket F01.
+
+---
+
+## Role Pengguna
+
+Implementasi PahaMIn memiliki dua role pengguna:
+
+1. **Mahasiswa**
+   - Mengelola tugas kuliah di Matriks Tugas.
+   - Mengelola semester, mata kuliah, dan Kalender Akademik.
+   - Menggunakan Ruang Paham untuk mengunggah PDF, membuat ringkasan, dan tanya jawab materi.
+   - Melihat ringkasan produktivitas, riwayat aktivitas, mengekspor data, serta mengelola profil dan pengaturan pribadi.
+
+2. **Administrator**
+   - Mengakses Panel Admin (`/admin`) sesuai hak akses yang dikonfigurasi.
+   - Memantau ringkasan dan informasi operasional sistem.
+   - Mengelola akun pengguna, meninjau status umpan balik, serta mengaktifkan atau menonaktifkan mode pemeliharaan (*maintenance*).
+
+---
+
+## Teknologi yang Digunakan
+
+| Bagian | Teknologi | Fungsi |
+|---|---|---|
+| **Frontend** | Next.js `16.5.3`, React `19.2.8`, TypeScript `^5`, Tailwind CSS `^4`, Zustand `^5.0.15`, Zod `^4.6.5` | Membangun antarmuka pengguna, manajemen *state* (data tampilan), validasi data, serta *server gateway* API. |
+| **Backend AI** | Python `3.10+`, FastAPI `0.141.1`, Pydantic, PyMuPDF `1.28.2`, Uvicorn `0.53.0` | Mengekstrak teks PDF, membagi dokumen per bagian, memproses *embedding*, RAG, ringkasan, dan rekomendasi tugas. |
+| **Database & Storage** | Supabase, PostgreSQL, `pgvector` (pencarian vektor), Supabase Storage, *Row Level Security* (RLS — pembatasan akses data per pengguna pada 14 tabel), *Edge Functions* (fungsi *serverless*) | Autentikasi, penyimpanan data 14 tabel ber-RLS, pencarian vektor potongan PDF, penyimpanan berkas PDF (`dokumen-pdf`), dan fungsi *serverless* (`admin-pengguna`, `hapus-akun-mandiri`). |
+| **AI** | Ollama (mode lokal) & Google Gemini API (mode cloud/hosting) | Menyediakan model bahasa untuk ringkasan, tanya jawab berbasis dokumen, ekstraksi tugas, dan *embedding* pencarian. |
+| **Testing & Kualitas Kode** | Python `unittest`, Node.js test runner (`node --test`), Vitest `^4.1.12`, ESLint `^9`, TypeScript (`tsc`), Radon, Lizard | Menjalankan pengujian otomatis, pemeriksaan tipe & gaya kode, serta pengukuran kompleksitas kode (*OO Metric*). |
+| **Deployment** | Vercel & Docker Compose | Hosting aplikasi web (`pahamin-web.vercel.app`) beserta dukungan *serverless* Python (`api/vercel.json`), serta container lokal untuk pengembangan. |
+
+---
+
+## Cara Kerja AI
+
+Fitur AI di Ruang Paham bekerja dengan pendekatan **RAG** (*Retrieval-Augmented Generation*), yaitu teknik yang membuat AI menjawab pertanyaan berdasarkan dokumen yang diunggah pengguna, bukan sekadar menebak dari ingatan umum.
+
+Langkah kerjanya secara sederhana:
+
+1. Pengguna mengunggah file PDF materi kuliah.
+2. Sistem membaca dan mengekstrak teks dari setiap halaman PDF menggunakan PyMuPDF.
+3. Isi materi dibagi menjadi beberapa potongan kecil (*chunk*) beserta nomor halamannya.
+4. Sistem membuat representasi numerik (*embedding*) dari setiap potongan agar mudah dicari.
+5. Pengguna mengajukan pertanyaan mengenai materi tersebut.
+6. Sistem mencari potongan materi yang paling relevan dengan pertanyaan menggunakan pencarian vektor (`pgvector`).
+7. Model AI menyusun jawaban berdasarkan potongan yang ditemukan dan menyertakan referensi halaman. Jika materi tidak membahas pertanyaan tersebut, sistem menolak mengarang jawaban.
+
+> **Catatan:** Jawaban AI tetap dapat memiliki keterbatasan atau kekeliruan interpretasi. Pengguna disarankan selalu memeriksa kembali jawaban AI terhadap dokumen PDF asli.
+
+### Dua Mode AI PahaMIn (Lokal dan Hosting)
+
+PahaMIn mendukung dua penyedia AI yang dipilih melalui konfigurasi *environment* (`AI_PROVIDER`), sehingga keduanya tidak berjalan bersamaan pada satu instans layanan.
+
+Saat dijalankan secara lokal di komputer, PahaMIn menggunakan **Ollama** (`AI_PROVIDER=ollama`, pengaturan bawaan repository) sehingga model AI diproses melalui layanan yang berjalan di komputer pengguna. Sementara itu, untuk deployment online (*hosting*), aplikasi dirancang mendukung **Google Gemini API** (`AI_PROVIDER=gemini`) agar tidak memerlukan infrastruktur komputasi khusus untuk menjalankan Ollama di server hosting yang dapat meningkatkan biaya operasional.
+
+#### 1. Mode Lokal (*Local Development*)
+- Menggunakan **Ollama** (`AI_PROVIDER=ollama`) yang berjalan di komputer pengguna (`http://127.0.0.1:11434`).
+- Konfigurasi model bawaan di repository (`api/core/config.py` dan `api/.env.example`): `OLLAMA_CHAT_MODEL=qwen2.5:3b` (untuk ringkasan dan tanya jawab) serta `OLLAMA_EMBED_MODEL=nomic-embed-text` (untuk *embedding*).
+- **Keuntungan:** Model AI berjalan di komputer sendiri, tidak memerlukan API Gemini untuk mode lokal, dan cocok untuk pengembangan maupun pengujian lokal.
+- **Catatan:** Performa bergantung pada spesifikasi perangkat, dan pengguna perlu memasang Ollama serta mengunduh model terlebih dahulu.
+
+#### 2. Mode Hosting (*Online*)
+- Digunakan saat aplikasi diakses melalui website **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** dengan `AI_PROVIDER=gemini`.
+- Konfigurasi model bawaan di repository (`api/core/config.py` dan `api/.env.example`): `GEMINI_CHAT_MODEL=gemini-2.5-flash` dan `GEMINI_EMBED_MODEL=gemini-embedding-001`.
+- Pengguna tidak perlu memasang Ollama di perangkatnya dan tidak perlu memasukkan *API key* Gemini sendiri untuk menggunakan aplikasi online.
+- **Catatan konfigurasi deployment:** Model Gemini yang aktif pada server hosting ditentukan melalui variabel lingkungan `GEMINI_CHAT_MODEL` di platform hosting (di luar repository Git), sehingga nilai aktual di lingkungan produksi tidak dapat diverifikasi langsung dari berkas repository.
+
+#### Perbandingan Mode AI
+
+| Aspek | Mode Lokal | Mode Hosting |
+|---|---|---|
+| **Lingkungan** | Komputer pengguna | Website online (`pahamin-web.vercel.app`) |
+| **Penyedia AI (`AI_PROVIDER`)** | `ollama` | `gemini` |
+| **Model Bawaan Repository** | `qwen2.5:3b` & `nomic-embed-text` | `gemini-2.5-flash` & `gemini-embedding-001` *(dapat diubah lewat env `GEMINI_CHAT_MODEL` di platform hosting)* |
+| **Pemrosesan AI** | Lokal di komputer | Layanan Google Gemini API |
+| **Instalasi model** | Perlu memasang Ollama dan mengunduh model | Tidak perlu memasang model |
+| **Kebutuhan API Gemini** | Tidak untuk mode lokal | Ya (dikonfigurasi di server hosting) |
+| **Penggunaan utama** | Pengembangan dan pengujian lokal | Penggunaan aplikasi secara online |
+
+---
+
+## Cara Menjalankan Aplikasi
+
+### A. Menggunakan PahaMIn melalui Hosting (Online)
+
+Cara tercepat untuk mencoba PahaMIn tanpa instalasi:
+
+1. Buka **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)** di browser.
+2. Masuk (*login*) menggunakan akun yang tersedia atau daftar akun baru.
+3. Gunakan aplikasi langsung di browser tanpa perlu memasang Ollama di komputer (ketersediaan fitur AI online bergantung pada konfigurasi layanan di server hosting).
+
+### B. Menjalankan PahaMIn secara Lokal
+
+#### 1. Prasyarat
+- **Node.js** `v20+` dan **npm**
+- **Python** `3.10+`
+- Proyek **Supabase** aktif (dengan ekstensi `vector` dan `pg_cron`)
+- **Ollama** terpasang dan berjalan di `http://127.0.0.1:11434`
+
+#### 2. Clone Repository
+```powershell
+git clone https://github.com/athllhrja/pahamin.git
+cd pahamin
 ```
 
-### Tech Stack & Perkakas Proyek
-
-| Lapisan | Teknologi & Paket Utama | Peran di Dalam Sistem |
-|---|---|---|
-| **Frontend & Gateway (`web/`)** | Next.js `16.5.3` (App Router), React `19.2.8`, TypeScript `strict`, Tailwind CSS `v4`, shadcn/ui (`@base-ui/react`), Lucide React | `17` halaman antarmuka, `9` route handler server (`/api/ai/*`, `/api/tasks/*`, `/auth/callback`), dan `web/proxy.ts`. |
-| **State, Form & Validasi** | Zustand `5.0.15`, Zod `4.6.5`, React Hook Form `7.88.0`, `@hello-pangea/dnd` `18.0.1`, `next-themes`, Sonner | `6` Zustand store dengan optimistik rollback & lock versi (`BR-21`), validasi skema klien-server, & notifikasi toast. |
-| **Backend AI Engine (`api/`)** | Python `3.10+`, FastAPI `0.141.1`, Uvicorn `0.53.0`, PyMuPDF `1.28.2`, Pydantic `2.13.5` | `8` endpoint aktif: validasi PDF, chunking berhalaman, embedding, RAG + sanitasi sitasi, ringkasan, ekstraksi PDF, parsing & rekomendasi tugas, dan `/llm/limits`. |
-| **Model AI (`AiClient`)** | Lokal default: Ollama `nomic-embed-text` (`768d`) + `qwen2.5:3b` · Cloud opsional: Gemini `gemini-embedding-001` (`768d` L2-norm) + `gemini-2.5-flash` | Antarmuka terabstraksi tanpa transmisi data keluar pada Profil Lokal (`NFR-PRV-01`) dan TLS + consent pada Profil Cloud (`NFR-PRV-06`). |
-| **Database, Storage & Edge (`backend/`)** | Supabase Auth, PostgreSQL + `pgvector` HNSW, `pg_cron`, Storage (`dokumen-pdf`), Edge Functions (`admin-pengguna`, `hapus-akun-mandiri`) | **`14` tabel ber-RLS** melalui **`11` berkas migrasi** (`202611180001` s.d. `202612270001`), trigger kuota/anti-siklus/status/streak, monitoring layanan/maintenance, dan operasi auth privileged terisolasi. |
-| **Pengujian, Metrik & CI/CD** | Python `unittest`, Node `--test`, Vitest `4.1.12`, ESLint, `tsc`, GitHub Actions, Radon `6.0.1`, Lizard `1.26.2` | **`209/209`** unit test lokal lulus (`46` Python + `14` Node + **`149` Vitest pada `37` file**), CI workflow, dan pelacakan kompleksitas kode. |
-
----
-
-## Akses WebApp
-
-- **Live Preview WebApp:** **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)**
-
----
-
-## Mulai Cepat
-
-<details>
-<summary><strong>Panduan Instalasi Lokal (Next.js + FastAPI + Ollama + Supabase)</strong></summary>
-
-### 1. Prasyarat
-- **Node.js** (`v20+`) & **npm**, **Python `3.10+`**, proyek **Supabase** aktif (ekstensi `vector` & `pg_cron`), dan **Ollama** lokal (`http://127.0.0.1:11434`).
-
-### 2. Siapkan Database Supabase (`11` Migrasi) & Model Ollama
-1. Di **Supabase Dashboard → SQL Editor**, jalankan berurutan **11 berkas migrasi** di [`backend/supabase/migrations/`](backend/supabase/migrations/) mulai `202611180001_forms.sql` hingga `202612270001_admin_monitoring_maintenance.sql` *(lihat rincian urutan pada [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md))*.
-2. Deploy kedua **Supabase Edge Functions**: [`admin-pengguna`](backend/supabase/functions/admin-pengguna/index.ts) dan [`hapus-akun-mandiri`](backend/supabase/functions/hapus-akun-mandiri/index.ts).
-3. Unduh model lokal Ollama:
-   ```bash
-   ollama pull nomic-embed-text
-   ollama pull qwen2.5:3b
-   ```
-
-### 3. Konfigurasi `.env` dan Jalankan Layanan
-Salin [`web/.env.example`](web/.env.example) → `web/.env.local` dan [`api/.env.example`](api/.env.example) → `api/.env` (tanpa pernah menaruh `SUPABASE_SERVICE_ROLE_KEY`), lalu jalankan dua terminal:
-
+#### 3. Instalasi Frontend
 ```powershell
-# Terminal 1 — Backend AI FastAPI
-api\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000 --reload
+npm --prefix web ci
+```
 
-# Terminal 2 — Frontend Next.js
+#### 4. Instalasi Backend
+```powershell
+python -m venv api\.venv
+api\.venv\Scripts\python.exe -m pip install -r api\requirements.txt
+```
+
+#### 5. Konfigurasi Environment
+Salin berkas contoh environment berikut, lalu isi nilainya dengan konfigurasi proyek Anda sendiri (jangan pernah memasukkan `SUPABASE_SERVICE_ROLE_KEY`, *password* database, *token*, atau *API key* rahasia ke dalam repository):
+
+- `web/.env.example` → `web/.env.local`
+```env
+NEXT_PUBLIC_SUPABASE_URL=isi_url_supabase
+NEXT_PUBLIC_SUPABASE_ANON_KEY=isi_anon_key
+FASTAPI_URL=http://127.0.0.1:8000
+PAHAMIN_ADMIN_EMAIL=isi_email_admin_opsional
+PAHAMIN_ADMIN_DEMO_PASSWORD=
+```
+
+- `api/.env.example` → `api/.env`
+```env
+SUPABASE_URL=isi_url_supabase
+SUPABASE_ANON_KEY=isi_anon_key
+SUPABASE_STORAGE_BUCKET=dokumen-pdf
+AI_PROVIDER=ollama
+OLLAMA_URL=http://127.0.0.1:11434
+OLLAMA_EMBED_MODEL=nomic-embed-text
+OLLAMA_CHAT_MODEL=qwen2.5:3b
+OLLAMA_KEEP_ALIVE=30m
+GEMINI_API_KEY=
+GEMINI_EMBED_MODEL=gemini-embedding-001
+GEMINI_CHAT_MODEL=gemini-2.5-flash
+SIMILARITY_THRESHOLD=0.65
+PROCESS_PDF_SYNC=false
+ENABLE_DOCS=false
+```
+
+#### 6. Persiapan Supabase
+1. Jalankan 11 berkas migrasi SQL di folder `backend/supabase/migrations/` secara berurutan melalui **Supabase Dashboard → SQL Editor** (dari `202611180001_forms.sql` sampai `202612270001_admin_monitoring_maintenance.sql`).
+2. Deploy 2 *Edge Functions* di `backend/supabase/functions/` (`admin-pengguna` dan `hapus-akun-mandiri`).
+
+#### 7. Persiapan Model AI Lokal (Ollama)
+Pastikan layanan Ollama berjalan (`ollama serve`), lalu unduh model sesuai konfigurasi:
+```powershell
+ollama pull nomic-embed-text
+ollama pull qwen2.5:3b
+```
+
+#### 8. Menjalankan Backend
+```powershell
+api\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000 --reload
+```
+
+#### 9. Menjalankan Frontend
+Buka terminal baru, lalu jalankan:
+```powershell
 npm --prefix web run dev -- -H 127.0.0.1 -p 3000
 ```
 
-> Langkah terperinci Docker Compose, hosting cloud Vercel/Render + Gemini API, backup, & troubleshooting tersedia di **[RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md)** dan **[deployment-design.md](docs/design/deployment-design.md)**.
+#### 10. Membuka Aplikasi di Browser
+Buka **`http://127.0.0.1:3000`** di browser Anda.
 
-</details>
-
-<details>
-<summary><strong>Verifikasi Pengujian Otomatis &amp; Pemeriksaan Statis Lokal</strong></summary>
-
-```powershell
-# 1. Unit test Backend AI (46/46 Python unittest)
-api\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
-
-# 2. Kontrak Zod, CSRF & Benchmark Sintetis (14/14 Node test)
-node --test web\tests\ruang-paham.test.mjs
-
-# 3. Frontend Store, Parser, Admin & UI (149/149 Vitest pada 37 berkas)
-npm --prefix web test
-
-# 4. Typecheck, ESLint & Compile Python
-./web/node_modules/.bin/next typegen web
-./web/node_modules/.bin/tsc --noEmit -p web/tsconfig.json
-npm --prefix web run lint
-api\.venv\Scripts\python.exe -m compileall -q api
-```
-
-</details>
+> **Catatan:** Repository juga menyediakan `docker-compose.yml` untuk menjalankan layanan `api` dan `web` dengan Docker (khusus Docker Compose, siapkan `web/.env` dan `api/.env`). Untuk langkah instalasi lengkap, urutan migrasi, konfigurasi Docker, dan pemecahan masalah, lihat **[RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md)**.
 
 ---
 
-## Struktur Repository
+## Akses Aplikasi dan Akun Demo
 
-```text
-pahamin/
-├── api/                          # Backend AI FastAPI (PyMuPDF, chunking, RAG, extract, recommend, /llm/limits)
-├── backend/                      # Database & serverless functions Supabase
-│   └── supabase/
-│       ├── functions/            # Edge Functions terisolasi: admin-pengguna & hapus-akun-mandiri
-│       ├── migrations/           # 11 berkas migrasi SQL DDL, RLS 14 tabel, pgvector, triggers, pg_cron
-│       └── queries/              # verifikasi_crud_dan_rls.sql (cakupan awal 6 tabel)
-├── docs/                         # Dokumentasi Rekayasa Perangkat Lunak Terstandar
-│   ├── audit/                    # Laporan Audit Dokumentasi & Konsistensi Kode (AUD-PAHAMIN-001)
-│   ├── requirements/             # SKPL.md (induk) + scope, 87 FR, 54 NFR, 22 UC, 25 BR, & acceptance-criteria
-│   ├── design/                   # DPPL.md (induk) + architecture, component, db, api, process, security, ui, error, deploy
-│   ├── diagrams/                 # Diagram Mermaid terorganisasi (use-case, architecture, database, sequence, activity, deployment)
-│   ├── testing/                  # test-plan.md, test-case.md, traceability-matrix.md (RTM), & DUPL.md
-│   ├── decisions/                # Architecture Decision Records (ADR-01..15)
-│   ├── governance/               # Versioning policy, baseline rilis, change impact, review & release checklists
-│   ├── panduan/                  # .cursorrules, User Manual, Runbook Lokal, UI Reference, SCM Standard, & Panduan Tim
-│   ├── qa/                       # Arsip Sprint 0–3 QA, Audit Merge Opsi B, OO Metric, & screenshot bukti live
-│   ├── design-reference/         # Design brief & 31 ekspor layar Figma
-│   ├── spesifikasi/, perancangan/, arsip/, prompts/  # Arsip historis & template prompt peran AI
-├── web/                          # Frontend Next.js 16, Tailwind v4, Zustand, Zod, Vitest, /admin, & Server Gateways
-├── CHANGELOG.md                  # Catatan rilis v0.1.0 – v2.0.0 (tag rilis 37d39cf)
-├── docker-compose.yml            # Orkestrasi container api + web lokal
-├── .cursorrules & AGENTS.md      # Otoritas aturan proyek (merujuk docs/panduan/.cursorrules)
-└── README.md                     # Dokumen utama repository
-```
+- **Website Aplikasi:** **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)**
+- **Email Login Akun Demo:** `athalh@gmail.com` *(khusus digunakan untuk login akun demo pengujian aplikasi, bukan kontak pribadi atau alamat email pengembang)*
+
+Gunakan akun demo yang disediakan untuk mencoba aplikasi. Informasi *password* diberikan secara terpisah kepada evaluator melalui saluran yang aman dan tidak dicantumkan pada repository publik ini. Status ketersediaan dan akses akun demo perlu dikonfirmasi kepada tim pengembang sebelum pengujian.
 
 ---
 
-## Pusat Dokumentasi & QA
+## Dokumentasi Proyek
 
-| Kategori | Dokumen Terstandar Utama | Isi Ringkas |
+| No. | Dokumen | Tautan | Kegunaan |
+|---:|---|---|---|
+| 1 | **SKPL** | [docs/requirements/SKPL.md](docs/requirements/SKPL.md) | Spesifikasi kebutuhan fungsional, non-fungsional, *use case*, dan aturan bisnis PahaMIn. |
+| 2 | **DPPL** | [docs/design/DPPL.md](docs/design/DPPL.md) | Perancangan arsitektur sistem, database, kontrak API, keamanan, dan desain antarmuka. |
+| 3 | **User Manual** | [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) | Panduan langkah demi langkah penggunaan seluruh fitur aplikasi bagi pengguna akhir. |
+| 4 | **DUPL (Markdown)** | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji, dan status verifikasi pengujian. |
+| 5 | **RTM** | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
+| 6 | **F01 Live Testing Pack** | [docs/testing/F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md) | Panduan paket pengujian *live* modular (`Pack A`–`Pack E`) untuk verifikasi sistem secara menyeluruh. |
+| 7 | **OO Metric** | [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) | Laporan pengukuran kompleksitas dan keterpeliharaan kode menggunakan metrik berorientasi objek. |
+| 8 | **Architecture Decision Records** | [docs/decisions/](docs/decisions/) | Kumpulan catatan keputusan arsitektur penting (`ADR`) beserta alasan pemilihannya. |
+| 9 | **Panduan Instalasi** | [docs/panduan/RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) | Runbook teknis untuk instalasi lokal, migrasi Supabase, Docker, dan pemecahan masalah. |
+
+---
+
+## Pengujian Aplikasi
+
+Pengujian PahaMIn memisahkan secara tegas antara pengujian otomatis lokal (*unit/mock test*), pemeriksaan statis kode, pengujian *live* terhadap layanan nyata, dan *User Acceptance Testing* (UAT). Kelulusan *unit test* tidak berarti seluruh sistem telah lulus pengujian *live*.
+
+Pada checkpoint implementasi **F05** (tanggal verifikasi tercatat: **30 Desember 2026**), seluruh pengujian otomatis lokal dan pemeriksaan statis dinyatakan lulus. Sementara itu, pengujian *live* menyeluruh (**F01**) masih berstatus **`OPEN / NOT RUN`** dan sedang dipersiapkan untuk dilaksanakan secara terpisah.
+
+| Jenis Pengujian | Hasil | Keterangan |
 |---|---|---|
-| **Audit & Tata Kelola** | [Laporan Audit](docs/audit/repository-documentation-audit.md) · [Baseline Rilis](docs/governance/RELEASE_BASELINE.md) · [Kebijakan Versioning](docs/governance/DOCUMENTATION_VERSIONING_POLICY.md) · [Prosedur Perubahan & Checklist](docs/governance/CHANGE_MANAGEMENT_PROCEDURE.md) | Audit menyeluruh kode vs dokumen, matriks konsistensi, pemetaan versi `v0.3.0`–`P2`, & panduan tata kelola PR/rilis. |
-| **Spesifikasi (`SKPL v2.1`)** | [SKPL.md](docs/requirements/SKPL.md) · [Business Rules](docs/requirements/business-rules.md) · [FR (`87`)](docs/requirements/functional-requirements.md) · [NFR (`54`)](docs/requirements/non-functional-requirements.md) · [Use Cases (`22`)](docs/requirements/use-case-specification.md) | `5 BG`, `25 BR` + 15 analisis edge case + `6 DT` + `4 STT`, `87 FR`, `54 NFR`, `22 UC`, dan kriteria penerimaan terukur. |
-| **Perancangan (`DPPL v2.1`)** | [DPPL.md](docs/design/DPPL.md) · [Database (`14` Tabel)](docs/design/database-design.md) · [API Contract](docs/design/api-contract.md) · [Security](docs/design/security-design.md) · [Error Handling](docs/design/error-handling.md) · [ADRs](docs/decisions/architecture-decision-records/README.md) | Arsitektur terpadu, skema 11 migrasi SQL, kontrak API aktual (`+` catatan `/tasks/confirm`), penanganan 12 kondisi error, diagram Mermaid, & `ADR-01..15`. |
-| **Pengujian (`QA`)** | [DUPL.md](docs/testing/DUPL.md) · [RTM (`traceability-matrix.md`)](docs/testing/traceability-matrix.md) · [Test Plan](docs/testing/test-plan.md) · [Test Case](docs/testing/test-case.md) · [Arsip Sprint QA](docs/qa/README.md) | Hasil nyata **`209/209`** uji unit lokal, benchmark Sprint 3, pemisahan tegas bukti unit vs verifikasi live tertunda, & laporan metrik `Radon`/`Lizard`. |
-| **Panduan Pengguna & Ops** | [USER_MANUAL.md](docs/panduan/USER_MANUAL.md) · [RUNBOOK_LOKAL.md](docs/panduan/RUNBOOK_LOKAL.md) · [UI Reference](docs/panduan/UI_DESIGN_REFERENCE.md) · [Standar Kode (`.cursorrules`)](docs/panduan/.cursorrules) | Panduan pengguna akhir, runbook setup lokal/Docker/Cloud `11` migrasi + `2` Edge Functions, & standar coding proyek. |
+| **Automated Unit Tests — Python (`unittest`)** | `46/46 PASS` | Menguji logika backend FastAPI, validasi PDF, RAG, ekstraksi, dan klien AI (*mock*). |
+| **Automated Unit Tests — Node (`node --test`)** | `14/14 PASS` | Menguji validasi skema Zod, perlindungan CSRF, dan utilitas kontrak Ruang Paham. |
+| **Automated Unit Tests — Vitest (`web/`)** | `164/164 PASS` | Menguji *store* Zustand, parser, panel admin, dan komponen antarmuka (*unit/mock*). |
+| **Total Automated Tests (Checkpoint F05)** | **`224/224 PASS`** | Terdiri dari `45` berkas pengujian otomatis lokal (verifikasi tercatat: 30 Desember 2026). |
+| **Static Checks (`tsc` & `ESLint`)** | `Exit code 0` | Pemeriksaan tipe TypeScript (`tsc --noEmit`) dan linter (`eslint`) lulus tanpa error. |
+| **Live Testing (`F01`)** | **`OPEN / NOT RUN`** | Pengujian *live* terhadap database, RLS 14 tabel, hosting, dan alur end-to-end disiapkan terpisah. |
+| **UAT (Pengguna Akhir)** | `Belum Lengkap` | Evaluasi internal tercatat sebagian pada dokumen uji; UAT pengguna akhir independen belum tercatat penuh. |
+
+Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/DUPL.md)** dan **[F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md)**.
+
+---
+
+## OO Metric
+
+**OO Metric** (*Object-Oriented Metric*) adalah ukuran kuantitatif untuk menilai seberapa kompleks, rapi, dan mudah dipelihara suatu kode sumber perangkat lunak. Pengukuran ini dilakukan agar tim dapat mendeteksi fungsi atau kelas yang terlalu rumit sejak dini sehingga kode tetap mudah dikembangkan dan diperbaiki.
+
+### Tools dan Bagian yang Diukur
+
+- **Radon:** Mengukur kompleksitas siklomatik (*Cyclomatic Complexity*) dan *Maintainability Index* pada kode backend Python (`api/`).
+- **Lizard:** Menganalisis kompleksitas fungsi, jumlah baris logika kode (*NLOC*), dan tingkat duplikasi lintas bahasa pada backend Python (`api/`) dan frontend TypeScript (`web/`).
+- **ESLint (`complexity` rule):** Digunakan lewat perintah CLI untuk memeriksa kompleksitas fungsi dan komponen React pada frontend (`web/`).
+
+### Laporan Hasil Pengukuran
+
+- **Laporan Historis (`v0.3.0` dan pasca-Sprint 3):** [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) — memuat rincian perhitungan CK Metrics (`WMC`, `DIT`, `NOC`, `RFC`, `CBO`, `LCOM`), tangkapan layar hasil Radon, Lizard, serta ESLint pada baseline historis tersebut.
+- **Catatan Baseline Audit (`v2.0.0`):** [docs/audit/repository-documentation-audit.md](docs/audit/repository-documentation-audit.md) — mencatat pengukuran ulang Radon dan Lizard pada baseline audit yang lebih baru secara terpisah dari angka historis `v0.3.0`.
+
+> **Catatan:** Angka pada `LAPORAN_OO_METRIC.md` merupakan baseline historis dan tidak disajikan sebagai hasil pengukuran terbaru. Rujuk kedua dokumen di atas untuk melihat konteks versi dan tanggal masing-masing pengukuran.
+
+---
+
+## Video Demo Aplikasi
+
+Video demo belum tersedia.
+
+---
+
+## Presentasi
+
+[Link presentasi akan ditambahkan setelah file presentasi selesai.]
+
+---
+
+## Kontribusi dan Penutup
+
+PahaMIn dikembangkan oleh **Kelompok IMPAL 03-07** (Kelas IF 04-03, Program Studi S1 Informatika, Universitas Telkom) untuk membantu mahasiswa mengelola tugas, jadwal, dan pembelajaran kuliah dalam satu aplikasi web.
+
+- **Aplikasi Web:** [https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)
+- **Repository GitHub:** [https://github.com/athllhrja/pahamin](https://github.com/athllhrja/pahamin)
+- **Dokumentasi Utama:** [SKPL](docs/requirements/SKPL.md) &middot; [DPPL](docs/design/DPPL.md) &middot; [User Manual](docs/panduan/USER_MANUAL.md) &middot; [DUPL](docs/testing/DUPL.md) &middot; [OO Metric](docs/qa/LAPORAN_OO_METRIC.md)
