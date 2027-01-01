@@ -4,8 +4,8 @@
 **Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.5.2`; isi teknis rinci merujuk baseline modular `v2.1.0`)*\
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.5.2`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan ruang lingkup, batasan, atau status rilis, **[SKPL.md](SKPL.md)** dan **[RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md)** berlaku sebagai acuan otoritatif.  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Konsolidasi metadata Tahap 5 selaras `SKPL.md v2.5.1`)*\
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Navigasi Silang:** [SKPL.md](SKPL.md) | [functional-requirements.md](functional-requirements.md) | [non-functional-requirements.md](non-functional-requirements.md) | [use-case-specification.md](use-case-specification.md) | [business-rules.md](business-rules.md) | [acceptance-criteria.md](acceptance-criteria.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---

@@ -5,8 +5,8 @@
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.4.2`)  
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail alur proses atau koreksi audit (`v2.2.0`–`v2.4.2`, termasuk perilaku `confirmDraft()` dan alur `web/proxy.ts`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.  
 **Diagram Terkait:** [Diagram Urutan (*Sequence*)](../diagrams/sequence/core-flows.md) | [Diagram Aktivitas](../diagrams/activity/document-and-task-lifecycles.md)  
-**Terakhir Diperbarui:** `2026-12-29`  
-**Status:** `Draft` *(Konsolidasi metadata Tahap 5)*  
+**Terakhir Diperbarui:** `2027-01-01`
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Navigasi Silang:** [DPPL.md](DPPL.md) | [architecture.md](architecture.md) | [component-design.md](component-design.md) | [database-design.md](database-design.md) | [api-contract.md](api-contract.md) | [security-design.md](security-design.md) | [ui-design.md](ui-design.md) | [error-handling.md](error-handling.md) | [deployment-design.md](deployment-design.md) | [SKPL.md](../requirements/SKPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---

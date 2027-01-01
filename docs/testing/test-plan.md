@@ -3,8 +3,8 @@
 **ID Dokumen:** `TST-PLAN-001`  
 **Versi Dokumen:** `2.1.1`\
 **Referensi Rilis:** PahaMIn `v2.0.0` *(Commit dan Tag `v2.0.0` dari `37d39cf`)*  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Menunggu peninjauan ulang. Persetujuan historis rilis v2.0.0 berlaku pada baseline 2026-12-27.)*\
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Dokumen Terkait:** [SKPL.md](../requirements/SKPL.md) | [DPPL.md](../design/DPPL.md) | [test-case.md](test-case.md) | [DUPL.md](DUPL.md) | [traceability-matrix.md](traceability-matrix.md) | [Pedoman Keterlacakan](../governance/TRACEABILITY_MAINTENANCE_GUIDELINES.md)
 
 ---

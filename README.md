@@ -103,10 +103,10 @@ Target pengguna utama PahaMIn adalah mahasiswa perguruan tinggi yang sering meng
 8. **Panel Admin (`/admin`)**
    - Menampilkan ringkasan data operasional sistem, moderasi umpan balik pengguna, pengelolaan akun pengguna, dan pengaturan mode pemeliharaan (*maintenance*).
 
-> **Catatan Status Implementasi dan Verifikasi Fitur:**
-> - **Diimplementasikan & Diuji Otomatis (*Unit/Mock*):** Seluruh 8 kelompok fitur di atas telah diimplementasikan di kode sumber dan tercakup dalam suite pengujian otomatis lokal (`224/224 PASS` pada checkpoint F05).
-> - **Verifikasi *Live* Terbatas / Historis:** Sebagian alur inti awal (alur dasar Ruang Paham, Matriks Tugas, penghapusan akun mandiri, tampilan dasar `/admin`, dan konfigurasi 14 tabel/RPC di database) memiliki catatan verifikasi *live* terbatas pada baseline sebelumnya (`v1.0.0` dan 27 Desember 2026).
-> - **Belum Diverifikasi *Live* Penuh (`F01`):** Fitur lanjutan (Mata Kuliah, Kalender Akademik, Produktivitas, Riwayat Aktivitas, rekomendasi AI, ekstraksi tugas PDF, alur simpan tugas `FR-TASK-13`, serta login admin *hosting* dan `/maintenance`) saat ini baru terverifikasi lewat *unit/mock test* dan masih menunggu pengujian *live* menyeluruh pada paket F01.
+> **Catatan Status Implementasi dan Verifikasi Fitur (`PahaMIn v2.0.0`):**
+> - **Diimplementasikan & Diuji Otomatis (*Unit/Mock*):** Seluruh 8 kelompok fitur di atas telah diimplementasikan di kode sumber dan lulus pengujian otomatis lokal (`224/224 PASS` pada `45` berkas, diverifikasi ulang `1 Januari 2027`). Pengujian otomatis memakai *mock* dan tidak membuktikan integrasi Supabase, login, atau AI di lingkungan *live*.
+> - **Verifikasi *Live* (`2027-01-01` & Historis):** Pada `1 Januari 2027`, pengujian *live* pada `https://pahamin-web.vercel.app` telah memverifikasi login akun demo, batas akses `/admin`, CRUD semester & mata kuliah (`FR-ACAD-01..02`, termasuk filter lintas `/matrix` dan `/ruang-paham`), CRUD Matriks Tugas, CRUD Kalender Akademik & peringatan kepadatan ujian (`FR-ACAD-03..04`), rekap inti Produktivitas (`FR-PROD-01..02`, `Partial`), serta isolasi dua akun UI + REST API Supabase (`13/14` tabel `public` + Storage `dokumen-pdf`).
+> - **Belum Diverifikasi *Live* Penuh (`F01: OPEN / PARTIAL`):** Isolasi tabel `umpan_balik`, 4 subtes batas `/produktivitas`, Google OAuth, pengalihan `/login -> /admin` dan `/maintenance` di *hosting*, pembaruan versi PDF, beban browser `100` tugas, korpus `5` PDF, penyimpanan *live* `FR-TASK-13`, dan audit CVE masih menunggu pengujian *live* lanjutan.
 
 ---
 
@@ -296,11 +296,11 @@ Login akun demo telah diverifikasi secara *live* pada `https://pahamin-web.verce
 
 | No. | Dokumen | Tautan | Kegunaan |
 |---:|---|---|---|
-| 1 | **SKPL** | [docs/requirements/SKPL.md](docs/requirements/SKPL.md) | Spesifikasi kebutuhan fungsional, non-fungsional, *use case*, dan aturan bisnis PahaMIn. |
-| 2 | **DPPL** | [docs/design/DPPL.md](docs/design/DPPL.md) | Perancangan arsitektur sistem, database, kontrak API, keamanan, dan desain antarmuka. |
-| 3 | **User Manual** | [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) | Panduan langkah demi langkah penggunaan seluruh fitur aplikasi bagi pengguna akhir. |
-| 4 | **DUPL (Markdown)** | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji, dan status verifikasi pengujian. |
-| 5 | **RTM** | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
+| 1 | **SKPL** (`v2.6.0`, *Final Januari 2027*) | [docs/requirements/SKPL.md](docs/requirements/SKPL.md) | Spesifikasi kebutuhan fungsional (`87 FR`), nonfungsional (`54 NFR`), *use case* (`22 UC`), dan aturan bisnis (`25 BR`) PahaMIn. |
+| 2 | **DPPL** (`v2.6.0`, *Final Januari 2027*) | [docs/design/DPPL.md](docs/design/DPPL.md) | Perancangan arsitektur sistem, modul, basis data (`14` tabel), kontrak API, keamanan, dan desain antarmuka. |
+| 3 | **User Manual** (`v2.4.0`, *Final Januari 2027*) | [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) | Panduan langkah demi langkah penggunaan seluruh fitur aplikasi bagi mahasiswa dan administrator. |
+| 4 | **DUPL (Markdown)** (`v2.7.0`, *Final Januari 2027*) | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji otomatis & *live*, bukti, dan status verifikasi pengujian. |
+| 5 | **RTM** (`v2.4.4`, *Final Januari 2027*) | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
 | 6 | **F01 Live Testing Pack** | [docs/testing/F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md) | Panduan paket pengujian *live* modular (`Pack A`–`Pack E`) untuk verifikasi sistem secara menyeluruh. |
 | 7 | **OO Metric** | [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) | Laporan pengukuran OO Metric terbaru PahaMIn terhadap kondisi kode terkini (`Radon`, `Lizard`, `ESLint`, dan metrik CK). |
 | 8 | **Architecture Decision Records** | [docs/decisions/](docs/decisions/) | Kumpulan catatan keputusan arsitektur penting (`ADR`) beserta alasan pemilihannya. |
@@ -312,17 +312,17 @@ Login akun demo telah diverifikasi secara *live* pada `https://pahamin-web.verce
 
 Pengujian PahaMIn memisahkan secara tegas antara pengujian otomatis lokal (*unit/mock test*), pemeriksaan statis kode, pengujian *live* terhadap layanan nyata, dan *User Acceptance Testing* (UAT). Kelulusan *unit test* tidak berarti seluruh sistem telah lulus pengujian *live*.
 
-Pada checkpoint implementasi **F05** (tanggal verifikasi tercatat: **30 Desember 2026**), seluruh pengujian otomatis lokal dan pemeriksaan statis dinyatakan lulus. Sementara itu, pengujian *live* menyeluruh (**F01**) masih berstatus **`OPEN / NOT RUN`** dan sedang dipersiapkan untuk dilaksanakan secara terpisah.
+Pada verifikasi terbaru **1 Januari 2027**, seluruh `224/224` pengujian otomatis lokal dan pemeriksaan statis dinyatakan lulus, serta 6 skenario pengujian *live* pada `https://pahamin-web.vercel.app` telah dijalankan dengan hasil `4 PASS` (`LIVE-01..04`) dan `2 PARTIAL` (`LIVE-05..06`). Paket pengujian *live* menyeluruh (`F01`) masih berstatus **`OPEN / PARTIAL`**.
 
 | Jenis Pengujian | Hasil | Keterangan |
 |---|---|---|
 | **Automated Unit Tests — Python (`unittest`)** | `46/46 PASS` | Menguji logika backend FastAPI, validasi PDF, RAG, ekstraksi, dan klien AI (*mock*). |
 | **Automated Unit Tests — Node (`node --test`)** | `14/14 PASS` | Menguji validasi skema Zod, perlindungan CSRF, dan utilitas kontrak Ruang Paham. |
 | **Automated Unit Tests — Vitest (`web/`)** | `164/164 PASS` | Menguji *store* Zustand, parser, panel admin, dan komponen antarmuka (*unit/mock*). |
-| **Total Automated Tests (Checkpoint F05)** | **`224/224 PASS`** | Terdiri dari `45` berkas pengujian otomatis lokal (verifikasi tercatat: 30 Desember 2026). |
-| **Static Checks (`tsc` & `ESLint`)** | `Exit code 0` | Pemeriksaan tipe TypeScript (`tsc --noEmit`) dan linter (`eslint`) lulus tanpa error. |
-| **Live Testing (`F01`)** | **`OPEN / NOT RUN`** | Pengujian *live* terhadap database, RLS 14 tabel, hosting, dan alur end-to-end disiapkan terpisah. |
-| **UAT (Pengguna Akhir)** | `Belum Lengkap` | Evaluasi internal tercatat sebagian pada dokumen uji; UAT pengguna akhir independen belum tercatat penuh. |
+| **Total Automated Tests** | **`224/224 PASS`** | Terdiri dari `45` berkas pengujian otomatis lokal (diverifikasi ulang `1 Januari 2027`; tidak menggantikan uji *live*). |
+| **Static Checks (`next typegen`, `tsc`, `ESLint`)** | `Exit code 0` | Pemeriksaan tipe TypeScript dan linter lulus tanpa error (`3` peringatan non-blocking). |
+| **Live Testing (`F01`)** | **`OPEN / PARTIAL`** | `LIVE-01..04` `PASS` (`FR-ACAD-01..04` `Live Verified`), `LIVE-05..06` `PARTIAL` (`13/14` tabel RLS + Storage `PASS`; `umpan_balik` & skenario `TC-LIVE-02..09` masih terbuka). |
+| **UAT (Pengguna Akhir)** | `Belum Lengkap` | Evaluasi internal tercatat pada dokumen uji; UAT pengguna akhir independen di luar tim belum tercatat penuh. |
 
 Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/DUPL.md)** dan **[F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md)**.
 
@@ -340,8 +340,8 @@ Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/
 
 ### Laporan Hasil Pengukuran
 
-- **Laporan Pengukuran Terkini (`main` commit `4f21d95`):** [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) — laporan pengukuran OO Metric terbaru PahaMIn yang memuat metrik CK per kelas (`WMC`, `DIT`, `NOC`, `CBO`, `RFC`, `LCOM1`), hasil pengukuran `Radon`, `Lizard`, dan `ESLint complexity`, evaluasi heuristik, rekomendasi perbaikan, serta perbandingan terhadap baseline sebelumnya.
-- **Dokumen Verifikasi Terkait (`1176b18`):** [docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md](docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md) — catatan verifikasi terbatas terhadap baseline pengukuran `1176b18` beserta status tindak lanjut temuan `VER-01` s.d. `VER-04`.
+- **Laporan Pengukuran Terkini (`PahaMIn v2.0.0`):** [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) — laporan pengukuran OO Metric terbaru PahaMIn yang memuat metrik CK per kelas (`WMC`, `DIT`, `NOC`, `CBO`, `RFC`, `LCOM1`), hasil pengukuran `Radon`, `Lizard`, dan `ESLint complexity`, evaluasi heuristik, rekomendasi perbaikan, serta perbandingan terhadap baseline sebelumnya.
+- **Dokumen Verifikasi Terkait:** [docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md](docs/qa/OO-METRIC-VERIFICATION-2026-12-31.md) — catatan verifikasi terbatas terhadap baseline pengukuran sebelumnya beserta status tindak lanjutnya.
 - **Baseline Historis (`v0.3.0` dan pasca-Sprint 3, arsip):** [docs/qa/LAPORAN_OO_METRIC.md](docs/qa/LAPORAN_OO_METRIC.md) — dipertahankan utuh sebagai arsip perbandingan historis beserta tangkapan layar alat ukur pada fase tersebut.
 
 > **Catatan:** Rujukan utama OO Metric PahaMIn adalah `LAPORAN_OO_METRIC_TERKINI.md`. Dokumen `LAPORAN_OO_METRIC.md` disimpan khusus sebagai arsip baseline historis.

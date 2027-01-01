@@ -4,8 +4,8 @@
 **Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `DPPL.md v2.4.2`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.4.2`)  
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail kontrak atau koreksi audit (`v2.2.0`–`v2.4.2` serta resolusi `ADR-13` `Accepted` Opsi A untuk konfirmasi draf tugas), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.
-**Terakhir Diperbarui:** `2026-12-29`  
-**Status:** `Draft` *(Konsolidasi metadata Tahap 5)*  
+**Terakhir Diperbarui:** `2027-01-01`
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Sumber Kebenaran Kode:** `api/routers/*.py`, `api/schemas.py`, `web/app/api/**`, `web/lib/ai/gateway.ts`, `web/lib/tasks/task-gateway.ts`, `backend/supabase/functions/*/index.ts`, dan `backend/supabase/migrations/*.sql`  
 **Navigasi Silang:** [DPPL.md](DPPL.md) | [architecture.md](architecture.md) | [component-design.md](component-design.md) | [database-design.md](database-design.md) | [process-design.md](process-design.md) | [security-design.md](security-design.md) | [ui-design.md](ui-design.md) | [error-handling.md](error-handling.md) | [deployment-design.md](deployment-design.md) | [SKPL.md](../requirements/SKPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 

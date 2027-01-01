@@ -3,8 +3,8 @@
 **ID Dokumen:** `TST-TC-001`  
 **Versi Dokumen:** `2.2.0`\
 **Induk Perancangan Uji:** [test-plan.md](test-plan.md) | [DUPL.md](DUPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Katalog diselaraskan dengan bukti unit dan mock F05; pengujian live F01 belum dijalankan)*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 ---
 

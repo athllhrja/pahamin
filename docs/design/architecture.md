@@ -5,8 +5,8 @@
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [DPPL.md](DPPL.md) (`v2.5.2`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail arsitektur, DFD, atau koreksi audit (`v2.2.0`–`v2.5.1`), **[DPPL.md](DPPL.md)** berlaku sebagai acuan otoritatif.\
 **Diagram Terkait:** [system-architecture.md](../diagrams/architecture/system-architecture.md)
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Konsolidasi metadata Tahap 5)*  
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Navigasi Silang:** [DPPL.md](DPPL.md) | [component-design.md](component-design.md) | [database-design.md](database-design.md) | [api-contract.md](api-contract.md) | [process-design.md](process-design.md) | [security-design.md](security-design.md) | [ui-design.md](ui-design.md) | [error-handling.md](error-handling.md) | [deployment-design.md](deployment-design.md) | [SKPL.md](../requirements/SKPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 ---

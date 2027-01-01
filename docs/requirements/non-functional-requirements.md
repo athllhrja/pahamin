@@ -4,8 +4,8 @@
 **Versi Dokumen:** `2.4.1` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.4.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*  
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.4.1`)  
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan status bukti ukur atau koreksi audit (`v2.2.0`–`v2.4.1`, termasuk `NFR-SEC-01`), **[SKPL.md](SKPL.md)** berlaku sebagai acuan otoritatif.  
-**Terakhir Diperbarui:** `2026-12-29`  
-**Status:** `Draft` *(54 `NFR-*` Dipertahankan dari `SKPL v2.0` dengan Kejujuran Bukti Ukur; konsolidasi metadata Tahap 5)*  
+**Terakhir Diperbarui:** `2027-01-01`
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Navigasi Silang:** [SKPL.md](SKPL.md) | [system-scope.md](system-scope.md) | [functional-requirements.md](functional-requirements.md) | [use-case-specification.md](use-case-specification.md) | [business-rules.md](business-rules.md) | [acceptance-criteria.md](acceptance-criteria.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 > **Prinsip Pelaporan:** Angka target di bawah ini tidak dikarang; angka yang belum pernah diukur di *runtime* ditandai `Pending Live Verification` atau `Blocked` pada kolom status bukti. Hasil pengujian unit/*mock* lokal tidak dianggap sebagai pembuktian beban produksi maupun kerentanan jaringan *live*.

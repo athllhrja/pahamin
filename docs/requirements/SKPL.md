@@ -2,11 +2,11 @@
 
 **ID Dokumen:** `REQ-SKPL-001`  
 **Judul:** Spesifikasi Kebutuhan Perangkat Lunak PahaMIn (*Dokumen Induk SKPL*)  
-**Versi Dokumen:** `2.5.2`\
-**Referensi Rilis Aplikasi:** PahaMIn `v2.0.0` (`c8a3011e3b527819b2b79b4af002d799e31db103` pada tag lokal `v2.0.0`, serta `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f` pada catatan tag remote `origin`); baseline audit terkini mengacu pada branch `main` commit `6699c04` (pasca-resolusi `F02`, `F05` / `ADR-13` `Accepted`, dan penambahan paket `F01 Live Testing Pack`).\
-**Status:** `Draft` *(Revisi editorial `2.5.2` untuk menyederhanakan penjelasan tanpa mengubah kebutuhan, ID, atau status verifikasi. Temuan `AUD-01` pada `NFR-SEC-05`/`FR-AUTH-02` tetap mengikuti catatan versi `2.5.1`. Persetujuan historis `SKPL v2.1.0` pada `v2.0.0` tidak diperluas ke revisi `2.2.0`–`2.5.2` tanpa pengesahan ulang.)*\
+**Versi Dokumen:** `2.6.0`\
+**Referensi Rilis Aplikasi:** `PahaMIn v2.0.0`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus. Penetapan ini tidak mengklaim persetujuan dosen.)*\
 **Peran Penanggung Jawab:** Requirements Engineer dan Arsitek Perangkat Lunak Senior  
-**Terakhir Diperbarui:** `2026-12-31`\
+**Terakhir Diperbarui:** `2027-01-01`\
 **Baseline Referensi:** [Pemetaan Baseline Rilis](../governance/RELEASE_BASELINE.md) | [Kebijakan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)  
 **Dokumen Induk dan Turunan Terkait:**
 - [system-scope.md](system-scope.md) — Tujuan bisnis, batasan sistem, aktor, ketergantungan eksternal, asumsi, dan keputusan produk (`KD-01..18`)
@@ -35,6 +35,23 @@
 | **`2.5.0`** | **31 Des 2026** | **Senior Software Requirements Engineer & Independent Auditor** | Audit faktual tahap 1 (`HEAD 6699c04`): menyelaraskan baseline pengujian otomatis pada §6 dan §9 dengan checkpoint `F05` (`224/224 PASS` pada `45` berkas per `2026-12-30`; `F01: OPEN / NOT RUN`); memisahkan secara eksplisit model AI generatif vs embedding serta default repository vs konfirmasi deployment hosting Vercel (`Gemini 3.5 Flash Lite` di luar repository); mereklasifikasi `P4-04` (`ADR-13` `Accepted`) ke §8.6.2; melengkapi `Gerbang D` dengan persistensi *live* `FR-TASK-13`; dan menyelaraskan §10 serta identitas kelompok `IMPAL 03-07`. |
 | **`2.5.1`** | **31 Des 2026** | **Senior Software Architect & Security Documentation Engineer** | Remediasi dokumentasi temuan `AUD-01`: mempertahankan `NFR-SEC-05` sebagai persyaratan keamanan `HttpOnly` tanpa menurunkan spesifikasi, sambil menyelaraskan status bukti aktual `NFR-SEC-05` (`Partial / Needs Alignment`) dan `FR-AUTH-02` terhadap konfigurasi aktual cookie sesi `@supabase/ssr` pengguna biasa (default `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` belum ditetapkan eksplisit), membedakannya secara tegas dari cookie admin `pahamin-admin` (`HttpOnly`, `SameSite=strict`, `Path=/`, `Secure` pada produksi, `Max-Age=session.expires_in`) dan cookie demo lokal `pahamin-admin-demo`, serta mencatat bahwa header *runtime* hosting belum diverifikasi dan perubahan arsitektur diperlukan sebelum keputusan penerapan `HttpOnly` pada sesi pengguna biasa. |
 | **`2.5.2`** | **31 Des 2026** | **Dokumenter Teknis** | Menyederhanakan penjelasan pembuka dan ringkasan agar lebih mudah dibaca. Tidak mengubah ID, isi kebutuhan, batas kuantitatif, atau status verifikasi. |
+| **`2.6.0`** | **1 Jan 2027** | **Dokumenter Teknis** | Penyederhanaan struktur dan penetapan status `Final Januari 2027`: menambahkan daftar isi, menyeragamkan penomoran bab berurutan (`1.`–`10.` dan `Lampiran A`), menyusun ulang seluruh tabel `87 FR` menjadi kalimat pendek berbasis perilaku sistem, memperbaiki label jumlah grup 6 (`27 FR` → `23 FR`; total tetap `87 FR`), memindahkan rincian implementasi ke `Lampiran A.1`–`A.6`, menyederhanakan rujukan rilis menjadi `PahaMIn v2.0.0`, serta menyelaraskan rujukan versi lintas dokumen tanpa mengubah ID, batas nilai, aturan bisnis, atau status verifikasi. |
+
+---
+
+## Daftar Isi
+
+1. [Ringkasan Eksekutif dan Struktur Spesifikasi](#1-ringkasan-eksekutif-dan-struktur-spesifikasi)
+2. [Konvensi Penulisan dan Penandaan Status Implementasi](#2-konvensi-penulisan-dan-penandaan-status-implementasi)
+3. [Batasan Arsitektural dan Ruang Lingkup Ringkas](#3-batasan-arsitektural-dan-ruang-lingkup-ringkas)
+4. [Ruang Lingkup Sistem dan Konteks Produk](#4-ruang-lingkup-sistem-dan-konteks-produk)
+5. [Spesifikasi Kebutuhan Fungsional (`87 FR`)](#5-spesifikasi-kebutuhan-fungsional-87-fr)
+6. [Spesifikasi Kebutuhan Nonfungsional (`54 NFR`)](#6-spesifikasi-kebutuhan-nonfungsional-54-nfr)
+7. [Spesifikasi Kasus Penggunaan (`22 UC`)](#7-spesifikasi-kasus-penggunaan-22-uc)
+8. [Aturan Bisnis, Tabel Keputusan, dan Transisi Status](#8-aturan-bisnis-tabel-keputusan-dan-transisi-status)
+9. [Kriteria Penerimaan Sistem dan Gerbang Kualitas](#9-kriteria-penerimaan-sistem-dan-gerbang-kualitas)
+10. [Baseline Perubahan setelah Tag `v2.0.0`](#10-baseline-perubahan-setelah-tag-v200)
+11. [Lampiran A: Rincian Teknis, Status, dan Keterlacakan Kebutuhan Fungsional](#lampiran-a-rincian-teknis-status-dan-keterlacakan-kebutuhan-fungsional)
 
 ---
 
@@ -70,7 +87,7 @@ Dokumen ini menjadi acuan utama kebutuhan PahaMIn. Isinya mencakup tujuan, batas
      6. Fitur sudah diuji di lingkungan *live* (interaksi UI, *runtime*, atau isolasi dua akun).
      7. Seluruh *acceptance criteria* terpenuhi secara menyeluruh (*end-to-end*).
    - `Implemented (v1.3.0 Live-Tag Base)` — Kode dan uji unit sudah tersedia pada tag `v1.3.0`. Detail pengujian *live* mengacu pada `DUPL.md`.
-   - `Implemented (P2)` — Kode, migrasi `202612260003_p2_features.sql`, dan uji unit tersedia pada rilis `v2.0.0` (`c8a3011e3b527819b2b79b4af002d799e31db103`). Laporan `2026-12-27` mencatat struktur skema *live* sudah diperiksa, tetapi uji interaksi UI *live* (UAT) dan pemenuhan seluruh *acceptance criteria* *live* masih `Pending Live Verification` (lihat `DUPL.md` dan `traceability-matrix.md`).
+   - `Implemented (P2)` — Kode, migrasi `202612260003_p2_features.sql`, dan uji unit tersedia pada rilis `v2.0.0`. Laporan `2026-12-27` mencatat struktur skema *live* sudah diperiksa, tetapi uji interaksi UI *live* (UAT) dan pemenuhan seluruh *acceptance criteria* *live* masih `Pending Live Verification` (lihat `DUPL.md` dan `traceability-matrix.md`).
    - `Implemented (Partial)` — Sebagian fungsi sudah berjalan, tetapi masih ada kekurangan yang dicatat (misalnya terjemahan Bahasa Inggris `FR-SET-04` baru mencakup 8 berkas UI).
    - `Pending Live Verification` — Kode, skema, dan uji *mock* sudah tersedia, tetapi pengujian di lingkungan *live* belum dijalankan (misalnya UAT UI P2, `/admin` di hosting, OAuth Google, `pip-audit`, WCAG, cron `pg_cron`, uji isolasi 2 akun pada 14 tabel, dan *benchmark* 100 tugas/5 dokumen).
 4. **Diagram Konseptual Terkait:**
@@ -91,18 +108,16 @@ Rincian lengkap seluruh spesifikasi dimuat pada bagian-bagian konsolidasi setela
 
 ---
 
-### 4. Ruang Lingkup Sistem dan Kebutuhan Lengkap
+## 4. Ruang Lingkup Sistem dan Konteks Produk
 
-## Ruang Lingkup Sistem dan Konteks Produk (*System Scope*)
-
-**ID Dokumen Bagian:** `REQ-SCP-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+**ID Dokumen Bagian:** `REQ-SCP-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Selaras dengan kode repositori hingga `HEAD f1641865fc9946b404d636727b74964e85f21675`; peninjauan bersama diperlukan sebelum persetujuan baru)*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 ---
 
-### 1. Tujuan Sistem dan Masalah yang Diselesaikan
+### 4.1 Tujuan Sistem dan Masalah yang Diselesaikan
 
 PahaMIn (*Partner Belajar Mahasiswa Indonesia*) membantu mahasiswa mengatur tugas dan kegiatan akademik. Pengguna dapat mengelompokkan tugas dengan **Matriks Eisenhower**, mengelola semester dan mata kuliah, melihat kalender kuliah dan ujian, serta memantau produktivitas dan pengingat. Fitur **Ruang Paham** membantu pengguna memahami PDF. Jawaban AI menggunakan materi yang diunggah sebagai sumber.
 
@@ -124,7 +139,7 @@ PahaMIn (*Partner Belajar Mahasiswa Indonesia*) membantu mahasiswa mengatur tuga
 
 ---
 
-### 2. Target Pengguna dan Pemangku Kepentingan
+### 4.2 Target Pengguna dan Pemangku Kepentingan
 
 | Pihak | Jenis | Tanggung Jawab / Hak Akses |
 |---|---|---|
@@ -134,7 +149,7 @@ PahaMIn (*Partner Belajar Mahasiswa Indonesia*) membantu mahasiswa mengatur tuga
 
 ---
 
-### 3. Batas Sistem (*System Boundary*) dan Ketergantungan Eksternal
+### 4.3 Batas Sistem (*System Boundary*) dan Ketergantungan Eksternal
 
 ```mermaid
 flowchart LR
@@ -160,16 +175,16 @@ flowchart LR
 
 ---
 
-### 4. Ruang Lingkup Fungsional (*In-Scope* vs *Out-of-Scope*)
+### 4.4 Ruang Lingkup Fungsional (*In-Scope* vs *Out-of-Scope*)
 
-#### 4.1 Dalam Ruang Lingkup (*In-Scope*, Selaras Rilis `v2.0.0` `c8a3011e3b527819b2b79b4af002d799e31db103`: `P0 + P1 + P2 + Opsi A + dashboardAdmin`)
+#### 4.4.1 Dalam Ruang Lingkup (*In-Scope*, Selaras Rilis `v2.0.0`: `P0 + P1 + P2 + Opsi A + dashboardAdmin`)
 - **Autentikasi dan Sesi (`FR-AUTH-01..07`):** Daftar akun, masuk, keluar, proteksi rute melalui `proxy.ts` dan SSR (`getClaims()` / `getUser()`), lupa/atur ulang sandi, dan OAuth PKCE.
 - **Matriks Tugas dan Perencanaan Lanjutan (`FR-TASK-01..20`):** CRUD 4 kuadran Eisenhower, *drag-and-drop* dan kontrol tanpa *drag*, pembaruan optimistik dengan *rollback*, penguncian versi (`diperbarui_pada`), tenggat dengan konfirmasi tanggal lampau, filter kata kunci/status/mata kuliah, siklus status 4 tahap, penanda tugas terlambat, tautan dokumen/mata kuliah, prasyarat tunggal tanpa siklus beserta dialog *override*, serta estimasi durasi dan pengulangan mingguan/bulanan.
 - **Akademik dan Kalender (`FR-ACAD-01..04`):** Pengelolaan periode semester (`/mata-kuliah`), mata kuliah (kode, warna, ikon), serta Kalender Akademik (`/kalender`) yang mendeteksi kepadatan tugas menjelang UTS/UAS (`DT-06`).
 - **Dokumen, Ringkasan, RAG Chat, dan Asistensi AI (`FR-DOC-01..17`, `FR-SUM-01..05`, `FR-CHAT-01..09`, `FR-AI-01..02`):** Unggah dan validasi biner PDF, pemecahan teks (*chunking*) per halaman, pembuatan vektor (*embedding*) dan pencarian vektor dengan ambang `0,65`, cadangan pencarian kata kunci, mode ikhtisar, 3 gaya jawaban (`santai`, `analogi`, `step-by-step`), sitasi halaman terverifikasi, arsip dokumen bebas kuota aktif, pembaruan versi PDF (`versi_dokumen`), pemulihan dokumen gagal permanen vs sementara, ekstraksi tugas/jadwal dari PDF, *parsing* kalimat natural, dan rekomendasi urutan AI (*Human-in-the-Loop*).
 - **Profil, Produktivitas, Pengaturan, Privasi, dan Admin (`FR-PROF-*`, `FR-PROD-*`, `FR-SET-*`, `FR-PRIV-*`, `FR-ADM-*`):** Biodata, 4 statistik belajar dan *streak* WIB, rekap produktivitas dan beban mingguan (`/produktivitas`), notifikasi *in-app* anti-duplikat, tema/ukuran teks/bahasa (`id`/`en` pada cakupan parsial `P2`), riwayat aktivitas dan ekspor JSON/CSV (`/riwayat-aktivitas`), hapus akun mandiri (`/profile`), persetujuan mode Cloud AI, FAQ/umpan balik (`/bantuan`), dan panel `/admin`.
 
-#### 4.2 Di Luar Lingkup (*Out of Scope*)
+#### 4.4.2 Di Luar Lingkup (*Out of Scope*)
 - **Generator kuis otomatis dan bank soal AI:** Tidak termasuk lingkup dan jalur *prompt*-nya sudah dihapus (`FR-CHAT-09`).
 - **Dikte suara dan TTS sebagai kebutuhan inti:** `use-voice-input.ts` memakai Web Speech API browser secara opsional, bukan fitur wajib lintas perangkat atau server.
 - **SIAKAD penuh dan kolaborasi tim:** Sistem tidak mengelola KRS resmi, SKS, presensi, IPK/transkrip, atau berbagi tugas antarmahasiswa.
@@ -178,22 +193,22 @@ flowchart LR
 
 ---
 
-### 5. Asumsi, Batasan Operasional, dan Constraint Arsitektural
+### 4.5 Asumsi, Batasan Operasional, dan Constraint Arsitektural
 
-#### 5.1 Batasan Terparameter (`BAT-01` s.d. `BAT-09`)
+#### 4.5.1 Batasan Terparameter (`BAT-01` s.d. `BAT-09`)
 | ID | Batasan | Nilai Aktual di Kode | Sumber |
 |---|---|---|---|
 | `BAT-01` | Ukuran maksimal dan format berkas | `5 MB` (`5.242.880` byte), wajib *header* biner `%PDF-` | `api/core/config.py`, `pdf_service.py`, Zod `ruang-paham.ts` |
 | `BAT-02` | Batas ekstraksi halaman PDF | Maksimal `20` halaman pertama | `MAX_PAGES = 20` |
 | `BAT-03` | Parameter pemecahan teks (*chunking*) | Target `500` token (`int(words*1.3)`), tumpang tindih (*overlap*) `50`, per batas halaman | `CHUNK_TOKENS`, `CHUNK_OVERLAP`, `pdf_service.py` |
 | `BAT-04` | Kapasitas temu kembali (*retrieval*) konteks RAG | Maksimal `5` potongan (`TOP_K = 5`), ambang kosinus `0,65` | `TOP_K`, `SIMILARITY_THRESHOLD = 0.65` |
-| `BAT-05` | Privasi penyedia AI | Profil Lokal: `0` data keluar ke LLM eksternal; Profil Cloud: HTTPS dan persetujuan pengguna diwajibkan; penegakan server masih ditunda ([AUD-03](../audit/AUD-03-follow-up.md)) | `cloud-ai-consent-dialog.tsx`, `gemini_client.py` |
+| `BAT-05` | Privasi penyedia AI | Profil Lokal: `0` data keluar ke LLM eksternal; Profil Cloud: HTTPS dan persetujuan pengguna diwajibkan; penegakan server masih ditunda ([catatan tindak lanjut persetujuan Cloud AI](../audit/AUD-03-follow-up.md)) | `cloud-ai-consent-dialog.tsx`, `gemini_client.py` |
 | `BAT-06` | Isolasi pemilik data | RLS `auth.uid() = user_id` dan `sesi_aktif()` di tabel domain; admin terpisah di `admin_pahamin` | Migrasi SQL `0001..202612270001` |
 | `BAT-07` | Ketersediaan jaringan | Tidak mendukung mode *offline* penuh (hanya *fallback* demo terisolasi lokal saat env Supabase kosong) | `server.ts`, `proxy.ts` |
 | `BAT-08` | Batas input teks tanya/tugas natural | `1..1000` karakter non-spasi | `MAX_QUESTION_CHARS = 1000` |
 | `BAT-09` | Kuota dokumen per akun | Maks `10` dokumen aktif (`diarsipkan = false`; `QUOTA_EXCEEDED`), serta batas gabungan total `30` dokumen per akun (aktif `diarsipkan = false` + arsip `diarsipkan = true`; `ARCHIVE_QUOTA_EXCEEDED`). Arsip membebaskan kuota `10` aktif namun tetap dihitung ke kuota `30`; hapus permanen mengurangi kedua hitungan. | `periksa_kuota_dokumen()` dan `periksa_arsip_dokumen()` (`202612260002_p1_features.sql`); *gap* UI klien di `ruang-paham-store.ts` |
 
-#### 5.2 Asumsi Lingkungan (`ASM-01` s.d. `ASM-05`)
+#### 4.5.2 Asumsi Lingkungan (`ASM-01` s.d. `ASM-05`)
 - **ASM-01:** Pada Profil Lokal, layanan Ollama aktif dengan `qwen2.5:3b` dan `nomic-embed-text:latest` (atau model sesuai `.env`).
 - **ASM-02:** Klien memiliki akses jaringan ke instans Supabase yang ditunjuk (atau Cloud AI pada Profil Cloud).
 - **ASM-03:** Sistem desain Figma pada `docs/design-reference/` dan `.cursorrules` menjadi acuan visual baku seluruh komponen antarmuka pengguna (*UI*).
@@ -202,11 +217,11 @@ flowchart LR
 
 ---
 
-### 6. Log Keputusan Produk dan Keterlacakan Hulu
+### 4.6 Log Keputusan Produk dan Keterlacakan Hulu
 
 Seluruh keputusan **`KD-01` s.d. `KD-18`** dan delegasi rancangan **`DD-01` s.d. `DD-12`** dari *baseline* `SKPL v2.0` tetap dipertahankan dengan status implementasi aktual berikut:
 - `KD-01..15` (autentikasi email/sandi dan OAuth PKCE, tenggat tugas, kuadran, ringkasan, batas 10 dokumen, *streak* WIB, model Ollama `qwen2.5:3b` dan `nomic-embed-text`, mesin uji `TL-01`) berstatus `Active in Codebase`.
-- `KD-16` (adopsi bertahap `P0+P1+P2`) berstatus `Code dan Schema Complete; Schema Check Historical (2026-12-27)` pada `v2.0.0` (`c8a3011e3b527819b2b79b4af002d799e31db103`). Migrasi SQL `14` tabel sudah tersedia dan laporan `2026-12-27` mencatat `14` tabel `rls=true`, tetapi UAT UI P2 dan uji isolasi 2 akun pada 14 tabel masih `Pending Live Verification`.
+- `KD-16` (adopsi bertahap `P0+P1+P2`) berstatus `Code dan Schema Complete; Schema Check Historical (2026-12-27)` pada `v2.0.0`. Migrasi SQL `14` tabel sudah tersedia dan laporan `2026-12-27` mencatat `14` tabel `rls=true`, tetapi UAT UI P2 dan uji isolasi 2 akun pada 14 tabel masih `Pending Live Verification`.
 - `KD-17` (*Optimistic Locking* tugas) berstatus `Implemented` (`matrix-store.ts`). Pengecualian pada `deleteTask()` yang belum memakai pengecekan *timestamp* dicatat dalam audit.
 - `KD-18` (Lokalisasi Bahasa Inggris `Could Have` di `P2`) berstatus `Implemented (Partial)`. Kamus `web/lib/i18n/translations.ts` aktif pada `8` namespace di **8** berkas UI inti, sedangkan halaman lain masih berbahasa Indonesia.
 
@@ -221,166 +236,174 @@ Seluruh keputusan **`KD-01` s.d. `KD-18`** dan delegasi rancangan **`DD-01` s.d.
 
 ---
 
-### 5. Kebutuhan Fungsional Lengkap
+## 5. Spesifikasi Kebutuhan Fungsional (`87 FR`)
 
-## Spesifikasi Kebutuhan Fungsional (`87 FR`)
-
-**ID Dokumen Bagian:** `REQ-FR-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+**ID Dokumen Bagian:** `REQ-FR-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(87 ID `FR-*` Dipertahankan Utuh dari `SKPL v2.0`; Status Realisasi Memisahkan Ketersediaan Kode/Migrasi, Unit Test, dan Verifikasi Live)*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 Legenda Kolom Status Implementasi:
 - `Implemented (v1.3.0)`: Kode dan uji unit sudah tersedia hingga tag `v1.3.0` (`HEAD 397b434522894d9250b6ae78bcb66fb13dc8529d`).
-- `Implemented (P2)`: Kode, migrasi SQL, dan uji unit sudah tersedia hingga tag `v2.0.0` (`c8a3011e3b527819b2b79b4af002d799e31db103`). Rincian pengecekan skema historis dan UAT *live* ada pada [DUPL.md](../testing/DUPL.md) dan [traceability-matrix.md](../testing/traceability-matrix.md).
+- `Implemented (P2)`: Kode, migrasi SQL, dan uji unit sudah tersedia hingga tag `v2.0.0`. Rincian pengecekan skema historis dan UAT *live* ada pada [DUPL.md](../testing/DUPL.md) dan [traceability-matrix.md](../testing/traceability-matrix.md).
 - `Implemented (Partial)`: Sebagian fungsi sudah berjalan, tetapi sebagian cakupan, jalur API, atau bukti *live* masih kurang (lihat catatan per baris).
 - `Pending Live Verification`: Kode, uji unit, atau *mock* sudah tersedia, tetapi pengujian di lingkungan *live* belum dilakukan.
 
 ---
 
-### 1. Autentikasi (`AUTH` — 7 FR)
+### 5.1 Autentikasi (`AUTH` — 7 FR)
 
-| ID | Aktor dan Prasyarat | Kebutuhan, Perilaku Sistem, dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-AUTH-01` | Mahasiswa; belum masuk | Pengguna mendaftar dengan nama, email valid, dan kata sandi yang memenuhi `BR-19`; sistem membuat akun dan profil awal (`buat_profil`). | Nama `2..100` char, email valid, sandi `8..72` + huruf besar/kecil/angka lolos `100%`; sandi lemah ditolak `100%`. | Implemented (`v1.3.0`, `BR-19` `P0`) | `BR-19` / `UC-01` |
-| `FR-AUTH-02` | Mahasiswa terdaftar | Masuk memakai email/sandi atau penyedia OAuth PKCE (`/auth/callback`); sesi cookie HTTP-only dibuat dan diarahkan ke ruang kerja aman. | Email/sandi valid dan *callback* PKCE sah menyinkronkan `profil_pengguna.diperbarui_pada` via `UPDATE`. | Implemented (`Partial` — `v1.3.0`; atribut `HttpOnly` pada cookie sesi `@supabase/ssr` pengguna biasa belum dipenuhi per `AUD-01` / `NFR-SEC-05`; OAuth Google `Pending Live Verification`) | `BR-02` / `UC-02` |
-| `FR-AUTH-03` | Pengunjung / Mahasiswa | Penolakan login salah kredensial menampilkan pesan netral tanpa mengungkap eksistensi alamat email. | Pesan galat untuk email tak terdaftar dan sandi salah identik. | Implemented (`v1.3.0`) | `BR-19` / `UC-02` |
-| `FR-AUTH-04` | Mahasiswa; sesi aktif | Memilih keluar mengakhiri sesi aktif dan memblokir akses ke seluruh rute terlindungi hingga masuk kembali. | Setelah keluar, akses ke `/matrix` atau `/ruang-paham` dialihkan ke `/login`. | Implemented (`v1.3.0`) | `BR-02` / `UC-03` |
-| `FR-AUTH-05` | Pengguna tanpa sesi sah | Saat konfigurasi Supabase tersedia, `web/proxy.ts` mengalihkan pengguna tanpa sesi dari rute terlindungi ke `/login?next=<path>`. Halaman SSR terkait juga dapat mengalihkan pengguna tanpa sesi ke `/login`. | Sebagai perlindungan terhadap *open redirect*, `resolveSafeRedirectPath` memeriksa jalur setelah menghapus spasi di awal dan akhir. Jika jalur tidak diawali `/`, diawali `//`, atau mengandung *backslash*, fungsi mengembalikan `/ruang-paham`. | Implemented (`v1.3.0` + rute `P2` di `proxy.ts`) | `BR-02` / `UC-02` |
-| `FR-AUTH-06` | Mahasiswa mendaftar | Mendukung verifikasi email bila diaktifkan di kebijakan Supabase *deployment* (`KD-01` nonaktif untuk demo cepat). | Jika email konfirmasi aktif di Supabase Auth, pengguna menerima tautan verifikasi sebelum sesi aktif penuh. | Implemented (`KD-01`, konfigurasi Supabase) | `BR-19` / `UC-01` |
-| `FR-AUTH-07` | Mahasiswa lupa sandi | Mengirim email pemulihan dan menetapkan kata sandi baru pada `/reset-password` dengan kebijakan `BR-19`. | Sandi baru `< 8` char atau tanpa huruf besar/kecil/angka ditolak formulir. | Implemented (`v1.3.0`, selaras `BR-19`) | `BR-19` / `UC-02` |
+Kebutuhan berikut mengatur pendaftaran, masuk, keluar, dan pemulihan akun pengguna. Rincian teknis, istilah implementasi, kriteria penerimaan, status fase, serta relasi `BR` dan `UC` tersedia pada [Lampiran A.1](#lampiran-a1-rincian-teknis-dan-status-autentikasi-fr-auth-0107).
 
----
-
-### 2. Matriks Tugas (`TASK` — 20 FR)
-
-| ID | Aktor dan Prasyarat | Perilaku Sistem dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-TASK-01` | Mahasiswa; sesi aktif | Membuat tugas dengan judul, urgensi (`mendesak`), dan kepentingan (`penting`) lalu menyimpannya ke `public.tugas`. | Tugas tersimpan ke basis data milik `auth.uid()` dan langsung tampil di UI. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
-| `FR-TASK-02` | Mahasiswa; sesi aktif | Validasi judul wajib terisi setelah *trim* dan maksimal `150` karakter pada formulir manual, natural, dan tinjauan. | Judul kosong/spasi atau `> 150` char ditolak dengan pesan galat jelas. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
-| `FR-TASK-03` | Sistem | Menghitung penempatan tugas ke kuadran `DO`, `DECIDE`, `DELEGATE`, atau `DELETE` sesuai `(mendesak, penting)`. | `4/4` kombinasi menghasilkan kuadran tepat sesuai `DT-01`. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
-| `FR-TASK-04` | Mahasiswa; sesi aktif | Menampilkan seluruh tugas aktif per kuadran terurut menurut `posisi` dan disaring kepemilikan `auth.uid()`. | Tidak ada tugas milik pengguna lain tampil; 4 kuadran terlihat jelas. | Implemented (`v1.0.0+`) | `BR-02` / `UC-04` |
-| `FR-TASK-05` | Mahasiswa; ada tugas | Menandai tugas selesai; menampilkan penanda selesai non-warna (centang, garis coret/ikon status) tanpa menghilangkan tugas dari riwayat. | Status `DONE` dan ikon non-warna tampil sesuai `NFR-UX-04`. | Implemented (`v1.0.0+`) | `BR-06` / `UC-05` |
-| `FR-TASK-06` | Mahasiswa; ada tugas | Memindahkan kartu tugas antarkuadran atau urutan secara optimistik, menyimpannya ke basis data dengan penguncian optimistis (*optimistic locking*, `diperbarui_pada`). | Posisi tetap sama setelah muat ulang; konflik versi paralel tertangkap. | Implemented (`v1.3.0` `BR-21` `P0`) | `BR-01,21` / `UC-05` |
-| `FR-TASK-07` | Sistem | Pemindahan antarkuadran otomatis memperbarui kolom `mendesak` dan `penting` di basis data secara bersamaan. | Setelah pindah ke `DO`, `mendesak=true` dan `penting=true` tercatat di basis data. | Implemented (`v1.0.0+`) | `BR-01` / `UC-05` |
-| `FR-TASK-08` | Mahasiswa; layar apa pun | Menyediakan pemilih kuadran/aksi non-*drag* (`QuadrantPicker`, `"Naikkan ke Do"`) di dialog edit dan kartu agar aksesibel di *keyboard* serta *mobile*. | Seluruh pemindahan kuadran dapat dilakukan 100% tanpa *drag* *mouse*. | Implemented (`v1.0.0+`) | `BR-01` / `UC-05` |
-| `FR-TASK-09` | Sistem | Jika mutasi gagal atau mengalami konflik `BR-21`, *state* dikembalikan ke kondisi sebelumnya atau kondisi server terbaru dengan *toast* galat. | Gagal basis data menghasilkan 0 selisih antara *state* lokal dan *state* server. | Implemented (`v1.3.0` `P0`) | `BR-06,21` / `UC-05,06` |
-| `FR-TASK-10` | Mahasiswa; ada tugas | Mengubah judul, urgensi, kepentingan, dan metadata tugas melalui `EditTaskPopover` dengan perlindungan kunci versi. | Perubahan valid bertahan lintas muat ulang; konflik ditolak dengan aman. | Implemented (`v1.3.0` `P0`) | `BR-01,21` / `UC-06` |
-| `FR-TASK-11` | Mahasiswa; ada tugas | Menghapus tugas setelah konfirmasi dialog; relasi `tugas_dokumen` dan `prasyarat_tugas_id` tugas anak dilepaskan tanpa menghapus PDF atau tugas anak. | Konfirmasi batal memelihara tugas; konfirmasi ya menghapus bersih relasi. | Implemented (`v1.3.0` + `P2` anak) | `BR-08,09` / `UC-06` |
-| `FR-TASK-12` | Mahasiswa; buat/edit tugas | Menetapkan atau mengosongkan `tenggat` (`date`) menggunakan `DeadlinePicker` dan `DeadlineCalendar` grid 42 hari Senin–Minggu. | Tenggat tersimpan sebagai `YYYY-MM-DD` dan dapat dihapus ke `null`. | Implemented (`v1.2.0`) | `BR-05` / `UC-04,06` |
-| `FR-TASK-13` | Mahasiswa; composer | Sistem memilah teks bahasa natural (`1..1000` char) via `/api/tasks/parse` menjadi draf tugas untuk ditinjau pengguna (HITL). Jika AI tidak tersedia, sistem memakai `parseTasksLocally` (`"Mode lokal"`). Draf yang dikonfirmasi disimpan langsung lewat `useTaskDraftStore.confirmDraft()` → `useMatrixStore.addTask()` (`Next.js → Supabase`, RLS aktif) sesuai `ADR-13` (`Accepted`, Opsi A). Rute *proxy* mati `/api/tasks/confirm` telah dihapus. Validasi lokal Zod (`confirmTasksRequestSchema`), verifikasi idempotensi `clientId` (`23505` via `SELECT` ber-RLS + kecocokan atribut), *partial failure* (`failedItems`), `cancelConfirming()`/`clearDrafts()`, *retry* manual, `confirmPastDeadline`, dan `syncTaskLinks()` sudah lulus uji unit (`20/20` di `composer-task-mode.test.ts`). Penyimpanan *live* ke Supabase masih `NOT RUN` (bagian dari `F01`). | `0` draf masuk basis data sebelum pengguna klik konfirmasi. Label `"Mode lokal"` tampil saat *fallback* parsing. Validasi Zod dan idempotensi `clientId` (`23505` ber-RLS) mencegah duplikasi. Pembatalan (`cancelConfirming`/`clearDrafts`) menghentikan simpan berikutnya. Seluruh `20/20` uji unit lulus *(uji *live* Supabase tetap `NOT RUN` pada `F01`)*. | `Implemented` *(Unit Tested — `ADR-13` `Accepted` Opsi A; uji *live* Supabase `NOT RUN` / `F01`)* | `BR-01,05,14,15` / `UC-04` |
-| `FR-TASK-14` | Mahasiswa; di `/matrix` | Menyaring tampilan papan secara langsung berdasarkan kata kunci, status (`Semua`, `Belum Mulai`, `Dikerjakan`, `Selesai`, `Diarsipkan`), dan mata kuliah tanpa memutasi urutan basis data. | Pada uji Node `100` tugas, saring berjalan `< 100 ms` dengan akurasi 100%. | Implemented (`v1.3.0` + `P1/P2` filter) | `BR-02` / `UC-04` |
-| `FR-TASK-15` | Mahasiswa; ada tugas | Mengelola siklus status 4 tahap (`TODO`, `IN_PROGRESS`, `DONE`, `ARCHIVED`) dengan `selesai_pada` otomatis melalui *trigger* SQL serta konfirmasi arsip tugas aktif. | `100%` tugas `DONE` memiliki `selesai_pada`; tugas `ARCHIVED` hilang dari papan aktif namun tercatat di histori. | Implemented (`v1.3.0` `P1`) | `BR-06` / `UC-05,06` |
-| `FR-TASK-16` | Sistem dan Mahasiswa | Tugas aktif (`TODO`/`IN_PROGRESS`) dengan `tenggat < hari ini (WIB)` ditandai `"Terlambat"` non-warna, berfitur penjadwalan ulang, dan khusus kuadran `DECIDE` memunculkan aksi `"Naikkan ke Do"`. | `0` tugas `DONE`/`ARCHIVED` bertanda terlambat; `0` perpindahan otomatis tanpa klik pengguna. | Implemented (`v1.3.0` `P1`) | `BR-05,07` / `UC-05` |
-| `FR-TASK-17` | Mahasiswa; buat tugas | Validasi format kalender `tenggat`; pembuatan tugas baru bertenggat lampau ditolak hingga pengguna menekan konfirmasi `PastDeadlineConfirmDialog`. | Tanggal tak valid (mis. 30 Feb) ditolak; tanggal lampau tertahan dialog konfirmasi. | Implemented (`v1.3.0` `P0`) | `BR-05` / `UC-04` |
-| `FR-TASK-18` | Mahasiswa; memiliki PDF/matkul | Menautkan satu atau lebih dokumen PDF (`tugas_dokumen`) dan/atau 1 mata kuliah (`matkul_id`) milik sendiri ke sebuah tugas. | Hapus dokumen/mata kuliah melepaskan tautan tanpa menghapus kartu tugas. | Implemented (`v1.3.0` `P1`) | `BR-02,09` / `UC-06,16` |
-| `FR-TASK-19` | Mahasiswa; ≥ 2 tugas | Menetapkan maksimal 1 `prasyarat_tugas_id`; menolak siklus 1–N simpul (UI `wouldCreateDependencyCycle` dan *trigger* SQL `cegah_siklus_tugas`); menampilkan dialog `PrerequisiteOverrideDialog` bila diselesaikan sebelum prasyarat beres. | Siklus ditolak; hapus prasyarat memutus tautan di anak tanpa menghapus anak *(eksekusi runtime UI/trigger di lingkungan *live* serta pemenuhan *acceptance criteria* end-to-end belum diverifikasi)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; katalog skema/trigger *live* tercatat diperiksa (`2026-12-27`), sedangkan UAT UI serta uji transaksi *live* berstatus `Pending Live Verification` *(belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3; rujukan historis `test-case.md` bukan bukti uji *live*)* | `BR-08` / `UC-05,06` |
-| `FR-TASK-20` | Mahasiswa; buat/edit tugas | Menetapkan `estimasi_menit` (`5..1440`) dan `aturan_ulang` (`mingguan`/`bulanan`, interval `1..12`); menandai tugas berulang selesai memicu pembuatan 1 instans tugas `TODO` periode baru. | Menit di luar `5..1440` ditolak; selesai memunculkan tepat `1` tugas baru `TODO` *(UAT antarmuka pada lingkungan *live* dan pemenuhan seluruh *acceptance criteria* *live* belum diverifikasi)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; katalog kolom *live* tercatat diperiksa (`2026-12-27`), sedangkan UAT UI *live* berstatus `Pending Live Verification` *(belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3; rujukan historis `test-case.md` bukan bukti uji *live*)* | `BR-05,06` / `UC-05,06` |
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-AUTH-01` | Mahasiswa dapat mendaftar akun menggunakan nama (`2..100` karakter), email valid, dan kata sandi sesuai aturan `BR-19` (`8..72` karakter). Sistem membuat akun dan profil awal, serta menolak kata sandi lemah. |
+| `FR-AUTH-02` | Mahasiswa dapat masuk menggunakan email dan kata sandi atau layanan masuk eksternal. Sistem membuat sesi aktif dan mengarahkan pengguna ke ruang kerja. |
+| `FR-AUTH-03` | Sistem menolak upaya masuk dengan kredensial salah menggunakan pesan netral. Pesan galat tidak membedakan email belum terdaftar dan kata sandi salah. |
+| `FR-AUTH-04` | Mahasiswa dapat keluar dari sesi aktif kapan saja. Sistem memblokir akses ke seluruh halaman terlindungi sampai pengguna masuk kembali. |
+| `FR-AUTH-05` | Sistem mengalihkan pengguna tanpa sesi sah dari halaman terlindungi ke halaman masuk. Sistem mencegah pengalihan ke alamat luar yang tidak aman. |
+| `FR-AUTH-06` | Sistem mendukung verifikasi email pendaftaran apabila kebijakan verifikasi diaktifkan pada layanan autentikasi. Pada mode demo cepat (`KD-01`), verifikasi email dapat dinonaktifkan. |
+| `FR-AUTH-07` | Mahasiswa yang lupa kata sandi dapat meminta email pemulihan dan menetapkan kata sandi baru. Sistem menerapkan aturan kekuatan sandi `BR-19` pada sandi baru. |
 
 ---
 
-### 3. Perencanaan Akademik (`ACAD` — 4 FR)
+### 5.2 Matriks Tugas (`TASK` — 20 FR)
 
-| ID | Aktor dan Prasyarat | Perilaku Sistem dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-ACAD-01` | Mahasiswa; sesi aktif | CRUD periode semester pada `/mata-kuliah` (`periode_semester`), validasi `tanggal_selesai > tanggal_mulai`, dan opsi status `aktif`. | Rentang tanggal terbalik ditolak; menonaktifkan semester menyaringnya dari tampilan semester aktif. | Implemented (`v1.3.0` `P1`) | `BR-02,05,18` / `UC-16` |
-| `FR-ACAD-02` | Mahasiswa; sesi aktif | CRUD mata kuliah (kode `<= 20`, nama `<= 100` unik per semester, warna `#RRGGBB`, ikon, opsional `semester_id`) serta filter lintas `/matrix` dan `/ruang-paham`. | Duplikat nama mata kuliah dalam semester sama ditolak (`23505`); hapus semester melepaskan `semester_id` ke `null`. | Implemented (`v1.3.0` `P1`) | `BR-02,09,18` / `UC-16` |
-| `FR-ACAD-03` | Mahasiswa; sesi aktif | CRUD agenda akademik (`kuliah`, `uts`, `uas`, `kegiatan`) di Kalender Akademik terpadu (`/kalender`), tampil bersama tenggat tugas pada grid bulan WIB. | `agendaSchema` menolak `selesaiPada < mulaiPada`; agenda tersimpan dengan RLS pemilik *(baru teruji unit/mock; UAT CRUD `agenda_akademik` di browser dan basis data *live* melalui `TC-LIVE-10` berstatus `NOT RUN`)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; struktur tabel/RLS `agenda_akademik` tercatat pada laporan historis (`2026-12-27`), sedangkan uji transaksi dan UAT UI *live* (`TC-LIVE-10`) berstatus `Pending Live Verification` | `BR-02,05,18` / `UC-17` |
-| `FR-ACAD-04` | Sistem | Mendeteksi kepadatan beban pada kalender (`detectCalendarWorkloadWarnings`: tugas aktif `>= threshold` bawaan `3` berjarak `<= 2` hari dari `uts`/`uas`) dengan lencana non-warna. | Pada hari uji dengan ujian berdekatan dan ≥ 3 tugas aktif, indikator peringatan muncul otomatis. | `Implemented (P2)` — `Unit Tested`; UAT UI `Pending Live Verification` (`TC-LIVE-10`) | `BR-18` / `UC-17` |
+Kebutuhan berikut berlaku bagi mahasiswa yang sedang masuk ke aplikasi untuk mengelola tugas kuliah pada papan Matriks Eisenhower (`/matrix`). Rincian teknis, istilah implementasi, kriteria penerimaan, status fase, serta relasi aturan bisnis dan kasus penggunaan tersedia pada [Lampiran A.2](#lampiran-a2-rincian-teknis-dan-status-matriks-tugas-fr-task-0120).
 
----
-
-### 4. Dokumen dan Ruang Paham (`DOC` — 17 FR)
-
-| ID | Aktor dan Prasyarat | Perilaku Sistem dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-DOC-01` | Mahasiswa; sesi aktif | Memilih dan mengunggah berkas PDF ke Storage privat serta mencatat metadata ke `public.dokumen`. | PDF valid terunggah dan memicu `/api/ai/process`. | Implemented (`v1.0.0+`) | `BR-02` / `UC-07` |
-| `FR-DOC-02` | Sistem | Validasi tipe biner PDF di FastAPI (`%PDF-`, PyMuPDF open), bukan sekadar ekstensi atau *header* MIME browser. | Berkas non-PDF yang diganti ekstensi `.pdf` ditolak `400 INVALID_PDF` dan dihapus dari Storage. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
-| `FR-DOC-03` | Sistem | Menolak berkas berukuran `> 5 MB` (`5.242.880` byte) baik di Zod UI maupun PyMuPDF server. | Berkas > 5 MB ditolak dengan kode/pesan ukuran melebihi batas. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
-| `FR-DOC-04` | Sistem | Mengekstrak teks maksimal `20` halaman pertama (`MAX_PAGES`); mencatat `jumlah_halaman` terproses. | PDF > 20 halaman hanya memproses halaman 1–20; halaman > 20 diabaikan. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
-| `FR-DOC-05` | Sistem | PDF rusak, terenkripsi, kosong, atau `< 100` char diubah ke status `FAILED` dengan `kode_error` aman dan `0` potongan tersimpan. | `replace_document_chunks(id, [])` memastikan `0` *chunk* yatim tersisa. | Implemented (`v1.0.0+`) | `BR-13` / `UC-07` |
-| `FR-DOC-06` | Mahasiswa; memiliki dokumen | Menampilkan status proses dokumen (`Menunggu`, `Sedang Diproses`, `Siap`, `Gagal`, `Diarsipkan`) di UI melalui pengecekan berkala (*polling*) `2s`. | Perubahan status di basis data terpantau di bilah sisi dan *banner* status dokumen. | Implemented (`v1.0.0+`, `P1` arsip) | `BR-03,13` / `UC-07` |
-| `FR-DOC-07` | Sistem | Memecah teks menjadi potongan ±`500` token dengan tumpang tindih (*overlap*) ±`50` token dalam batas halaman agar nomor `halaman` tepat. | Setiap baris `potongan_dokumen` membawa `urutan` dan `halaman` valid. | Implemented (`v1.0.0+`) | `BR-03` / `UC-07` |
-| `FR-DOC-08` | Sistem | Menghasilkan vektor `768` dimensi untuk tiap *chunk* serta menyimpan `embed_provider` dan `embed_model` aktif pada `dokumen`. | Dimensi vektor = `768`; identitas penyedia dan model tertulis setelah proses sukses. | Implemented (`v1.3.0` `P0`) | `BR-02,16` / `UC-07` |
-| `FR-DOC-09` | Mahasiswa; sesi aktif | Menampilkan daftar dokumen milik akun aktif beserta nama, jumlah halaman, kategori, mata kuliah, versi, dan statusnya. | Paginasi `DOCS_PAGE_SIZE = 15` berjalan dan terisolasi RLS pemilik. | Implemented (`v1.0.0+`, `P1/P2` meta) | `BR-02` / `UC-08` |
-| `FR-DOC-10` | Mahasiswa; memiliki dokumen | Menghapus dokumen dengan urutan Storage fisik terlebih dahulu, baru baris basis data (*cascade* *chunk*, *chat*, relasi `tugas_dokumen`) tanpa menghapus tugas. | Jika penghapusan objek Storage gagal, penghapusan dibatalkan agar tidak meninggalkan objek yatim. | Implemented (`v1.0.0+`, `P1` tautan) | `BR-09,11` / `UC-08` |
-| `FR-DOC-11` | Mahasiswa; dokumen gagal | Memproses ulang langsung dokumen yang gagal sementara (`TIMEOUT`, `UPSTREAM_UNAVAILABLE`, `INTERNAL_ERROR`) melalui tombol `"Coba lagi"`. | Dokumen `FAILED` sementara dengan berkas masih di Storage kembali diproses ke `READY`. | Implemented (`v1.3.0` `P0`) | `BR-13` / `UC-20` |
-| `FR-DOC-12` | Sistem | Sistem membatasi maksimal **`10` dokumen aktif** (`diarsipkan = false`) dan **`30` dokumen total** (aktif + arsip) per akun lewat *trigger* `INSERT` `periksa_kuota_dokumen()` (`202612260002_p1_features.sql`). Unggahan aktif ke-11 ditolak dengan `QUOTA_EXCEEDED`, sedangkan unggahan ke-31 secara total (misalnya `25` arsip + `5` aktif) ditolak dengan `ARCHIVE_QUOTA_EXCEEDED`. Penghapusan dokumen mengurangi kedua hitungan tersebut. **Kesenjangan UI (`ruang-paham-store.ts`):** penangan galat *insert* masih menyamakan semua SQLSTATE `P0001` menjadi pesan batas `10` dokumen aktif, meski `web/lib/ai/client.ts` sudah punya terjemahan untuk `ARCHIVE_QUOTA_EXCEEDED`. | Penambahan aktif ke-11 ditolak `QUOTA_EXCEEDED` dan penambahan total ke-31 ditolak `ARCHIVE_QUOTA_EXCEEDED` di PostgreSQL. Perbedaan pesan batas `30` dokumen di UI dicatat sebagai *gap* implementasi. | `Implemented (v1.3.0 P1)` *(penegakan SQL `10`/`30` aktif di migrasi; pesan UI `ARCHIVE_QUOTA_EXCEEDED` pada `insert` belum dibedakan)* | `BR-17` / `UC-07` |
-| `FR-DOC-13` | Mahasiswa; memiliki dokumen | Menetapkan kategori (`materi`, `silabus`, `referensi`, `tugas`) dan `matkul_id` pada dokumen, lalu menyaring daftar dokumen di bilah sisi. | Filter kategori dan mata kuliah bekerja akurat serta tersimpan di `useRuangPahamStore`. | Implemented (`v1.3.0` `P1`) | `BR-02,09,18` / `UC-16` |
-| `FR-DOC-14` | Mahasiswa; dokumen `READY` | Pengguna dapat mengarsipkan dokumen (`diarsipkan=true`) untuk membebaskan slot kuota **`10` dokumen aktif**, sambil tetap bisa membaca ringkasan tersimpan. Dokumen arsip tetap dihitung dalam batas **`30` total**. Pemulihan arsip (`diarsipkan=false`) hanya diizinkan jika dokumen aktif `< 10`; jika `>= 10`, *trigger* `UPDATE` `dokumen_arsip_guard` (`periksa_arsip_dokumen()`) menolak dengan `QUOTA_EXCEEDED`. Mengarsipkan dokumen non-`READY` ditolak dengan `ARCHIVE_REQUIRES_READY`. **Catatan *gap* klien:** di `ruang-paham-store.ts`, semua galat `P0001` saat ubah arsip masih menampilkan pesan kuota `10` penuh tanpa membedakan `ARCHIVE_REQUIRES_READY`. | Pengarsipan membebaskan 1 slot aktif tanpa mengurangi hitungan batas `30` total. Pemulihan saat aktif = `10` ditolak `periksa_arsip_dokumen()`, dan ringkasan arsip tetap terbaca. | `Implemented (v1.3.0 P1)` *(uji unit dan trigger P1; pesan UI `ARCHIVE_REQUIRES_READY` masih menyatu dengan `P0001` kuota)* | `BR-03,11,17` / `UC-20` |
-| `FR-DOC-15` | Mahasiswa; dokumen ada | Memperbarui berkas PDF ke versi baru (`updateDocumentVersion` dan `bump_version=true`), mengganti *chunk*/ringkasan, dan menandai pesan *chat* lama sebagai riwayat versi sebelumnya. | `dokumen.versi` naik; pesan lama membawa `versi_dokumen < doc.versi` dan diberi lencana UI versi lama *(baru teruji unit/mock; eksekusi *live* `pdf_update` serta subpengujian versi PDF pada `TC-LIVE-06` belum dijalankan)*. | `Implemented (P2)` — Kode, migrasi `202612260003` (`versi`, `versi_dokumen`, *policy* Storage `pdf_update`), dan uji unit tersedia; struktur skema *live* dilaporkan diperiksa (`2026-12-27`), sedangkan uji transaksi Storage dan subpengujian versi PDF pada `TC-LIVE-06` berstatus `NOT RUN` (`Pending Live Verification`; hasil `TC-LIVE-06` yang tercatat hanya untuk `FR-PRIV-02`) | `BR-09,13` / `UC-20` |
-| `FR-DOC-16` | Mahasiswa; gagal permanen | Pada galat permanen (`INVALID_PDF`, `ENCRYPTED`, `EMPTY`, `NO_TEXT`, `FILE_TOO_LARGE`), `DocumentStatusBanner` menampilkan tombol `"Unggah ulang PDF valid"` dan memanggil `reuploadFailedDocument`. | `0` permintaan `/process` ulang pada berkas tak valid yang telah terhapus. | Implemented (`v1.3.0` `P0`) | `BR-13` / `UC-20` |
-| `FR-DOC-17` | Sistem | Menolak permintaan paralel `/process` pada status `PROCESSING`/`READY` (`409`) serta menolak `/chat` saat `embed_provider`/`model` berbeda (`409 EMBED_PROVIDER_MISMATCH`). | `2` proses paralel hanya mengeksekusi `1`; ketidakcocokan penyedia memberi pesan indeks ulang. | Implemented (`v1.3.0` `P0`) | `BR-13,16` / `UC-07,10,20` |
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-TASK-01` | Mahasiswa dapat membuat tugas baru dengan judul, tingkat mendesak, dan tingkat penting. Sistem menyimpan tugas tersebut ke akun yang sedang aktif. |
+| `FR-TASK-02` | Sistem mewajibkan judul tugas terisi setelah spasi awal dan akhir dihapus. Panjang judul maksimal `150` karakter pada formulir manual, input bahasa natural, dan layar tinjauan. |
+| `FR-TASK-03` | Sistem menempatkan setiap tugas ke kuadran `DO`, `DECIDE`, `DELEGATE`, atau `DELETE`. Penempatan dihitung otomatis dari tingkat mendesak dan penting sesuai aturan `DT-01`. |
+| `FR-TASK-04` | Sistem menampilkan seluruh tugas aktif milik pengguna yang sedang masuk pada keempat kuadran. Daftar tugas ditampilkan berurutan tanpa menampilkan tugas milik pengguna lain. |
+| `FR-TASK-05` | Mahasiswa dapat menandai tugas sebagai selesai tanpa menghapusnya dari riwayat. Sistem menampilkan penanda selesai non-warna berupa ikon centang dan garis coret. |
+| `FR-TASK-06` | Mahasiswa dapat memindahkan kartu tugas antarkuadran atau mengubah urutannya. Sistem memeriksa waktu pembaruan terakhir saat menyimpan agar konflik perubahan paralel tertangkap. |
+| `FR-TASK-07` | Sistem memperbarui status mendesak dan penting secara bersamaan saat tugas dipindahkan ke kuadran lain. |
+| `FR-TASK-08` | Mahasiswa dapat memindahkan kuadran tugas tanpa menyeret kartu, termasuk lewat opsi `"Naikkan ke Do"`. Kontrol ini dapat diakses menggunakan papan ketik maupun perangkat seluler. |
+| `FR-TASK-09` | Sistem mengembalikan tampilan ke kondisi sebelumnya atau kondisi server terbaru jika penyimpanan gagal. Hal yang sama berlaku saat terjadi konflik versi (`BR-21`), disertai notifikasi galat. |
+| `FR-TASK-10` | Mahasiswa dapat mengubah judul, tingkat mendesak, tingkat penting, dan atribut tugas lainnya. Sistem menolak perubahan yang berbenturan dengan versi data lebih baru. |
+| `FR-TASK-11` | Mahasiswa dapat menghapus tugas setelah menyetujui dialog konfirmasi. Sistem melepaskan tautan dokumen dan tugas prasyarat tanpa menghapus dokumen PDF maupun tugas anak. |
+| `FR-TASK-12` | Mahasiswa dapat menetapkan atau mengosongkan tanggal tenggat tugas berformat `YYYY-MM-DD`. Pemilihan tanggal menggunakan kalender `42` hari dengan pola Senin hingga Minggu. |
+| `FR-TASK-13` | Mahasiswa dapat memasukkan teks bahasa natural sepanjang `1..1000` karakter untuk diuraikan menjadi draf tugas. Sistem beralih ke `"Mode lokal"` saat layanan AI tidak tersedia dan tidak menyimpan data sebelum pengguna menyetujuinya. Penyimpanan draf mendukung validasi masukan, pencegahan duplikasi, pembatalan proses, dan coba ulang manual. |
+| `FR-TASK-14` | Mahasiswa dapat menyaring papan tugas berdasarkan kata kunci, status (`Semua`, `Belum Mulai`, `Dikerjakan`, `Selesai`, `Diarsipkan`), dan mata kuliah. Penyaringan berjalan dalam waktu `< 100 ms` pada `100` tugas uji tanpa mengubah urutan tersimpan. |
+| `FR-TASK-15` | Mahasiswa dapat mengelola tugas dalam empat status, yaitu `TODO`, `IN_PROGRESS`, `DONE`, dan `ARCHIVED`. Sistem mencatat waktu selesai otomatis saat status menjadi `DONE` dan meminta konfirmasi sebelum mengarsipkan tugas aktif. |
+| `FR-TASK-16` | Sistem menandai tugas aktif (`TODO` atau `IN_PROGRESS`) bertenggat sebelum hari ini (WIB) dengan label non-warna `"Terlambat"`. Mahasiswa dapat menjadwalkan ulang tugas tersebut atau menekan saran manual `"Naikkan ke Do"` pada kuadran `DECIDE`. |
+| `FR-TASK-17` | Sistem menolak format tanggal tenggat yang tidak valid, seperti 30 Februari. Pembuatan tugas baru bertenggat masa lalu ditahan sampai mahasiswa menyetujui dialog konfirmasi. |
+| `FR-TASK-18` | Mahasiswa dapat menautkan satu atau lebih dokumen PDF dan maksimal satu mata kuliah miliknya ke sebuah tugas. Saat dokumen atau mata kuliah dihapus, sistem melepaskan tautan tanpa menghapus tugas. |
+| `FR-TASK-19` | Mahasiswa dapat menetapkan maksimal satu tugas prasyarat, sementara sistem menolak ketergantungan melingkar (siklus `1–N` tugas). Sistem menampilkan dialog konfirmasi pengecualian jika tugas diselesaikan sebelum prasyaratnya selesai. |
+| `FR-TASK-20` | Mahasiswa dapat menetapkan estimasi durasi `5..1440` menit serta jadwal berulang mingguan atau bulanan dengan interval `1..12`. Saat tugas berulang diselesaikan, sistem membuat tepat `1` tugas baru berstatus `TODO` untuk periode berikutnya. |
 
 ---
 
-### 5. Ringkasan (`SUM` — 5 FR), Tanya Jawab RAG (`CHAT` — 9 FR), dan Asistensi AI (`AI` — 2 FR)
+### 5.3 Perencanaan Akademik (`ACAD` — 4 FR)
 
-| ID | Aktor dan Prasyarat | Perilaku Sistem dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-SUM-01` | Mahasiswa; doc `READY` | Meminta ringkasan terstruktur berisi `summary` (paragraf) dan `key_points` (minimal `1` butir), divalidasi Pydantic `SummaryPayload`. | JSON valid terisi dan tampil terformat. | Implemented (`v1.0.0+`) | `BR-03,04` / `UC-09` |
-| `FR-SUM-02` | Sistem | Ringkasan dibatasi pada `<konteks>` *JSON-escaped* dengan penolakan instruksi injeksi dan sanitasi XSS/tag kendali. | Perintah injeksi di teks dokumen tidak menyabotase `key_points`. | Implemented (`v1.3.0` `P0`) | `BR-04,15` / `UC-09` |
-| `FR-SUM-03` | Sistem | Permintaan `/summary` pada dokumen `!= READY` atau `diarsipkan=true` (saat *cache miss*) ditolak `409`. | Mengembalikan `DOCUMENT_NOT_READY` / `DOCUMENT_ARCHIVED`. | Implemented (`v1.0.0+`, `P1` arsip) | `BR-03` / `UC-09` |
-| `FR-SUM-04` | Mahasiswa; ada ringkasan | Ringkasan tersimpan di `dokumen.ringkasan` dan `ringkasan_dibuat_pada`; permintaan tanpa `regenerate=true` langsung mengembalikan *cache* (`cached=true`) tanpa mengonsumsi kuota pembatas laju. | Pengembalian *cache* `<= 2s` dan tidak melempar `429`. | Implemented (`v1.0.0+`) | `BR-17` / `UC-09` |
-| `FR-SUM-05` | Mahasiswa; doc `READY` | Regenerasi ringkasan (`regenerate=true`) dilindungi batas `5/mnt`; kegagalan validasi JSON (ulangi 1x) tidak menimpa ringkasan lama di basis data. | Regenerasi ke-6/mnt menghasilkan `429`; gagal AI mempertahankan *cache* sebelumnya. | Implemented (`v1.3.0` `P0`) | `BR-14,17` / `UC-09` |
-| `FR-CHAT-01` | Mahasiswa; doc `READY` | Mengirim pertanyaan terhadap dokumen aktif milik sendiri melalui `/api/ai/chat` -> FastAPI `/chat`. | Dokumen belum siap menghasilkan `409`; bukan pemilik menghasilkan `404`. | Implemented (`v1.0.0+`) | `BR-03` / `UC-10` |
-| `FR-CHAT-02` | Sistem | Validasi `1..1000` karakter non-spasi seragam di UI (`chatSubmissionSchema`), Next *gateway* (`chatRequestSchema`), dan Pydantic (`ChatRequest`). | Pertanyaan kosong/spasi/`> 1000` char ditolak sebelum unggah atau memanggil LLM. | Implemented (`v1.3.0` `P0`) | `BR-17` / `UC-10` |
-| `FR-CHAT-03` | Sistem | Mengambil maks `5` *chunk* dari satu `dokumen_id` melalui `cari_potongan()` (ambang `0,65`, mekanisme cadangan kata kunci, atau pengambilan sampel ikhtisar). | *Chunk* tidak pernah berasal dari dokumen lain. | Implemented (`v1.0.0+`) | `BR-04` / `UC-10` |
-| `FR-CHAT-04` | Sistem | Bila konteks kosong atau model mendeteksi ketiadaan jawaban, kembalikan `status="insufficient_context"` dan pesan `"Informasi tersebut tidak ditemukan dalam materi."`. | Minimal `9/10` pertanyaan di luar materi dijawab dengan penolakan keterbatasan. | Implemented (`v1.0.0+`) | `BR-04,15` / `UC-10` |
-| `FR-CHAT-05` | Sistem | Menyimpan pasangan pesan `user` dan `assistant` ke `pesan_chat` berurutan (`urutan`) dengan `user_id`, `dokumen_id`, dan `versi_dokumen`. | Setiap tanya jawab tersimpan otomatis per dokumen dan pemilik. | Implemented (`v1.0.0+`, `P2` versi) | `BR-02` / `UC-10` |
-| `FR-CHAT-06` | Mahasiswa; ada histori | Membuka dokumen memuat riwayat `pesan_chat` berurutan kronologis (dengan paginasi `MESSAGES_PAGE_SIZE = 20`). | Urutan pesan lama ke baru akurat saat muat ulang atau muat lebih lama. | Implemented (`v1.0.0+`) | `BR-02` / `UC-11` |
-| `FR-CHAT-07` | Mahasiswa; chat berhasil | Menampilkan sumber nomor halaman (`SourceItem[]`) dari potongan yang digunakan untuk menjawab. | Chip sumber halaman dapat diklik dan akurat dengan `sources[]`. | Implemented (`v1.0.0+`) | `BR-04,15` / `UC-10` |
-| `FR-CHAT-08` | Mahasiswa; sesi aktif | Memilih gaya jawaban (`santai`, `analogi`, `step-by-step`) yang disinkronkan antara `useRuangPahamStore`, `localStorage`, dan `profil_pengguna.preferensi.chatStyle`. | Perubahan gaya memengaruhi *prompt system* dan bertahan lintas perangkat setelah masuk. | Implemented (`v1.3.0` `P0`) | `BR-02,04,15` / `UC-10,13` |
-| `FR-CHAT-09` | Sistem | `_sanitize_answer_citations()` menghapus sitasi halaman fiktif di luar `allowed_pages`, dan jalur/*prompt* kuis telah dinonaktifkan total di *backend* dan UI. | `0%` sitasi palsu; `0` *prompt* cepat kuis di `ActiveDocumentBar` maupun `OVERVIEW_PHRASES`. | Implemented (`v1.3.0` `P0`) | `BR-04,15` / `UC-10` |
-| `FR-AI-01` | Mahasiswa; doc `READY` | Mengekstrak draf daftar tugas/jadwal ujian dari PDF (maks `16` *chunk* awal, maks `20` item) via `/documents/{id}/extract-tasks` untuk ditinjau dan dikonfirmasi manual (`TaskReviewCard`). | `persisted=false`; `0` item masuk tabel `tugas` sebelum tombol konfirmasi ditekan. | Implemented (`v1.3.0` `P1`) | `BR-03,05,15,18` / `UC-18` |
-| `FR-AI-02` | Mahasiswa; ada tugas aktif | Menghasilkan saran penempatan kuadran dan urutan tugas aktif (maks `50` tugas, `30` ujian) via `/tasks/recommend` lengkap dengan alasan dan *fallback* lokal, menunggu persetujuan manual (`AiRecommendDialog`). | `0` mutasi kuadran sebelum pengguna memilih terapkan; **catatan:** perbaikan minor urutan prasyarat dan pencatatan log `BR-24` dicatat pada backlog. | `Implemented (P2)` — `Unit Tested`; Catatan Audit `BR-24` | `BR-01,08,15,18` / `UC-19` |
+Kebutuhan berikut mengatur pengelolaan semester, mata kuliah, dan kalender akademik mahasiswa. Rincian teknis, kriteria penerimaan, status fase, serta relasi `BR` dan `UC` tersedia pada [Lampiran A.3](#lampiran-a3-rincian-teknis-dan-status-perencanaan-akademik-fr-acad-0104).
+
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-ACAD-01` | Mahasiswa dapat menambah, melihat, mengubah, menonaktifkan, dan menghapus periode semester. Sistem menolak rentang tanggal jika tanggal selesai tidak lebih besar dari tanggal mulai. |
+| `FR-ACAD-02` | Mahasiswa dapat mengelola mata kuliah (kode maksimal `20` karakter, nama maksimal `100` karakter unik per semester, warna, dan ikon). Sistem menyediakan filter mata kuliah lintas papan tugas dan Ruang Paham, serta melepas tautan semester saat semester dihapus. |
+| `FR-ACAD-03` | Mahasiswa dapat mengelola agenda akademik (`kuliah`, `uts`, `uas`, `kegiatan`) pada kalender bulanan zona WIB bersama tenggat tugas. Sistem menolak agenda dengan waktu selesai lebih awal dari waktu mulai. |
+| `FR-ACAD-04` | Sistem mendeteksi hari padat saat tugas aktif mencapai ambang (bawaan `3`) dalam jarak `<= 2` hari dari jadwal ujian (`DT-06`). Sistem menampilkan lencana peringatan non-warna pada hari terkait. |
 
 ---
 
-### 6. Profil, Produktivitas, Pengaturan, UI, Privasi, dan Panel Admin (`PROF`, `PROD`, `SET`, `UI`, `PRIV`, `ADM` — 27 FR)
+### 5.4 Dokumen dan Ruang Paham (`DOC` — 17 FR)
 
-| ID | Aktor dan Prasyarat | Perilaku Sistem dan Hasil yang Diharapkan | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
-|---|---|---|---|---|---|
-| `FR-PROF-01` | Mahasiswa; sesi aktif | Menampilkan profil pengguna beserta email akun dan identitas dasarnya di `/profile`. | Email dan data pengguna terautentikasi tampil akurat. | Implemented (`v1.0.0+`) | `BR-02` / `UC-12` |
-| `FR-PROF-02` | Mahasiswa; sesi aktif | Menampilkan `4` metrik belajar pribadi: dokumen `READY`, tugas `DONE`, jumlah pertanyaan `pesan_chat (user)`, dan `streak_belajar` WIB. | Keempat metrik dihitung akurat per `user_id` di halaman server `/profile`. | Implemented (`v1.3.0` `P0`) | `BR-02,06` / `UC-12` |
-| `FR-PROF-03` | Sistem | Seluruh kueri statistik `/profile` disaring `.eq("user_id", user.id)` dan RLS. | `0` data pengguna lain terhitung. | Implemented (`v1.0.0+`) | `BR-02` / `UC-12` |
-| `FR-PROF-04` | Mahasiswa; sesi aktif | Memperbarui biodata dan info akademik (`fullName`, `username`, `phone`, `bio`, `institution`, `major`, `semester`, `city`) dengan validasi `profileSchema` ke metadata Auth dan *timestamp* profil. | Input melebihi batas (mis. bio `> 120` char, telepon tidak valid) ditolak per kolom. | Implemented (`v1.3.0` `P0`) | `BR-02` / `UC-12` |
-| `FR-PROD-01` | Mahasiswa; sesi aktif | Menampilkan rekap produktivitas (`/produktivitas`) berisi jumlah dan rasio selesai tepat waktu vs terlambat (zona WIB), tugas aktif terlambat, serta distribusi 4 kuadran. | Batas hari `23:55` vs `00:05 WIB` terkelompok tepat di `stats.ts`. | `Implemented (v1.3.0 P1)` — `Unit Tested`; UAT *live* `Pending Live Verification` (`TC-LIVE-10` `NOT RUN`) | `BR-02,06,07` / `UC-19` |
-| `FR-PROD-02` | Mahasiswa; sesi aktif | Menyajikan kartu beban kerja 7 hari WIB (`WeeklyWorkloadCard`) berdasarkan `estimasi_menit` per mata kuliah dan deteksi bentrok ujian / *overload* `>= 1200` menit. | Mengecualikan tugas `DONE`/`ARCHIVED` dan menjumlah akurat 7 hari berjalan. | `Implemented (P2)` — `Unit Tested`; UAT *live* `Pending Live Verification` (`TC-LIVE-10` `NOT RUN`; penyempurnaan prosedur uji di `DUPL.md` §3 tidak membuktikan kelulusan UAT) | `BR-02,18` / `UC-19` |
-| `FR-SET-01` | Mahasiswa; sesi aktif | Menyediakan rute `/settings` (*redirect* `/pengaturan`), `/pengaturan/chat`, dan `/bantuan` selaras sistem desain Figma. | Semua halaman tampil dengan `WorkspaceShell` dan komponen UI konsisten. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13,14` |
-| `FR-SET-02` | Mahasiswa; sesi aktif | Memilih tema (`light`, `dark`, `system`) melalui `next-themes` dan menyinkronkannya ke `profil_pengguna.preferensi`. | Tema bertahan lintas sesi dan antarperangkat. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13` |
-| `FR-SET-03` | Mahasiswa; sesi aktif | Mengatur ukuran teks (`small`, `normal`, `large`) via `data-text-size`, `<Script beforeInteractive>`, dan basis data `preferensi`. | Ukuran teks bertahan saat muat ulang tanpa *flicker*. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13` |
-| `FR-SET-04` | Mahasiswa; sesi aktif | Pengguna dapat memilih bahasa (`id` bawaan atau `en` lewat `TRANSLATIONS` di `web/lib/i18n/translations.ts`). Preferensi disimpan ke `localStorage` dan `profil_pengguna.preferensi` (`AppPreferencesProvider`). Terjemahan **bersifat parsial** pada **8** *namespace* (`nav`, `header`, `common`, `matrix`, `calendar`, `productivity`, `history`, `settings`) di **8** berkas UI: `sidebar-nav.tsx`, `app-header.tsx`, `matrix-toolbar.tsx`, `calendar-view.tsx`, `productivity-view.tsx`, `weekly-workload-card.tsx`, `activity-export-view.tsx`, dan `settings-view.tsx`. **Batasan:** halaman `/ruang-paham`, `/mata-kuliah`, `/profile`, `/bantuan`, `/admin`, `/maintenance`, `/pengaturan/chat`, beranda `/`, rute autentikasi (`/login`, `/register`, `/forgot-password`, `/reset-password`), `MONTH_NAMES`/`WEEKDAYS` di `calendar-view.tsx`, dialog/kartu tugas, pesan *toast* Zustand, validasi Zod, serta pesan galat API/SQL tetap berbahasa Indonesia. | Preferensi `id`/`en` bertahan lintas sesi. Seluruh label pada **8** *namespace* `TRANSLATIONS` di **8** berkas UI beralih antara `id` dan `en` (`p2-calendar-export-i18n.test.ts`), sedangkan bagian di luar 8 berkas tersebut belum diterjemahkan. | `Implemented (Partial)` *(Gap Audit P2 — cakupan terbatas pada 8 *namespace* / 8 berkas UI; selaras RTM `Partial / Needs Alignment`)* | `BR-02` / `UC-13` |
-| `FR-SET-05` | Mahasiswa; sesi aktif | Mengatur *toggle* `taskReminder`, `streakNotification`, serta ambang pengingat `1..7` hari (`ambangPengingatHari`) yang langsung mengatur pemicuan pengingat. | Ambang dibatasi `1..7`; menonaktifkan *toggle* segera menghentikan pengingat baru. | Implemented (`v1.3.0` `P1`) | `BR-12` / `UC-13,21` |
-| `FR-SET-06` | Mahasiswa; sesi aktif | `/bantuan` menampilkan FAQ dinamis yang merefleksikan mode AI aktif (`ollama` Lokal vs `gemini` Cloud) dari `/llm/limits`. | Konten privasi FAQ berubah akurat mengikuti mode server aktif. | Implemented (`v1.3.0` `P0`) | `BR-20` / `UC-14` |
-| `FR-SET-07` | Mahasiswa; sesi aktif | Mengirim laporan *bug*/*feedback* (`5..2000` char) ke `umpan_balik` dan memantau histori statusnya (`baru`, `diproses`, `selesai`). | Input `< 5` atau `> 2000` ditolak; laporan baru muncul di histori pengguna. | Implemented (`v1.0.0+`) | `BR-02` / `UC-14` |
-| `FR-SET-08` | Sistem dan Mahasiswa | Memicu pengingat tenggat/terlambat/*streak* ke `notifikasi_pengguna` secara idempoten (`BR-12`) dan menyinkronkan status `dibaca` persisten. | Muat ulang 10x tidak menggandakan baris harian; tanda merah *header* hilang saat dibaca. | Implemented (`v1.3.0` `P1`) | `BR-12` / `UC-21` |
-| `FR-UI-01` | Sistem | Setiap alur utama menyajikan *state* `loading`, `empty`, `success`, dan `error` secara eksplisit (termasuk `loading.tsx` di App Router). | `9` rute utama memiliki kerangka `loading.tsx` dan *state* kosong deskriptif. | Implemented (`v1.0.0+`, `P1/P2` lengkap) | `BR-14` / `UC-01..22` |
-| `FR-UI-02` | Sistem | Pesan galat untuk pengguna berbahasa Indonesia yang ramah tanpa *stack trace*, *path* internal, atau *host* basis data. | Semua respons `build_error_response` dan *toast* store bersih dari info internal. | Implemented (`v1.0.0+`) | `BR-14` / `UC-01..22` |
-| `FR-PRIV-01` | Mahasiswa; sesi aktif | Melihat garis waktu riwayat aktivitas (`riwayat_aktivitas`) serta mengekspor data pribadi (tugas, akademik, agenda, ringkasan, aktivitas) dalam JSON dan CSV di `/riwayat-aktivitas`. | Berkas ekspor `< 5s`, bebas *embedding*/token; **catatan:** pencatatan aktivitas memakai pembantu sisi klien (`BR-23`). | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; struktur tabel/RLS `riwayat_aktivitas` dicatat pada laporan historis (`2026-12-27`), sedangkan UAT UI *live* `/riwayat-aktivitas` belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3 (`Pending Live Verification`; rujukan historis `test-case.md` pada `TC-LIVE-06` bukan cakupan uji aktif `FR-PRIV-01`) | `BR-02,23` / `UC-22` |
-| `FR-PRIV-02` | Mahasiswa; sesi aktif | Mengajukan penghapusan akun permanen dengan mengetik konfirmasi persis `"HAPUS AKUN"`; Edge Function `hapus-akun-mandiri` mengosongkan bucket `dokumen-pdf` lalu `deleteUser()`. | Konfirmasi salah ditolak; mode demo menonaktifkan tombol; laporan `2026-12-27` mencatat hasil eksekusi *live* `0/0/0/0` sisa (`auth`, `profil`, `dokumen`, Storage), sedangkan target batas waktu `≤ 10s` (`NFR-PRV-05`) belum diukur dengan *stopwatch*. | `Implemented (v1.3.0 P0)` — Kode Edge Function, uji unit (`profile-stats-and-delete.test.tsx`), dan catatan eksekusi *live* bersih `0/0/0/0` (`2026-12-27`, `TC-LIVE-06`) tersedia; pengukuran durasi `≤ 10s` (`NFR-PRV-05`) dan lampiran log kueri mentah berstatus `Pending Live Verification` | `BR-02,11` / `UC-22` |
-| `FR-PRIV-03` | Mahasiswa; sesi aktif | Menampilkan lencana mode AI dan meminta persetujuan sebelum pemrosesan cloud. Persetujuan dibedakan menurut cakupan dokumen dan input pengguna. | Pemrosesan cloud memerlukan persetujuan sesuai cakupan pada server. | UI dan preferensi tersedia; penegakan server belum diterapkan. `OPEN / HIGH`, ditunda ke tahap berikutnya ([AUD-03](../audit/AUD-03-follow-up.md)) | `BR-20` / `UC-22` |
-| `FR-ADM-01` | Admin; `admin_pahamin` | Admin dapat masuk lewat `/login` (atau OAuth `/auth/callback`) dan formulir `/admin` dengan batas percobaan `5` gagal / `15` mnt per IP, `timingSafeSecretEqual` (demo), serta cek `PAHAMIN_ADMIN_EMAIL` dan RPC `akses_admin()` (`establishAdminSessionFromLogin`). Sistem menerbitkan cookie `pahamin-admin` (`httpOnly: true`, `sameSite=strict`, `path=/`, `secure` saat `NODE_ENV=production`, `maxAge` mengikuti `session.expires_in`), terpisah dari cookie sesi `@supabase/ssr` pengguna biasa dan cookie demo lokal `pahamin-admin-demo`, lalu mengarahkan ke `/admin`. Pintasan `5x` klik logo dihapus dari antarmuka reguler. | Admin yang masuk lewat `/login` langsung diarahkan ke `/admin`, sedangkan mahasiswa ke `/ruang-paham?new=1`. Akun non-admin ditolak dari `/admin`, `logoutAdmin()` memutus sesi admin dan SSR, dan 5x gagal di `/admin` mengunci login sementara. | Implemented + `/admin` `Live Verified` (`v1.2.0` + `dashboardAdmin`); Penyatuan `/login` `Unit Tested` (`Pending Live Verification` Env *Hosting*) | `BR-10` / `UC-02,15` |
-| `FR-ADM-02` | Admin; terautentikasi | Menampilkan 6 metrik agregat sistem (`ringkasan_admin()`), batas LLM aktif (`GET /llm/limits`), serta pemantauan kesehatan layanan `/health`, rasio `insufficient_context`, ukuran PDF, total *chunk*, dan rincian `kode_error` gagal (`monitoring_admin()`) tanpa mengekspos data belajar pribadi. | Hanya angka total dan batas parameter tampil di panel; degradasi aman bila `monitoring_admin()` belum tersedia. | Implemented (`ringkasan_admin` `Live Verified`; `monitoring_admin` DB Live + `Unit Tested` / UI UAT `Pending Live Verification`) | `BR-10` / `UC-15` |
-| `FR-ADM-03` | Admin; terautentikasi | Menelusuri akun (`pengguna_admin`), membuat pengguna (`admin-pengguna` dengan aturan sandi `BR-19`), dan menghapus non-admin yang tidak memiliki berkas PDF (`BR-11`). | Hapus sesama admin atau akun ber-PDF ditolak dengan aman. *(Catatan: Edge Function mengembalikan HTTP `200 {message}` saat galat validasi)*. | Implemented + `Live Verified` (`v1.2.0`) | `BR-10,11,19` / `UC-15` |
-| `FR-ADM-04` | Admin; terautentikasi | Menelusuri, menyaring (`jenis`, `tanggal`), dan mengubah status laporan (`baru`, `diproses`, `selesai`) melalui `umpan_balik_admin` dan `ubah_status_admin`, serta mengaktifkan/menonaktifkan mode pemeliharaan publik (`ubah_maintenance_admin`, halaman `/maintenance`, dan *bypass* admin di `proxy.ts`). | Filter `adminFilterSchema` dan pesan pemeliharaan (`1..500` char) tervalidasi; saat mode aktif, pengguna non-admin diarahkan ke `/maintenance` sedangkan admin tetap dapat mengakses aplikasi. | Implemented (`umpan_balik` `Live Verified`; Mode Pemeliharaan DB Live + `Unit Tested` / UI UAT `Pending Live Verification`) | `BR-10,22` / `UC-15` |
+Kebutuhan berikut mengatur unggah, pemrosesan, kuota, arsip, dan pembaruan versi dokumen PDF pada Ruang Paham. Rincian teknis, kriteria penerimaan, status fase, serta relasi `BR` dan `UC` tersedia pada [Lampiran A.4](#lampiran-a4-rincian-teknis-dan-status-dokumen-dan-ruang-paham-fr-doc-0117).
+
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-DOC-01` | Mahasiswa dapat memilih dan mengunggah berkas PDF ke penyimpanan privat miliknya. Sistem mencatat metadata dokumen dan memulai pemrosesan otomatis. |
+| `FR-DOC-02` | Sistem memeriksa keabsahan isi biner berkas PDF di server, bukan hanya nama ekstensi. Berkas bukan PDF ditolak dan dihapus dari penyimpanan. |
+| `FR-DOC-03` | Sistem menolak berkas berukuran lebih dari `5 MB` (`5.242.880` byte) pada sisi antarmuka maupun server. |
+| `FR-DOC-04` | Sistem mengekstrak teks maksimal `20` halaman pertama dari setiap berkas PDF. Halaman setelah halaman ke-20 tidak diproses. |
+| `FR-DOC-05` | Sistem menandai dokumen rusak, terenkripsi, kosong, atau berteks `< 100` karakter sebagai gagal dengan pesan aman. Sistem memastikan `0` potongan teks tersisa. |
+| `FR-DOC-06` | Mahasiswa dapat memantau status dokumen (`Menunggu`, `Sedang Diproses`, `Siap`, `Gagal`, `Diarsipkan`) yang diperbarui otomatis setiap `2` detik. |
+| `FR-DOC-07` | Sistem memecah teks dokumen menjadi potongan sekitar `500` token dengan tumpang tindih sekitar `50` token per halaman. Nomor halaman setiap potongan tetap akurat. |
+| `FR-DOC-08` | Sistem menghasilkan representasi vektor `768` dimensi untuk setiap potongan teks dokumen. Sistem mencatat penyedia dan model AI yang digunakan saat pemrosesan. |
+| `FR-DOC-09` | Mahasiswa dapat melihat daftar dokumen miliknya beserta nama, jumlah halaman, kategori, mata kuliah, versi, dan status. Daftar ditampilkan bertahap `15` dokumen per halaman tanpa data pengguna lain. |
+| `FR-DOC-10` | Mahasiswa dapat menghapus dokumen miliknya secara menyeluruh. Sistem menghapus berkas fisik terlebih dahulu sebelum data basis data, tanpa menghapus tugas tertaut. |
+| `FR-DOC-11` | Mahasiswa dapat memproses ulang dokumen yang gagal sementara melalui tombol `"Coba lagi"`. Dokumen yang masih memiliki berkas tersimpan akan diproses ulang hingga siap. |
+| `FR-DOC-12` | Sistem membatasi maksimal `10` dokumen aktif dan `30` dokumen total (aktif ditambah arsip) per akun. Unggahan aktif ke-11 atau unggahan total ke-31 ditolak. |
+| `FR-DOC-13` | Mahasiswa dapat menetapkan kategori (`materi`, `silabus`, `referensi`, `tugas`) dan mata kuliah pada dokumen. Mahasiswa dapat menyaring daftar dokumen di bilah sisi berdasarkan keduanya. |
+| `FR-DOC-14` | Mahasiswa dapat mengarsipkan dokumen berstatus siap untuk membebaskan kuota `10` dokumen aktif sambil tetap membaca ringkasan. Dokumen arsip tetap dihitung dalam batas `30` total, dan pemulihan ditolak bila dokumen aktif sudah `10`. |
+| `FR-DOC-15` | Mahasiswa dapat memperbarui berkas PDF ke versi baru pada dokumen yang sama. Sistem mengganti indeks dan ringkasan, menaikkan nomor versi, serta menandai riwayat percakapan versi lama. |
+| `FR-DOC-16` | Sistem menampilkan tombol `"Unggah ulang PDF valid"` khusus untuk dokumen yang gagal permanen (rusak, terenkripsi, kosong, tanpa teks, atau terlalu besar). Sistem mencegah pemrosesan ulang berkas yang tidak valid. |
+| `FR-DOC-17` | Sistem menolak pemrosesan ganda paralel pada dokumen yang sedang diproses atau sudah siap. Sistem juga menolak tanya jawab jika penyedia atau model indeks berbeda dari konfigurasi aktif. |
 
 ---
 
-### 6. Kebutuhan Nonfungsional Lengkap
+### 5.5 Ringkasan (`SUM` — 5 FR), Tanya Jawab RAG (`CHAT` — 9 FR), dan Asistensi AI (`AI` — 2 FR)
 
-## Spesifikasi Kebutuhan Nonfungsional (`54 NFR`)
+Kebutuhan berikut mengatur ringkasan materi, tanya jawab berbasis dokumen PDF, ekstraksi tugas dari PDF, serta rekomendasi urutan tugas. Rincian teknis, kriteria penerimaan, status fase, serta relasi `BR` dan `UC` tersedia pada [Lampiran A.5](#lampiran-a5-rincian-teknis-dan-status-ringkasan-rag-dan-asistensi-ai).
 
-**ID Dokumen Bagian:** `REQ-NFR-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-SUM-01` | Mahasiswa dapat meminta ringkasan terstruktur dari dokumen berstatus siap. Ringkasan memuat paragraf inti dan minimal `1` poin kunci yang tervalidasi. |
+| `FR-SUM-02` | Sistem membatasi ringkasan hanya pada isi dokumen dan menolak instruksi tersembunyi di dalam teks. Keluaran ringkasan dibersihkan dari skrip berbahaya. |
+| `FR-SUM-03` | Sistem menolak permintaan ringkasan baru pada dokumen yang belum siap atau sedang diarsipkan. |
+| `FR-SUM-04` | Sistem menyimpan ringkasan yang berhasil dibuat dan menampilkannya kembali tanpa mengurangi kuota batas permintaan. Pengambilan ringkasan tersimpan selesai dalam `<= 2` detik. |
+| `FR-SUM-05` | Mahasiswa dapat membuat ulang ringkasan dengan batas `5` permintaan per menit. Jika pembuatan ulang gagal, ringkasan lama tetap dipertahankan. |
+| `FR-CHAT-01` | Mahasiswa dapat mengajukan pertanyaan pada dokumen berstatus siap miliknya. Sistem menolak dokumen belum siap maupun dokumen milik pengguna lain. |
+| `FR-CHAT-02` | Sistem memvalidasi panjang pertanyaan antara `1` hingga `1000` karakter non-spasi secara seragam di antarmuka dan server. Pertanyaan kosong atau melebihi batas ditolak sebelum memanggil AI. |
+| `FR-CHAT-03` | Sistem mengambil maksimal `5` potongan teks paling relevan dari satu dokumen aktif dengan ambang kemiripan `0,65`. Potongan dari dokumen lain tidak pernah dicampur. |
+| `FR-CHAT-04` | Sistem menolak mengarang jawaban saat materi tidak membahas pertanyaan pengguna. Sistem menampilkan pesan `"Informasi tersebut tidak ditemukan dalam materi."` (target minimal `9/10` kasus di luar materi). |
+| `FR-CHAT-05` | Sistem menyimpan setiap pasangan pertanyaan dan jawaban secara berurutan per dokumen, pemilik akun, dan versi dokumen. |
+| `FR-CHAT-06` | Mahasiswa dapat membuka kembali riwayat percakapan dokumen secara kronologis. Riwayat dimuat bertahap `20` pesan per halaman. |
+| `FR-CHAT-07` | Sistem menampilkan rujukan nomor halaman sumber dari potongan teks yang dipakai untuk menjawab pertanyaan. |
+| `FR-CHAT-08` | Mahasiswa dapat memilih gaya penjelasan AI (`santai`, `analogi`, atau `step-by-step`). Pilihan gaya memengaruhi jawaban AI dan tersimpan lintas sesi serta perangkat. |
+| `FR-CHAT-09` | Sistem menghapus sitasi nomor halaman palsu yang tidak berasal dari potongan terambil (`0%` sitasi palsu). Fitur dan pintasan kuis dinonaktifkan seluruhnya. |
+| `FR-AI-01` | Mahasiswa dapat mengekstrak draf tugas dan jadwal ujian dari dokumen siap (maksimal `16` potongan awal dan `20` butir). Sistem tidak menyimpan draf ke daftar tugas sebelum pengguna menyetujuinya. |
+| `FR-AI-02` | Mahasiswa dapat meminta rekomendasi penempatan kuadran dan urutan tugas aktif (maksimal `50` tugas dan `30` jadwal ujian) lengkap dengan alasan. Sistem menyediakan cadangan lokal dan tidak mengubah kuadran tanpa persetujuan pengguna. |
+
+---
+
+### 5.6 Profil, Produktivitas, Pengaturan, UI, Privasi, dan Panel Admin (`PROF`, `PROD`, `SET`, `UI`, `PRIV`, `ADM` — 23 FR)
+
+Kebutuhan berikut mengatur profil, rekap produktivitas, pengaturan aplikasi, kualitas antarmuka, privasi data, dan panel administrator. Rincian teknis, kriteria penerimaan, status fase, serta relasi `BR` dan `UC` tersedia pada [Lampiran A.6](#lampiran-a6-rincian-teknis-dan-status-profil-produktivitas-pengaturan-ui-privasi-dan-admin).
+
+| ID | Perilaku Sistem |
+|---|---|
+| `FR-PROF-01` | Mahasiswa dapat melihat halaman profil yang menampilkan email dan identitas dasar akunnya. |
+| `FR-PROF-02` | Mahasiswa dapat melihat `4` metrik aktivitas belajar pribadinya: jumlah dokumen siap, tugas selesai, pertanyaan diajukan, dan rentetan belajar harian (WIB). |
+| `FR-PROF-03` | Sistem mengisolasi seluruh perhitungan statistik profil agar hanya menghitung data milik pengguna yang sedang masuk. |
+| `FR-PROF-04` | Mahasiswa dapat mengubah biodata dan informasi akademik (nama, nama pengguna, telepon, bio maksimal `120` karakter, institusi, jurusan, semester, kota). Sistem menolak masukan yang melanggar batas per kolom. |
+| `FR-PROD-01` | Mahasiswa dapat melihat rekap produktivitas berupa jumlah dan rasio tugas selesai tepat waktu vs terlambat (zona WIB). Halaman juga menampilkan jumlah tugas aktif terlambat dan distribusi `4` kuadran. |
+| `FR-PROD-02` | Mahasiswa dapat memantau beban kerja `7` hari ke depan (WIB) berdasarkan estimasi durasi per mata kuliah. Sistem mengecualikan tugas selesai atau arsip, serta mendeteksi bentrok ujian dan beban berlebih (`>= 1200` menit). |
+| `FR-SET-01` | Mahasiswa dapat membuka halaman pengaturan aplikasi, pengaturan chat AI, dan pusat bantuan dengan tata letak yang konsisten. |
+| `FR-SET-02` | Mahasiswa dapat memilih tema tampilan (`light`, `dark`, atau `system`). Pilihan tema tersimpan lintas sesi dan antarperangkat. |
+| `FR-SET-03` | Mahasiswa dapat memilih ukuran teks (`small`, `normal`, atau `large`). Ukuran teks tetap terjaga saat halaman dimuat ulang tanpa kedipan tampilan. |
+| `FR-SET-04` | Mahasiswa dapat memilih bahasa antarmuka Indonesia (`id`, bawaan) atau Inggris (`en`) yang tersimpan lintas sesi. Terjemahan Inggris saat ini berlaku parsial pada `8` kelompok label utama, sedangkan halaman dan pesan galat lainnya tetap berbahasa Indonesia. |
+| `FR-SET-05` | Mahasiswa dapat mengaktifkan atau menonaktifkan pengingat tugas dan rentetan belajar, serta mengatur ambang pengingat `1..7` hari. |
+| `FR-SET-06` | Mahasiswa dapat membaca halaman bantuan yang menampilkan penjelasan privasi sesuai mode AI aktif server (Lokal atau Cloud). |
+| `FR-SET-07` | Mahasiswa dapat mengirim laporan masalah atau umpan balik (`5..2000` karakter) dan memantau status penanganannya (`baru`, `diproses`, `selesai`). |
+| `FR-SET-08` | Sistem membuat notifikasi pengingat tenggat, keterlambatan, dan rentetan belajar tanpa duplikasi harian (`BR-12`). Status sudah dibaca tersimpan secara persisten. |
+| `FR-UI-01` | Sistem menampilkan kondisi memuat, data kosong, berhasil, dan galat secara jelas pada seluruh alur utama, termasuk kerangka muat pada `9` halaman utama. |
+| `FR-UI-02` | Sistem menampilkan pesan galat berbahasa Indonesia yang jelas bagi pengguna tanpa menyertakan rincian teknis internal. |
+| `FR-PRIV-01` | Mahasiswa dapat melihat riwayat aktivitas serta mengekspor data pribadinya (tugas, akademik, agenda, ringkasan, dan aktivitas). Ekspor mendukung format JSON dan CSV dalam `< 5` detik tanpa data vektor atau token. |
+| `FR-PRIV-02` | Mahasiswa dapat menghapus akunnya secara permanen dengan mengetik konfirmasi persis `"HAPUS AKUN"`. Sistem menghapus seluruh berkas dokumen dan data akun terkait, serta menonaktifkan aksi ini pada akun demo. |
+| `FR-PRIV-03` | Sistem menampilkan penanda mode AI aktif dan meminta persetujuan pengguna sebelum memproses data pada mode Cloud AI. Penegakan persetujuan di sisi server masih ditunda *(penegakan server masih ditunda)*. |
+| `FR-ADM-01` | Administrator dapat masuk melalui halaman masuk umum atau formulir `/admin` dengan batas `5` kegagalan per `15` menit. Sistem menerbitkan sesi admin terpisah, mengarahkan langsung ke `/admin`, dan menolak akun non-admin. |
+| `FR-ADM-02` | Administrator dapat memantau `6` metrik agregat sistem, batas layanan AI, kesehatan layanan, dan ringkasan kegagalan dokumen. Panel tidak menampilkan isi tugas, dokumen PDF, maupun percakapan mahasiswa. |
+| `FR-ADM-03` | Administrator dapat menelusuri daftar akun dan membuat akun pengguna baru sesuai aturan sandi `BR-19`. Administrator hanya dapat menghapus akun non-admin yang tidak memiliki dokumen PDF (`BR-11`). |
+| `FR-ADM-04` | Administrator dapat menyaring dan mengubah status umpan balik (`baru`, `diproses`, `selesai`), serta mengaktifkan mode pemeliharaan dengan pesan `1..500` karakter. Saat mode pemeliharaan aktif, pengguna biasa dialihkan ke halaman pemeliharaan sedangkan admin tetap dapat mengakses sistem. |
+
+---
+
+## 6. Spesifikasi Kebutuhan Nonfungsional (`54 NFR`)
+
+**ID Dokumen Bagian:** `REQ-NFR-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(54 `NFR-*` Dipertahankan dari `SKPL v2.0` dengan Pemisahan Bukti Historis vs Pending Live)*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 > **Prinsip Pelaporan:** Angka target di bawah ini tidak dikarang. Bagian yang belum pernah diukur saat *runtime* ditandai `Pending Live Verification` atau `Blocked`. Hasil uji unit/*mock* lokal (`224/224 PASS` pada `45` berkas per checkpoint `F05`, `2026-12-30`) bukan bukti uji beban produksi, integrasi *live*, atau keamanan jaringan *live*. Catatan uji *live* terbatas tetap terikat pada tanggal baseline lamanya (`v1.0.0` / `2026-12-27`), sedangkan paket uji *live* menyeluruh (`F01`) masih **`OPEN / NOT RUN`**.
 
 ---
 
-### 1. Kinerja (`PERF` — 7 NFR)
+### 6.1 Kinerja (`PERF` — 7 NFR)
 
 | ID | Kebutuhan dan Target Ambang | Kondisi dan Lingkungan Pengukuran | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -394,7 +417,7 @@ Legenda Kolom Status Implementasi:
 
 ---
 
-### 2. Keamanan (`SEC` — 19 NFR)
+### 6.2 Keamanan (`SEC` — 19 NFR)
 
 | ID | Kebutuhan dan Target Ambang | Kondisi dan Lingkungan Pengujian | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -402,7 +425,7 @@ Legenda Kolom Status Implementasi:
 | `NFR-SEC-02` | Seluruh *endpoint* non-`/health` di FastAPI memvalidasi JWT (`401` pada `100%` token tidak valid/kosong) | FastAPI `get_current_user` dan gerbang layanan Next.js | Pengujian unit (`test_llm_limits`, `test_p0_guards`) dan inspeksi | `401 AUTH_INVALID` | `Unit Tested` (`api/tests/`). Catatan audit: `web/app/api/ai/limits/route.ts` dan `task-gateway.ts` melewati `getUser()` jika env Supabase kosong (mode demo). |
 | `NFR-SEC-03` | Permintaan memakai ID milik pengguna lain mengembalikan `404 NOT_FOUND` identik (anti-enumerasi `DD-04`) | `SupabaseClient.get_owned_document()` serta `DELETE`/RPC | Pengujian unit (`test_supabase_client.py`) dan inspeksi | `404 NOT_FOUND` | `Unit Tested` dan terinspeksi (`api/clients/supabase_client.py:87-100`). |
 | `NFR-SEC-04` | Kata sandi tidak pernah tertulis di log, respons, atau URL; minimal `8` karakter | `web/lib/authApi.ts`, formulir auth, admin | Inspeksi kode dan uji skema | `0` kebocoran sandi | `Unit Tested` (`validators.test.ts`, `ruang-paham.test.mjs`). |
-| `NFR-SEC-05` | Token sesi memakai *cookie* `HttpOnly` SSR berumur pendek, tidak disimpan di `localStorage`, dan dicabut saat keluar | `@supabase/ssr`, `web/proxy.ts`, `web/lib/supabase/admin.ts`, dan `logout` | Inspeksi konfigurasi *cookie*, uji unit, dan cek *header* `Set-Cookie` *runtime* hosting | Sesi dicabut saat keluar; `0` JWT di `localStorage`; atribut `HttpOnly` terpenuhi | `Partial / Needs Alignment` (Temuan `AUD-01`, `2026-12-31`): persyaratan `HttpOnly` **dipertahankan, tetapi belum terpenuhi** pada cookie sesi pengguna biasa (`createBrowserClient`/`createServerClient` memakai default `@supabase/ssr`: `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` belum diatur eksplisit). Cookie admin `pahamin-admin` sudah memakai `httpOnly: true`, `SameSite=strict`, `Path=/`, `Secure` saat `NODE_ENV=production`, dan `Max-Age=session.expires_in` (`Unit Tested` di `actions.test.ts`), berbeda dari cookie pengguna biasa maupun cookie demo lokal `pahamin-admin-demo`. `0` JWT di `localStorage` sudah diinspeksi (`safe-storage.ts`), tetapi *header* *runtime* hosting masih **`Not Verified`**. Penerapan `HttpOnly` pada sesi pengguna biasa memerlukan perubahan arsitektur tersendiri. |
+| `NFR-SEC-05` | Token sesi memakai *cookie* `HttpOnly` SSR berumur pendek, tidak disimpan di `localStorage`, dan dicabut saat keluar | `@supabase/ssr`, `web/proxy.ts`, `web/lib/supabase/admin.ts`, dan `logout` | Inspeksi konfigurasi *cookie*, uji unit, dan cek *header* `Set-Cookie` *runtime* hosting | Sesi dicabut saat keluar; `0` JWT di `localStorage`; atribut `HttpOnly` terpenuhi | `Partial / Needs Alignment` (keterbatasan cookie sesi): persyaratan `HttpOnly` **dipertahankan, tetapi belum terpenuhi** pada cookie sesi pengguna biasa (`createBrowserClient`/`createServerClient` memakai default `@supabase/ssr`: `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` belum diatur eksplisit). Cookie admin `pahamin-admin` sudah memakai `httpOnly: true`, `SameSite=strict`, `Path=/`, `Secure` saat `NODE_ENV=production`, dan `Max-Age=session.expires_in` (`Unit Tested` di `actions.test.ts`), berbeda dari cookie pengguna biasa maupun cookie demo lokal `pahamin-admin-demo`. `0` JWT di `localStorage` sudah diinspeksi (`safe-storage.ts`), tetapi *header* *runtime* hosting masih **`Not Verified`**. Penerapan `HttpOnly` pada sesi pengguna biasa memerlukan perubahan arsitektur tersendiri. |
 | `NFR-SEC-06` | Pembatasan laju layanan AI: `20/mnt` (`/chat`, `/tasks/parse`) dan `5/mnt` (`/process`); respons `429` serta `Retry-After` | `api/core/security.py` | Pengujian unit (`test_p0_guards.py`) | HTTP `429 RATE_LIMITED` dan *header* `Retry-After` | `Unit Tested` (catatan arsitektur: *bucket* dalam memori hanya per proses, belum terkoordinasi antar-*worker*). |
 | `NFR-SEC-07` | Penolakan `100%` berkas bukan `%PDF-`, `0 byte`, `> 5 MB`, rusak, dan terenkripsi sebelum *embed* | `ruang-paham.ts` (Zod) dan `pdf_service.py` (PyMuPDF) | Pengujian unit (`ruang-paham.test.mjs`, `test_p0_guards.py`, `test_rag_pipeline.py`) | Tolak `400`/`413`/`422` dan bersihkan berkas | `Unit Tested`. |
 | `NFR-SEC-08` | Bucket `dokumen-pdf` privat (`public=false`) dengan RLS folder `{user_id}/*` | Migrasi SQL `202611180001` dan `202612260003` | Inspeksi migrasi dan Storage API | Akses lintas folder ditolak | Terinspeksi (migrasi SQL valid; uji penetrasi URL bucket *live* pasca-`pdf_update` berstatus `Pending Live Verification`). |
@@ -420,7 +443,7 @@ Legenda Kolom Status Implementasi:
 
 ---
 
-### 3. Jaringan (`NET` — 9 NFR)
+### 6.3 Jaringan (`NET` — 9 NFR)
 
 | ID | Kebutuhan dan Target | Kondisi dan Lingkungan | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -436,7 +459,7 @@ Legenda Kolom Status Implementasi:
 
 ---
 
-### 4. Kebergunaan dan Aksesibilitas (`UX` — 6 NFR)
+### 6.4 Kebergunaan dan Aksesibilitas (`UX` — 6 NFR)
 
 | ID | Kebutuhan dan Target | Kondisi dan Lingkungan | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -449,7 +472,7 @@ Legenda Kolom Status Implementasi:
 
 ---
 
-### 5. Keandalan (`REL` — 7 NFR)
+### 6.5 Keandalan (`REL` — 7 NFR)
 
 | ID | Kebutuhan dan Target | Kondisi dan Lingkungan | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -463,7 +486,7 @@ Legenda Kolom Status Implementasi:
 
 ---
 
-### 6. Privasi dan Kedaulatan Data (`PRV` — 6 NFR)
+### 6.6 Privasi dan Kedaulatan Data (`PRV` — 6 NFR)
 
 | ID | Kebutuhan dan Target | Kondisi dan Lingkungan | Metode Pengujian | Hasil yang Diharapkan | Status Bukti Aktual (`2026-12-27`) |
 |---|---|---|---|---|---|
@@ -472,25 +495,23 @@ Legenda Kolom Status Implementasi:
 | `NFR-PRV-03` | Pengumpulan data pribadi dibatasi pada akun, tugas, dokumen, akademik, dan umpan balik milik pengguna | Skema 14 tabel (`13` domain dan *singleton* `pengaturan_sistem`) serta `export-user-data.ts` | Inspeksi DDL dan kode | Tidak ada pelacakan pihak ketiga | Terinspeksi. |
 | `NFR-PRV-04` | Hapus dokumen menghapus berkas fisik terlebih dahulu baru baris basis data *cascade* tanpa berkas yatim | `ruang-paham-store.ts` dan *trigger* SQL `cegah_file_yatim()` | Pengujian unit dan inspeksi SQL | `0` objek yatim saat hapus dokumen | `Unit Tested`. |
 | `NFR-PRV-05` | Hapus akun mandiri menyisakan `0` berkas dan `0` baris dalam `≤ 10s`; ekspor 100 tugas + 10 dokumen selesai `≤ 5s` | Edge Function `hapus-akun-mandiri` dan `buildPortableJsonExport` / CSV | Pengujian unit (`profile-stats-and-delete`, `ruang-paham.test.mjs`) dan kueri basis data *live* (`2026-12-27`) | Hapus ≤ 10s (`0/0/0/0` sisa); Ekspor ≤ 5s | `Partial / Needs Alignment`: Ekspor bebas token dan vektor `< 5s` berstatus `Unit Tested`; `hapus-akun-mandiri` menghasilkan **`0/0/0/0` sisa** di Supabase *live* (`2026-12-27`), sedangkan catatan *stopwatch* `≤ 10s` menyusul. |
-| `NFR-PRV-06` | Pemisahan dokumentasi dan konfigurasi operasional Profil Lokal vs Profil Cloud 24/7 serta modal persetujuan *cloud* | `CloudAiConsentDialog` dan `deployment-design.md` | Inspeksi kode, uji UI (`p0-ux-guards.test.tsx`), dan peninjauan dokumen | Preferensi menyimpan waktu persetujuan UI. Penegakan server belum terbukti. Lihat [AUD-03](../audit/AUD-03-follow-up.md). | Uji unit UI tersedia. Remediasi `OPEN / HIGH`. |
+| `NFR-PRV-06` | Pemisahan dokumentasi dan konfigurasi operasional Profil Lokal vs Profil Cloud 24/7 serta modal persetujuan *cloud* | `CloudAiConsentDialog` dan `deployment-design.md` | Inspeksi kode, uji UI (`p0-ux-guards.test.tsx`), dan peninjauan dokumen | Preferensi menyimpan waktu persetujuan UI. Penegakan server belum terbukti. Lihat [catatan tindak lanjut persetujuan Cloud AI](../audit/AUD-03-follow-up.md). | Uji unit UI tersedia. Remediasi `OPEN / HIGH`. |
 
 ---
 
-### 7. Spesifikasi Use Case Lengkap
+## 7. Spesifikasi Kasus Penggunaan (`22 UC`)
 
-## Spesifikasi Kasus Penggunaan PahaMIn (*Use Case Specification* — 22 UC)
-
-**ID Dokumen Bagian:** `REQ-UC-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+**ID Dokumen Bagian:** `REQ-UC-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
 **Diagram Terkait:** [use-case-diagram.md](../diagrams/use-case/use-case-diagram.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Melengkapi Seluruh `UC-01` s.d. `UC-22` dalam Format Terstruktur)*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional** (pengelola `/admin`). Layanan eksternal (*Supabase*, *Ollama*, *Gemini*) dimodelkan sebagai sistem pendukung, bukan aktor. Seluruh kasus penggunaan (*use case*) mengandalkan `FR-UI-01` dan `FR-UI-02` untuk tampilan *loading*, kondisi kosong, dan galat yang aman.
 
 ---
 
-### 1. Kasus Penggunaan Autentikasi (`UC-01` s.d. `UC-03`)
+### 7.1 Kasus Penggunaan Autentikasi (`UC-01` s.d. `UC-03`)
 
 | Atribut | UC-01 Daftar Akun | UC-02 Masuk dan Pemulihan Akun | UC-03 Keluar |
 |---|---|---|---|
@@ -505,7 +526,7 @@ Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional**
 
 ---
 
-### 2. Kasus Penggunaan Matriks Tugas (`UC-04` s.d. `UC-06`)
+### 7.2 Kasus Penggunaan Matriks Tugas (`UC-04` s.d. `UC-06`)
 
 | Atribut | UC-04 Buat dan Lihat Tugas | UC-05 Pindah dan Selesaikan Tugas | UC-06 Ubah, Arsip, dan Hapus Tugas |
 |---|---|---|---|
@@ -520,7 +541,7 @@ Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional**
 
 ---
 
-### 3. Kasus Penggunaan Dokumen, Ringkasan, dan RAG (`UC-07` s.d. `UC-11`)
+### 7.3 Kasus Penggunaan Dokumen, Ringkasan, dan RAG (`UC-07` s.d. `UC-11`)
 
 | Atribut | UC-07 Unggah dan Proses PDF | UC-08 Lihat dan Hapus Dokumen | UC-09 Baca dan Regenerasi Ringkasan | UC-10 Tanya Jawab RAG dan UC-11 Riwayat Chat |
 |---|---|---|---|---|
@@ -535,7 +556,7 @@ Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional**
 
 ---
 
-### 4. Kasus Penggunaan Profil, Pengaturan, Bantuan, dan Administrasi (`UC-12` s.d. `UC-15`)
+### 7.4 Kasus Penggunaan Profil, Pengaturan, Bantuan, dan Administrasi (`UC-12` s.d. `UC-15`)
 
 | Atribut | UC-12 Lihat dan Edit Profil | UC-13 Atur Preferensi dan Gaya AI | UC-14 Bantuan dan Umpan Balik | UC-15 Kelola Panel Admin |
 |---|---|---|---|---|
@@ -550,7 +571,7 @@ Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional**
 
 ---
 
-### 5. Kasus Penggunaan Ekspansi P1 dan P2 (`UC-16` s.d. `UC-22`)
+### 7.5 Kasus Penggunaan Ekspansi P1 dan P2 (`UC-16` s.d. `UC-22`)
 
 | Atribut | Prasyarat dan Pemicu | Alur Utama | Alternatif dan Pengecualian | Pascakondisi | FR dan BR |
 |---|---|---|---|---|---|
@@ -564,21 +585,19 @@ Aktor aplikasi: **Mahasiswa** (pengguna utama) dan **Administrator Operasional**
 
 ---
 
-### 8. Aturan Bisnis Lengkap
+## 8. Aturan Bisnis, Tabel Keputusan, dan Transisi Status
 
-## Aturan Bisnis PahaMIn (*Business Rules*)
-
-**ID Dokumen Bagian:** `REQ-BR-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+**ID Dokumen Bagian:** `REQ-BR-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Pemodelan dan Verifikasi Menyeluruh terhadap Implementasi Aktual dan Migrasi SQL)*  
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Kebijakan Editorial:** [EDITORIAL_AND_LANGUAGE_POLICY.md](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)
 
 Dokumen ini membahas seluruh **8 domain bisnis PahaMIn**. Aturan dibagi menjadi tiga kelompok: sudah diterapkan dan terbukti di kode/migrasi (`Existing`), sudah didokumentasikan tetapi belum diuji di lingkungan *live* (`Documented but Unverified`), serta celah aturan yang diusulkan untuk rilis berikutnya (`Proposed` / `Missing`).
 
 ---
 
-### 1. Status Klasifikasi Aturan Bisnis (`BR-01` s.d. `BR-25`)
+### 8.1 Status Klasifikasi Aturan Bisnis (`BR-01` s.d. `BR-25`)
 
 Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)): `Existing` (Sudah Ada), `Partial` (Sebagian), `Documented but Unverified` (Terdokumentasi, Belum Diverifikasi), `Missing` (Belum Tersedia), dan `Proposed` (Diusulkan).
 
@@ -590,9 +609,9 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 
 ---
 
-### 2. Katalog Spesifikasi Aturan Bisnis (`BR-01` s.d. `BR-25`)
+### 8.2 Katalog Spesifikasi Aturan Bisnis (`BR-01` s.d. `BR-25`)
 
-#### 2.1 Domain A dan B — Siklus Hidup dan Perencanaan Tugas
+#### 8.2.1 Domain A dan B — Siklus Hidup dan Perencanaan Tugas
 
 | ID Aturan | Nama Aturan | Domain | Deskripsi dan Perilaku yang Diharapkan | Kondisi dan Pengecualian | Relasi (`FR` / `UC` / Rancangan) | Verifikasi dan Status |
 |---|---|---|---|---|---|---|
@@ -604,7 +623,7 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 | **`BR-21`** | Pengendalian Penguncian Optimistis Tugas (*Optimistic Locking*) | Siklus Hidup Tugas | `setTaskStatus` dan `updateTaskDetails` menyaring `.eq("diperbarui_pada", expectedUpdatedAt)`. Bila `0` baris terpembaruan dan tugas masih ada di basis data, mutasi ditolak (`status: "conflict"`), *state* disinkronkan ke server, dan muncul *toast* konflik. | **Kondisi:** Pembaruan tugas paralel.<br>**Pengecualian saat ini:** `deleteTask` dan `reorderTasks` *sibling* belum memakai kunci *timestamp* (lihat `BR-25`). | `FR-TASK-06,09,10,15` / `UC-05,06` / `matrix-store.ts` (`runTaskMutationWithLock`) | Unit (`matrix-store.test.ts`) — `Partial` |
 | **`BR-25`** *(Diusulkan)* | Perlindungan Konflik Penghapusan Tugas Paralel | Siklus Hidup Tugas | Penghapusan tugas (`deleteTask`) seharusnya menyertakan `expectedUpdatedAt` atau konfirmasi sinkron jika judul atau status baru saja diperbarui sesi lain agar suntingan terakhir dari perangkat lain tidak terhapus tanpa disadari. | **Kondisi:** Hapus tugas di sesi konkuren. | `FR-TASK-11` / `UC-06` / `matrix-store.ts` | `Proposed` (`Missing` pada kode saat ini) |
 
-#### 2.2 Domain C dan D — Perencanaan Akademik dan Pemantauan Progres
+#### 8.2.2 Domain C dan D — Perencanaan Akademik dan Pemantauan Progres
 
 | ID Aturan | Nama Aturan | Domain | Deskripsi dan Perilaku yang Diharapkan | Kondisi dan Pengecualian | Relasi | Verifikasi dan Status |
 |---|---|---|---|---|---|---|
@@ -617,7 +636,7 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 - **Beban Kerja 7 Hari (`computeWeeklyWorkload`):** Akumulasi `estimasiMenit` tugas `TODO`/`IN_PROGRESS` yang bertenggat dalam `[todayIso, todayIso + 6]`. Dianggap kelebihan beban (`isOverloaded`) bila `totalMinutes >= 1200` atau (`nearExamWarning == true` dan `taskCount >= 3`).
 - **Streak Belajar (`streak_setelah_chat` SQL *trigger*):** Menghitung hari unik berurutan ke belakang hingga hari ini (atau kemarin jika hari ini belum ada percakapan) saat pengguna mengirim pesan `peran = 'user'` di `pesan_chat` menurut `AT TIME ZONE 'Asia/Jakarta'`.
 
-#### 2.3 Domain E — Siklus Hidup Dokumen
+#### 8.2.3 Domain E — Siklus Hidup Dokumen
 
 | ID Aturan | Nama Aturan | Domain | Deskripsi dan Perilaku yang Diharapkan | Kondisi dan Pengecualian | Relasi | Verifikasi dan Status |
 |---|---|---|---|---|---|---|
@@ -628,7 +647,7 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 | **`BR-16`** | Konsistensi Ruang Vektor dan Penyedia Embedding | Dokumen dan RAG | `dokumen` menyimpan `embed_provider` dan `embed_model`. Kueri RAG membandingkan keduanya dengan konfigurasi server aktif; ketidakcocokan menolak kueri dengan `409 EMBED_PROVIDER_MISMATCH`. | **Kondisi:** `RagChatService.answer_question`.<br>**Pengecualian:** Baca *cache* ringkasan dan riwayat *chat* lama tetap diizinkan. | `FR-DOC-08,17` / `UC-10,20` / `rag_service.py` | Unit (`test_p0_guards.py`) — `Existing` |
 | **`BR-17`** | Kuota Berkas, Panjang Input, dan Pembatasan Laju | Dokumen dan AI API | Menegakkan `<= 5 MB`, `<= 20` halaman, `1..1000` karakter pertanyaan/tugas, kuota `10` aktif / `30` total dokumen, `20` req/mnt (`/chat`, `/tasks/parse`), dan `5` req/mnt (`/process`, `/extract-tasks`, `/recommend`, serta `/summary` non-*cache*). | **Kondisi:** Semua *endpoint* AI dan penyimpanan.<br>**Pengecualian:** Baca *cache* ringkasan tidak dihitung dalam kuota pembatas laju permintaan. | `FR-DOC-03,04,12,14`, `FR-CHAT-02`, `FR-SUM-05` / `UC-07,09,10` / `security.py`, `config.py`, *trigger* kuota | Unit (`test_p0_guards.py`, `ruang-paham.test.mjs`) — `Existing` |
 
-#### 2.4 Domain F, G, dan H — Asisten AI, Personalisasi, Keamanan, dan Akuntabilitas
+#### 8.2.4 Domain F, G, dan H — Asisten AI, Personalisasi, Keamanan, dan Akuntabilitas
 
 | ID Aturan | Nama Aturan | Domain | Deskripsi dan Perilaku yang Diharapkan | Kondisi dan Pengecualian | Relasi | Verifikasi dan Status |
 |---|---|---|---|---|---|---|
@@ -639,14 +658,14 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 | **`BR-14`** | Degradasi Terkendali saat AI Tidak Tersedia | Asisten AI dan Keandalan | Kegagalan/*timeout* AI memutus fitur AI dengan `503 UPSTREAM_UNAVAILABLE` yang ramah tanpa memblokir CRUD Matriks/Kalender/Profil/baca riwayat. *Parsing* tugas natural dan rekomendasi prioritas menyediakan mekanisme cadangan (*fallback*) `"local"` eksplisit; gagal regenerasi ringkasan menjaga *cache* lama utuh. | **Kondisi:** Ollama/Gemini mati atau gagal validasi JSON (`SummaryService` ulangi 1x). | `FR-TASK-13`, `FR-UI-01,02`, `FR-SUM-05` / `UC-09,10,19` / `gateway.ts`, `recommend_service.py` | Unit (`composer-task-mode.test.ts`, `test_p2_features.py`) — `Existing` |
 | **`BR-15`** | Verifikasi Keluaran AI dan Keterlibatan Manusia (*Human-in-the-Loop*) | Asisten AI | Sitasi halaman disanitasi deterministik terhadap halaman potongan terambil (`_sanitize_answer_citations`); *prompt*/*quick-action* kuis dihapus; seluruh hasil *parsing* tugas (`parse`), ekstraksi PDF (`extract-tasks`), dan rekomendasi (`recommend`) berstatus `persisted: false` / `draft` hingga dikonfirmasi pengguna. | **Kondisi:** Semua keluaran AI terstruktur dan *chat* RAG. | `FR-CHAT-04,07,09`, `FR-TASK-13`, `FR-AI-01,02` / `UC-10,18,19` / `extraction_service.py`, `recommend_service.py` | Unit (`test_p1_extraction.py`, `p0-ux-guards.test.tsx`) — `Existing` |
 | **`BR-19`** | Kebijakan Kata Sandi dan Pesan Auth Netral | Keamanan dan Akun | Sandi `8..72` karakter + huruf besar + kecil + angka berlaku identik pada registrasi (`registerSchema`), atur ulang sandi (`ResetPasswordForm`), dan pembuatan akun admin (`adminUserSchema` + `admin-pengguna`). Gagal login mengembalikan pesan netral. | **Pengecualian:** Akun OAuth PKCE tidak memakai kata sandi lokal. | `FR-AUTH-01,03,07`, `FR-ADM-03` / `UC-01,02,15` / `validators.ts`, `authApi.ts` | Unit (`validators.test.ts`, `ruang-paham.test.mjs`) — `Existing` |
-| **`BR-20`** | Transparansi dan Persetujuan AI Lokal vs Cloud | Privasi AI | `/llm/limits` mengumumkan penyedia aktif (`ollama`/`gemini`). Jika `gemini`, UI meminta persetujuan sebelum unggahan tertentu. Kewajiban persetujuan pada server masih menjadi kebutuhan tindak lanjut [AUD-03](../audit/AUD-03-follow-up.md). | **Pengecualian:** Mode Lokal `ollama` tidak memicu dialog *cloud*. | `FR-SET-06`, `FR-PRIV-03` / `UC-14,22` / `ruang-paham-store.ts`, `CloudAiConsentDialog` | Unit (`chat-style-persist.test.ts`, `p0-ux-guards.test.tsx`) — penegakan server `OPEN / HIGH` |
+| **`BR-20`** | Transparansi dan Persetujuan AI Lokal vs Cloud | Privasi AI | `/llm/limits` mengumumkan penyedia aktif (`ollama`/`gemini`). Jika `gemini`, UI meminta persetujuan sebelum unggahan tertentu. Kewajiban persetujuan pada server masih menjadi kebutuhan tindak lanjut [catatan tindak lanjut persetujuan Cloud AI](../audit/AUD-03-follow-up.md). | **Pengecualian:** Mode Lokal `ollama` tidak memicu dialog *cloud*. | `FR-SET-06`, `FR-PRIV-03` / `UC-14,22` / `ruang-paham-store.ts`, `CloudAiConsentDialog` | Unit (`chat-style-persist.test.ts`, `p0-ux-guards.test.tsx`) — penegakan server `OPEN / HIGH` |
 | **`BR-22`** *(Diusulkan)* | Jejak Audit Tindakan Administratif | Akuntabilitas | Setiap penambahan/penghapusan akun melalui `admin-pengguna` dan perubahan status umpan balik (`ubah_status_admin`) wajib mencatat *timestamp*, admin pelaksana, target, dan jenis aksi ke tabel audit terpisah (`audit_admin`) yang bersifat *append-only*, serta menyediakan pencatatan catatan keputusan admin bila diperlukan. | **Kondisi aktual (`202612250001_admin.sql`):** tabel `umpan_balik` hanya memiliki kolom `status` (`baru`, `diproses`, `selesai`) tanpa kolom catatan admin maupun `diperbarui_pada`; fungsi `ubah_status_admin(p_id, p_status)` dan aksi `updateFeedbackStatus` hanya memperbarui kolom `status` tanpa tabel log histori `audit_admin` ataupun pencatatan tindak lanjut admin (*missing requirement*). | `FR-ADM-03,04` / `UC-15` / Proposal P4 (`audit_admin`) | `Missing` — `Proposed` |
 | **`BR-23`** *(Diusulkan)* | Pengamanan Pencatatan Aktivitas Atomik di Server | Akuntabilitas | `riwayat_aktivitas` idealnya dicatat melalui *trigger* PostgreSQL atau RPC teratomik agar tidak hilang saat jaringan klien putus setelah mutasi utama, menggantikan pencatatan *best-effort* sisi klien di `logUserActivity()` saat ini. | Saat ini `logUserActivity()` menelan galat secara diam-diam dan bergantung pada browser. | `FR-PRIV-01` / `UC-22` / `web/lib/activity/log-activity.ts` | `Missing` — `Proposed` |
 | **`BR-24`** *(Diusulkan)* | Peringkat Prasyarat Ketat pada Rekomendasi AI | Asisten AI | Jika respons LLM `/tasks/recommend` memberi `suggested_order = 1` pada tugas dengan `prerequisite_done = false` sementara tugas siap lain tersedia, *backend* wajib merapikan `suggested_order` dan mencatat log peringatan terstruktur saat *fallback* `except` aktif. | Saat ini `recommend_service.py` menyisipkan alasan prasyarat di teks tanpa menurunkan `suggested_order` pada jalur AI dan tanpa log di `except`. | `FR-AI-02`, `BR-08` / `UC-19` / `recommend_service.py` | `Proposed` (Temuan Audit) |
 
 ---
 
-### 3. Analisis Khusus 15 Pertanyaan Domain Bisnis (Sesuai Fase 5 §9.3)
+### 8.3 Analisis Khusus 15 Pertanyaan Domain Bisnis
 
 | No | Pertanyaan Domain | Bukti Implementasi Aktual di Repository | Status Aturan | Rekomendasi Tata Kelola |
 |---|---|---|---|---|
@@ -668,7 +687,7 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 
 ---
 
-### 4. Decision Tables (`DT-01` s.d. `DT-06`)
+### 8.4 Decision Tables (`DT-01` s.d. `DT-06`)
 
 #### DT-01 — Kuadran Eisenhower dan Eskalasi Keterlambatan (`BR-01`, `BR-07`)
 | Kondisi / Aksi | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
@@ -724,7 +743,7 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 
 ---
 
-### 5. State Transition Tables (`STT-01` s.d. `STT-04`)
+### 8.5 State Transition Tables (`STT-01` s.d. `STT-04`)
 
 #### STT-01 — Task Lifecycle (`public.tugas.status_tugas` + Trigger `selaraskan_status_tugas`)
 | State Awal | Trigger | Guard / Kondisi | State Tujuan | Efek Samping |
@@ -765,11 +784,11 @@ Legenda status (mengacu pada [Kebijakan Bahasa dan Standar Editorial](../governa
 
 ---
 
-### 6. Proposal Peningkatan Kemampuan Bisnis (`Priority 4 — Backlog dan Reklasifikasi`)
+### 8.6 Proposal Peningkatan Kemampuan Bisnis (`Priority 4 — Backlog dan Reklasifikasi`)
 
-Subbagian `6.1` mencatat usulan fitur lanjutan yang **belum diimplementasikan** pasca-`v2.0.0`. Subbagian `6.2` mencatat `P4-04` dan `P4-05` yang sudah diimplementasikan pada cabang utama.
+Subbagian `8.6.1` mencatat usulan fitur lanjutan yang **belum diimplementasikan** pasca-`v2.0.0`. Subbagian `8.6.2` mencatat `P4-04` dan `P4-05` yang sudah diimplementasikan pada cabang utama.
 
-#### 6.1 Usulan Peningkatan Kemampuan Bisnis yang Belum Diimplementasikan (`P4-01` s.d. `P4-03`)
+#### 8.6.1 Usulan Peningkatan Kemampuan Bisnis yang Belum Diimplementasikan (`P4-01` s.d. `P4-03`)
 
 | Usulan | Justifikasi Bisnis dan Manfaat Pemangku Kepentingan | Dampak Skema / API / Keamanan / UI | Kompleksitas dan Prioritas |
 |---|---|---|---|
@@ -777,29 +796,27 @@ Subbagian `6.1` mencatat usulan fitur lanjutan yang **belum diimplementasikan** 
 | **P4-02: Trigger Basis Data untuk `riwayat_aktivitas`** (`BR-23`) | Menghilangkan ketergantungan pada klien peramban (`logUserActivity`) sehingga jejak aktivitas tidak hilang jika koneksi klien putus atau dimanipulasi. | Trigger `AFTER INSERT/UPDATE/DELETE` pada `tugas`, `dokumen`, `periode_semester`, `mata_kuliah`, `agenda_akademik`; hapus mutasi langsung klien. | Sedang / **Sedang** |
 | **P4-03: Preferensi Zona Waktu Pengguna Eksplisit** (`ASM-05`) | Membuka dukungan mahasiswa Indonesia lintas zona (WIB, WITA, WIT, atau pelajar luar negeri) agar kalkulasi terlambat, streak, dan pengingat akurat. | Tambah field `timezone` tervalidasi IANA di `profil_pengguna.preferensi` dan parameter RPC streak/overdue. | Sedang / **Rendah–Sedang** |
 
-#### 6.2 Butir Proposal P4 yang Telah Diimplementasikan (`P4-04` dan `P4-05` — Direklasifikasi dari Backlog Masa Depan)
+#### 8.6.2 Butir Proposal P4 yang Telah Diimplementasikan (`P4-04` dan `P4-05` — Direklasifikasi dari Backlog Masa Depan)
 
 | ID Historis | Latar Belakang dan Tujuan Bisnis | Bukti Implementasi Aktual di Repositori | Status Verifikasi Saat Ini |
 |---|---|---|---|
 | **P4-04: Konsolidasi Konfirmasi Draf Tugas (`ADR-13` `Accepted`, Opsi A)** (`FR-TASK-13`, [`ADR-13`](../decisions/architecture-decision-records/ADR-13-proposed-tasks-confirm-resolution.md)) | Menghilangkan rute *proxy* mati `web/app/api/tasks/confirm/route.ts` yang tidak tersedia di FastAPI dan menstandarkan konfirmasi draf murni melalui jalur resmi `Next.js → Supabase` dengan RLS aktif. | Ditetapkan pada `2026-12-30` (`HEAD 3f65a5c`): `web/app/api/tasks/confirm/route.ts` dihapus; `useTaskDraftStore.confirmDraft()` memvalidasi draf dengan Zod (`confirmTasksRequestSchema`) dan menyimpan langsung melalui `useMatrixStore.addTask()` beserta verifikasi idempotensi `clientId` (`23505` ber-RLS), penanganan *partial failure*, *cancellation*, dan `syncTaskLinks()`. | **`Unit Tested` (`F05: RESOLVED`)** — `20/20` unit test `composer-task-mode.test.ts` lulus (`2026-12-30`); persistensi *live* Supabase tetap **`NOT RUN`** (`F01`). |
-| **P4-05: Penyatuan Login Mahasiswa dan Admin di `/login`** (`BR-10`, [`ADR-08`](../decisions/architecture-decision-records/ADR-08-admin-panel-isolation.md)) | Memudahkan administrator masuk melalui satu pintu halaman `/login` tanpa pintasan `5x` klik logo yang dapat memicu kebingungan pengguna biasa, sambil tetap memisahkan hak akses melalui `akses_admin()` di server dan mengarahkan langsung ke `/admin`. | Tercakup pada tag lokal `v2.0.0` (`c8a3011e3b527819b2b79b4af002d799e31db103`): `establishAdminSessionFromLogin` (`web/app/admin/actions.ts`), formulir `web/components/auth/login-form.tsx`, dan `/auth/callback` memeriksa `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken`), menerbitkan cookie `pahamin-admin` (`ADMIN_COOKIE_OPTIONS`: `httpOnly`, `sameSite=strict`, `path=/`), dan mengarahkan ke `/admin`; `web/proxy.ts` (dengan *passthrough* `Next-Action`) serta `web/app/page.tsx` mengarahkan sesi admin aktif ke `/admin`; pemicu `AdminLogo` `5x` dicabut dari `SidebarBrand` dan hanya dipertahankan di halaman `/admin`; serta `logoutAdmin()` mengakhiri cookie admin dan sesi SSR. | **`Unit Tested`** (`actions.test.ts`, `admin.test.ts`, `proxy.test.ts`, `app-sidebar.test.tsx`); panel `/admin` dasar `v1.2.0` berstatus `Live Verified`, sedangkan UAT UI *hosting* untuk pengalihan `/login` -> `/admin` dengan `PAHAMIN_ADMIN_EMAIL` (`TC-LIVE-05`) berstatus `Pending Live Verification` |
+| **P4-05: Penyatuan Login Mahasiswa dan Admin di `/login`** (`BR-10`, [`ADR-08`](../decisions/architecture-decision-records/ADR-08-admin-panel-isolation.md)) | Memudahkan administrator masuk melalui satu pintu halaman `/login` tanpa pintasan `5x` klik logo yang dapat memicu kebingungan pengguna biasa, sambil tetap memisahkan hak akses melalui `akses_admin()` di server dan mengarahkan langsung ke `/admin`. | Tercakup pada tag lokal `v2.0.0`: `establishAdminSessionFromLogin` (`web/app/admin/actions.ts`), formulir `web/components/auth/login-form.tsx`, dan `/auth/callback` memeriksa `PAHAMIN_ADMIN_EMAIL` (`isConfiguredAdminEmail`) dan RPC `akses_admin()` (`verifyAdminToken`), menerbitkan cookie `pahamin-admin` (`ADMIN_COOKIE_OPTIONS`: `httpOnly`, `sameSite=strict`, `path=/`), dan mengarahkan ke `/admin`; `web/proxy.ts` (dengan *passthrough* `Next-Action`) serta `web/app/page.tsx` mengarahkan sesi admin aktif ke `/admin`; pemicu `AdminLogo` `5x` dicabut dari `SidebarBrand` dan hanya dipertahankan di halaman `/admin`; serta `logoutAdmin()` mengakhiri cookie admin dan sesi SSR. | **`Unit Tested`** (`actions.test.ts`, `admin.test.ts`, `proxy.test.ts`, `app-sidebar.test.tsx`); panel `/admin` dasar `v1.2.0` berstatus `Live Verified`, sedangkan UAT UI *hosting* untuk pengalihan `/login` -> `/admin` dengan `PAHAMIN_ADMIN_EMAIL` (`TC-LIVE-05`) berstatus `Pending Live Verification` |
 
 ---
 
-### 9. Kriteria Penerimaan Lengkap
+## 9. Kriteria Penerimaan Sistem dan Gerbang Kualitas
 
-## Kriteria Penerimaan Sistem PahaMIn (*Acceptance Criteria*)
-
-**ID Dokumen Bagian:** `REQ-AC-001` *(Terkonsolidasi dalam `SKPL.md v2.5.2`; berkas modular terpisah tetap di `v2.1.0`)*\
+**ID Dokumen Bagian:** `REQ-AC-001` *(Terkonsolidasi dalam `SKPL.md v2.6.0`; berkas modular terpisah tetap di `v2.1.0`)*\
 **Induk Spesifikasi:** [SKPL.md](SKPL.md)  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Selaras terhadap `87 FR` dan `54 NFR` serta sinkron dengan §5 dan [traceability-matrix.md](../testing/traceability-matrix.md))*
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 
 Dokumen ini merangkum kriteria penerimaan (*acceptance criteria*) yang dapat diukur dan diuji untuk seluruh kebutuhan PahaMIn. Setiap kelompok memisahkan bukti uji otomatis lokal (*Unit/Mock*) dari kebutuhan uji di lingkungan *live*.
 
 ---
 
-### 1. Kriteria Penerimaan Fungsional per Domain
+### 9.1 Kriteria Penerimaan Fungsional per Domain
 
 | Kelompok dan ID | Kriteria Penerimaan Terukur | Metode Verifikasi | Status Bukti Saat Ini (`2026-12-29`, merujuk catatan historis `2026-12-27`) |
 |---|---|---|---|
@@ -814,7 +831,7 @@ Dokumen ini merangkum kriteria penerimaan (*acceptance criteria*) yang dapat diu
 
 ---
 
-### 2. Gerbang Kualitas Pengiriman (*Quality Release Gates*)
+### 9.2 Gerbang Kualitas Pengiriman (*Quality Release Gates*)
 
 | Gerbang | Kriteria Lulus Wajib | Kondisi Kerja Saat Ini (`2026-12-31`, Checkpoint `F05`) |
 |---|---|---|
@@ -825,9 +842,132 @@ Dokumen ini merangkum kriteria penerimaan (*acceptance criteria*) yang dapat diu
 
 ---
 
-### 10. Baseline Perubahan setelah Tag `v2.0.0`
+## 10. Baseline Perubahan setelah Tag `v2.0.0`
 
 Audit `2.5.0` memeriksa branch `main` pada commit `6699c04` (`docs: add F01 live testing documentation pack`). Tag lokal `v2.0.0` menunjuk `c8a3011e3b527819b2b79b4af002d799e31db103`, sedangkan tag remote `origin` `v2.0.0` menunjuk `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f`. Setelah `f1641865fc9946b404d636727b74964e85f21675`, pembaruan mencakup eksekusi ulang uji otomatis (`F02`, `a5fa008`), penyelesaian kontrak konfirmasi draf tugas `FR-TASK-13` melalui `ADR-13` `Accepted` Opsi A (`F05`, `3f65a5c`: penghapusan rute `/api/tasks/confirm` dan hasil `224/224 PASS` pada `45` berkas), serta penambahan paket uji *live* `F01` (`6699c04`, status `F01: OPEN / NOT RUN`).
 
 Kebutuhan berstatus `Partial`, `Implemented (Partial)`, `Proposed`, atau `Pending Live Verification` tetap dipertahankan sampai verifikasi dan keputusan resmi tercatat. Rincian keterlacakan utama (*Single Source of Truth*) lintas `SKPL`, `DPPL`, dan `DUPL` tersedia di [traceability-matrix.md](../testing/traceability-matrix.md), dengan *snapshot* pengujian pada [DUPL.md](../testing/DUPL.md) (§5).
+
+---
+
+## Lampiran A: Rincian Teknis, Status, dan Keterlacakan Kebutuhan Fungsional
+
+Lampiran ini menampung detail implementasi (nama fungsi, komponen, kolom/tabel basis data, dan berkas uji), kriteria penerimaan terukur, status fase, serta relasi `BR` dan `UC` yang dipindahkan dari tabel kebutuhan utama agar bab kebutuhan tetap fokus pada perilaku sistem.
+
+### Lampiran A.1 Rincian Teknis dan Status Autentikasi (`FR-AUTH-01..07`)
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-AUTH-01` | Mahasiswa; belum masuk | Pendaftaran akun dan pembuatan profil awal (`buat_profil`) sesuai aturan sandi `BR-19`. | Nama `2..100` char, email valid, sandi `8..72` + huruf besar/kecil/angka lolos `100%`; sandi lemah ditolak `100%`. | Implemented (`v1.3.0`, `BR-19` `P0`) | `BR-19` / `UC-01` |
+| `FR-AUTH-02` | Mahasiswa terdaftar | Masuk email/sandi atau penyedia OAuth PKCE (`/auth/callback`); sinkronisasi `profil_pengguna.diperbarui_pada` via `UPDATE`. | Email/sandi valid dan *callback* PKCE sah menyinkronkan `profil_pengguna.diperbarui_pada` via `UPDATE`. | Implemented (`Partial` — `v1.3.0`; atribut `HttpOnly` pada cookie sesi `@supabase/ssr` pengguna biasa belum dipenuhi per keterbatasan cookie sesi / `NFR-SEC-05`; OAuth Google `Pending Live Verification`) | `BR-02` / `UC-02` |
+| `FR-AUTH-03` | Pengunjung / Mahasiswa | Pesan galat login netral tanpa mengungkap eksistensi alamat email. | Pesan galat untuk email tak terdaftar dan sandi salah identik. | Implemented (`v1.3.0`) | `BR-19` / `UC-02` |
+| `FR-AUTH-04` | Mahasiswa; sesi aktif | Pengakhiran sesi aktif dan pemblokiran rute terlindungi. | Setelah keluar, akses ke `/matrix` atau `/ruang-paham` dialihkan ke `/login`. | Implemented (`v1.3.0`) | `BR-02` / `UC-03` |
+| `FR-AUTH-05` | Pengguna tanpa sesi sah | `web/proxy.ts` mengalihkan pengguna tanpa sesi ke `/login?next=<path>`; halaman SSR terkait juga dapat mengalihkan ke `/login`; perlindungan *open redirect* oleh `resolveSafeRedirectPath`. | `resolveSafeRedirectPath` memeriksa jalur setelah menghapus spasi di awal dan akhir; jika jalur tidak diawali `/`, diawali `//`, atau mengandung *backslash*, fungsi mengembalikan `/ruang-paham`. | Implemented (`v1.3.0` + rute `P2` di `proxy.ts`) | `BR-02` / `UC-02` |
+| `FR-AUTH-06` | Mahasiswa mendaftar | Kebijakan verifikasi email pada Supabase Auth (`KD-01` nonaktif untuk demo cepat). | Jika email konfirmasi aktif di Supabase Auth, pengguna menerima tautan verifikasi sebelum sesi aktif penuh. | Implemented (`KD-01`, konfigurasi Supabase) | `BR-19` / `UC-01` |
+| `FR-AUTH-07` | Mahasiswa lupa sandi | Email pemulihan dan penetapan kata sandi baru pada `/reset-password` sesuai `BR-19`. | Sandi baru `< 8` char atau tanpa huruf besar/kecil/angka ditolak formulir. | Implemented (`v1.3.0`, selaras `BR-19`) | `BR-19` / `UC-02` |
+
+### Lampiran A.2 Rincian Teknis dan Status Matriks Tugas (`FR-TASK-01..20`)
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-TASK-01` | Mahasiswa; sesi aktif | Tabel `public.tugas` (`mendesak`, `penting`, `auth.uid()`). | Tugas tersimpan ke basis data milik `auth.uid()` dan langsung tampil di UI. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
+| `FR-TASK-02` | Mahasiswa; sesi aktif | Validasi *trim* dan panjang maksimal `150` karakter pada skema formulir manual, natural, dan tinjauan. | Judul kosong/spasi atau `> 150` char ditolak dengan pesan galat jelas. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
+| `FR-TASK-03` | Sistem | Perhitungan kuadran `DO`, `DECIDE`, `DELEGATE`, `DELETE` dari `(mendesak, penting)`. | `4/4` kombinasi menghasilkan kuadran tepat sesuai `DT-01`. | Implemented (`v1.0.0+`) | `BR-01` / `UC-04` |
+| `FR-TASK-04` | Mahasiswa; sesi aktif | Pengurutan kolom `posisi` dan penyaringan kepemilikan `auth.uid()`. | Tidak ada tugas milik pengguna lain tampil; 4 kuadran terlihat jelas. | Implemented (`v1.0.0+`) | `BR-02` / `UC-04` |
+| `FR-TASK-05` | Mahasiswa; ada tugas | Status `DONE` dan indikator non-warna sesuai `NFR-UX-04`. | Status `DONE` dan ikon non-warna tampil sesuai `NFR-UX-04`. | Implemented (`v1.0.0+`) | `BR-06` / `UC-05` |
+| `FR-TASK-06` | Mahasiswa; ada tugas | Pembaruan optimistik dengan *optimistic locking* (penguncian optimistis berbasis kolom `diperbarui_pada`). | Posisi tetap sama setelah muat ulang; konflik versi paralel tertangkap. | Implemented (`v1.3.0` `BR-21` `P0`) | `BR-01,21` / `UC-05` |
+| `FR-TASK-07` | Sistem | Pembaruan kolom `mendesak` dan `penting` secara bersamaan saat berpindah kuadran. | Setelah pindah ke `DO`, `mendesak=true` dan `penting=true` tercatat di basis data. | Implemented (`v1.0.0+`) | `BR-01` / `UC-05` |
+| `FR-TASK-08` | Mahasiswa; layar apa pun | Komponen `QuadrantPicker` dan tombol `"Naikkan ke Do"` pada dialog edit dan kartu. | Seluruh pemindahan kuadran dapat dilakukan 100% tanpa *drag* *mouse*. | Implemented (`v1.0.0+`) | `BR-01` / `UC-05` |
+| `FR-TASK-09` | Sistem | Mekanisme *rollback* *state* lokal ke kondisi sebelumnya atau server terbaru dengan *toast* galat. | Gagal basis data menghasilkan `0` selisih antara *state* lokal dan *state* server. | Implemented (`v1.3.0` `P0`) | `BR-06,21` / `UC-05,06` |
+| `FR-TASK-10` | Mahasiswa; ada tugas | Komponen `EditTaskPopover` dengan perlindungan kunci versi `diperbarui_pada`. | Perubahan valid bertahan lintas muat ulang; konflik ditolak dengan aman. | Implemented (`v1.3.0` `P0`) | `BR-01,21` / `UC-06` |
+| `FR-TASK-11` | Mahasiswa; ada tugas | Pelepasan relasi `tugas_dokumen` dan kolom `prasyarat_tugas_id` pada tugas anak. | Konfirmasi batal memelihara tugas; konfirmasi ya menghapus bersih relasi. | Implemented (`v1.3.0` + `P2` anak) | `BR-08,09` / `UC-06` |
+| `FR-TASK-12` | Mahasiswa; buat/edit tugas | Kolom `tenggat` (`date`), komponen `DeadlinePicker`, dan `DeadlineCalendar` grid `42` hari. | Tenggat tersimpan sebagai `YYYY-MM-DD` dan dapat dihapus ke `null`. | Implemented (`v1.2.0`) | `BR-05` / `UC-04,06` |
+| `FR-TASK-13` | Mahasiswa; composer | Pola *Human-in-the-Loop* (HITL), endpoint `/api/tasks/parse`, cadangan `parseTasksLocally` (`"Mode lokal"`), penyimpanan `useTaskDraftStore.confirmDraft()` → `useMatrixStore.addTask()` (`Next.js → Supabase`, RLS aktif) sesuai `ADR-13` (`Accepted`, Opsi A); rute *proxy* mati `/api/tasks/confirm` telah dihapus; validasi Zod (`confirmTasksRequestSchema`), verifikasi idempotensi `clientId` (`23505` via `SELECT` ber-RLS + kecocokan atribut), *partial failure* (`failedItems`), `cancelConfirming()`/`clearDrafts()`, *retry* manual, `confirmPastDeadline`, dan `syncTaskLinks()` (`20/20` lulus di `composer-task-mode.test.ts`). | `0` draf masuk basis data sebelum pengguna klik konfirmasi. Label `"Mode lokal"` tampil saat *fallback* parsing. Validasi Zod dan idempotensi `clientId` (`23505` ber-RLS) mencegah duplikasi. Pembatalan (`cancelConfirming`/`clearDrafts`) menghentikan simpan berikutnya. Seluruh `20/20` uji unit lulus *(uji *live* Supabase tetap `NOT RUN` pada `F01`)*. | `Implemented` *(Unit Tested — `ADR-13` `Accepted` Opsi A; uji *live* Supabase `NOT RUN` / `F01`)* | `BR-01,05,14,15` / `UC-04` |
+| `FR-TASK-14` | Mahasiswa; di `/matrix` | Filter langsung di sisi klien pada `/matrix` tanpa memutasi kolom `posisi` di basis data. | Pada uji Node `100` tugas, saring berjalan `< 100 ms` dengan akurasi 100%. | Implemented (`v1.3.0` + `P1/P2` filter) | `BR-02` / `UC-04` |
+| `FR-TASK-15` | Mahasiswa; ada tugas | Pengisian otomatis kolom `selesai_pada` melalui *trigger* SQL pada status `DONE`. | `100%` tugas `DONE` memiliki `selesai_pada`; tugas `ARCHIVED` hilang dari papan aktif namun tercatat di histori. | Implemented (`v1.3.0` `P1`) | `BR-06` / `UC-05,06` |
+| `FR-TASK-16` | Sistem dan Mahasiswa | Deteksi `tenggat < hari ini (WIB)` pada tugas aktif (`TODO`/`IN_PROGRESS`) dan aksi `"Naikkan ke Do"` pada `DECIDE`. | `0` tugas `DONE`/`ARCHIVED` bertanda terlambat; `0` perpindahan otomatis tanpa klik pengguna. | Implemented (`v1.3.0` `P1`) | `BR-05,07` / `UC-05` |
+| `FR-TASK-17` | Mahasiswa; buat tugas | Validasi format `tenggat` dan komponen `PastDeadlineConfirmDialog`. | Tanggal tak valid (mis. 30 Feb) ditolak; tanggal lampau tertahan dialog konfirmasi. | Implemented (`v1.3.0` `P0`) | `BR-05` / `UC-04` |
+| `FR-TASK-18` | Mahasiswa; memiliki PDF/matkul | Tabel relasi `tugas_dokumen` dan kolom `matkul_id` pada tugas. | Hapus dokumen/mata kuliah melepaskan tautan tanpa menghapus kartu tugas. | Implemented (`v1.3.0` `P1`) | `BR-02,09` / `UC-06,16` |
+| `FR-TASK-19` | Mahasiswa; ≥ 2 tugas | Kolom `prasyarat_tugas_id`, fungsi UI `wouldCreateDependencyCycle`, *trigger* SQL `cegah_siklus_tugas` (migrasi `202612260003`), dan komponen `PrerequisiteOverrideDialog`. | Siklus ditolak; hapus prasyarat memutus tautan di anak tanpa menghapus anak *(eksekusi runtime UI/trigger di lingkungan *live* serta pemenuhan *acceptance criteria* end-to-end belum diverifikasi)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; katalog skema/trigger *live* tercatat diperiksa (`2026-12-27`), sedangkan UAT UI serta uji transaksi *live* berstatus `Pending Live Verification` *(belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3; rujukan historis `test-case.md` bukan bukti uji *live*)* | `BR-08` / `UC-05,06` |
+| `FR-TASK-20` | Mahasiswa; buat/edit tugas | Kolom `estimasi_menit` (`5..1440`) dan `aturan_ulang` (`mingguan`/`bulanan`, interval `1..12`) pada migrasi `202612260003`. | Menit di luar `5..1440` ditolak; selesai memunculkan tepat `1` tugas baru `TODO` *(UAT antarmuka pada lingkungan *live* dan pemenuhan seluruh *acceptance criteria* *live* belum diverifikasi)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; katalog kolom *live* tercatat diperiksa (`2026-12-27`), sedangkan UAT UI *live* berstatus `Pending Live Verification` *(belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3; rujukan historis `test-case.md` bukan bukti uji *live*)* | `BR-05,06` / `UC-05,06` |
+
+### Lampiran A.3 Rincian Teknis dan Status Perencanaan Akademik (`FR-ACAD-01..04`)
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-ACAD-01` | Mahasiswa; sesi aktif | CRUD `periode_semester` pada `/mata-kuliah`, validasi `tanggal_selesai > tanggal_mulai`, dan status `aktif`. | Rentang tanggal terbalik ditolak; menonaktifkan semester menyaringnya dari tampilan semester aktif. | Implemented (`v1.3.0` `P1`) | `BR-02,05,18` / `UC-16` |
+| `FR-ACAD-02` | Mahasiswa; sesi aktif | CRUD `mata_kuliah` (kode `<= 20`, nama `<= 100`, warna `#RRGGBB`, ikon, opsional `semester_id`) dan filter lintas `/matrix` serta `/ruang-paham`. | Duplikat nama mata kuliah dalam semester sama ditolak (`23505`); hapus semester melepaskan `semester_id` ke `null`. | Implemented (`v1.3.0` `P1`) | `BR-02,09,18` / `UC-16` |
+| `FR-ACAD-03` | Mahasiswa; sesi aktif | CRUD `agenda_akademik` (`kuliah`, `uts`, `uas`, `kegiatan`) di `/kalender` dengan validasi `agendaSchema` dan migrasi `202612260003`. | `agendaSchema` menolak `selesaiPada < mulaiPada`; agenda tersimpan dengan RLS pemilik *(baru teruji unit/mock; UAT CRUD `agenda_akademik` di browser dan basis data *live* melalui `TC-LIVE-10` berstatus `NOT RUN` pada baseline `2026-12-31`; lihat pembaruan uji *live* `2027-01-01` di `DUPL.md` dan `traceability-matrix.md`)*. | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; struktur tabel/RLS `agenda_akademik` tercatat pada laporan historis (`2026-12-27`), sedangkan uji transaksi dan UAT UI *live* (`TC-LIVE-10`) berstatus `Pending Live Verification` pada baseline `SKPL` ini | `BR-02,05,18` / `UC-17` |
+| `FR-ACAD-04` | Sistem | Fungsi `detectCalendarWorkloadWarnings` (tugas aktif `>= threshold` bawaan `3` berjarak `<= 2` hari dari `uts`/`uas`) dengan lencana non-warna. | Pada hari uji dengan ujian berdekatan dan ≥ 3 tugas aktif, indikator peringatan muncul otomatis. | `Implemented (P2)` — `Unit Tested`; UAT UI `Pending Live Verification` (`TC-LIVE-10`) | `BR-18` / `UC-17` |
+
+### Lampiran A.4 Rincian Teknis dan Status Dokumen dan Ruang Paham (`FR-DOC-01..17`)
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-DOC-01` | Mahasiswa; sesi aktif | Unggah PDF ke Storage privat, pencatatan metadata di `public.dokumen`, dan pemicu `/api/ai/process`. | PDF valid terunggah dan memicu `/api/ai/process`. | Implemented (`v1.0.0+`) | `BR-02` / `UC-07` |
+| `FR-DOC-02` | Sistem | Validasi biner `%PDF-` dan pembukaan PyMuPDF di FastAPI. | Berkas non-PDF yang diganti ekstensi `.pdf` ditolak `400 INVALID_PDF` dan dihapus dari Storage. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
+| `FR-DOC-03` | Sistem | Validasi ukuran `> 5 MB` (`5.242.880` byte) di Zod UI dan PyMuPDF server. | Berkas > 5 MB ditolak dengan kode/pesan ukuran melebihi batas. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
+| `FR-DOC-04` | Sistem | Batas ekstraksi `MAX_PAGES = 20` dan pencatatan `jumlah_halaman`. | PDF > 20 halaman hanya memproses halaman 1–20; halaman > 20 diabaikan. | Implemented (`v1.0.0+`) | `BR-17` / `UC-07` |
+| `FR-DOC-05` | Sistem | Penandaan `FAILED`, `kode_error` aman, dan `replace_document_chunks(id, [])`. | `replace_document_chunks(id, [])` memastikan `0` *chunk* yatim tersisa. | Implemented (`v1.0.0+`) | `BR-13` / `UC-07` |
+| `FR-DOC-06` | Mahasiswa; memiliki dokumen | Pengecekan berkala (*polling*) `2s` untuk status dokumen di bilah sisi dan *banner*. | Perubahan status di basis data terpantau di bilah sisi dan *banner* status dokumen. | Implemented (`v1.0.0+`, `P1` arsip) | `BR-03,13` / `UC-07` |
+| `FR-DOC-07` | Sistem | Pemecahan teks ±`500` token dengan *overlap* ±`50` token ke `potongan_dokumen` (`urutan`, `halaman`). | Setiap baris `potongan_dokumen` membawa `urutan` dan `halaman` valid. | Implemented (`v1.0.0+`) | `BR-03` / `UC-07` |
+| `FR-DOC-08` | Sistem | Pembuatan vektor `768` dimensi dan pencatatan `embed_provider` serta `embed_model` pada `dokumen`. | Dimensi vektor = `768`; identitas penyedia dan model tertulis setelah proses sukses. | Implemented (`v1.3.0` `P0`) | `BR-02,16` / `UC-07` |
+| `FR-DOC-09` | Mahasiswa; sesi aktif | Paginasi daftar dokumen `DOCS_PAGE_SIZE = 15` dengan isolasi RLS pemilik. | Paginasi `DOCS_PAGE_SIZE = 15` berjalan dan terisolasi RLS pemilik. | Implemented (`v1.0.0+`, `P1/P2` meta) | `BR-02` / `UC-08` |
+| `FR-DOC-10` | Mahasiswa; memiliki dokumen | Hapus objek Storage fisik dulu lalu baris basis data (*cascade* *chunk*, *chat*, `tugas_dokumen`). | Jika penghapusan objek Storage gagal, penghapusan dibatalkan agar tidak meninggalkan objek yatim. | Implemented (`v1.0.0+`, `P1` tautan) | `BR-09,11` / `UC-08` |
+| `FR-DOC-11` | Mahasiswa; dokumen gagal | Pemrosesan ulang galat sementara (`TIMEOUT`, `UPSTREAM_UNAVAILABLE`, `INTERNAL_ERROR`) lewat tombol `"Coba lagi"`. | Dokumen `FAILED` sementara dengan berkas masih di Storage kembali diproses ke `READY`. | Implemented (`v1.3.0` `P0`) | `BR-13` / `UC-20` |
+| `FR-DOC-12` | Sistem | Trigger `INSERT` `periksa_kuota_dokumen()` (`202612260002_p1_features.sql`) menegakkan `10` aktif (`diarsipkan = false`, `QUOTA_EXCEEDED`) dan `30` total (`ARCHIVE_QUOTA_EXCEEDED`). **Kesenjangan UI (`ruang-paham-store.ts`):** penangan galat *insert* masih menyamakan semua SQLSTATE `P0001` menjadi pesan batas `10` dokumen aktif, meski `web/lib/ai/client.ts` sudah punya terjemahan untuk `ARCHIVE_QUOTA_EXCEEDED`. | Penambahan aktif ke-11 ditolak `QUOTA_EXCEEDED` dan penambahan total ke-31 ditolak `ARCHIVE_QUOTA_EXCEEDED` di PostgreSQL. Perbedaan pesan batas `30` dokumen di UI dicatat sebagai *gap* implementasi. | `Implemented (v1.3.0 P1)` *(penegakan SQL `10`/`30` aktif di migrasi; pesan UI `ARCHIVE_QUOTA_EXCEEDED` pada `insert` belum dibedakan)* | `BR-17` / `UC-07` |
+| `FR-DOC-13` | Mahasiswa; memiliki dokumen | Kategori dokumen (`materi`, `silabus`, `referensi`, `tugas`), `matkul_id`, dan filter di `useRuangPahamStore`. | Filter kategori dan mata kuliah bekerja akurat serta tersimpan di `useRuangPahamStore`. | Implemented (`v1.3.0` `P1`) | `BR-02,09,18` / `UC-16` |
+| `FR-DOC-14` | Mahasiswa; dokumen `READY` | Arsip `diarsipkan=true`, trigger `UPDATE` `dokumen_arsip_guard` (`periksa_arsip_dokumen()`) menolak pemulihan saat aktif `>= 10` (`QUOTA_EXCEEDED`) dan menolak arsip non-`READY` (`ARCHIVE_REQUIRES_READY`). **Catatan *gap* klien:** di `ruang-paham-store.ts`, semua galat `P0001` saat ubah arsip masih menampilkan pesan kuota `10` penuh tanpa membedakan `ARCHIVE_REQUIRES_READY`. | Pengarsipan membebaskan 1 slot aktif tanpa mengurangi hitungan batas `30` total. Pemulihan saat aktif = `10` ditolak `periksa_arsip_dokumen()`, dan ringkasan arsip tetap terbaca. | `Implemented (v1.3.0 P1)` *(uji unit dan trigger P1; pesan UI `ARCHIVE_REQUIRES_READY` masih menyatu dengan `P0001` kuota)* | `BR-03,11,17` / `UC-20` |
+| `FR-DOC-15` | Mahasiswa; dokumen ada | `updateDocumentVersion`, `bump_version=true`, migrasi `202612260003` (`versi`, `versi_dokumen`, *policy* Storage `pdf_update`). | `dokumen.versi` naik; pesan lama membawa `versi_dokumen < doc.versi` dan diberi lencana UI versi lama *(baru teruji unit/mock; eksekusi *live* `pdf_update` serta subpengujian versi PDF pada `TC-LIVE-06` belum dijalankan)*. | `Implemented (P2)` — Kode, migrasi `202612260003` (`versi`, `versi_dokumen`, *policy* Storage `pdf_update`), dan uji unit tersedia; struktur skema *live* dilaporkan diperiksa (`2026-12-27`), sedangkan uji transaksi Storage dan subpengujian versi PDF pada `TC-LIVE-06` berstatus `NOT RUN` (`Pending Live Verification`; hasil `TC-LIVE-06` yang tercatat hanya untuk `FR-PRIV-02`) | `BR-09,13` / `UC-20` |
+| `FR-DOC-16` | Mahasiswa; gagal permanen | Galat permanen (`INVALID_PDF`, `ENCRYPTED`, `EMPTY`, `NO_TEXT`, `FILE_TOO_LARGE`) pada `DocumentStatusBanner` memanggil `reuploadFailedDocument`. | `0` permintaan `/process` ulang pada berkas tak valid yang telah terhapus. | Implemented (`v1.3.0` `P0`) | `BR-13` / `UC-20` |
+| `FR-DOC-17` | Sistem | Penolakan `/process` paralel pada `PROCESSING`/`READY` (`409`) dan `/chat` saat `embed_provider`/`model` berbeda (`409 EMBED_PROVIDER_MISMATCH`). | `2` proses paralel hanya mengeksekusi `1`; ketidakcocokan penyedia memberi pesan indeks ulang. | Implemented (`v1.3.0` `P0`) | `BR-13,16` / `UC-07,10,20` |
+
+### Lampiran A.5 Rincian Teknis dan Status Ringkasan, RAG, dan Asistensi AI
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-SUM-01` | Mahasiswa; doc `READY` | Ringkasan terstruktur `summary` dan `key_points` divalidasi Pydantic `SummaryPayload`. | JSON valid terisi dan tampil terformat. | Implemented (`v1.0.0+`) | `BR-03,04` / `UC-09` |
+| `FR-SUM-02` | Sistem | Pembatas `<konteks>` *JSON-escaped*, penolakan injeksi, dan sanitasi XSS/tag kendali. | Perintah injeksi di teks dokumen tidak menyabotase `key_points`. | Implemented (`v1.3.0` `P0`) | `BR-04,15` / `UC-09` |
+| `FR-SUM-03` | Sistem | Penolakan `/summary` pada dokumen `!= READY` atau `diarsipkan=true` (*cache miss*) dengan `409` (`DOCUMENT_NOT_READY` / `DOCUMENT_ARCHIVED`). | Mengembalikan `DOCUMENT_NOT_READY` / `DOCUMENT_ARCHIVED`. | Implemented (`v1.0.0+`, `P1` arsip) | `BR-03` / `UC-09` |
+| `FR-SUM-04` | Mahasiswa; ada ringkasan | Penyimpanan `dokumen.ringkasan` & `ringkasan_dibuat_pada`; `cached=true` tanpa `regenerate=true` tidak memotong kuota pembatas laju. | Pengembalian *cache* `<= 2s` dan tidak melempar `429`. | Implemented (`v1.0.0+`) | `BR-17` / `UC-09` |
+| `FR-SUM-05` | Mahasiswa; doc `READY` | `regenerate=true` dibatasi `5/mnt`; validasi JSON gagal (ulangi 1x) tidak menimpa *cache* lama. | Regenerasi ke-6/mnt menghasilkan `429`; gagal AI mempertahankan *cache* sebelumnya. | Implemented (`v1.3.0` `P0`) | `BR-14,17` / `UC-09` |
+| `FR-CHAT-01` | Mahasiswa; doc `READY` | Alur `/api/ai/chat` -> FastAPI `/chat` dengan status `409` (belum siap) dan `404` (bukan pemilik). | Dokumen belum siap menghasilkan `409`; bukan pemilik menghasilkan `404`. | Implemented (`v1.0.0+`) | `BR-03` / `UC-10` |
+| `FR-CHAT-02` | Sistem | Validasi seragam `1..1000` char pada `chatSubmissionSchema`, `chatRequestSchema`, dan Pydantic `ChatRequest`. | Pertanyaan kosong/spasi/`> 1000` char ditolak sebelum unggah atau memanggil LLM. | Implemented (`v1.3.0` `P0`) | `BR-17` / `UC-10` |
+| `FR-CHAT-03` | Sistem | RPC `cari_potongan()` (maks `5` *chunk*, satu `dokumen_id`, ambang `0,65`, cadangan kata kunci/ikhtisar). | *Chunk* tidak pernah berasal dari dokumen lain. | Implemented (`v1.0.0+`) | `BR-04` / `UC-10` |
+| `FR-CHAT-04` | Sistem | Pengembalian `status="insufficient_context"` dan `"Informasi tersebut tidak ditemukan dalam materi."`. | Minimal `9/10` pertanyaan di luar materi dijawab dengan penolakan keterbatasan. | Implemented (`v1.0.0+`) | `BR-04,15` / `UC-10` |
+| `FR-CHAT-05` | Sistem | Penyimpanan `user` dan `assistant` ke `pesan_chat` (`urutan`, `user_id`, `dokumen_id`, `versi_dokumen`). | Setiap tanya jawab tersimpan otomatis per dokumen dan pemilik. | Implemented (`v1.0.0+`, `P2` versi) | `BR-02` / `UC-10` |
+| `FR-CHAT-06` | Mahasiswa; ada histori | Pemuatan kronologis `pesan_chat` dengan paginasi `MESSAGES_PAGE_SIZE = 20`. | Urutan pesan lama ke baru akurat saat muat ulang atau muat lebih lama. | Implemented (`v1.0.0+`) | `BR-02` / `UC-11` |
+| `FR-CHAT-07` | Mahasiswa; chat berhasil | Pengembalian `SourceItem[]` (`sources[]`) dan tampilan *chip* nomor halaman. | Chip sumber halaman dapat diklik dan akurat dengan `sources[]`. | Implemented (`v1.0.0+`) | `BR-04,15` / `UC-10` |
+| `FR-CHAT-08` | Mahasiswa; sesi aktif | Sinkronisasi gaya jawaban (`santai`, `analogi`, `step-by-step`) antara `useRuangPahamStore`, `localStorage`, dan `profil_pengguna.preferensi.chatStyle`. | Perubahan gaya memengaruhi *prompt system* dan bertahan lintas perangkat setelah masuk. | Implemented (`v1.3.0` `P0`) | `BR-02,04,15` / `UC-10,13` |
+| `FR-CHAT-09` | Sistem | `_sanitize_answer_citations()` menyaring sitasi di luar `allowed_pages`; kuis dihapus dari *backend*, `ActiveDocumentBar`, dan `OVERVIEW_PHRASES`. | `0%` sitasi palsu; `0` *prompt* cepat kuis di `ActiveDocumentBar` maupun `OVERVIEW_PHRASES`. | Implemented (`v1.3.0` `P0`) | `BR-04,15` / `UC-10` |
+| `FR-AI-01` | Mahasiswa; doc `READY` | Endpoint `/documents/{id}/extract-tasks` (`persisted=false`) dan tinjauan manual `TaskReviewCard`. | `persisted=false`; `0` item masuk tabel `tugas` sebelum tombol konfirmasi ditekan. | Implemented (`v1.3.0` `P1`) | `BR-03,05,15,18` / `UC-18` |
+| `FR-AI-02` | Mahasiswa; ada tugas aktif | Endpoint `/tasks/recommend`, *fallback* lokal, dan konfirmasi manual `AiRecommendDialog`. | `0` mutasi kuadran sebelum pengguna memilih terapkan; **catatan:** perbaikan minor urutan prasyarat dan pencatatan log `BR-24` dicatat pada backlog. | `Implemented (P2)` — `Unit Tested`; Catatan Audit `BR-24` | `BR-01,08,15,18` / `UC-19` |
+
+### Lampiran A.6 Rincian Teknis dan Status Profil, Produktivitas, Pengaturan, UI, Privasi, dan Admin
+
+| ID | Aktor dan Prasyarat | Pemetaan Teknis (Komponen, Fungsi, Basis Data) | Kriteria Penerimaan Terukur | Status dan Fase | Relasi BR / UC |
+|---|---|---|---|---|---|
+| `FR-PROF-01` | Mahasiswa; sesi aktif | Halaman `/profile` menampilkan email dan identitas dasar akun. | Email dan data pengguna terautentikasi tampil akurat. | Implemented (`v1.0.0+`) | `BR-02` / `UC-12` |
+| `FR-PROF-02` | Mahasiswa; sesi aktif | `4` metrik di halaman server `/profile`: dokumen `READY`, tugas `DONE`, pertanyaan `pesan_chat (user)`, dan `streak_belajar` WIB. | Keempat metrik dihitung akurat per `user_id` di halaman server `/profile`. | Implemented (`v1.3.0` `P0`) | `BR-02,06` / `UC-12` |
+| `FR-PROF-03` | Sistem | Penyaringan `.eq("user_id", user.id)` dan RLS pada seluruh kueri statistik `/profile`. | `0` data pengguna lain terhitung. | Implemented (`v1.0.0+`) | `BR-02` / `UC-12` |
+| `FR-PROF-04` | Mahasiswa; sesi aktif | Validasi `profileSchema` (`fullName`, `username`, `phone`, `bio`, `institution`, `major`, `semester`, `city`) ke metadata Auth dan *timestamp* profil. | Input melebihi batas (mis. bio `> 120` char, telepon tidak valid) ditolak per kolom. | Implemented (`v1.3.0` `P0`) | `BR-02` / `UC-12` |
+| `FR-PROD-01` | Mahasiswa; sesi aktif | Halaman `/produktivitas` dan kalkulasi batas WIB `23:55` vs `00:05 WIB` di `stats.ts`. | Batas hari `23:55` vs `00:05 WIB` terkelompok tepat di `stats.ts`. | `Implemented (v1.3.0 P1)` — `Unit Tested`; UAT *live* `Pending Live Verification` (`TC-LIVE-10` `NOT RUN` pada baseline `SKPL`; lihat `DUPL.md` `v2.6.8` untuk hasil *live* parsial `2027-01-01`) | `BR-02,06,07` / `UC-19` |
+| `FR-PROD-02` | Mahasiswa; sesi aktif | Komponen `WeeklyWorkloadCard` berdasarkan `estimasi_menit` per mata kuliah dan ambang *overload* `>= 1200` menit. | Mengecualikan tugas `DONE`/`ARCHIVED` dan menjumlah akurat 7 hari berjalan. | `Implemented (P2)` — `Unit Tested`; UAT *live* `Pending Live Verification` (`TC-LIVE-10` `NOT RUN` pada baseline `SKPL`; penyempurnaan prosedur uji di `DUPL.md` §3 tidak membuktikan kelulusan UAT) | `BR-02,18` / `UC-19` |
+| `FR-SET-01` | Mahasiswa; sesi aktif | Rute `/settings` (*redirect* `/pengaturan`), `/pengaturan/chat`, dan `/bantuan` memakai `WorkspaceShell`. | Semua halaman tampil dengan `WorkspaceShell` dan komponen UI konsisten. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13,14` |
+| `FR-SET-02` | Mahasiswa; sesi aktif | Pilihan tema (`light`, `dark`, `system`) via `next-themes` dan sinkronisasi `profil_pengguna.preferensi`. | Tema bertahan lintas sesi dan antarperangkat. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13` |
+| `FR-SET-03` | Mahasiswa; sesi aktif | Ukuran teks (`small`, `normal`, `large`) via `data-text-size`, `<Script beforeInteractive>`, dan `preferensi`. | Ukuran teks bertahan saat muat ulang tanpa *flicker*. | Implemented (`v1.0.0+`) | `BR-02` / `UC-13` |
+| `FR-SET-04` | Mahasiswa; sesi aktif | Kamus `TRANSLATIONS` (`web/lib/i18n/translations.ts`), `localStorage`, dan `profil_pengguna.preferensi` (`AppPreferencesProvider`) pada **8** *namespace* (`nav`, `header`, `common`, `matrix`, `calendar`, `productivity`, `history`, `settings`) di **8** berkas UI (`sidebar-nav.tsx`, `app-header.tsx`, `matrix-toolbar.tsx`, `calendar-view.tsx`, `productivity-view.tsx`, `weekly-workload-card.tsx`, `activity-export-view.tsx`, `settings-view.tsx`). **Batasan:** `/ruang-paham`, `/mata-kuliah`, `/profile`, `/bantuan`, `/admin`, `/maintenance`, `/pengaturan/chat`, `/`, rute autentikasi (`/login`, `/register`, `/forgot-password`, `/reset-password`), `MONTH_NAMES`/`WEEKDAYS` di `calendar-view.tsx`, dialog/kartu tugas, *toast* Zustand, validasi Zod, serta pesan galat API/SQL tetap berbahasa Indonesia. | Preferensi `id`/`en` bertahan lintas sesi. Seluruh label pada **8** *namespace* `TRANSLATIONS` di **8** berkas UI beralih antara `id` dan `en` (`p2-calendar-export-i18n.test.ts`), sedangkan bagian di luar 8 berkas tersebut belum diterjemahkan. | `Implemented (Partial)` *(Gap Audit P2 — cakupan terbatas pada 8 *namespace* / 8 berkas UI; selaras RTM `Partial / Needs Alignment`)* | `BR-02` / `UC-13` |
+| `FR-SET-05` | Mahasiswa; sesi aktif | Pengaturan `taskReminder`, `streakNotification`, dan `ambangPengingatHari` (`1..7`). | Ambang dibatasi `1..7`; menonaktifkan *toggle* segera menghentikan pengingat baru. | Implemented (`v1.3.0` `P1`) | `BR-12` / `UC-13,21` |
+| `FR-SET-06` | Mahasiswa; sesi aktif | Halaman `/bantuan` membaca mode AI aktif (`ollama` Lokal vs `gemini` Cloud) dari `/llm/limits`. | Konten privasi FAQ berubah akurat mengikuti mode server aktif. | Implemented (`v1.3.0` `P0`) | `BR-20` / `UC-14` |
+| `FR-SET-07` | Mahasiswa; sesi aktif | Tabel `umpan_balik` (`5..2000` char; status `baru`, `diproses`, `selesai`). | Input `< 5` atau `> 2000` ditolak; laporan baru muncul di histori pengguna. | Implemented (`v1.0.0+`) | `BR-02` / `UC-14` |
+| `FR-SET-08` | Sistem dan Mahasiswa | Tabel `notifikasi_pengguna` idempoten (`BR-12`) dan sinkronisasi kolom `dibaca`. | Muat ulang 10x tidak menggandakan baris harian; tanda merah *header* hilang saat dibaca. | Implemented (`v1.3.0` `P1`) | `BR-12` / `UC-21` |
+| `FR-UI-01` | Sistem | State `loading`, `empty`, `success`, `error`, dan `9` berkas `loading.tsx` di App Router. | `9` rute utama memiliki kerangka `loading.tsx` dan *state* kosong deskriptif. | Implemented (`v1.0.0+`, `P1/P2` lengkap) | `BR-14` / `UC-01..22` |
+| `FR-UI-02` | Sistem | `build_error_response` (FastAPI) dan *toast* store bebas *stack trace*, *path* internal, atau *host* basis data. | Semua respons `build_error_response` dan *toast* store bersih dari info internal. | Implemented (`v1.0.0+`) | `BR-14` / `UC-01..22` |
+| `FR-PRIV-01` | Mahasiswa; sesi aktif | Tabel `riwayat_aktivitas`, halaman `/riwayat-aktivitas`, migrasi `202612260003`, dan ekspor JSON/CSV (pencatatan aktivitas memakai pembantu sisi klien `BR-23`). | Berkas ekspor `< 5s`, bebas *embedding*/token; **catatan:** pencatatan aktivitas memakai pembantu sisi klien (`BR-23`). | `Implemented (P2)` — Kode, migrasi `202612260003`, dan uji unit tersedia; struktur tabel/RLS `riwayat_aktivitas` dicatat pada laporan historis (`2026-12-27`), sedangkan UAT UI *live* `/riwayat-aktivitas` belum memiliki cakupan `TC-LIVE-*` aktif di `DUPL.md` §3 (`Pending Live Verification`; rujukan historis `test-case.md` pada `TC-LIVE-06` bukan cakupan uji aktif `FR-PRIV-01`) | `BR-02,23` / `UC-22` |
+| `FR-PRIV-02` | Mahasiswa; sesi aktif | Edge Function `hapus-akun-mandiri` mengosongkan bucket `dokumen-pdf` lalu `deleteUser()`. | Konfirmasi salah ditolak; mode demo menonaktifkan tombol; laporan `2026-12-27` mencatat hasil eksekusi *live* `0/0/0/0` sisa (`auth`, `profil`, `dokumen`, Storage), sedangkan target batas waktu `≤ 10s` (`NFR-PRV-05`) belum diukur dengan *stopwatch*. | `Implemented (v1.3.0 P0)` — Kode Edge Function, uji unit (`profile-stats-and-delete.test.tsx`), dan catatan eksekusi *live* bersih `0/0/0/0` (`2026-12-27`, `TC-LIVE-06`) tersedia; pengukuran durasi `≤ 10s` (`NFR-PRV-05`) dan lampiran log kueri mentah berstatus `Pending Live Verification` | `BR-02,11` / `UC-22` |
+| `FR-PRIV-03` | Mahasiswa; sesi aktif | Lencana mode AI dan persetujuan cloud per cakupan dokumen/input pengguna; penegakan server ditunda ([catatan tindak lanjut persetujuan Cloud AI](../audit/AUD-03-follow-up.md)). | Pemrosesan cloud memerlukan persetujuan sesuai cakupan pada server. | UI dan preferensi tersedia; penegakan server belum diterapkan. `OPEN / HIGH`, ditunda ke tahap berikutnya ([catatan tindak lanjut persetujuan Cloud AI](../audit/AUD-03-follow-up.md)) | `BR-20` / `UC-22` |
+| `FR-ADM-01` | Admin; `admin_pahamin` | `/login` (atau OAuth `/auth/callback`) dan formulir `/admin` (`5` gagal / `15` mnt per IP, `timingSafeSecretEqual` demo, `PAHAMIN_ADMIN_EMAIL`, RPC `akses_admin()`, `establishAdminSessionFromLogin`); cookie `pahamin-admin` (`httpOnly: true`, `sameSite=strict`, `path=/`, `secure` saat `NODE_ENV=production`, `maxAge=session.expires_in`), terpisah dari `@supabase/ssr` dan `pahamin-admin-demo`; pintasan `5x` klik logo dihapus dari antarmuka reguler. | Admin yang masuk lewat `/login` langsung diarahkan ke `/admin`, sedangkan mahasiswa ke `/ruang-paham?new=1`. Akun non-admin ditolak dari `/admin`, `logoutAdmin()` memutus sesi admin dan SSR, dan 5x gagal di `/admin` mengunci login sementara. | Implemented + `/admin` `Live Verified` (`v1.2.0` + `dashboardAdmin`); Penyatuan `/login` `Unit Tested` (`Pending Live Verification` Env *Hosting*) | `BR-10` / `UC-02,15` |
+| `FR-ADM-02` | Admin; terautentikasi | RPC `ringkasan_admin()`, `GET /llm/limits`, `/health`, dan `monitoring_admin()` (rasio `insufficient_context`, ukuran PDF, total *chunk*, `kode_error`). | Hanya angka total dan batas parameter tampil di panel; degradasi aman bila `monitoring_admin()` belum tersedia. | Implemented (`ringkasan_admin` `Live Verified`; `monitoring_admin` DB Live + `Unit Tested` / UI UAT `Pending Live Verification`) | `BR-10` / `UC-15` |
+| `FR-ADM-03` | Admin; terautentikasi | RPC `pengguna_admin` dan Edge Function `admin-pengguna` (aturan sandi `BR-19`, blokir hapus admin/akun ber-PDF `BR-11`). | Hapus sesama admin atau akun ber-PDF ditolak dengan aman. *(Catatan: Edge Function mengembalikan HTTP `200 {message}` saat galat validasi)*. | Implemented + `Live Verified` (`v1.2.0`) | `BR-10,11,19` / `UC-15` |
+| `FR-ADM-04` | Admin; terautentikasi | RPC `umpan_balik_admin`, `ubah_status_admin`, `ubah_maintenance_admin`, `adminFilterSchema`, halaman `/maintenance`, dan *bypass* admin di `proxy.ts`. | Filter `adminFilterSchema` dan pesan pemeliharaan (`1..500` char) tervalidasi; saat mode aktif, pengguna non-admin diarahkan ke `/maintenance` sedangkan admin tetap dapat mengakses aplikasi. | Implemented (`umpan_balik` `Live Verified`; Mode Pemeliharaan DB Live + `Unit Tested` / UI UAT `Pending Live Verification`) | `BR-10,22` / `UC-15` |
 

@@ -4,8 +4,8 @@
 **Versi Dokumen:** `2.4.2` *(Sinkronisasi metadata dengan Dokumen Induk `SKPL.md v2.5.1`; isi teknis rinci merujuk baseline modular `v2.1.0`)*\
 **Dokumen Induk Otoritatif (*Single Source of Truth*):** [SKPL.md](SKPL.md) (`v2.5.1`)\
 **Peran Dokumen:** Rincian pendamping modular (*Companion Detail*); apabila terdapat perbedaan detail status, revisi audit, atau pemetaan uji, **[SKPL.md](SKPL.md)** dan **[traceability-matrix.md](../testing/traceability-matrix.md)** berlaku sebagai acuan otoritatif.  
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft` *(Selaras terhadap `87 FR` dan `54 NFR`; konsolidasi metadata Tahap 5)*  
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*
 **Navigasi Silang:** [SKPL.md](SKPL.md) | [system-scope.md](system-scope.md) | [functional-requirements.md](functional-requirements.md) | [non-functional-requirements.md](non-functional-requirements.md) | [use-case-specification.md](use-case-specification.md) | [business-rules.md](business-rules.md) | [DPPL.md](../design/DPPL.md) | [RTM](../testing/traceability-matrix.md) | [DUPL.md](../testing/DUPL.md)
 
 Dokumen ini mengelompokkan kriteria penerimaan (*acceptance criteria*) yang **dapat diukur dan diuji** untuk seluruh kelompok kebutuhan PahaMIn, sekaligus memisahkan kriteria yang telah dibuktikan pada pengujian otomatis lokal (*Unit/Mock*) dan kriteria yang masih memerlukan verifikasi lingkungan *live*.

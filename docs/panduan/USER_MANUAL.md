@@ -1,12 +1,25 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)\
-**Versi Aplikasi:** `v2.0.0`\
-**Versi Dokumen:** `2.3.0`\
-**Terakhir Diperbarui:** `2026-12-31`\
-**Status:** `Draft`\
+**Versi Aplikasi:** `PahaMIn v2.0.0`\
+**Versi Dokumen:** `2.4.0`\
+**Terakhir Diperbarui:** `2027-01-01`\
+**Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*\
 **Sasaran Pembaca:** Mahasiswa (Pengguna Akhir) dan Administrator Operasional (`/admin`)\
-**Dokumen Rujukan Teknis:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.5.1`), [DPPL PahaMIn](../design/DPPL.md) (`v2.5.1`), [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), dan [DUPL](../testing/DUPL.md)
+**Dokumen Rujukan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.6.0`), [DPPL PahaMIn](../design/DPPL.md) (`v2.6.0`), [DUPL PahaMIn](../testing/DUPL.md) (`v2.7.0`), dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)
+
+---
+
+## Daftar Isi
+
+1. [Gambaran Umum dan Batasan Penggunaan](#1-gambaran-umum-dan-batasan-penggunaan)
+2. [Akses Aplikasi dan Mulai Cepat](#2-akses-aplikasi-dan-mulai-cepat)
+3. [Autentikasi, Privasi, dan Data Akun](#3-autentikasi-privasi-dan-data-akun)
+4. [Ruang Paham — Asisten Belajar PDF (`/ruang-paham`)](#4-ruang-paham--asisten-belajar-pdf-ruang-paham)
+5. [Matriks Tugas, Mata Kuliah dan Kalender Akademik](#5-matriks-tugas-mata-kuliah-dan-kalender-akademik)
+6. [Produktivitas, Profil, Pengaturan dan Pusat Bantuan](#6-produktivitas-profil-pengaturan-dan-pusat-bantuan)
+7. [Panduan Khusus Peran Administrator (`/admin`)](#7-panduan-khusus-peran-administrator-admin)
+8. [Riwayat Revisi](#8-riwayat-revisi)
 
 ---
 
@@ -47,7 +60,7 @@
 
 ---
 
-## 2. Akses Aplikasi dan Mulai Cepat (*Quick Start*)
+## 2. Akses Aplikasi dan Mulai Cepat
 
 ### Prasyarat Penggunaan
 Gunakan peramban modern (Chrome, Edge, atau Firefox versi terkini) dan buka alamat aplikasi PahaMIn yang aktif. Untuk panduan instalasi mandiri di komputer lokal, lihat [README.md](../../README.md) dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md).
@@ -125,7 +138,7 @@ Anda dapat menghapus akun beserta seluruh data belajar secara mandiri:
 2. Klik **`Add +`** atau seret berkas PDF ke layar hingga muncul indikator **`Lepaskan file PDF di sini untuk diunggah (maks. 5 MB)`**.
 3. **Status Dokumen pada Banner Atas:**
    - **`Menunggu pemrosesan dokumen.`** — tersedia tombol **`Proses sekarang`**.
-   - **`Sedang mengekstrak teks dan membuat embedding RAG...`** — dokumen sedang dibaca sistem.
+   - **`Sedang mengekstrak teks dan membuat indeks pencarian materi...`** — dokumen sedang dibaca sistem.
    - **Gagal sementara** — pesan penyebab ditampilkan beserta tombol **`Coba lagi`**.
    - **Gagal permanen** (berkas bukan PDF, terenkripsi, rusak, kosong, atau hasil pindai tanpa teks) — pesan penyebab ditampilkan beserta tombol **`Unggah ulang PDF valid`**.
    - **Perlu indeks ulang** (jika mode penyedia AI berubah) — tombol tersedia **`Indeks ulang`**.
@@ -139,7 +152,7 @@ Anda dapat menghapus akun beserta seluruh data belajar secara mandiri:
    - **`Perbarui Versi`:** Unggah berkas PDF versi terbaru untuk menggantikan materi lama sambil tetap menandai riwayat percakapan dari versi sebelumnya.
    - **`Arsipkan` / `Pulihkan`:** Dokumen yang diarsipkan tidak dihitung dalam kuota **`10 dokumen aktif`** dan tetap dapat dibaca ringkasannya atau dipulihkan selama slot aktif tersedia.
 
-### 4.2 Ringkas Materi (`Ringkas Materi` dan *Auto-Collapse*)
+### 4.2 Ringkas Materi (`Ringkas Materi` dan Tutup Otomatis)
 
 ![Tampilan Ruang Paham dengan kartu Ringkasan Materi terbuka](assets/ruang-paham-ringkasan-aman.jpg)
 
@@ -205,7 +218,7 @@ Pada dokumen yang sudah siap dan tidak diarsipkan, klik **`Ekstrak Tugas & Jadwa
 3. **Memindahkan Kuadran (*Drag-and-Drop* & Papan Ketik):**
    - Seret kartu tugas ke kuadran tujuan untuk mengubah prioritasnya secara langsung. Jika tugas yang sama diubah dari tab/perangkat lain secara bersamaan, sistem akan memuat data terbaru dan menampilkan pemberitahuan agar perubahan tidak saling menimpa.
    - Tanpa menyeret, Anda juga dapat membuka tombol **Edit** pada kartu tugas untuk mengganti kuadran atau statusnya.
-4. **Penanda `Terlambat`, Prasyarat & *Override*:**
+4. **Penanda `Terlambat`, Prasyarat & Konfirmasi Pengecualian:**
    - Tugas aktif yang melewati tenggat (zona waktu WIB) otomatis menampilkan penanda **`Terlambat`**. Khusus tugas terlambat di kuadran **`Decide`**, tersedia tombol saran untuk menaikkannya ke kuadran **`Do`**.
    - Jika tugas memiliki **Prasyarat Tugas** yang belum selesai, sistem akan menampilkan dialog konfirmasi sebelum Anda tetap menandainya selesai.
 5. **Rekomendasi Prioritas (`Saran AI`):**
@@ -346,48 +359,29 @@ Bagian ini ditujukan khusus bagi **Administrator Operasional** PahaMIn. Pengguna
 
 ![Panel Admin Ringkasan dan Pemantauan Sistem](../qa/assets/v2_admin_ringkasan.png)
 
-1. **Ringkasan & Pemantauan (`menu=ringkasan`):**
+1. **Ringkasan & Pemantauan:**
    - Menampilkan ringkasan angka agregat pengguna, dokumen, tugas, dan laporan umpan balik (tanpa menampilkan isi pribadi tugas, PDF, atau percakapan mahasiswa).
    - Menampilkan panel pemantauan status layanan serta informasi batas penggunaan model AI yang sedang aktif.
 
 ![Panel Admin Manajemen Pengguna](../qa/assets/v2_admin_pengguna-aman.png)
 
-2. **Manajemen Pengguna (`menu=pengguna`):**
+2. **Manajemen Pengguna:**
    - Mencari akun berdasarkan nama atau email dengan paginasi `20` baris per halaman.
    - Menambah akun baru atau menghapus akun pengguna non-admin yang tidak lagi memiliki berkas PDF.
 
 ![Panel Admin Moderasi Umpan Balik](../qa/assets/v2_admin_umpan_balik-aman.png)
 
-3. **Moderasi Umpan Balik (`menu=umpan-balik`):**
+3. **Moderasi Umpan Balik:**
    - Menyaring laporan bug dan saran mahasiswa berdasarkan **jenis** (`Semua jenis`, `Bug`, `Saran`) dan **tanggal**, lalu memperbarui status penanganan (`baru`, `diproses`, `selesai`). *(Pencarian kata kunci hanya tersedia pada tab `Pengguna`.)*
 
-4. **Pemeliharaan Sistem (`menu=pemeliharaan`):**
+4. **Pemeliharaan Sistem:**
    - Mengaktifkan atau menonaktifkan halaman **`/maintenance`** beserta pesan pemberitahuan bagi pengguna. Administrator tetap dapat mengakses `/admin` selama mode pemeliharaan aktif.
 
 > Untuk panduan instalasi teknis, konfigurasi variabel lingkungan, migrasi basis data, dan status pengujian sistem, lihat [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), [DPPL.md](../design/DPPL.md), dan [DUPL.md](../testing/DUPL.md).
 
 ---
 
-## 8. Struktur Manual dan Acuan W10
-
-PDF materi W10 yang dilampirkan pengguna tersedia dan menjadi sumber primer audit isi bagian ini. Halaman 18–22 membedakan dokumentasi produk/sistem, target pembaca, lima area dokumentasi untuk formal release, dan waktu penyusunan User Manual. Halaman 21 menyatakan topik tersebut perlu dicakup secara menyeluruh, tetapi tidak harus menjadi lima dokumen terpisah.
-
-| Area atau ketentuan W10 | Halaman W10 | Lokasi konten PahaMIn yang diperiksa |
-|---|---:|---|
-| Product Documentation dan pembedaan System Documentation | 18–19 | Manual §§1–6 menjelaskan produk dan cara penggunaan; detail desain sistem dirujuk ke [DPPL](../design/DPPL.md), sedangkan langkah setup/admin teknis dirujuk ke [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md). |
-| End User dan System Administrator sebagai target pembaca | 20 | Manual ini ditujukan kepada mahasiswa; prosedur administrator diberi bagian khusus pada §7. |
-| Functional Description of the Software | 21 | Gambaran produk, rute, fungsi utama, dan batas sistem pada §1; prosedur fitur pada §§3–6. |
-| Installation Instructions | 21 | [README.md](../../README.md) dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md), dirujuk pada §2. |
-| Introductory Manual | 21 | Akses, login, navigasi, dan sesi belajar pertama pada §2. |
-| Reference Manual | 21 | Prosedur fitur dan pemecahan masalah pada §§3–6. |
-| System Administrator's Guide | 21 | Fitur operasional `/admin` pada §7; setup dan operasi teknis pada [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md) §§1–3. |
-| Waktu penyusunan User Manual | 22 | Status dokumen saat ini tetap `Draft`; repository tidak membuktikan bahwa seluruh pengembangan software telah selesai. |
-
-> Pemetaan di atas memeriksa cakupan konten W10 pada manual dan dokumen yang dirujuk; pemetaan ini bukan bukti pengujian live. PDF W10 tersedia dan dapat digunakan sebagai sumber audit, termasuk untuk memeriksa kelima area pada halaman 21. PDF tersebut tidak memuat rubrik skor atau template penilaian khusus dosen, dan dokumen khusus itu belum diberikan; kesesuaian terhadap rubrik/template dosen berstatus **`NOT VERIFIABLE`** dan tidak diklaim lulus. W10 menyebut User Manual dibuat setelah pengembangan perangkat lunak selesai (halaman 22); status `Draft` dan bukti repository saat ini tidak membuktikan bahwa pengembangan PahaMIn telah selesai.
-
----
-
-## 9. Riwayat Revisi
+## 8. Riwayat Revisi
 
 | Versi Dokumen | Tanggal | Ringkasan | Dasar |
 |---|---|---|---|
@@ -396,3 +390,4 @@ PDF materi W10 yang dilampirkan pengguna tersedia dan menjadi sumber primer audi
 | `2.1.2` | `2026-12-29` | Menegaskan PDF W10 sebagai sumber audit yang tersedia, ketentuan cakupan menyeluruh lima area halaman 21, dan status `NOT VERIFIABLE` untuk rubrik/template khusus dosen yang belum tersedia. Memisahkan pernyataan waktu penyusunan di halaman 22 dari status pengembangan PahaMIn yang tidak terbukti selesai. | Koreksi terkontrol berdasarkan PDF W10 lampiran pengguna dan pemeriksaan repository. |
 | `2.2.0` | `2026-12-31` | Penyelarasan faktual terhadap `SKPL.md v2.5.0`, `DPPL.md v2.5.0`, `DUPL.md v2.6.5`, `ADR-13` (`Accepted`, Opsi A), dan kode aktual `HEAD 6699c04`: menambahkan pembedaan status fitur, memperbarui jalur konfirmasi draf tugas §4.5, meluruskan tombol banner dokumen §4.1, tab filter `/matrix` §5.1, serta parameter `menu=umpan-balik` dan filter §7.2. | Audit dan revisi faktual `USER_MANUAL.md` terhadap `HEAD 6699c04`, `SKPL.md v2.5.0`, dan `DPPL.md v2.5.0`. |
 | `2.3.0` | `2026-12-31` | Revisi terbatas berorientasi pengguna: (1) mengganti 9 screenshot aktual pada §4.2, §4.3 (2 gambar), §4.5, §5.1, §6.2, §6.3 A, §6.3 C, dan §6.4 sesuai urutan lampiran dan menghapus rujukan gambar lama yang digantikan; (2) menyederhanakan bahasa ke sudut pandang pengguna akhir tanpa rincian arsitektur internal, API/database, atau laporan audit teknis; serta (3) memindahkan bagian `Struktur Manual dan Acuan W10` (§8) dan `Riwayat Revisi` (§9) ke akhir dokumen secara utuh. | Revisi terbatas `USER_MANUAL.md` dan pembaruan aset screenshot aktual (`2026-12-31`). |
+| `2.4.0` | `2027-01-01` | Menambahkan Daftar Isi, memindahkan catatan audit struktur manual ke [docs/audit/USER-MANUAL-W10-AUDIT-NOTES.md](../audit/USER-MANUAL-W10-AUDIT-NOTES.md), membersihkan istilah internal pengembang pada isi panduan, menyelaraskan rujukan versi lintas dokumen (`SKPL v2.6.0`, `DPPL v2.6.0`, `DUPL v2.7.0`), dan menetapkan status `Final Januari 2027`. | Finalisasi dokumen pengumpulan periode Januari 2027 |
