@@ -4,7 +4,7 @@
 **Versi Dokumen:** `2.4.6`\
 **Referensi Rilis Aplikasi:** `PahaMIn v2.0.0`\
 **Terakhir Diperbarui:** `2027-01-01`\
-**Status:** `Usulan revisi Januari 2027 — menunggu persetujuan Tahap 2` *(bukan sign-off rilis; F01: 40 test case, 11 PASS, 3 FAIL, 26 BLOCKED; OPEN / PARTIAL. Periode 30 Desember 2026–1 Januari 2027 (WIB), target https://pahamin-web.vercel.app; commit deployment dan pemisahan QA/staging dari produksi belum terverifikasi secara independen.)*\
+**Status:** `Revisi Januari 2027 — telah ditinjau dan disetujui` *(persetujuan dokumen, bukan sign-off rilis; F01: 40 test case, 11 PASS, 3 FAIL, 26 BLOCKED; OPEN / PARTIAL. Periode 30 Desember 2026–1 Januari 2027 (WIB), target https://pahamin-web.vercel.app; commit deployment dan pemisahan QA/staging dari produksi belum terverifikasi secara independen.)*\
 **Dokumen Terkait:** [SKPL.md](../requirements/SKPL.md) (`v2.6.1`) | [DPPL.md](../design/DPPL.md) (`v2.6.1`) | [USER_MANUAL.md](../panduan/USER_MANUAL.md) (`v2.4.1`) | [DUPL.md](DUPL.md) (`v2.7.2`) | [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) | [test-case.md](test-case.md) | [Pedoman Keterlacakan](../governance/TRACEABILITY_MAINTENANCE_GUIDELINES.md)
 
 ### Riwayat Persetujuan dan Revisi
