@@ -3,7 +3,7 @@
 **ID Dokumen:** `TST-DUPL-001`  
 **Versi Dokumen:** `2.7.2`\
 **Versi Aplikasi:** `PahaMIn v2.0.0`\
-**Status:** `Usulan revisi Januari 2027 — menunggu persetujuan Tahap 2` *(bukan sign-off; F01 tetap OPEN / PARTIAL.)*\
+**Status:** `Revisi Januari 2027 — telah ditinjau dan disetujui` *(persetujuan dokumen; F01 tetap OPEN / PARTIAL.)*\
 **Tanggal pembaruan:** `2027-01-01`\
 **Dokumen terkait:** [SKPL.md](../requirements/SKPL.md) (`v2.6.1`), [DPPL.md](../design/DPPL.md) (`v2.6.1`), [USER_MANUAL.md](../panduan/USER_MANUAL.md) (`v2.4.1`), [traceability-matrix.md](traceability-matrix.md) (`v2.4.6`), dan [RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md) (`v1.1.0`)\
 **Baseline pengujian:** Suite otomatis lokal (`224/224` lulus pada `45` berkas) dan pemeriksaan statis dijalankan pada commit `71c4d0e` (`2027-01-01`), sedangkan pengujian *live* pada `https://pahamin-web.vercel.app` dijalankan pada `2027-01-01 WIB`. Daftar commit lengkap per pengujian tersedia pada [Lampiran E](#lampiran-e-rincian-teknis-kasus-uji-dan-baseline-commit).\
@@ -876,7 +876,7 @@ Snapshot dari [RTM aktif](traceability-matrix.md) (single source of truth), vers
 **Versi Dokumen:** `2.4.6`\
 **Referensi Rilis Aplikasi:** `PahaMIn v2.0.0`\
 **Terakhir Diperbarui:** `2027-01-01`\
-**Status:** `Usulan revisi Januari 2027 — menunggu persetujuan Tahap 2` *(bukan sign-off rilis; F01: 40 test case, 11 PASS, 3 FAIL, 26 BLOCKED; OPEN / PARTIAL. Periode 30 Desember 2026–1 Januari 2027 (WIB), target https://pahamin-web.vercel.app; commit deployment dan pemisahan QA/staging dari produksi belum terverifikasi secara independen.)*\
+**Status:** `Revisi Januari 2027 — telah ditinjau dan disetujui` *(persetujuan dokumen, bukan sign-off rilis; F01: 40 test case, 11 PASS, 3 FAIL, 26 BLOCKED; OPEN / PARTIAL. Periode 30 Desember 2026–1 Januari 2027 (WIB), target https://pahamin-web.vercel.app; commit deployment dan pemisahan QA/staging dari produksi belum terverifikasi secara independen.)*\
 **Dokumen Terkait:** [SKPL.md](../requirements/SKPL.md) (`v2.6.1`) | [DPPL.md](../design/DPPL.md) (`v2.6.1`) | [USER_MANUAL.md](../panduan/USER_MANUAL.md) (`v2.4.1`) | [DUPL.md](DUPL.md) (`v2.7.2`) | [F01-LIVE-TEST-PACK.md](F01-LIVE-TEST-PACK.md) | [test-case.md](test-case.md) | [Pedoman Keterlacakan](../governance/TRACEABILITY_MAINTENANCE_GUIDELINES.md)
 
 #### Riwayat Persetujuan dan Revisi
