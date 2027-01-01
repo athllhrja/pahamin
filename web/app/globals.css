@@ -130,6 +130,17 @@
     @apply font-sans scroll-smooth;
   }
 
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
   html[data-text-size="small"] {
     font-size: 14px;
   }
@@ -338,6 +349,29 @@
 
   .ui-backdrop-in {
     animation: ui-backdrop-in 0.2s ease-out both;
+  }
+
+  .matrix-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  }
+
+  .matrix-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .matrix-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .matrix-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: rgba(148, 163, 184, 0.45);
+  }
+
+  .matrix-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(100, 116, 139, 0.65);
   }
 }
 

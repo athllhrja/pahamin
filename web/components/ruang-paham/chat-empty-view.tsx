@@ -30,7 +30,7 @@ export function ChatEmptyView({
   onSelectExample,
 }: ChatEmptyViewProps) {
   return (
-    <div className="ui-enter z-10 flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 text-center">
+    <div className="ui-enter z-10 my-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-center">
       {!hasDrafts ? (
         <div className="space-y-2.5">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-5xl dark:text-foreground">

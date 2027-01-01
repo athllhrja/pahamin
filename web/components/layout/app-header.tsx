@@ -86,13 +86,13 @@ export function AppHeader({
 
   return (
     <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#e5e7eb]/70 bg-white/85 px-4 backdrop-blur-xs sm:px-6 dark:border-border dark:bg-card/90">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         {onOpenMobileMenu && (
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label={dict.header.openMenu}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:hidden dark:text-foreground dark:hover:bg-accent"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none md:hidden dark:text-foreground dark:hover:bg-accent"
           >
             <Menu className="h-5 w-5" />
           </button>

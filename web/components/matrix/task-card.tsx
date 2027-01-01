@@ -85,13 +85,13 @@ export function TaskCard({
                 : "hover:bg-[#eef2f7] dark:hover:bg-muted"
           )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex items-start justify-between gap-1.5 sm:items-center sm:gap-2">
+            <div className="flex min-w-0 flex-1 items-start gap-2 sm:items-center sm:gap-2.5">
               <button
                 type="button"
                 {...provided.dragHandleProps}
                 aria-label={`Seret tugas ${task.judul}`}
-                className="cursor-grab rounded p-0.5 text-[#9ca3af] opacity-100 transition hover:text-[#4b5563] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none active:cursor-grabbing md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-muted-foreground dark:hover:text-foreground"
+                className="mt-0.5 cursor-grab rounded p-0.5 text-[#9ca3af] opacity-100 transition hover:text-[#4b5563] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none active:cursor-grabbing sm:mt-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-muted-foreground dark:hover:text-foreground"
               >
                 <GripVertical className="h-3.5 w-3.5" />
               </button>
@@ -102,7 +102,7 @@ export function TaskCard({
                 onClick={() => onToggleDone(task.id)}
                 aria-label={`Tandai ${task.judul} ${task.selesai ? "belum selesai" : "selesai"}`}
                 className={cn(
-                  "flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition-[background-color,border-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-90 disabled:cursor-wait disabled:opacity-60",
+                  "mt-0.5 flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded border transition-[background-color,border-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-90 disabled:cursor-wait disabled:opacity-60 sm:mt-0",
                   task.selesai
                     ? "border-[#2563eb] bg-[#2563eb] text-white"
                     : "border-[#d1d5db] bg-white hover:border-[#2563eb] dark:border-border dark:bg-card"
@@ -116,7 +116,7 @@ export function TaskCard({
                 disabled={isUpdating}
                 onClick={() => onToggleDone(task.id)}
                 className={cn(
-                  "min-w-0 flex-1 cursor-pointer truncate rounded text-left text-sm focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-wait disabled:opacity-60",
+                  "line-clamp-2 min-w-0 flex-1 cursor-pointer break-words rounded text-left text-sm leading-snug focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:cursor-wait disabled:opacity-60 sm:line-clamp-none sm:truncate",
                   task.selesai || quadrantKey === "DELETE"
                     ? "text-[#9ca3af] line-through dark:text-muted-foreground"
                     : "text-[#111827] dark:text-foreground"
@@ -126,7 +126,7 @@ export function TaskCard({
               </button>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               {onSetStatus && isActive && (
                 <button
                   type="button"

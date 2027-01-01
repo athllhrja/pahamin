@@ -39,8 +39,8 @@ export function QuadrantCard({
   const IconComponent = meta.icon;
 
   return (
-    <div className="ui-enter relative flex h-full min-h-0 max-h-[340px] flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb]/70 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] md:max-h-none dark:border-border dark:bg-card">
-      <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
+    <div className="ui-enter relative flex h-full min-h-0 max-h-[320px] flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb]/70 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] sm:max-h-[360px] md:max-h-none dark:border-border dark:bg-card">
+      <div className="flex shrink-0 items-start justify-between gap-3 px-4 pt-4 pb-2.5 sm:px-5 sm:pt-5 sm:pb-3">
         <div className="flex items-start gap-3">
           <div
             className={cn(
@@ -75,8 +75,8 @@ export function QuadrantCard({
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={cn(
-              "matrix-scroll flex min-h-0 flex-1 flex-col gap-2.5 overscroll-contain px-5 pt-1 pb-6 transition-[background-color,box-shadow] duration-200 ease-out sm:px-6",
-              tasks.length > 0 ? "overflow-y-auto" : "overflow-hidden",
+              "matrix-scroll flex min-h-0 flex-1 flex-col gap-2 overscroll-contain px-4 pt-1 pb-6 transition-[background-color,box-shadow] duration-200 ease-out sm:gap-2.5 sm:px-5",
+              tasks.length > 0 ? "touch-pan-y overflow-y-auto" : "overflow-hidden",
               snapshot.isDraggingOver && meta.dropActiveClass
             )}
           >

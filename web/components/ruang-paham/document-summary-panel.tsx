@@ -17,8 +17,8 @@ export function DocumentSummaryPanel({
   return (
     <div
       className={cn(
-        "ui-pop rounded-2xl border border-[#dbeafe] bg-white p-4 text-xs shadow-xs dark:border-border dark:bg-card",
-        compactMode && "max-h-48 overflow-y-auto overscroll-contain",
+        "ui-pop matrix-scroll rounded-2xl border border-[#dbeafe] bg-white p-3.5 text-xs shadow-xs sm:p-4 dark:border-border dark:bg-card",
+        compactMode && "touch-pan-y max-h-28 overflow-y-auto overscroll-contain sm:max-h-40",
         !cardOpen && "hidden md:block"
       )}
     >

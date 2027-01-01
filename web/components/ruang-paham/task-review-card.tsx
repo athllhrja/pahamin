@@ -100,7 +100,7 @@ export function TaskReviewCard({
       <section
         aria-label="Hasil pemilahan tugas"
         className={cn(
-          "ui-pop z-10 flex w-full max-w-2xl flex-col gap-4 bg-white p-5 text-left sm:p-6 dark:bg-card",
+          "ui-pop z-10 flex w-full max-w-2xl flex-col gap-3.5 bg-white p-4 text-left sm:gap-4 sm:p-6 dark:bg-card",
           embedded
             ? "max-h-[78dvh]"
             : "rounded-[24px] border border-[#e5e7eb] shadow-[0_10px_30px_rgba(15,23,42,0.06)] dark:border-border"
@@ -163,7 +163,7 @@ export function TaskReviewCard({
           </p>
         )}
 
-        <div className="flex max-h-[42vh] flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5">
+        <div className="matrix-scroll touch-pan-y flex max-h-[28dvh] flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-[36dvh]">
           {draftTasks.map((item) => (
             <TaskReviewItem
               key={item.clientId}
