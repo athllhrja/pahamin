@@ -2,7 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [2.1.0] — 2027-01-01 *(Release candidate — based on `main` `19bdbfc`)*
+## [Unreleased] — perubahan dokumentasi setelah rilis `v2.1.0`
+
+### Documentation
+- Mengintegrasikan laporan F01 dan register bukti ke DUPL; total tetap 40 kasus (`11 PASS`, `3 FAIL`, `26 BLOCKED`) dan F01 tetap `OPEN / PARTIAL`. Tidak ada perbaikan defect, uji ulang, atau pembukaan status BLOCKED yang dicatat dalam perubahan pascarilis (`0b47733`).
+- Mencatat persetujuan dokumen DUPL/RTM secara terpisah dari status uji dan sign-off rilis, lalu menghapus salinan DOCX duplikat (`9ab1058`, `8ab8205`).
+- Carry-forward pengembangan berikutnya: `D-01/F01-DOC-02` (`P1`), `D-02/F01-SEC-05` (`P2`), `D-03/F01-SEC-03` (`P2`), serta 26 kasus BLOCKED. ID, hasil, prioritas, prasyarat, dan bukti per kasus tetap dirujuk ke [Laporan F01](docs/qa/LAPORAN_PENGUJIAN_F01.md) dan [DUPL §3.3/§4](docs/testing/DUPL.md). Belum ada backlog pengembangan terpisah; pencatatan ke GitHub Issues direkomendasikan untuk siklus berikutnya.
+
+---
+
+## [2.1.0] — 2027-01-01 *(Stable release — tag `v2.1.0`, commit `180c921`)*
 
 ### Added
 - Composer Ruang Paham mendukung mode input tugas dengan area teks yang menyesuaikan ukuran dan kartu dokumen yang dapat diciutkan (`dbecbdb`).
@@ -24,9 +33,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 - Laporan OO metric dan dokumentasi pengujian diperbarui, termasuk hasil yang dilaporkan `224/224` pengujian otomatis pada commit `71c4d0e`; hasil ini tidak dijalankan ulang sebagai bagian dari persiapan release ini.
 
 ### Verification Notes
-- Baseline pembanding: tag remote `v2.0.0` peeled ke `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f`; `origin/main` saat pemeriksaan sama dengan HEAD `19bdbfc`.
-- Tidak ada pengujian yang dijalankan dalam persiapan release ini. Catatan `224/224` merujuk dokumentasi hasil terdahulu pada `71c4d0e`.
-- `api/` dan `backend/supabase/` tidak memiliki perubahan fitur sejak baseline; versi metadata API diselaraskan ke `2.1.0` untuk release.
+- Tag remote `v2.1.0` adalah annotated tag (`13fcbb4b59a0f756900af7dfe990bdf287baab6d`) yang menunjuk commit rilis `180c921eb7e2fabc3882dafec610ceaba6131d0b`; GitHub Releases mencatat `PahaMIn v2.1.0` sebagai published, bukan draft/prerelease.
+- Baseline pembandingnya tag remote `v2.0.0` yang peeled ke `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f`. `224/224` tetap merujuk hasil yang didokumentasikan pada `71c4d0e`, bukan eksekusi ulang persiapan release.
+- HEAD `origin/main` saat audit dokumentasi ini `8ab8205328d7bbf4ddfd306e00a1b3bc9c63b392`, sembilan commit setelah tag release dan tiga merge PR; seluruh perubahan pascarilis berada di `docs/`. Perubahan tersebut tidak mengubah artefak tag `v2.1.0` dan belum membentuk release aplikasi baru.
+- Pada commit tag `v2.1.0`, `api/` dan `backend/supabase/` tidak memiliki perubahan fitur dibanding baseline; versi metadata API diselaraskan ke `2.1.0` untuk release.
 
 ---
 
