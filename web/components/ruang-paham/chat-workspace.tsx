@@ -114,8 +114,10 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       onDragLeave={handleDrag(false)}
       onDrop={handleDrop}
       className={cn(
-        "relative flex flex-1 flex-col items-center px-4 sm:px-6",
-        isConversationView ? "overflow-hidden py-2 md:py-4" : "overflow-x-hidden overflow-y-auto py-6"
+        "relative flex min-h-0 w-full flex-1 flex-col items-center px-3 sm:px-6",
+        isConversationView
+          ? "overflow-hidden py-2 md:py-4"
+          : "matrix-scroll touch-pan-y overflow-x-hidden overflow-y-auto overscroll-contain py-6"
       )}
     >
       {!isTaskMode && dragActive && (
@@ -127,8 +129,10 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
         </div>
       )}
 
-      <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[75%] -translate-y-1/2 rounded-full bg-rose-200/30 blur-3xl dark:bg-pink-900/20" />
-      <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[75%] -translate-y-1/2 rounded-full bg-rose-200/30 blur-3xl dark:bg-pink-900/20" />
+        <div className="absolute top-1/2 left-1/2 h-80 w-80 -translate-x-[25%] -translate-y-1/2 rounded-full bg-amber-100/45 blur-3xl dark:bg-amber-900/20" />
+      </div>
 
       {!isConversationView ? (
         <ChatEmptyView
@@ -144,27 +148,41 @@ export function ChatWorkspace({ userId, resolvingInitialDoc = false }: ChatWorks
       ) : (
         <>
           <h1 className="sr-only">{activeDoc ? `Ruang Paham: ${activeDoc.title}` : "Ruang Paham"}</h1>
-          {docBar && <div className="mb-2 flex w-full justify-center">{docBar}</div>}
           {messages.length === 0 && !loading && !loadingMessages && !resolvingInitialDoc ? (
-            <div className="flex flex-1 items-center justify-center" />
-          ) : (
-            <ChatMessageList
-              messages={messages}
-              activeDocVersion={activeDoc?.versi ?? 1}
-              loading={loading || loadingMessages || resolvingInitialDoc}
-              loadingLabel={loadingLabel}
-              hasOlderMessages={hasOlderMessages}
-              loadingOlderMessages={loadingOlderMessages}
-              onLoadOlder={handleLoadOlder}
-              onRegenerate={handleRegenerate}
-            />
-          )}
-          {hasDrafts && (
-            <div className="mb-3 flex w-full justify-center">
-              <TaskReviewCard userId={userId} />
+            <div className="matrix-scroll touch-pan-y z-10 mb-2 flex min-h-0 w-full flex-1 flex-col items-center gap-3 overflow-y-auto overscroll-contain py-1">
+              {docBar}
+              {hasDrafts && <TaskReviewCard userId={userId} />}
             </div>
+          ) : (
+            <>
+              {docBar && (
+                <div
+                  className={cn(
+                    "matrix-scroll touch-pan-y mb-2 flex w-full shrink-0 justify-center overflow-y-auto overscroll-contain",
+                    hasDrafts ? "max-h-[24dvh] md:max-h-[28dvh]" : "max-h-[28dvh] md:max-h-[34dvh]"
+                  )}
+                >
+                  {docBar}
+                </div>
+              )}
+              <ChatMessageList
+                messages={messages}
+                activeDocVersion={activeDoc?.versi ?? 1}
+                loading={loading || loadingMessages || resolvingInitialDoc}
+                loadingLabel={loadingLabel}
+                hasOlderMessages={hasOlderMessages}
+                loadingOlderMessages={loadingOlderMessages}
+                onLoadOlder={handleLoadOlder}
+                onRegenerate={handleRegenerate}
+              />
+              {hasDrafts && (
+                <div className="mb-2 flex w-full shrink-0 justify-center">
+                  <TaskReviewCard userId={userId} />
+                </div>
+              )}
+            </>
           )}
-          <div className="z-10 flex w-full flex-col items-center gap-2.5">
+          <div className="z-10 flex w-full shrink-0 flex-col items-center gap-2.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
             <ChatComposer userId={userId} />
             <div className="flex flex-wrap items-center justify-center gap-2">
               <ComposerModeSwitch

@@ -100,7 +100,7 @@ export function SettingsView({
 
   return (
     <WorkspaceShell userEmail={userEmail} displayName={displayName}>
-      <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8">
         <div className="ui-enter mx-auto max-w-4xl">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-[#111827] dark:text-foreground">

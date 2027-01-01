@@ -100,7 +100,7 @@ export function AppSidebar({
           )}
         </div>
 
-        <div className="border-t border-[#e5e7eb] p-3 dark:border-border">
+        <div className="border-t border-[#e5e7eb] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-border">
           <Link
             href="/settings"
             onClick={closeIfMobile}
@@ -127,7 +127,7 @@ export function AppSidebar({
       <aside
         className={cn(
           "hidden shrink-0 flex-col border-r border-[#e5e7eb] bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex dark:border-border dark:bg-card",
-          isCollapsed ? "w-[76px]" : "w-[260px]"
+          isCollapsed ? "w-[76px]" : "w-[236px] lg:w-[260px]"
         )}
       >
         {renderSidebarBody(isCollapsed, false)}
@@ -147,7 +147,7 @@ export function AppSidebar({
           />
           <aside
             ref={mobileDrawerRef}
-            className="ui-drawer-in relative z-20 flex h-full w-[260px] flex-col overscroll-contain border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card"
+            className="ui-drawer-in relative z-20 flex h-full w-[min(280px,85vw)] flex-col overscroll-contain border-r border-[#e5e7eb] bg-white shadow-xl dark:border-border dark:bg-card"
           >
             {renderSidebarBody(false, true)}
           </aside>

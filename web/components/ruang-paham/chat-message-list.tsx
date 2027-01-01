@@ -80,7 +80,7 @@ export function ChatMessageList({
 
   return (
     <TooltipProvider>
-      <div className="z-10 mb-3 flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-2 py-3">
+      <div className="matrix-scroll touch-pan-y z-10 mb-3 flex min-h-[140px] w-full max-w-3xl flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-0.5 py-2.5 sm:gap-6 sm:px-2 sm:py-3">
         {hasOlderMessages && (
           <div
             ref={topSentinelRef}
@@ -110,7 +110,7 @@ export function ChatMessageList({
                 </div>
               )}
               {msg.content.trim().length > 0 && (
-                <div className="max-w-[82%] rounded-2xl border border-[#dbeafe]/80 bg-white px-5 py-3.5 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
+                <div className="max-w-[88%] rounded-2xl border border-[#dbeafe]/80 bg-white px-4 py-3 text-sm leading-relaxed text-[#374151] shadow-[0_6px_22px_rgba(37,99,235,0.08)] transition-shadow duration-200 hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] sm:max-w-[82%] sm:px-5 sm:py-3.5 sm:text-[15px] dark:border-border dark:bg-card dark:text-foreground">
                   <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                 </div>
               )}

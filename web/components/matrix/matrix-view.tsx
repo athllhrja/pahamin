@@ -157,7 +157,7 @@ export function MatrixView({
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <AppHeader userEmail={userEmail} displayName={displayName} showBrand={isCollapsed} onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main id="matrix-main-content" className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden">
+        <main id="matrix-main-content" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <h1 className="sr-only">Matriks Tugas Eisenhower</h1>
           <MatrixToolbar
             searchQuery={searchQuery} statusFilter={statusFilter} completedCount={completedCount}
@@ -166,16 +166,18 @@ export function MatrixView({
             onChangeCourseFilter={setCourseFilter} onOpenRecommend={() => setRecommendOpen(true)}
           />
           <DragDropContext onDragEnd={handleDragEnd}>
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-3 sm:px-6 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden">
-              {QUADRANT_CONFIG.map((meta) => (
-                <QuadrantCard
-                  key={meta.key} meta={meta} tasks={tasksByQuadrant[meta.key]}
-                  highlightedIds={recentTaskIds} pendingTaskIds={pendingTaskIds} courseMap={courseMap} blockedByTitleMap={blockedByTitleMap}
-                  onToggleDone={handleToggleDone} onSetStatus={handleSetStatus}
-                  onEscalateDo={handleEscalateDo} onRequestArchive={handleRequestArchive}
-                  onRequestEdit={setEditingTask} onRequestDelete={setPendingDelete}
-                />
-              ))}
+            <div className="matrix-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y md:flex md:flex-col">
+              <div className="grid grid-cols-1 gap-3 px-4 py-2.5 sm:px-6 md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(220px,1fr)_minmax(220px,1fr)] md:gap-4 md:py-3">
+                {QUADRANT_CONFIG.map((meta) => (
+                  <QuadrantCard
+                    key={meta.key} meta={meta} tasks={tasksByQuadrant[meta.key]}
+                    highlightedIds={recentTaskIds} pendingTaskIds={pendingTaskIds} courseMap={courseMap} blockedByTitleMap={blockedByTitleMap}
+                    onToggleDone={handleToggleDone} onSetStatus={handleSetStatus}
+                    onEscalateDo={handleEscalateDo} onRequestArchive={handleRequestArchive}
+                    onRequestEdit={setEditingTask} onRequestDelete={setPendingDelete}
+                  />
+                ))}
+              </div>
             </div>
           </DragDropContext>
           <MatrixComposer onOpenManual={() => setManualOpen(true)} onReviewOpen={() => setReviewOpen(true)} />

@@ -119,7 +119,7 @@ export function ChatComposer({ userId }: ChatComposerProps) {
             isTaskMode
               ? "grid-cols-1 gap-3"
               : isMultilineLayout
-                ? "grid-cols-[auto_minmax(0,1fr)_auto] items-end md:items-center md:gap-y-3"
+                ? "grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-y-2 md:items-center md:gap-y-3"
                 : "grid-cols-[auto_minmax(0,1fr)_auto] items-end md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
           )}
         >
@@ -132,7 +132,7 @@ export function ChatComposer({ userId }: ChatComposerProps) {
               className={cn(
                 "h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#4b5563] transition hover:bg-[#f3f4f6] hover:text-[#2563eb] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:outline-none disabled:opacity-40 md:h-10 md:w-10 md:text-[#6b7280] dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-primary",
                 isMultilineLayout
-                  ? "flex md:col-start-1 md:row-start-2"
+                  ? "col-start-1 row-start-2 flex"
                   : "flex md:hidden"
               )}
             >
@@ -161,7 +161,7 @@ export function ChatComposer({ userId }: ChatComposerProps) {
               isTaskMode
                 ? "min-h-12 leading-relaxed"
                 : isMultilineLayout
-                  ? "min-h-11 py-2.5 leading-6 md:col-span-3 md:col-start-1 md:row-start-1 md:min-h-12 md:py-0 md:leading-relaxed"
+                  ? "col-span-3 col-start-1 row-start-1 min-h-11 px-2 py-2 leading-6 md:min-h-12 md:px-0 md:py-0 md:leading-relaxed"
                   : "min-h-11 py-2.5 leading-6 md:min-h-0 md:py-0 md:leading-relaxed"
             )}
           />
@@ -171,7 +171,7 @@ export function ChatComposer({ userId }: ChatComposerProps) {
               "flex shrink-0 items-center justify-end",
               isTaskMode
                 ? "justify-self-end"
-                : isMultilineLayout && "md:col-start-3 md:row-start-2 md:justify-self-end"
+                : isMultilineLayout && "col-start-3 row-start-2 justify-self-end"
             )}
           >
             <ComposerActions

@@ -48,7 +48,7 @@ export function MatrixComposer({
 
   return (
     <TooltipProvider>
-      <div className="z-20 shrink-0 px-4 pt-2 pb-4 sm:px-6">
+      <div className="z-20 shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 rounded-2xl border border-[#e5e7eb]/90 bg-white px-4 py-3 shadow-[0_10px_30px_rgba(37,99,235,0.10)] transition-[border-color,box-shadow] focus-within:border-[#2563eb]/60 sm:flex-row sm:items-end dark:border-border dark:bg-card dark:focus-within:border-ring">
           <label htmlFor="matrix-task-input" className="sr-only">
             Ceritakan tugasmu
