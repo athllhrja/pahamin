@@ -1,0 +1,32 @@
+{
+  "executed_at_wib": "2027-01-01 12:28-12:29 WIB",
+  "supabase_host": "lskhajdoxlnwrbewqxwt.supabase.co",
+  "auth_method": "Per-account session JWT via Supabase Auth password grant (no service role key)",
+  "owner_account": "demotestmain@gmail.com",
+  "cross_account_tester": "demotest1@gmail.com",
+  "tables_tested_count": 13,
+  "tables_total_public": 14,
+  "tables_not_tested": [
+    {
+      "table": "umpan_balik",
+      "reason": "Akun reguler tidak memiliki policy DELETE pada public.umpan_balik sehingga baris uji baru tidak dapat dibersihkan tanpa service role key."
+    }
+  ],
+  "results": [
+    { "target": "public.profil_pengguna", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 403 (42501 permission denied)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.periode_semester", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.mata_kuliah", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.tugas", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.agenda_akademik", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.dokumen", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 200 (0 rows)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.potongan_dokumen", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 403 (42501 permission denied)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.pesan_chat", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 403 (42501 permission denied)", "b_delete": "HTTP 403 (42501 permission denied)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.tugas_dokumen", "b_select": "HTTP 200 (0 rows)", "b_update": "N/A (join table)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.notifikasi_pengguna", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 403 (42501 permission denied)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.riwayat_aktivitas", "b_select": "HTTP 200 (0 rows)", "b_update": "HTTP 403 (42501 permission denied)", "b_delete": "HTTP 200 (0 rows)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.admin_pahamin", "b_select": "HTTP 403 (42501 permission denied)", "b_insert": "HTTP 403 (42501 permission denied)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "public.pengaturan_sistem", "b_update": "HTTP 403 (42501 permission denied)", "b_delete": "HTTP 403 (42501 permission denied)", "owner_verified_intact": true, "status": "PASS" },
+    { "target": "storage.objects (bucket dokumen-pdf)", "a_upload": "HTTP 200", "b_download": "HTTP 400/404 NoSuchKey", "b_overwrite": "HTTP 400/403 AccessDenied (RLS)", "b_delete": "HTTP 400/403 AccessDenied", "owner_verified_intact": true, "status": "PASS" }
+  ],
+  "cleanup": "Seluruh baris uji [UJI-RLS] dan objek PDF sementara berhasil dihapus memakai sesi akun pemilik (0 sisa)."
+}

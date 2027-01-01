@@ -285,9 +285,10 @@ Buka **`http://127.0.0.1:3000`** di browser Anda.
 ## Akses Aplikasi dan Akun Demo
 
 - **Website Aplikasi:** **[https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)**
-- **Email Login Akun Demo:** `athalh@gmail.com` *(khusus digunakan untuk login akun demo pengujian aplikasi, bukan kontak pribadi atau alamat email pengembang)*
+- **Email Login Akun Demo:** `demotestmain@gmail.com` *(akun khusus demo pengujian aplikasi, bukan akun pribadi dan tidak memiliki akses admin)*
+- **Password Akun Demo:** `demotestmainA123`
 
-Gunakan akun demo yang disediakan untuk mencoba aplikasi. Informasi *password* diberikan secara terpisah kepada evaluator melalui saluran yang aman dan tidak dicantumkan pada repository publik ini. Status ketersediaan dan akses akun demo perlu dikonfirmasi kepada tim pengembang sebelum pengujian.
+Login akun demo telah diverifikasi secara *live* pada `https://pahamin-web.vercel.app` (`2027-01-01 WIB`) dan sudah diisi data contoh realistis (1 periode semester aktif, 3 mata kuliah, 10 tugas pada keempat kuadran Matriks Eisenhower dengan 3 tugas selesai, serta 3 agenda akademik termasuk jadwal UTS).
 
 ---
 
