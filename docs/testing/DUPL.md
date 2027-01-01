@@ -7,7 +7,7 @@
 **Tanggal pembaruan:** `2027-01-01`\
 **Dokumen terkait:** [SKPL.md](../requirements/SKPL.md) (`v2.6.1`), [DPPL.md](../design/DPPL.md) (`v2.6.1`), [USER_MANUAL.md](../panduan/USER_MANUAL.md) (`v2.4.1`), [traceability-matrix.md](traceability-matrix.md) (`v2.4.5`), dan [RELEASE_BASELINE.md](../governance/RELEASE_BASELINE.md) (`v1.1.0`)\
 **Baseline pengujian:** Suite otomatis lokal (`224/224` lulus pada `45` berkas) dan pemeriksaan statis dijalankan pada commit `71c4d0e` (`2027-01-01`), sedangkan pengujian *live* pada `https://pahamin-web.vercel.app` dijalankan pada `2027-01-01 WIB`. Daftar commit lengkap per pengujian tersedia pada [Lampiran E](#lampiran-e-rincian-teknis-kasus-uji-dan-baseline-commit).\
-**Referensi arsip / turunan:** [`test-plan.md`](test-plan.md), [`test-case.md`](test-case.md), dan [`DUPL_PahaMIn_v2.0.0.docx`](DUPL_PahaMIn_v2.0.0.docx) *(tidak diubah)*.
+**Referensi arsip / turunan:** [`test-plan.md`](test-plan.md), [`test-case.md`](test-case.md), dan [`DUPL_PahaMIn_v2.0.0.docx`](DUPL_PahaMIn_v2.0.0.docx) *(salinan template historis noncanonical; bukan artefak pengumpulan resmi dan tidak diubah)*.
 
 ## Ringkasan Hasil Pengujian
 

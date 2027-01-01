@@ -23,7 +23,7 @@ Indeks utama dokumentasi proyek. Seluruh lokasi folder di bawah `docs/` dipertah
 
 - **Canonical:** [DUPL Markdown](testing/DUPL.md) | [Traceability Matrix (SSOT RTM)](testing/traceability-matrix.md) | [F01 Live Test Pack](testing/F01-LIVE-TEST-PACK.md) ([Pack A](testing/F01-PACK-A-TASK-RLS.md), [Pack B](testing/F01-PACK-B-RAG-DOCUMENT.md), [Pack C](testing/F01-PACK-C-PERFORMANCE-RELIABILITY.md), [Pack D](testing/F01-PACK-D-UX-ADMIN-OAUTH.md), [Pack E](testing/F01-PACK-E-SECURITY.md))
 - **Supporting:** [Test Plan](testing/test-plan.md) | [Test Case](testing/test-case.md)
-- **Protected Artifact:** `docs/testing/DUPL_PahaMIn_v2.0.0.docx` *(dilindungi; tidak disunting sampai seluruh dokumentasi dan pengujian live selesai serta ada persetujuan eksplisit pemilik)*
+- **Template historis noncanonical:** [DUPL v2.0.0 (DOCX)](testing/DUPL_PahaMIn_v2.0.0.docx) bukan artefak pengumpulan resmi. Berkas dipertahankan di `docs/testing/` karena masih memuat flowgraph `get_owned_document` yang belum tersedia sebagai aset terpisah; hasil dan status terkini mengikuti [DUPL Markdown canonical](testing/DUPL.md).
 
 ### User Manual Canonical (`docs/panduan/`)
 
