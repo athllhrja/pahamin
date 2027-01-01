@@ -103,7 +103,7 @@ Target pengguna utama PahaMIn adalah mahasiswa perguruan tinggi yang sering meng
 8. **Panel Admin (`/admin`)**
    - Menampilkan ringkasan data operasional sistem, moderasi umpan balik pengguna, pengelolaan akun pengguna, dan pengaturan mode pemeliharaan (*maintenance*).
 
-> **Catatan Status Implementasi dan Verifikasi Fitur (`PahaMIn v2.0.0`):**
+> **Catatan Status Implementasi dan Verifikasi Fitur (`PahaMIn v2.1.0`):**
 > - **Diimplementasikan & Diuji Otomatis (*Unit/Mock*):** Seluruh 8 kelompok fitur di atas telah diimplementasikan di kode sumber dan lulus pengujian otomatis lokal (`224/224 PASS` pada `45` berkas, diverifikasi ulang `1 Januari 2027`). Pengujian otomatis memakai *mock* dan tidak membuktikan integrasi Supabase, login, atau AI di lingkungan *live*.
 > - **Verifikasi *Live* (`2027-01-01` & Historis):** Pada `1 Januari 2027`, pengujian *live* pada `https://pahamin-web.vercel.app` telah memverifikasi login akun demo, batas akses `/admin`, CRUD semester & mata kuliah (`FR-ACAD-01..02`, termasuk filter lintas `/matrix` dan `/ruang-paham`), CRUD Matriks Tugas, CRUD Kalender Akademik & peringatan kepadatan ujian (`FR-ACAD-03..04`), rekap inti Produktivitas (`FR-PROD-01..02`, `Partial`), serta isolasi dua akun UI + REST API Supabase (`13/14` tabel `public` + Storage `dokumen-pdf`).
 > - **Belum Diverifikasi *Live* Penuh (`F01: OPEN / PARTIAL`):** Isolasi tabel `umpan_balik`, 4 subtes batas `/produktivitas`, Google OAuth, pengalihan `/login -> /admin` dan `/maintenance` di *hosting*, pembaruan versi PDF, beban browser `100` tugas, korpus `5` PDF, penyimpanan *live* `FR-TASK-13`, dan audit CVE masih menunggu pengujian *live* lanjutan.

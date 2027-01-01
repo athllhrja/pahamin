@@ -1,7 +1,7 @@
 # Panduan Pengguna Akhir (*End-User Manual*) — PahaMIn
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)\
-**Versi Aplikasi:** `PahaMIn v2.0.0`\
+**Versi Aplikasi:** `PahaMIn v2.1.0`\
 **Versi Dokumen:** `2.4.1`\
 **Terakhir Diperbarui:** `2027-01-01`\
 **Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*\

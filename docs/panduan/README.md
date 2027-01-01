@@ -7,7 +7,7 @@ Folder ini memuat panduan kerja tim, *runbook* penyiapan lokal, panduan pengguna
 - [Panduan Persiapan Tim](Panduan_Persiapan_Tim_Proyek_PahaMIn.md): pembagian tanggung jawab PIC dan persiapan kerja tim awal.
 - [Konstruksi, SCM, Pemrograman Defensif, dan Standar Kode](KONSTRUKSI_SCM_DAN_CODE_STANDARD.md): rangkuman materi SCM, pemrograman defensif, dan standar kode tim.
 - [Panduan Pengguna Akhir (*End-User Manual*)](USER_MANUAL.md): panduan fitur aplikasi PahaMIn untuk mahasiswa dan administrator.
-- [Runbook Instalasi dan Administrasi Lokal](RUNBOOK_LOKAL.md): panduan penyiapan Supabase (`11` migrasi dan `2` Edge Functions), `.env`, Ollama/Gemini, serta menjalankan layanan lokal maupun Docker (`v2.0.0`).
+- [Runbook Instalasi dan Administrasi Lokal](RUNBOOK_LOKAL.md): panduan penyiapan Supabase (`11` migrasi dan `2` Edge Functions), `.env`, Ollama/Gemini, serta menjalankan layanan lokal maupun Docker (baseline aplikasi `v2.1.0`).
 - [Panduan Prompt AI](Panduan_Prompt_AI.md): cara memilih prompt peran, menyusun brief, dan memeriksa hasil AI.
 - [Acuan UI/UX Figma](UI_DESIGN_REFERENCE.md): aturan penerapan UI sesuai ekspor desain Figma.
 - [Aturan Pemrograman dan Arsitektur](.cursorrules): sumber kebenaran lengkap standar penulisan kode dan arsitektur PahaMIn (`AGENTS.md` menunjuk ke berkas ini).

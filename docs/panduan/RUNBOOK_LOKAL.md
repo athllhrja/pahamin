@@ -1,9 +1,9 @@
-# Runbook Instalasi dan Administrasi Sistem Lokal — PahaMIn (`v2.0.0`)
+# Runbook Instalasi dan Administrasi Sistem Lokal — PahaMIn (`v2.1.0`)
 
 **Terakhir Diperbarui:** 2026-12-27  
 **Acuan Teknis Lengkap:** [deployment-design.md](../design/deployment-design.md) dan [database-design.md](../design/database-design.md)
 
-Dokumen ini disusun sebagai panduan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn target **`v2.0.0`** (`P0 + P1 + P2`), termasuk panel `/admin`, Edge Functions, dan opsi hosting cloud 24/7.
+Dokumen ini disusun sebagai panduan operasional instalasi dan administrasi lokal (*Installation Instructions* dan *System Administrator's Guide*) untuk PahaMIn target **`v2.1.0`** (baseline `P0 + P1 + P2` dan perubahan pasca-`v2.0.0`), termasuk panel `/admin`, Edge Functions, dan opsi hosting cloud 24/7.
 
 ---
 

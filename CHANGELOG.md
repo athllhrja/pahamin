@@ -2,14 +2,31 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] *(Tersinkron di `main` Pasca-Tag `origin` `v2.0.0` `37d39cf` — s.d. `36f7198`)*
+## [2.1.0] — 2027-01-01 *(Release candidate — based on `main` `19bdbfc`)*
 
-- **Standardisasi Editorial & Audit Struktur (`36f7198`):** menerapkan kebijakan bahasa dan glosarium [`GOV-EDT-001`](docs/governance/EDITORIAL_AND_LANGUAGE_POLICY.md) di `docs/`, menyusun laporan [`editorial-language-audit.md`](docs/audit/editorial-language-audit.md), [`post-editorial-integrity-audit.md`](docs/audit/post-editorial-integrity-audit.md), dan [`repository-structure-audit.md`](docs/audit/repository-structure-audit.md).
-- **Refaktor Modul Frontend (`7c08c88`):** memindahkan [`classify-task.ts`](web/lib/tasks/classify-task.ts) serta ujinya dari `web/lib/utils/` ke `web/lib/tasks/` (menghilangkan bentrok *sibling* dengan `web/lib/utils.ts`), mengonsolidasikan `web/components/pengaturan/` ke `web/components/settings/` tanpa mengubah rute URL `/pengaturan`, dan memutakhirkan [`web/README.md`](web/README.md).
-- **Penyatuan Login Admin di `/login` (`P4-05`), Pencabutan Pemicu Logo `5×`, & Perbaikan Scroll Mobile (`h-dvh`) (`7891a30` & `c8a3011`):** *(catatan: tag lokal `v2.0.0` sempat diarahkan ke `c8a3011`, sedangkan tag remote `origin` tetap di `37d39cf`)*
-  - **Login Admin Terpadu (`/login` & `/auth/callback`):** [`login-form.tsx`](web/components/auth/login-form.tsx) memanggil [`establishAdminSessionFromLogin()`](web/app/admin/actions.ts) setelah masuk via email/sandi (dan [`/auth/callback`](web/app/auth/callback/route.ts) untuk OAuth PKCE); bila email cocok dengan `PAHAMIN_ADMIN_EMAIL` dan RPC `akses_admin()` valid, sistem menyetel cookie `pahamin-admin` (`ADMIN_COOKIE_OPTIONS`, `httpOnly`, `sameSite=strict`, `path=/`) dan mengarahkan langsung ke `/admin`. [`proxy.ts`](web/proxy.ts) melewatkan permintaan non-`GET` / header `next-action` pada `AUTH_PATHS` agar Server Action `establishAdminSessionFromLogin` tidak teralihkan di tengah alur login, sementara navigasi `GET` `/`, `/login`, `/register` saat sesi admin aktif mengarah langsung ke `/admin`, dan `logoutAdmin()` memanggil `signOut({ scope: "local" })` pada client admin maupun `@supabase/ssr` client.
-  - **Pencabutan Pintasan `5×` Klik Logo:** menghapus komponen pemicu dialog tersembunyi `AdminLogo` dari [`Navbar.tsx`](web/components/layout/Navbar.tsx) dan [`sidebar-brand.tsx`](web/components/layout/sidebar-brand.tsx) agar mahasiswa/publik tidak melihat atau memicu modal login admin, sementara [`AdminLoginForm`](web/components/admin/AdminLogo.tsx) tetap tersedia langsung di rute `/admin`.
-  - **Perbaikan Scroll Mobile Kalender Akademik & Shell:** mengganti `h-screen` menjadi `h-dvh` + `min-h-0` pada [`workspace-shell.tsx`](web/components/layout/workspace-shell.tsx), [`calendar-view.tsx`](web/components/calendar/calendar-view.tsx), [`academic-view.tsx`](web/components/academic/academic-view.tsx), [`productivity-view.tsx`](web/components/productivity/productivity-view.tsx), serta [`settings/loading.tsx`](web/app/settings/loading.tsx) & [`pengaturan/chat/loading.tsx`](web/app/pengaturan/chat/loading.tsx) (`209/209` unit test otomatis lulus lokal).
+### Added
+- Composer Ruang Paham mendukung mode input tugas dengan area teks yang menyesuaikan ukuran dan kartu dokumen yang dapat diciutkan (`dbecbdb`).
+- Paket bukti pengujian live untuk profil, mata kuliah, matriks, kalender, produktivitas, dan isolasi akun dicatat di dokumentasi QA (`6699c04`, `9735299`).
+
+### Changed
+- Refaktor frontend memindahkan klasifikasi tugas ke `web/lib/tasks/` dan menyatukan komponen pengaturan di `web/components/settings/` tanpa mengubah rute publik (`7c08c88`).
+- Dokumentasi SKPL, DPPL, DUPL, panduan pengguna, serta catatan audit disederhanakan dan direkonsiliasi (`19bdbfc`, `8dbe9c5`).
+
+### Fixed
+- Alur konfirmasi tugas dan pengalaman composer Ruang Paham disesuaikan; endpoint Next.js konfirmasi tugas dihapus setelah alur ditangani di modul tugas (`3f65a5c`, `dbecbdb`).
+- Status dan bukti pengujian live/otomatis diperjelas dalam dokumen QA; item yang belum diuji tetap dicatat sebagai terbuka (`9735299`, `1176b18`).
+
+### Performance
+- Deteksi beban kalender dioptimalkan (`4f21d95`).
+
+### Documentation
+- Editorial, konsistensi lintas dokumen, integritas repository, dan baseline release direkonsiliasi (`36f7198`, `f164186`, `19bdbfc`).
+- Laporan OO metric dan dokumentasi pengujian diperbarui, termasuk hasil yang dilaporkan `224/224` pengujian otomatis pada commit `71c4d0e`; hasil ini tidak dijalankan ulang sebagai bagian dari persiapan release ini.
+
+### Verification Notes
+- Baseline pembanding: tag remote `v2.0.0` peeled ke `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f`; `origin/main` saat pemeriksaan sama dengan HEAD `19bdbfc`.
+- Tidak ada pengujian yang dijalankan dalam persiapan release ini. Catatan `224/224` merujuk dokumentasi hasil terdahulu pada `71c4d0e`.
+- `api/` dan `backend/supabase/` tidak memiliki perubahan fitur sejak baseline; versi metadata API diselaraskan ke `2.1.0` untuk release.
 
 ---
 
