@@ -2,13 +2,13 @@
 
 **ID Dokumen:** `DES-DPPL-001`  
 **Judul:** Deskripsi Perancangan Perangkat Lunak PahaMIn (*Dokumen Induk DPPL — IEEE 1016*)  
-**Versi Dokumen:** `2.6.0`\
+**Versi Dokumen:** `2.6.1`\
 **Referensi Rilis Aplikasi:** `PahaMIn v2.0.0`\
 **Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus. Penetapan ini tidak mengklaim persetujuan dosen.)*\
 **Peran Penanggung Jawab:** Arsitek Perangkat Lunak Senior\
 **Terakhir Diperbarui:** `2027-01-01`\
 **Baseline Referensi:** [Pemetaan Baseline Rilis](../governance/RELEASE_BASELINE.md) | [Kebijakan Editorial](../governance/EDITORIAL_AND_LANGUAGE_POLICY.md)  
-**Dokumen Kebutuhan Induk:** [SKPL.md](../requirements/SKPL.md) (`v2.6.0`)\
+**Dokumen Kebutuhan Induk:** [SKPL.md](../requirements/SKPL.md) (`v2.6.1`)\
 **Dokumen Perancangan Turunan:**
 - [architecture.md](architecture.md) — Arsitektur sistem, aliran data, batas kepercayaan (*trust boundaries*), ketergantungan, dan toleransi kegagalan
 - [component-design.md](component-design.md) — Dekomposisi modul Next.js, Zustand, gerbang layanan (*gateway*), FastAPI Service/Client, dan Edge Functions
@@ -41,6 +41,7 @@
 | **`2.5.1`** | **31 Des 2026** | **Senior Software Architect & Security Documentation Engineer** | **Remediasi Dokumentasi `AUD-01` (Atribut Cookie Sesi `NFR-SEC-05`):** mencabut klaim `httpOnly` untuk cookie sesi Supabase pengguna biasa (`@supabase/ssr`) pada `TB-1` (`§3.1`) dan `§3.6` (`Autentikasi dan Sesi`), memisahkan secara tegas tiga jenis cookie (sesi pengguna biasa `@supabase/ssr` default `httpOnly: false`, `SameSite=Lax`, `Path=/`, `Max-Age` 400 hari, `Secure` tidak eksplisit; cookie admin `pahamin-admin` `httpOnly: true`, `SameSite=strict`, `Path=/`, `Secure` prod, `Max-Age=session.expires_in`; dan cookie demo lokal `pahamin-admin-demo`), menambahkan celah keamanan **`G-SEC-08`** (`NFR-SEC-05` / `AUD-01`), serta menyelaraskan `security-design.md` dan `architecture.md` (`v2.5.1`) tanpa mengubah kode maupun mengklaim verifikasi *header* *runtime* hosting. |
 | **`2.5.2`** | **31 Des 2026** | **Dokumenter Teknis** | Menyederhanakan penjelasan pembuka dan ringkasan desain agar lebih mudah dibaca. Tidak mengubah arsitektur, kontrak, skema, ID, atau status verifikasi. |
 | **`2.6.0`** | **1 Jan 2027** | **Dokumenter Teknis** | Penyederhanaan struktur, pelengkapan antarmuka, dan penetapan status `Final Januari 2027`: menambahkan daftar isi dan penomoran bab berurutan (`1.`–`13.`), menambahkan uraian terstruktur 7 modul utama (`§3.1`–`§3.7`), menambahkan 8 tangkapan layar aplikasi aktual (`§8.5`) beserta keterangan rancangan awal Figma dan keterlacakan `FR-UI-01`/`FR-UI-02` (`§8.6`), menyederhanakan rujukan rilis menjadi `PahaMIn v2.0.0`, serta mempertahankan seluruh `19` diagram Mermaid, skema `14` tabel, kontrak API, keamanan, dan deployment tanpa mengubah ID atau status verifikasi. |
+| `2.6.1` | `2027-01-01` | Pemeriksaan dokumentasi pascacommit | Memperbarui rujukan SKPL ke `v2.6.1` agar sesuai dengan koreksi pascacommit. Tidak mengubah rancangan teknis, diagram, kontrak, atau status. | Pemeriksaan pascacommit `8dbe9c5` |
 
 ---
 
@@ -64,7 +65,7 @@
 
 ## 1. Pendahuluan, Peta Artefak, dan Prinsip Arsitektur
 
-Dokumen Deskripsi Perancangan Perangkat Lunak (DPPL) ini menjelaskan rancangan teknis PahaMIn berdasarkan kebutuhan pada [SKPL.md](../requirements/SKPL.md) (`v2.6.0`). Isinya mencakup arsitektur sistem, perancangan modul, basis data, kontrak API, alur proses, keamanan, antarmuka, penanganan galat, penerapan sistem (*deployment*), serta pemodelan kelas dan prosedur.
+Dokumen Deskripsi Perancangan Perangkat Lunak (DPPL) ini menjelaskan rancangan teknis PahaMIn berdasarkan kebutuhan pada [SKPL.md](../requirements/SKPL.md) (`v2.6.1`). Isinya mencakup arsitektur sistem, perancangan modul, basis data, kontrak API, alur proses, keamanan, antarmuka, penanganan galat, penerapan sistem (*deployment*), serta pemodelan kelas dan prosedur.
 
 ### 1.1 Peta Artefak Perancangan (`DES-DPPL-001`)
 
@@ -1697,7 +1698,7 @@ Pelacakan kebutuhan memakai ID `FR-*`, `NFR-*`, `BR-*`, dan `UC-*` yang konsiste
 
 ### 13.1 Class Diagram Aplikasi PahaMIn
 
-Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (konsolidasi `DPPL.md v2.6.0` untuk target aplikasi `v2.0.0`, mencakup paket `P0/P1/P2` dan `dashboardAdmin`; diselaraskan dengan **[`SKPL.md`](../requirements/SKPL.md)** `v2.6.0`). *(Catatan historis: artefak mandiri terdahulu disusun pada `v1.3.0` + Working Tree `P2`.)*
+Model kelas domain dan layanan, evaluasi kelengkapan dan kenormalan, serta kerangka kode implementasi (konsolidasi `DPPL.md v2.6.0` untuk target aplikasi `v2.0.0`, mencakup paket `P0/P1/P2` dan `dashboardAdmin`; diselaraskan dengan **[`SKPL.md`](../requirements/SKPL.md)** `v2.6.1`). *(Catatan historis: artefak mandiri terdahulu disusun pada `v1.3.0` + Working Tree `P2`.)*
 
 #### 13.1.1 Tujuan dan ruang lingkup
 

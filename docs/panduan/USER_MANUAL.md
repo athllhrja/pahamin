@@ -2,11 +2,11 @@
 
 **Nama Produk:** PahaMIn (*Partner Belajar Mahasiswa Indonesia*)\
 **Versi Aplikasi:** `PahaMIn v2.0.0`\
-**Versi Dokumen:** `2.4.0`\
+**Versi Dokumen:** `2.4.1`\
 **Terakhir Diperbarui:** `2027-01-01`\
 **Status:** `Final Januari 2027` *(Final berarti versi pengumpulan periode ini, bukan semua fitur selesai atau semua uji lulus.)*\
 **Sasaran Pembaca:** Mahasiswa (Pengguna Akhir) dan Administrator Operasional (`/admin`)\
-**Dokumen Rujukan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.6.0`), [DPPL PahaMIn](../design/DPPL.md) (`v2.6.0`), [DUPL PahaMIn](../testing/DUPL.md) (`v2.7.0`), dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)
+**Dokumen Rujukan:** [SKPL PahaMIn](../requirements/SKPL.md) (`v2.6.1`), [DPPL PahaMIn](../design/DPPL.md) (`v2.6.1`), [DUPL PahaMIn](../testing/DUPL.md) (`v2.7.1`), dan [RUNBOOK_LOKAL.md](RUNBOOK_LOKAL.md)
 
 ---
 
@@ -391,3 +391,4 @@ Bagian ini ditujukan khusus bagi **Administrator Operasional** PahaMIn. Pengguna
 | `2.2.0` | `2026-12-31` | Penyelarasan faktual terhadap `SKPL.md v2.5.0`, `DPPL.md v2.5.0`, `DUPL.md v2.6.5`, `ADR-13` (`Accepted`, Opsi A), dan kode aktual `HEAD 6699c04`: menambahkan pembedaan status fitur, memperbarui jalur konfirmasi draf tugas §4.5, meluruskan tombol banner dokumen §4.1, tab filter `/matrix` §5.1, serta parameter `menu=umpan-balik` dan filter §7.2. | Audit dan revisi faktual `USER_MANUAL.md` terhadap `HEAD 6699c04`, `SKPL.md v2.5.0`, dan `DPPL.md v2.5.0`. |
 | `2.3.0` | `2026-12-31` | Revisi terbatas berorientasi pengguna: (1) mengganti 9 screenshot aktual pada §4.2, §4.3 (2 gambar), §4.5, §5.1, §6.2, §6.3 A, §6.3 C, dan §6.4 sesuai urutan lampiran dan menghapus rujukan gambar lama yang digantikan; (2) menyederhanakan bahasa ke sudut pandang pengguna akhir tanpa rincian arsitektur internal, API/database, atau laporan audit teknis; serta (3) memindahkan bagian `Struktur Manual dan Acuan W10` (§8) dan `Riwayat Revisi` (§9) ke akhir dokumen secara utuh. | Revisi terbatas `USER_MANUAL.md` dan pembaruan aset screenshot aktual (`2026-12-31`). |
 | `2.4.0` | `2027-01-01` | Menambahkan Daftar Isi, memindahkan catatan audit struktur manual ke [docs/audit/USER-MANUAL-W10-AUDIT-NOTES.md](../audit/USER-MANUAL-W10-AUDIT-NOTES.md), membersihkan istilah internal pengembang pada isi panduan, menyelaraskan rujukan versi lintas dokumen (`SKPL v2.6.0`, `DPPL v2.6.0`, `DUPL v2.7.0`), dan menetapkan status `Final Januari 2027`. | Finalisasi dokumen pengumpulan periode Januari 2027 |
+| `2.4.1` | `2027-01-01` | Memperbarui rujukan SKPL (`v2.6.1`), DPPL (`v2.6.1`), dan DUPL (`v2.7.1`) setelah koreksi pascacommit. Tidak mengubah panduan langkah penggunaan. | Pemeriksaan dokumentasi pascacommit `8dbe9c5` |

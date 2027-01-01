@@ -296,11 +296,11 @@ Login akun demo telah diverifikasi secara *live* pada `https://pahamin-web.verce
 
 | No. | Dokumen | Tautan | Kegunaan |
 |---:|---|---|---|
-| 1 | **SKPL** (`v2.6.0`, *Final Januari 2027*) | [docs/requirements/SKPL.md](docs/requirements/SKPL.md) | Spesifikasi kebutuhan fungsional (`87 FR`), nonfungsional (`54 NFR`), *use case* (`22 UC`), dan aturan bisnis (`25 BR`) PahaMIn. |
-| 2 | **DPPL** (`v2.6.0`, *Final Januari 2027*) | [docs/design/DPPL.md](docs/design/DPPL.md) | Perancangan arsitektur sistem, modul, basis data (`14` tabel), kontrak API, keamanan, dan desain antarmuka. |
-| 3 | **User Manual** (`v2.4.0`, *Final Januari 2027*) | [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) | Panduan langkah demi langkah penggunaan seluruh fitur aplikasi bagi mahasiswa dan administrator. |
-| 4 | **DUPL (Markdown)** (`v2.7.0`, *Final Januari 2027*) | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji otomatis & *live*, bukti, dan status verifikasi pengujian. |
-| 5 | **RTM** (`v2.4.4`, *Final Januari 2027*) | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
+| 1 | **SKPL** (`v2.6.1`, *Final Januari 2027*) | [docs/requirements/SKPL.md](docs/requirements/SKPL.md) | Spesifikasi kebutuhan fungsional (`87 FR`), nonfungsional (`54 NFR`), *use case* (`22 UC`), dan aturan bisnis (`25 BR`) PahaMIn. |
+| 2 | **DPPL** (`v2.6.1`, *Final Januari 2027*) | [docs/design/DPPL.md](docs/design/DPPL.md) | Perancangan arsitektur sistem, modul, basis data (`14` tabel), kontrak API, keamanan, dan desain antarmuka. |
+| 3 | **User Manual** (`v2.4.1`, *Final Januari 2027*) | [docs/panduan/USER_MANUAL.md](docs/panduan/USER_MANUAL.md) | Panduan langkah demi langkah penggunaan seluruh fitur aplikasi bagi mahasiswa dan administrator. |
+| 4 | **DUPL (Markdown)** (`v2.7.1`, *Final Januari 2027*) | [docs/testing/DUPL.md](docs/testing/DUPL.md) | Dokumen Uji Perangkat Lunak yang mencatat strategi, kasus uji otomatis & *live*, bukti, dan status verifikasi pengujian. |
+| 5 | **RTM** (`v2.4.5`, *Final Januari 2027*) | [docs/testing/traceability-matrix.md](docs/testing/traceability-matrix.md) | Matriks keterlacakan yang memetakan setiap kebutuhan sistem ke implementasi dan kasus uji. |
 | 6 | **F01 Live Testing Pack** | [docs/testing/F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md) | Panduan paket pengujian *live* modular (`Pack A`–`Pack E`) untuk verifikasi sistem secara menyeluruh. |
 | 7 | **OO Metric** | [docs/qa/LAPORAN_OO_METRIC_TERKINI.md](docs/qa/LAPORAN_OO_METRIC_TERKINI.md) | Laporan pengukuran OO Metric terbaru PahaMIn terhadap kondisi kode terkini (`Radon`, `Lizard`, `ESLint`, dan metrik CK). |
 | 8 | **Architecture Decision Records** | [docs/decisions/](docs/decisions/) | Kumpulan catatan keputusan arsitektur penting (`ADR`) beserta alasan pemilihannya. |
@@ -321,7 +321,7 @@ Pada verifikasi terbaru **1 Januari 2027**, seluruh `224/224` pengujian otomatis
 | **Automated Unit Tests — Vitest (`web/`)** | `164/164 PASS` | Menguji *store* Zustand, parser, panel admin, dan komponen antarmuka (*unit/mock*). |
 | **Total Automated Tests** | **`224/224 PASS`** | Terdiri dari `45` berkas pengujian otomatis lokal (diverifikasi ulang `1 Januari 2027`; tidak menggantikan uji *live*). |
 | **Static Checks (`next typegen`, `tsc`, `ESLint`)** | `Exit code 0` | Pemeriksaan tipe TypeScript dan linter lulus tanpa error (`3` peringatan non-blocking). |
-| **Live Testing (`F01`)** | **`OPEN / PARTIAL`** | `LIVE-01..04` `PASS` (`FR-ACAD-01..04` `Live Verified`), `LIVE-05..06` `PARTIAL` (`13/14` tabel RLS + Storage `PASS`; `umpan_balik` & skenario `TC-LIVE-02..09` masih terbuka). |
+| **Live Testing (`F01`)** | **`OPEN / PARTIAL`** | `LIVE-01..04` `PASS`; kebutuhan `FR-ACAD-01..04` berstatus `Live Verified`. `LIVE-05` `PARTIAL` (rekap produktivitas, dengan 4 subtes batas masih `NOT RUN`); `LIVE-06` `PARTIAL` (`13/14` tabel RLS + Storage `PASS`, `umpan_balik` `NOT RUN`). Skenario `TC-LIVE-02..09` mengikuti status masing-masing pada DUPL. |
 | **UAT (Pengguna Akhir)** | `Belum Lengkap` | Evaluasi internal tercatat pada dokumen uji; UAT pengguna akhir independen di luar tim belum tercatat penuh. |
 
 Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/DUPL.md)** dan **[F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md)**.
