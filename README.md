@@ -34,7 +34,7 @@
 | **Nomor Kelompok** | IMPAL 03-07 |
 | **Kelas** | IF 04-03 |
 | **Program Studi** | S1 Informatika |
-| **Institusi** | Universitas Telkom |
+| **Institusi** | Telkom University Surabaya |
 
 ### Anggota Tim
 
@@ -362,7 +362,7 @@ Video demo belum tersedia.
 
 ## Kontribusi dan Penutup
 
-PahaMIn dikembangkan oleh **Kelompok IMPAL 03-07** (Kelas IF 04-03, Program Studi S1 Informatika, Universitas Telkom) untuk membantu mahasiswa mengelola tugas, jadwal, dan pembelajaran kuliah dalam satu aplikasi web.
+PahaMIn dikembangkan oleh **Kelompok IMPAL 03-07** (Kelas IF 04-03, Program Studi S1 Informatika, Telkom University Surabaya) untuk membantu mahasiswa mengelola tugas, jadwal, dan pembelajaran kuliah dalam satu aplikasi web.
 
 - **Aplikasi Web:** [https://pahamin-web.vercel.app](https://pahamin-web.vercel.app)
 - **Repository GitHub:** [https://github.com/athllhrja/pahamin](https://github.com/athllhrja/pahamin)
