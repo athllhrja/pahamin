@@ -106,7 +106,7 @@ Target pengguna utama PahaMIn adalah mahasiswa perguruan tinggi yang sering meng
 > **Catatan Status Implementasi dan Verifikasi Fitur (`PahaMIn v2.1.0`):**
 > - **Diimplementasikan & Diuji Otomatis (*Unit/Mock*):** Seluruh 8 kelompok fitur di atas telah diimplementasikan di kode sumber dan lulus pengujian otomatis lokal (`224/224 PASS` pada `45` berkas, diverifikasi ulang `1 Januari 2027`). Pengujian otomatis memakai *mock* dan tidak membuktikan integrasi Supabase, login, atau AI di lingkungan *live*.
 > - **Verifikasi *Live* (`2027-01-01` & Historis):** Pada `1 Januari 2027`, pengujian *live* pada `https://pahamin-web.vercel.app` telah memverifikasi login akun demo, batas akses `/admin`, CRUD semester & mata kuliah (`FR-ACAD-01..02`, termasuk filter lintas `/matrix` dan `/ruang-paham`), CRUD Matriks Tugas, CRUD Kalender Akademik & peringatan kepadatan ujian (`FR-ACAD-03..04`), rekap inti Produktivitas (`FR-PROD-01..02`, `Partial`), serta isolasi dua akun UI + REST API Supabase (`13/14` tabel `public` + Storage `dokumen-pdf`).
-> - **Belum Diverifikasi *Live* Penuh (`F01: OPEN / PARTIAL`):** Isolasi tabel `umpan_balik`, 4 subtes batas `/produktivitas`, Google OAuth, pengalihan `/login -> /admin` dan `/maintenance` di *hosting*, pembaruan versi PDF, beban browser `100` tugas, korpus `5` PDF, penyimpanan *live* `FR-TASK-13`, dan audit CVE masih menunggu pengujian *live* lanjutan.
+> - **Hasil *Live Testing* F01 (`OPEN / PARTIAL`):** Laporan F01 mencatat `40` test case: `11 PASS`, `3 FAIL`, dan `26 BLOCKED`. Defect terbuka: `D-01` (`F01-DOC-02`, `P1`) — recovery reupload dokumen; `D-02` (`F01-SEC-05`, `P2`) — rasio kontras WCAG AA; `D-03` (`F01-SEC-03`, `P2`) — temuan audit dependensi npm. Penanganan ketiga defect dan pemenuhan prasyarat/bukti 26 kasus BLOCKED dilanjutkan pada tahap pengembangan berikutnya; status uji tidak berubah menjadi lulus.
 
 ---
 
@@ -312,7 +312,7 @@ Login akun demo telah diverifikasi secara *live* pada `https://pahamin-web.verce
 
 Pengujian PahaMIn memisahkan secara tegas antara pengujian otomatis lokal (*unit/mock test*), pemeriksaan statis kode, pengujian *live* terhadap layanan nyata, dan *User Acceptance Testing* (UAT). Kelulusan *unit test* tidak berarti seluruh sistem telah lulus pengujian *live*.
 
-Pada verifikasi terbaru **1 Januari 2027**, seluruh `224/224` pengujian otomatis lokal dan pemeriksaan statis dinyatakan lulus, serta 6 skenario pengujian *live* pada `https://pahamin-web.vercel.app` telah dijalankan dengan hasil `4 PASS` (`LIVE-01..04`) dan `2 PARTIAL` (`LIVE-05..06`). Paket pengujian *live* menyeluruh (`F01`) masih berstatus **`OPEN / PARTIAL`**.
+Pada verifikasi **1 Januari 2027**, hasil pengujian otomatis lokal tetap tercatat terpisah sebagai `224/224 PASS` pada 45 berkas. Verifikasi skenario *live* `LIVE-01..06` di `https://pahamin-web.vercel.app` menghasilkan `4 PASS` (`LIVE-01..04`) dan `2 PARTIAL` (`LIVE-05..06`). Pengujian menyeluruh F01 mencatat **40 test case: 11 PASS, 3 FAIL, dan 26 BLOCKED**; F01 tetap **`OPEN / PARTIAL`**. Defect D-01 (`F01-DOC-02`, P1), D-02 (`F01-SEC-05`, P2), dan D-03 (`F01-SEC-03`, P2) masih terbuka, bersama tindak lanjut untuk kasus BLOCKED.
 
 | Jenis Pengujian | Hasil | Keterangan |
 |---|---|---|
@@ -321,7 +321,8 @@ Pada verifikasi terbaru **1 Januari 2027**, seluruh `224/224` pengujian otomatis
 | **Automated Unit Tests — Vitest (`web/`)** | `164/164 PASS` | Menguji *store* Zustand, parser, panel admin, dan komponen antarmuka (*unit/mock*). |
 | **Total Automated Tests** | **`224/224 PASS`** | Terdiri dari `45` berkas pengujian otomatis lokal (diverifikasi ulang `1 Januari 2027`; tidak menggantikan uji *live*). |
 | **Static Checks (`next typegen`, `tsc`, `ESLint`)** | `Exit code 0` | Pemeriksaan tipe TypeScript dan linter lulus tanpa error (`3` peringatan non-blocking). |
-| **Live Testing (`F01`)** | **`OPEN / PARTIAL`** | `LIVE-01..04` `PASS`; kebutuhan `FR-ACAD-01..04` berstatus `Live Verified`. `LIVE-05` `PARTIAL` (rekap produktivitas, dengan 4 subtes batas masih `NOT RUN`); `LIVE-06` `PARTIAL` (`13/14` tabel RLS + Storage `PASS`, `umpan_balik` `NOT RUN`). Skenario `TC-LIVE-02..09` mengikuti status masing-masing pada DUPL. |
+| **Live Testing — skenario `LIVE-01..06`** | **`4 PASS`, `2 PARTIAL`** | `LIVE-01..04` `PASS`; `LIVE-05` `PARTIAL` (rekap produktivitas; 4 subtes batas `NOT RUN`); `LIVE-06` `PARTIAL` (`13/14` tabel RLS + Storage `PASS`, `umpan_balik` `NOT RUN`). |
+| **Live Testing F01 — 40 test case** | **`OPEN / PARTIAL`** | `11 PASS`, `3 FAIL`, `26 BLOCKED`. Defect terbuka: D-01 (`F01-DOC-02`, P1), D-02 (`F01-SEC-05`, P2), D-03 (`F01-SEC-03`, P2). Defect dan kasus BLOCKED dibawa ke tahap pengembangan berikutnya; belum ada klaim perbaikan atau kelulusan ulang. |
 | **UAT (Pengguna Akhir)** | `Belum Lengkap` | Evaluasi internal tercatat pada dokumen uji; UAT pengguna akhir independen di luar tim belum tercatat penuh. |
 
 Rincian lengkap kasus uji dan bukti status tersedia di **[DUPL.md](docs/testing/DUPL.md)** dan **[F01-LIVE-TEST-PACK.md](docs/testing/F01-LIVE-TEST-PACK.md)**.
