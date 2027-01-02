@@ -2,12 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — perubahan dokumentasi setelah rilis `v2.1.0`
+## [Unreleased] — perubahan setelah rilis `v2.1.0`
+
+### Changed
+- PR #5 (`fd80751`, merge commit) memperbarui responsivitas antarmuka Ruang Paham dan Matriks melalui 19 berkas `web/`, termasuk layout, komponen Matrix/Ruang Paham, stylesheet, dan konfigurasi Next.js. Catatan ini merujuk pada delta aktual `git diff v2.1.0..HEAD`; tidak mengubah atau mengklaim penutupan temuan F01.
+- `README.md` memperbarui nama institusi menjadi Telkom University Surabaya (`bc81882`).
 
 ### Documentation
 - Mengintegrasikan laporan F01 dan register bukti ke DUPL; total tetap 40 kasus (`11 PASS`, `3 FAIL`, `26 BLOCKED`) dan F01 tetap `OPEN / PARTIAL`. Tidak ada perbaikan defect, uji ulang, atau pembukaan status BLOCKED yang dicatat dalam perubahan pascarilis (`0b47733`).
 - Mencatat persetujuan dokumen DUPL/RTM secara terpisah dari status uji dan sign-off rilis, lalu menghapus salinan DOCX duplikat (`9ab1058`, `8ab8205`).
-- Carry-forward pengembangan berikutnya: `D-01/F01-DOC-02` (`P1`), `D-02/F01-SEC-05` (`P2`), `D-03/F01-SEC-03` (`P2`), serta 26 kasus BLOCKED. ID, hasil, prioritas, prasyarat, dan bukti per kasus tetap dirujuk ke [Laporan F01](docs/qa/LAPORAN_PENGUJIAN_F01.md) dan [DUPL §3.3/§4](docs/testing/DUPL.md). Belum ada backlog pengembangan terpisah; pencatatan ke GitHub Issues direkomendasikan untuk siklus berikutnya.
+- Carry-forward pengembangan berikutnya: `D-01/F01-DOC-02` (`P1`), `D-02/F01-SEC-05` (`P2`), `D-03/F01-SEC-03` (`P2`), serta 26 kasus BLOCKED. ID, hasil aktual, prioritas, penyebab, dan bukti dirangkum di [backlog F01](docs/testing/backlog-f01.md) dengan acuan [Laporan F01](docs/qa/LAPORAN_PENGUJIAN_F01.md) dan [DUPL §3.3/§4](docs/testing/DUPL.md).
 
 ---
 
@@ -35,7 +39,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ### Verification Notes
 - Tag remote `v2.1.0` adalah annotated tag (`13fcbb4b59a0f756900af7dfe990bdf287baab6d`) yang menunjuk commit rilis `180c921eb7e2fabc3882dafec610ceaba6131d0b`; GitHub Releases mencatat `PahaMIn v2.1.0` sebagai published, bukan draft/prerelease.
 - Baseline pembandingnya tag remote `v2.0.0` yang peeled ke `37d39cf138b9f86cb798d0a0b7e5438c4c75d09f`. `224/224` tetap merujuk hasil yang didokumentasikan pada `71c4d0e`, bukan eksekusi ulang persiapan release.
-- HEAD `origin/main` saat audit dokumentasi ini `8ab8205328d7bbf4ddfd306e00a1b3bc9c63b392`, sembilan commit setelah tag release dan tiga merge PR; seluruh perubahan pascarilis berada di `docs/`. Perubahan tersebut tidak mengubah artefak tag `v2.1.0` dan belum membentuk release aplikasi baru.
+- HEAD `origin/main` saat pembaruan ini `bc81882032146ffa9a0cd7c94294a232adaff56a`, 14 commit setelah tag release. Delta `v2.1.0..HEAD` mencakup laporan/bukti QA, dokumen DUPL/RTM, perubahan UI pada 19 berkas `web/` yang masuk melalui PR #5 (`fd80751`), dan pembaruan nama institusi di `README.md` (`bc81882`); jadi perubahan pascarilis tidak terbatas pada `docs/`. Perubahan tersebut tidak mengubah artefak tag `v2.1.0` dan belum membentuk release aplikasi baru.
 - Pada commit tag `v2.1.0`, `api/` dan `backend/supabase/` tidak memiliki perubahan fitur dibanding baseline; versi metadata API diselaraskan ke `2.1.0` untuk release.
 
 ---
